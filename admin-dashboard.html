@@ -18,10 +18,7 @@
       color: #172033;
     }
 
-    .layout {
-      display: flex;
-      min-height: 100vh;
-    }
+    .layout { display: flex; min-height: 100vh; }
 
     aside {
       width: 235px;
@@ -55,11 +52,7 @@
       color: white;
     }
 
-    main {
-      flex: 1;
-      padding: 28px;
-      min-width: 0;
-    }
+    main { flex: 1; padding: 28px; min-width: 0; }
 
     header {
       display: flex;
@@ -70,10 +63,7 @@
       margin-bottom: 25px;
     }
 
-    h1 {
-      font-size: 27px;
-      margin: 0 0 6px;
-    }
+    h1 { font-size: 27px; margin: 0 0 6px; }
 
     .muted {
       color: #64748b;
@@ -101,21 +91,10 @@
       margin-top: 12px;
     }
 
-    .panel {
-      margin-bottom: 20px;
-      overflow-x: auto;
-    }
+    .panel { margin-bottom: 20px; overflow-x: auto; }
+    .panel h2 { font-size: 19px; margin: 0 0 17px; }
 
-    .panel h2 {
-      font-size: 19px;
-      margin: 0 0 17px;
-    }
-
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      min-width: 850px;
-    }
+    table { border-collapse: collapse; width: 100%; min-width: 850px; }
 
     th, td {
       padding: 13px 10px;
@@ -125,11 +104,7 @@
       overflow-wrap: anywhere;
     }
 
-    th {
-      color: #64748b;
-      font-weight: 600;
-      white-space: nowrap;
-    }
+    th { color: #64748b; font-weight: 600; white-space: nowrap; }
 
     .btn {
       padding: 9px 13px;
@@ -140,30 +115,11 @@
       margin: 2px;
     }
 
-    .btn:disabled {
-      opacity: .55;
-      cursor: wait;
-    }
-
-    .approve {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .reject {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .primary {
-      background: #2563eb;
-      color: white;
-    }
-
-    .logout {
-      background: #334155;
-      color: white;
-    }
+    .btn:disabled { opacity: .55; cursor: wait; }
+    .approve { background: #dcfce7; color: #166534; }
+    .reject { background: #fee2e2; color: #991b1b; }
+    .primary { background: #2563eb; color: white; }
+    .logout { background: #334155; color: white; }
 
     input, textarea {
       display: block;
@@ -177,11 +133,7 @@
       background: white;
     }
 
-    textarea {
-      resize: vertical;
-      min-height: 150px;
-      line-height: 1.6;
-    }
+    textarea { resize: vertical; min-height: 150px; line-height: 1.6; }
 
     label {
       display: block;
@@ -190,9 +142,7 @@
       margin-top: 8px;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
     #message {
       white-space: pre-wrap;
@@ -206,10 +156,7 @@
       line-height: 1.6;
     }
 
-    #loading {
-      padding: 35px;
-      text-align: center;
-    }
+    #loading { padding: 35px; text-align: center; }
 
     .notice-item {
       border: 1px solid #e2e8f0;
@@ -219,10 +166,7 @@
       overflow-wrap: anywhere;
     }
 
-    .notice-item h3 {
-      margin: 0 0 12px;
-      font-size: 18px;
-    }
+    .notice-item h3 { margin: 0 0 12px; font-size: 18px; }
 
     .notice-body {
       white-space: pre-wrap;
@@ -241,22 +185,11 @@
       color: #166534;
     }
 
-    .notice-status.draft {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .empty {
-      color: #64748b;
-      padding: 12px 0;
-      line-height: 1.6;
-    }
+    .notice-status.draft { background: #fef3c7; color: #92400e; }
+    .empty { color: #64748b; padding: 12px 0; line-height: 1.6; }
 
     @media (max-width: 850px) {
-      .cards {
-        grid-template-columns: repeat(2, minmax(120px, 1fr));
-      }
-
+      .cards { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
       aside { width: 190px; }
       main { padding: 18px; }
     }
@@ -265,13 +198,7 @@
       .layout { display: block; }
       aside { width: 100%; padding: 15px; }
       .brand { margin-bottom: 12px; }
-
-      .nav {
-        width: auto;
-        display: inline-block;
-        padding: 10px;
-      }
-
+      .nav { width: auto; display: inline-block; padding: 10px; }
       main { padding: 15px; }
       h1 { font-size: 23px; }
       .card, .panel { padding: 16px; }
@@ -285,7 +212,6 @@
 <div id="app" class="layout hidden">
   <aside>
     <div class="brand">Omkar Club</div>
-
     <button class="nav active" data-page="dashboard">Dashboard</button>
     <button class="nav" data-page="pending">Pending Requests</button>
     <button class="nav" data-page="active">Active Members</button>
@@ -299,47 +225,26 @@
     <header>
       <div>
         <h1 id="pageTitle">Dashboard</h1>
-        <div class="muted" id="welcome">
-          Omkar Club membership management
-        </div>
+        <div class="muted" id="welcome">Omkar Club membership management</div>
       </div>
-
       <button class="btn primary" id="refresh">Refresh Data</button>
     </header>
 
     <div id="message" role="status" aria-live="polite"></div>
 
-    <!-- DASHBOARD -->
     <section id="dashboard" class="page">
       <div class="cards">
-        <div class="card">
-          Total Members
-          <strong id="total">0</strong>
-        </div>
-
-        <div class="card">
-          Pending Requests
-          <strong id="pendingCount">0</strong>
-        </div>
-
-        <div class="card">
-          Active Members
-          <strong id="activeCount">0</strong>
-        </div>
-
-        <div class="card">
-          Rejected Users
-          <strong id="rejectedCount">0</strong>
-        </div>
+        <div class="card">Total Members<strong id="total">0</strong></div>
+        <div class="card">Pending Requests<strong id="pendingCount">0</strong></div>
+        <div class="card">Active Members<strong id="activeCount">0</strong></div>
+        <div class="card">Rejected Users<strong id="rejectedCount">0</strong></div>
       </div>
-
       <div class="panel">
         <h2>Recent Membership Requests</h2>
         <div id="recent"></div>
       </div>
     </section>
 
-    <!-- PENDING MEMBERS -->
     <section id="pending" class="page hidden">
       <div class="panel">
         <h2>Pending Requests</h2>
@@ -347,7 +252,6 @@
       </div>
     </section>
 
-    <!-- ACTIVE MEMBERS -->
     <section id="active" class="page hidden">
       <div class="panel">
         <h2>Active Members</h2>
@@ -355,44 +259,27 @@
       </div>
     </section>
 
-    <!-- REJECTED MEMBERS -->
     <section id="rejected" class="page hidden">
       <div class="panel">
         <h2>Rejected Users</h2>
-        <p class="muted">
-          Rejected accounts are permanently deleted, so they will not appear here.
-        </p>
+        <p class="muted">Rejected accounts are permanently deleted and will not appear here.</p>
         <div id="rejectedTable"></div>
       </div>
     </section>
 
-    <!-- NOTICE CENTER -->
     <section id="notices" class="page hidden">
       <div class="panel">
         <h2>Create New Notice</h2>
-
-        <p class="muted">
-          Write a title and message. Publishing makes the notice visible
-          to approved members in their Member Dashboard.
-        </p>
+        <p class="muted">Published notices appear in the Member Dashboard.</p>
 
         <form id="noticeForm">
           <label for="noticeTitle">Notice Title</label>
-          <input
-            id="noticeTitle"
-            type="text"
-            maxlength="150"
-            placeholder="Enter notice title"
-            required
-          >
+          <input id="noticeTitle" type="text" maxlength="150"
+                 placeholder="Enter notice title" required>
 
           <label for="noticeBody">Notice Description</label>
-          <textarea
-            id="noticeBody"
-            maxlength="10000"
-            placeholder="Write your notice here..."
-            required
-          ></textarea>
+          <textarea id="noticeBody" maxlength="10000"
+                    placeholder="Write your notice here..." required></textarea>
 
           <button type="submit" class="btn primary" id="publishNoticeBtn">
             Publish Notice
@@ -402,34 +289,18 @@
 
       <div class="panel">
         <h2>Manage Notices</h2>
-        <p class="muted">
-          View published notices and delete notices that are no longer needed.
-        </p>
-
-        <button type="button" class="btn primary" id="refreshNotices">
-          Refresh Notices
-        </button>
-
-        <div id="noticeList" style="margin-top:15px">
-          Open Notice Center to load notices.
-        </div>
+        <button type="button" class="btn primary" id="refreshNotices">Refresh Notices</button>
+        <div id="noticeList" style="margin-top:15px">Open Notice Center to load notices.</div>
       </div>
     </section>
 
-    <!-- SETTINGS -->
     <section id="settings" class="page hidden">
       <div class="panel">
         <h2>Settings</h2>
         <p>Signed-in administrator:</p>
         <p id="adminEmail"></p>
-
-        <p class="muted">
-          Member passwords are managed by Supabase Auth and are not displayed here.
-        </p>
-
-        <button class="btn primary" id="settingsRefresh">
-          Reload membership data
-        </button>
+        <p class="muted">Member passwords are managed by Supabase Auth and are not displayed here.</p>
+        <button class="btn primary" id="settingsRefresh">Reload membership data</button>
       </div>
     </section>
   </main>
@@ -439,19 +310,13 @@
 (() => {
   "use strict";
 
-  const SUPABASE_URL =
-    "https://ckxhvupdrifrzgolnqsw.supabase.co";
-
+  const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY =
     "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
 
-  const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-  );
-
   const $ = id => document.getElementById(id);
 
+  let db;
   let members = [];
   let currentUser = null;
   let busy = false;
@@ -469,39 +334,23 @@
 
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     })[char]);
   }
 
   function formatDate(value) {
     if (!value) return "—";
-
     const date = new Date(value);
-
-    return Number.isNaN(date.getTime())
-      ? "—"
-      : date.toLocaleDateString("en-GB", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric"
-        });
+    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("en-GB", {
+      day: "2-digit", month: "short", year: "numeric"
+    });
   }
 
-  // Verify that the current account is an administrator.
   async function checkAdmin() {
-    const {
-      data: { user },
-      error: userError
-    } = await db.auth.getUser();
+    const { data: { user }, error: userError } = await db.auth.getUser();
 
     if (userError || !user) {
-      $("loading").textContent =
-        "Please sign in first. Redirecting...";
-
+      $("loading").textContent = "Please sign in first. Redirecting...";
       window.location.replace("admin-login.html");
       return false;
     }
@@ -516,39 +365,32 @@
 
     if (error) {
       console.error("Admin role check error:", error);
-
       $("loading").textContent =
         "Could not verify admin role. Check the club_roles SELECT policy.";
-
       return false;
     }
 
     if (!role || role.role !== "admin") {
-      $("loading").textContent =
-        "Admin access required. This account does not have the admin role.";
-
+      $("loading").textContent = "Admin access required. This account is not an administrator.";
       return false;
     }
 
     return true;
   }
 
-  // Membership table.
   function tableHTML(rows, allowActions) {
-    if (!rows.length) {
-      return "<p class='empty'>No members found in this section.</p>";
-    }
+    if (!rows.length) return "<p class='empty'>No members found in this section.</p>";
 
     const body = rows.map(m => {
-      const actions =
-        allowActions && m.status === "pending"
-          ? `<button class="btn approve"
-                data-action="approve"
-                data-id="${escapeHTML(m.id)}">Approve</button>
-             <button class="btn reject"
-                data-action="reject"
-                data-id="${escapeHTML(m.id)}">Reject</button>`
-          : escapeHTML(m.status || "unknown");
+      let actions = escapeHTML(m.status || "unknown");
+
+      if (allowActions && m.status === "pending") {
+        actions = `
+          <button type="button" class="btn approve"
+            data-action="approve" data-id="${escapeHTML(m.id)}">Approve</button>
+          <button type="button" class="btn reject"
+            data-action="reject" data-id="${escapeHTML(m.id)}">Reject</button>`;
+      }
 
       return `<tr>
         <td>${escapeHTML(m.full_name)}</td>
@@ -562,17 +404,10 @@
     }).join("");
 
     return `<table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Email</th>
-          <th>Mobile</th>
-          <th>Post / Designation</th>
-          <th>Status</th>
-          <th>Created</th>
-          <th>Action</th>
-        </tr>
-      </thead>
+      <thead><tr>
+        <th>Name</th><th>Email</th><th>Mobile</th><th>Post / Designation</th>
+        <th>Status</th><th>Created</th><th>Action</th>
+      </tr></thead>
       <tbody>${body}</tbody>
     </table>`;
   }
@@ -603,13 +438,8 @@
 
     if (error) {
       console.error("Member loading error:", error);
-
-      showMessage(
-        "Could not load members.\n" +
-        error.message +
-        "\nCheck the member_profiles table and administrator SELECT policy."
-      );
-
+      showMessage("Could not load members: " + error.message +
+        "\nCheck the member_profiles table and administrator SELECT policy.");
       return;
     }
 
@@ -617,71 +447,51 @@
     renderMembers();
   }
 
-  // Approve or reject membership requests.
   async function changeStatus(id, action) {
     if (busy || !["approve", "reject"].includes(action)) return;
 
     const isReject = action === "reject";
-
-    const confirmed = confirm(
-      isReject
-        ? "Reject this request and permanently delete the member's Auth account and profile? They will need to register again."
-        : "Approve this membership request?"
-    );
+    const confirmed = confirm(isReject
+      ? "Reject this request and permanently delete the member's Auth account and profile? They will need to register again."
+      : "Approve this membership request?");
 
     if (!confirmed) return;
 
     busy = true;
-
-    document.querySelectorAll("[data-action]").forEach(button => {
-      button.disabled = true;
-    });
-
+    document.querySelectorAll("[data-action]").forEach(b => b.disabled = true);
     clearMessage();
 
     try {
       if (isReject) {
         showMessage("Rejecting request and deleting member account...");
 
-        const { data, error } = await db.functions.invoke(
-          "reject-member",
-          { body: { user_id: id } }
-        );
+        const { data, error } = await db.functions.invoke("reject-member", {
+          body: { user_id: id }
+        });
 
         if (error) {
           console.error("Reject function error:", error);
-
           let details = error.message || "Unknown function error.";
 
-          if (error.context &&
-              typeof error.context.json === "function") {
+          if (error.context && typeof error.context.json === "function") {
             try {
               const responseBody = await error.context.json();
               if (responseBody.error) details = responseBody.error;
             } catch (_) {}
           }
 
-          showMessage(
-            "Could not reject this member.\n" + details +
-            "\nCheck that reject-member is deployed and configured."
-          );
-
+          showMessage("Could not reject this member:\n" + details +
+            "\nCheck that reject-member is deployed and configured.");
           return;
         }
 
         if (!data || data.success !== true) {
-          showMessage(
-            "The server did not confirm account deletion. " +
-            (data?.error || "Check the Supabase Function logs.")
-          );
-
+          showMessage("The server did not confirm account deletion. " +
+            (data?.error || "Check the Supabase Function logs."));
           return;
         }
 
-        showMessage(
-          "Member rejected. Their Auth account and profile were deleted."
-        );
-
+        showMessage("Member rejected. Their Auth account and profile were deleted.");
         await loadMembers();
         return;
       }
@@ -695,21 +505,14 @@
 
       if (error) {
         console.error("Approval error:", error);
-
-        showMessage(
-          "Could not approve membership.\n" + error.message +
-          "\nCheck the administrator UPDATE policy."
-        );
-
+        showMessage("Could not approve membership:\n" + error.message +
+          "\nCheck the administrator UPDATE policy.");
         return;
       }
 
       if (!data || data.length === 0) {
-        showMessage(
-          "No row was updated. The request may no longer be pending, " +
-          "or the database UPDATE policy does not permit this action."
-        );
-
+        showMessage("No row was updated. The request may no longer be pending, " +
+          "or the database UPDATE policy does not permit this action.");
         return;
       }
 
@@ -718,26 +521,27 @@
 
     } catch (error) {
       console.error("Membership action error:", error);
-
-      showMessage(
-        "An unexpected error occurred: " +
-        (error.message || "Please try again.")
-      );
-
+      showMessage("An unexpected error occurred: " + (error.message || "Please try again."));
     } finally {
       busy = false;
-
-      document.querySelectorAll("[data-action]").forEach(button => {
-        button.disabled = false;
-      });
+      document.querySelectorAll("[data-action]").forEach(b => b.disabled = false);
     }
   }
 
-  // Load announcements. Admin SELECT policy allows drafts as well.
+  // FIX: One delegated click listener handles buttons in both membership tables.
+  document.addEventListener("click", event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+
+    const action = button.dataset.action;
+    const id = button.dataset.id;
+
+    if (!id || !["approve", "reject"].includes(action)) return;
+    changeStatus(id, action);
+  });
+
   async function loadNotices() {
     const list = $("noticeList");
-    if (!list) return;
-
     list.textContent = "Loading notices...";
 
     const { data, error } = await db
@@ -747,50 +551,34 @@
 
     if (error) {
       console.error("Notice loading error:", error);
-
-      list.textContent =
-        "Could not load notices: " + error.message +
-        ". Check the admin SELECT policy on club_announcements.";
-
+      list.textContent = "Could not load notices: " + error.message;
       return;
     }
 
     if (!data || data.length === 0) {
-      list.innerHTML =
-        "<p class='empty'>No notices created yet. Publish your first notice above.</p>";
-
+      list.innerHTML = "<p class='empty'>No notices created yet. Publish your first notice above.</p>";
       return;
     }
 
     list.innerHTML = data.map(n => `
       <article class="notice-item">
         <h3>${escapeHTML(n.title)}</h3>
-
         <div class="notice-body">${escapeHTML(n.body)}</div>
-
         <p class="muted">
           <span class="notice-status ${n.published ? "" : "draft"}">
             ${n.published ? "Published" : "Draft"}
           </span>
           &nbsp; Created: ${formatDate(n.created_at)}
         </p>
-
-        <button
-          type="button"
-          class="btn reject"
-          data-delete-notice="${escapeHTML(n.id)}">
-          Delete Notice
-        </button>
+        <button type="button" class="btn reject"
+          data-delete-notice="${escapeHTML(n.id)}">Delete Notice</button>
       </article>
     `).join("");
   }
 
-  // Publish a new announcement.
   $("noticeForm").addEventListener("submit", async event => {
     event.preventDefault();
-
     if (noticeBusy) return;
-
     clearMessage();
 
     const title = $("noticeTitle").value.trim();
@@ -802,48 +590,27 @@
     }
 
     noticeBusy = true;
-
     const button = $("publishNoticeBtn");
     button.disabled = true;
     button.textContent = "Publishing...";
 
     try {
-      const { error } = await db
-        .from("club_announcements")
-        .insert({
-          title: title,
-          body: body,
-          published: true,
-          created_by: currentUser.id
-        });
+      const { error } = await db.from("club_announcements").insert({
+        title, body, published: true, created_by: currentUser.id
+      });
 
       if (error) {
         console.error("Notice publish error:", error);
-
-        showMessage(
-          "Could not publish notice: " + error.message +
-          "\nCheck the club_announcements INSERT policy."
-        );
-
+        showMessage("Could not publish notice: " + error.message);
         return;
       }
 
       $("noticeForm").reset();
-
-      showMessage(
-        "Notice published successfully! It should now appear in the Member Dashboard."
-      );
-
+      showMessage("Notice published successfully.");
       await loadNotices();
-
     } catch (error) {
       console.error("Notice publish error:", error);
-
-      showMessage(
-        "An unexpected error occurred: " +
-        (error.message || "Please try again.")
-      );
-
+      showMessage("Unexpected error: " + (error.message || "Please try again."));
     } finally {
       noticeBusy = false;
       button.disabled = false;
@@ -851,13 +618,9 @@
     }
   });
 
-  // Delete a notice.
   $("noticeList").addEventListener("click", async event => {
-    const button = event.target.closest("[data-delete-notice]");
-
+    const button = event.target.closest("button[data-delete-notice]");
     if (!button || noticeBusy) return;
-
-    const id = button.dataset.deleteNotice;
 
     if (!confirm("Permanently delete this notice?")) return;
 
@@ -869,55 +632,37 @@
       const { data, error } = await db
         .from("club_announcements")
         .delete()
-        .eq("id", id)
+        .eq("id", button.dataset.deleteNotice)
         .select("id");
 
       if (error) {
         console.error("Notice deletion error:", error);
-
-        showMessage(
-          "Could not delete notice: " + error.message +
-          "\nCheck the administrator DELETE policy."
-        );
-
+        showMessage("Could not delete notice: " + error.message);
         return;
       }
 
       if (!data || data.length === 0) {
-        showMessage(
-          "No notice was deleted. Check the administrator DELETE policy."
-        );
-
+        showMessage("No notice was deleted. Check the administrator DELETE policy.");
         return;
       }
 
       showMessage("Notice deleted successfully.");
       await loadNotices();
-
     } catch (error) {
       console.error("Notice deletion error:", error);
-
-      showMessage(
-        "An unexpected error occurred: " +
-        (error.message || "Please try again.")
-      );
-
+      showMessage("Unexpected error: " + (error.message || "Please try again."));
     } finally {
       noticeBusy = false;
     }
   });
 
-  // Navigation between dashboard sections.
   function openPage(page) {
     document.querySelectorAll(".page").forEach(section => {
       section.classList.toggle("hidden", section.id !== page);
     });
 
     document.querySelectorAll(".nav[data-page]").forEach(button => {
-      button.classList.toggle(
-        "active",
-        button.dataset.page === page
-      );
+      button.classList.toggle("active", button.dataset.page === page);
     });
 
     const titles = {
@@ -932,15 +677,11 @@
     $("pageTitle").textContent = titles[page] || "Dashboard";
     clearMessage();
 
-    if (page === "notices") {
-      loadNotices();
-    }
+    if (page === "notices") loadNotices();
   }
 
   document.querySelectorAll(".nav[data-page]").forEach(button => {
-    button.addEventListener("click", () => {
-      openPage(button.dataset.page);
-    });
+    button.addEventListener("click", () => openPage(button.dataset.page));
   });
 
   $("refresh").addEventListener("click", loadMembers);
@@ -963,27 +704,29 @@
   });
 
   async function init() {
-    const allowed = await checkAdmin();
+    if (!window.supabase) {
+      $("loading").textContent =
+        "Supabase library failed to load. Check your internet connection and reload.";
+      return;
+    }
 
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const allowed = await checkAdmin();
     if (!allowed) return;
 
     $("loading").classList.add("hidden");
     $("app").classList.remove("hidden");
 
-    $("adminEmail").textContent =
-      currentUser.email || "Signed-in administrator";
-
-    $("welcome").textContent =
-      "Signed in as " + (currentUser.email || "administrator");
+    $("adminEmail").textContent = currentUser.email || "Signed-in administrator";
+    $("welcome").textContent = "Signed in as " + (currentUser.email || "administrator");
 
     await loadMembers();
   }
 
   init().catch(error => {
     console.error("Dashboard initialization error:", error);
-
-    $("loading").textContent =
-      "Dashboard error: " + (error.message || "Unknown error");
+    $("loading").textContent = "Dashboard error: " + (error.message || "Unknown error");
   });
 })();
 </script>
