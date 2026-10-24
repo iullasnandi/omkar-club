@@ -5,11 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Login | Omkar Club</title>
-
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -32,18 +29,11 @@
       box-shadow: 0 12px 35px #0004;
     }
 
-    h1 {
-      text-align: center;
-      margin-top: 0;
-    }
+    h1, .subtitle, .center { text-align: center; }
+    h1 { margin-top: 0; }
+    .subtitle { color: #c9c9b8; }
 
-    .subtitle {
-      text-align: center;
-      color: #c9c9b8;
-    }
-
-    input,
-    button {
+    input, button {
       width: 100%;
       padding: 13px;
       margin-top: 14px;
@@ -65,156 +55,123 @@
       cursor: pointer;
     }
 
-    button:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
-
-    #message {
-      font-size: 14px;
-      line-height: 1.6;
-      overflow-wrap: anywhere;
-    }
-
-    a {
-      color: #e7cb80;
-    }
-
-    .center {
-      text-align: center;
-    }
+    button:disabled { opacity: .6; cursor: wait; }
+    #message { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+    a { color: #e7cb80; }
   </style>
 </head>
-
 <body>
   <main class="login">
     <h1>Omkar Club</h1>
     <p class="subtitle">Administrator Login</p>
 
     <form id="loginForm">
-      <input
-        id="email"
-        type="email"
-        placeholder="Admin email"
-        autocomplete="username"
-        required
-      >
-
-      <input
-        id="password"
-        type="password"
-        placeholder="Password"
-        autocomplete="current-password"
-        required
-      >
-
-      <button id="loginButton" type="submit">
-        Sign In
-      </button>
+      <input id="email" type="email" placeholder="Admin email"
+        autocomplete="username" required>
+      <input id="password" type="password" placeholder="Password"
+        autocomplete="current-password" required>
+      <button id="loginButton" type="submit">Sign In</button>
     </form>
 
     <p id="message" class="center" role="status" aria-live="polite"></p>
-
-    <p class="center">
-      <a href="index.html">Back to Home</a>
-    </p>
+    <p class="center"><a href="index.html">Back to Home</a></p>
   </main>
 
-  <script type="module">
-    import { createClient } from
-      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (() => {
+      const SUPABASE_URL =
+        "https://ckxhvupdrifrzgolnqsw.supabase.co";
 
-    // Supabase project settings
-    const SUPABASE_URL =
-      'https://ckxhvupdrifrzgolnqsw.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY =
+        "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
 
-    const SUPABASE_PUBLISHABLE_KEY =
-      'sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL';
+      const db = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY
+      );
 
-    const form = document.getElementById('loginForm');
-    const message = document.getElementById('message');
-    const loginButton = document.getElementById('loginButton');
+      const form = document.getElementById("loginForm");
+      const message = document.getElementById("message");
+      const button = document.getElementById("loginButton");
 
-    const supabase = createClient(
-      SUPABASE_URL,
-      SUPABASE_PUBLISHABLE_KEY
-    );
-
-    function showMessage(text, isError = false) {
-      message.textContent = text;
-      message.style.color = isError ? '#ff9999' : '#a7f3b5';
-    }
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-
-      if (loginButton.disabled) return;
-
-      loginButton.disabled = true;
-      loginButton.textContent = 'Signing in...';
-      showMessage('Checking your account...');
-
-      try {
-        // 1. Sign in
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: document.getElementById('email').value.trim(),
-          password: document.getElementById('password').value
-        });
-
-        if (error) {
-          showMessage(error.message, true);
-          return;
-        }
-
-        if (!data.user) {
-          showMessage('Login failed. Please try again.', true);
-          return;
-        }
-
-        // 2. Check the signed-in user's admin role
-        const { data: roleData, error: roleError } = await supabase
-          .from('club_roles')
-          .select('role')
-          .eq('user_id', data.user.id)
-          .maybeSingle();
-
-        if (roleError) {
-          console.error('Admin role check failed:', roleError);
-          await supabase.auth.signOut();
-
-          showMessage(
-            'Could not verify admin access: ' + roleError.message,
-            true
-          );
-          return;
-        }
-
-        if (roleData?.role !== 'admin') {
-          await supabase.auth.signOut();
-
-          showMessage(
-            'Access denied. This account is not an administrator.',
-            true
-          );
-          return;
-        }
-
-        // 3. Redirect after successful admin verification
-        showMessage('Admin login successful! Opening dashboard...');
-
-        window.location.replace('admin-dashboard.html');
-
-      } catch (err) {
-        console.error('Login error:', err);
-        showMessage(
-          err.message || 'Unexpected error. Please try again.',
-          true
-        );
-      } finally {
-        loginButton.disabled = false;
-        loginButton.textContent = 'Sign In';
+      function showMessage(text, error = false) {
+        message.textContent = text;
+        message.style.color = error ? "#ff9999" : "#a7f3b5";
       }
-    });
+
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (button.disabled) return;
+
+        button.disabled = true;
+        button.textContent = "Signing in...";
+        showMessage("Checking your account...");
+
+        try {
+          const email = document.getElementById("email").value.trim();
+          const password = document.getElementById("password").value;
+
+          // This performs LOGIN only; it does not create a new account.
+          const { data, error } = await db.auth.signInWithPassword({
+            email,
+            password
+          });
+
+          if (error) {
+            console.error("Supabase sign-in error:", error);
+            showMessage(
+              "Login failed: " + error.message,
+              true
+            );
+            return;
+          }
+
+          if (!data.user) {
+            showMessage("Login failed. Please try again.", true);
+            return;
+          }
+
+          const { data: role, error: roleError } = await db
+            .from("club_roles")
+            .select("role")
+            .eq("user_id", data.user.id)
+            .maybeSingle();
+
+          if (roleError) {
+            console.error("Role check error:", roleError);
+            await db.auth.signOut();
+            showMessage(
+              "Could not verify admin access: " + roleError.message,
+              true
+            );
+            return;
+          }
+
+          if (role?.role !== "admin") {
+            await db.auth.signOut();
+            showMessage(
+              "Access denied. This account is not an administrator.",
+              true
+            );
+            return;
+          }
+
+          showMessage("Login successful. Opening dashboard...");
+          window.location.replace("admin-dashboard.html");
+
+        } catch (error) {
+          console.error("Unexpected login error:", error);
+          showMessage(
+            error.message || "Unexpected error. Please try again.",
+            true
+          );
+        } finally {
+          button.disabled = false;
+          button.textContent = "Sign In";
+        }
+      });
+    })();
   </script>
 </body>
 </html>
