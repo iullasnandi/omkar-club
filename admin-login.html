@@ -108,6 +108,10 @@ if (error) {
     message.textContent = 'Access denied. Admin account required.';
   } else {
     message.textContent = 'Admin login successful!';
+
+setTimeout(() => {
+  window.location.href = 'admin-dashboard.html';
+}, 1000);
     // Admin dashboard will be connected in the next step.
   }
 }
