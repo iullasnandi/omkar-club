@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,513 +9,981 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    *{box-sizing:border-box}
-    body{margin:0;font-family:Arial,sans-serif;background:#f3f6ff;color:#172554}
-    button,input{font:inherit}
-    .header{background:linear-gradient(120deg,#2458ed,#7138dc);color:white;padding:20px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-    .header h1{font-size:23px;margin:0 0 5px}
-    .header p{margin:0;font-size:13px;opacity:.9}
-    .btn{border:0;border-radius:9px;padding:11px 16px;cursor:pointer;font-weight:700}
-    .logout{background:white;color:#2458ed}
-    .container{max-width:1100px;margin:25px auto;padding:0 16px}
-    .welcome{margin-bottom:20px}
-    .welcome h2{margin:0 0 6px;font-size:25px}
-    .welcome p{color:#64748b;margin:0}
-    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-    .card{background:white;border-radius:16px;padding:22px;box-shadow:0 5px 22px #1e40af0b;border:1px solid #e5eafe;min-width:0}
-    .card h3{margin:0 0 18px;font-size:18px}
-    .profile-banner{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
-    .avatar{width:82px;height:82px;flex-shrink:0;border-radius:50%;background:linear-gradient(130deg,#2563eb,#9333ea);color:white;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:bold;overflow:hidden;border:3px solid #e0e7ff}
-    .avatar img{width:100%;height:100%;object-fit:cover}
-    .profile-title{flex:1;min-width:130px}
-    .profile-title h2{margin:0 0 7px;font-size:21px;overflow-wrap:anywhere}
-    .profile-title p{margin:0;color:#64748b;font-size:13px}
-    .status{display:inline-block;margin-top:9px;border-radius:30px;padding:6px 10px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:bold}
-    .status.approved{background:#dcfce7;color:#166534}
-    .status.rejected{background:#fee2e2;color:#991b1b}
-    .photo-box{background:#f5f7ff;border:1px solid #dce5ff;border-radius:12px;padding:15px;margin-bottom:20px}
-    .photo-box label{display:block;font-weight:bold;font-size:14px;margin-bottom:7px}
-    .photo-box p{font-size:12px;color:#64748b;margin:0 0 12px}
-    .photo-box input{width:100%;font-size:13px;margin-bottom:12px}
-    .primary{background:linear-gradient(110deg,#2563eb,#7138dc);color:white}
-    .primary:disabled{opacity:.6;cursor:wait}
-    .details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-    .detail{background:#f8faff;border-radius:10px;padding:13px;min-width:0}
-    .detail small{display:block;color:#64748b;margin-bottom:7px}
-    .detail strong{font-size:14px;overflow-wrap:anywhere}
-    .notice,.event{padding:14px 0;border-bottom:1px solid #e8edfa}
-    .notice:last-child,.event:last-child{border-bottom:0}
-    .notice h4,.event h4{margin:0 0 7px;font-size:15px}
-    .notice p,.event p{margin:5px 0;color:#64748b;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
-    .event-date{color:#4f46e5!important;font-weight:bold}
-    .empty{font-size:13px;color:#64748b;padding:10px 0}
-    .full{grid-column:1/-1}
-    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
-    .stat{background:white;border:1px solid #e5eafe;border-radius:13px;padding:17px}
-    .stat strong{font-size:23px;display:block;margin-bottom:5px;color:#4338ca}
-    .stat span{font-size:12px;color:#64748b}
-    .message{padding:13px;border-radius:10px;background:#eff6ff;color:#1d4ed8;font-size:13px;line-height:1.6;margin-bottom:18px}
-    .error{background:#fef2f2;color:#b91c1c}
-    .footer{text-align:center;color:#94a3b8;font-size:12px;padding:25px}
-    #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#172554;color:white;padding:12px 18px;border-radius:10px;font-size:13px;max-width:90%;display:none;z-index:10;box-shadow:0 5px 20px #0002}
-    @media(max-width:700px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:12px}.stat strong{font-size:19px}.details{grid-template-columns:1fr}.header h1{font-size:20px}.container{margin-top:20px}}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, "Noto Sans Bengali", sans-serif;
+      background: #f3f6fb;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #123b70, #1767a8);
+      color: white;
+      padding: 22px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      font-size: 23px;
+    }
+
+    header p {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .logout-btn {
+      border: 1px solid rgba(255,255,255,.6);
+      background: transparent;
+      color: white;
+      padding: 10px 17px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .logout-btn:hover {
+      background: rgba(255,255,255,.15);
+    }
+
+    .container {
+      width: min(1100px, 92%);
+      margin: 28px auto;
+    }
+
+    .welcome {
+      margin-bottom: 22px;
+    }
+
+    .welcome h2 {
+      font-size: 25px;
+      color: #123b70;
+      overflow-wrap: anywhere;
+    }
+
+    .welcome p {
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: capitalize;
+      background: #e2e8f0;
+      color: #334155;
+      margin-top: 10px;
+    }
+
+    .status.approved {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status.pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status.rejected {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 23px;
+      box-shadow: 0 5px 22px rgba(15, 23, 42, 0.06);
+      min-width: 0;
+    }
+
+    .card h3 {
+      color: #123b70;
+      font-size: 19px;
+      margin-bottom: 18px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid #e5eaf2;
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .avatar {
+      width: 100px;
+      height: 100px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #e2e8f0;
+      border: 3px solid #dbeafe;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #123b70;
+      font-size: 35px;
+      font-weight: bold;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .avatar .initial {
+      display: block;
+    }
+
+    .profile-top p {
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .field {
+      margin-bottom: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .field label {
+      display: block;
+      color: #64748b;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .field .value {
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    input[type="file"] {
+      display: block;
+      width: 100%;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 11px 16px;
+      background: #1767a8;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .btn:hover {
+      background: #123b70;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .message {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .message.success {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .message.error {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .message.info {
+      display: block;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .item {
+      padding: 14px 0;
+      border-bottom: 1px solid #e9eef5;
+    }
+
+    .item:last-child {
+      border-bottom: none;
+    }
+
+    .item h4 {
+      color: #1e293b;
+      font-size: 15px;
+      margin-bottom: 5px;
+      overflow-wrap: anywhere;
+    }
+
+    .item p {
+      color: #64748b;
+      font-size: 13px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .item .meta {
+      color: #1767a8;
+      font-size: 12px;
+      margin-top: 7px;
+    }
+
+    .empty {
+      color: #64748b;
+      font-size: 14px;
+      padding: 12px 0;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .loading {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px 12px;
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    @media (max-width: 700px) {
+      header {
+        padding: 18px 5%;
+      }
+
+      header h1 {
+        font-size: 20px;
+      }
+
+      .container {
+        margin-top: 22px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .full-width {
+        grid-column: auto;
+      }
+
+      .card {
+        padding: 18px;
+      }
+
+      .welcome h2 {
+        font-size: 22px;
+      }
+    }
   </style>
 </head>
 
 <body>
-  <header class="header">
+  <header>
     <div>
       <h1>Omkar Club</h1>
       <p>Member Dashboard</p>
     </div>
-    <button class="btn logout" id="logoutBtn">Log Out</button>
+
+    <button class="logout-btn" id="logoutBtn" type="button">
+      Logout
+    </button>
   </header>
 
   <main class="container">
     <section class="welcome">
       <h2>Welcome, <span id="welcomeName">Member</span>!</h2>
-      <p>Manage your membership and stay updated with the club.</p>
+      <p>তোমার মেম্বার অ্যাকাউন্টের তথ্য এখানে দেখতে পারবে।</p>
+      <span class="status" id="memberStatus">Loading...</span>
     </section>
 
-    <div id="pageMessage" class="message" style="display:none"></div>
-
-    <section class="stats">
-      <div class="stat"><strong id="memberStatusStat">—</strong><span>Membership Status</span></div>
-      <div class="stat"><strong id="noticeCount">0</strong><span>Published Notices</span></div>
-      <div class="stat"><strong id="eventCount">0</strong><span>Upcoming Events</span></div>
-    </section>
-
-    <section class="grid">
-      <article class="card full">
+    <div class="grid">
+      <!-- Profile details -->
+      <section class="card">
         <h3>My Profile</h3>
 
-        <div class="profile-banner">
-          <div class="avatar" id="profileAvatar">M</div>
-          <div class="profile-title">
-            <h2 id="profileName">Loading...</h2>
+        <div class="profile-top">
+          <div class="avatar">
+            <img id="profileImage" alt="Profile photo">
+            <span class="initial" id="profileInitial">M</span>
+          </div>
+
+          <div>
+            <strong id="profileName">Loading...</strong>
             <p id="profilePost">Club Member</p>
-            <span class="status" id="profileStatus">Loading...</span>
           </div>
         </div>
 
-        <div class="photo-box">
-          <label for="profilePhotoInput">Profile Picture</label>
-          <p>Choose a JPG, PNG or WebP image. Maximum file size: 5 MB.</p>
-          <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp">
-          <button class="btn primary" id="uploadPhotoBtn" type="button">Upload / Change Photo</button>
+        <div class="field">
+          <label>Full Name</label>
+          <div class="value" id="fullName">Loading...</div>
         </div>
 
-        <div class="details">
-          <div class="detail"><small>Full Name</small><strong id="detailName">—</strong></div>
-          <div class="detail"><small>Email Address</small><strong id="detailEmail">—</strong></div>
-          <div class="detail"><small>Mobile Number</small><strong id="detailMobile">—</strong></div>
-          <div class="detail"><small>Club Post</small><strong id="detailPost">—</strong></div>
-          <div class="detail"><small>Member Since</small><strong id="detailJoined">—</strong></div>
-          <div class="detail"><small>Membership Status</small><strong id="detailStatus">—</strong></div>
+        <div class="field">
+          <label>Email Address</label>
+          <div class="value" id="emailAddress">—</div>
         </div>
-      </article>
 
-      <article class="card">
-        <h3>Club Notices</h3>
-        <div id="noticesList"><p class="empty">Loading notices...</p></div>
-      </article>
+        <div class="field">
+          <label>Mobile Number</label>
+          <div class="value" id="mobileNumber">—</div>
+        </div>
 
-      <article class="card">
+        <div class="field">
+          <label>Membership Post</label>
+          <div class="value" id="membershipPost">—</div>
+        </div>
+
+        <div class="field">
+          <label>Registration Date</label>
+          <div class="value" id="registrationDate">—</div>
+        </div>
+      </section>
+
+      <!-- Profile photo upload -->
+      <section class="card">
+        <h3>Update Profile Photo</h3>
+
+        <p class="loading">
+          JPG, PNG অথবা WebP ছবি নির্বাচন করো। সর্বোচ্চ সাইজ 5 MB।
+        </p>
+
+        <form id="photoForm">
+          <input
+            type="file"
+            id="photoInput"
+            accept="image/jpeg,image/png,image/webp"
+            required
+          >
+
+          <button class="btn" id="uploadBtn" type="submit">
+            Upload Photo
+          </button>
+        </form>
+
+        <div id="photoMessage" class="message" role="status"></div>
+      </section>
+
+      <!-- Announcements -->
+      <section class="card">
+        <h3>Club Notices & Announcements</h3>
+        <div id="announcements">
+          <p class="loading">Loading notices...</p>
+        </div>
+      </section>
+
+      <!-- Upcoming events -->
+      <section class="card">
         <h3>Upcoming Events</h3>
-        <div id="eventsList"><p class="empty">Loading events...</p></div>
-      </article>
-    </section>
+        <div id="events">
+          <p class="loading">Loading events...</p>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <footer class="footer">© Omkar Club · Member Portal</footer>
-  <div id="toast" role="status"></div>
+  <footer>
+    © <span id="currentYear"></span> Omkar Club. All rights reserved.
+  </footer>
 
   <script>
-    // Supabase project configuration
-    const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+    // =========================================
+    // SUPABASE CONFIGURATION
+    // =========================================
+
+    const SUPABASE_URL =
+      "https://ckxhvupdrifrzgolnqsw.supabase.co";
+
+    const SUPABASE_PUBLISHABLE_KEY =
+      "sb_publishable_LiMYNM7y4x9qm97I4T-wxKp2IHL";
+
+    const PHOTO_BUCKET = "profile-photos";
 
     const db = window.supabase.createClient(
       SUPABASE_URL,
-      SUPABASE_PUBLISHABLE_KEY,
-      {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          detectSessionInUrl: true
-        }
-      }
+      SUPABASE_PUBLISHABLE_KEY
     );
 
-    const $ = id => document.getElementById(id);
     let currentUser = null;
     let currentProfile = null;
-    let toastTimer;
 
-    function toast(message) {
-      const el = $("toast");
-      el.textContent = message;
-      el.style.display = "block";
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.style.display = "none", 3500);
+    document.getElementById("currentYear").textContent =
+      new Date().getFullYear();
+
+    // =========================================
+    // HELPER FUNCTIONS
+    // =========================================
+
+    function showMessage(elementId, message, type) {
+      const element = document.getElementById(elementId);
+      element.textContent = message;
+      element.className = "message " + type;
     }
 
-    function showMessage(message, isError = false) {
-      const el = $("pageMessage");
-      el.textContent = message;
-      el.className = isError ? "message error" : "message";
-      el.style.display = "block";
-    }
-
-    function initials(name) {
-      return String(name || "Member")
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(part => part.charAt(0))
-        .join("")
-        .toUpperCase() || "M";
+    function clearMessage(elementId) {
+      const element = document.getElementById(elementId);
+      element.textContent = "";
+      element.className = "message";
     }
 
     function formatDate(value) {
       if (!value) return "—";
-      const date = new Date(value + (String(value).length === 10 ? "T00:00:00" : ""));
-      return Number.isNaN(date.getTime())
-        ? String(value)
-        : date.toLocaleDateString(undefined, {
-            year: "numeric", month: "short", day: "numeric"
-          });
+
+      const date = new Date(value);
+
+      if (Number.isNaN(date.getTime())) {
+        return String(value);
+      }
+
+      return date.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
     }
 
-    function setProfilePhoto(path, name) {
-      const avatar = $("profileAvatar");
-      avatar.replaceChildren();
+    function formatDateTime(dateValue, timeValue) {
+      const date = formatDate(dateValue);
+
+      if (!timeValue) return date;
+
+      return date + " • " + timeValue;
+    }
+
+    function setProfilePhoto(path) {
+      const image = document.getElementById("profileImage");
+      const initial = document.getElementById("profileInitial");
 
       if (!path) {
-        avatar.textContent = initials(name);
+        image.removeAttribute("src");
+        image.style.display = "none";
+        initial.style.display = "block";
         return;
       }
 
-      const { data } = db.storage.from("profile-photos").getPublicUrl(path);
-      const img = document.createElement("img");
-      img.alt = "Member profile picture";
-      img.src = data.publicUrl;
-      img.onerror = () => {
-        avatar.replaceChildren();
-        avatar.textContent = initials(name);
+      const { data } = db.storage
+        .from(PHOTO_BUCKET)
+        .getPublicUrl(path);
+
+      if (!data || !data.publicUrl) {
+        image.style.display = "none";
+        initial.style.display = "block";
+        return;
+      }
+
+      image.onload = () => {
+        image.style.display = "block";
+        initial.style.display = "none";
       };
-      avatar.appendChild(img);
+
+      image.onerror = () => {
+        image.style.display = "none";
+        initial.style.display = "block";
+      };
+
+      image.src = data.publicUrl;
     }
 
-    async function loadProfile(user) {
-      const { data, error } = await db
+    function setMemberStatus(status) {
+      const element = document.getElementById("memberStatus");
+      const normalized = String(status || "unknown").toLowerCase();
+
+      element.textContent = "Status: " + normalized;
+      element.className = "status " + normalized;
+    }
+
+    // =========================================
+    // CHECK LOGIN
+    // =========================================
+
+    async function initializeDashboard() {
+      const { data, error } = await db.auth.getSession();
+
+      if (error) {
+        console.error("Session error:", error);
+        alert("Unable to verify your login. Please log in again.");
+        window.location.replace("member-login.html");
+        return;
+      }
+
+      const session = data.session;
+
+      if (!session || !session.user) {
+        window.location.replace("member-login.html");
+        return;
+      }
+
+      currentUser = session.user;
+
+      await loadProfile();
+      await loadAnnouncements();
+      await loadEvents();
+    }
+
+    // =========================================
+    // LOAD MEMBER PROFILE
+    // =========================================
+
+    async function loadProfile() {
+      const { data: profile, error } = await db
         .from("member_profiles")
-        .select("id,full_name,email,mobile,post,status,created_at,profile_photo_path")
-        .eq("id", user.id)
+        .select(
+          "id,full_name,email,mobile,post,status,created_at,profile_photo_path"
+        )
+        .eq("id", currentUser.id)
         .maybeSingle();
 
-      if (error) throw error;
+      if (error) {
+        console.error("Profile loading error:", error);
 
-      if (!data) {
+        document.getElementById("fullName").textContent =
+          "Could not load profile";
+
+        document.getElementById("welcomeName").textContent =
+          "Member";
+
         showMessage(
-          "Your member profile was not found. Please contact the club administrator.",
-          true
+          "photoMessage",
+          "Profile load failed: " + error.message,
+          "error"
         );
+
         return;
       }
 
-      currentProfile = data;
-      const name = data.full_name || user.user_metadata?.full_name || "Club Member";
-      const status = String(data.status || "pending").toLowerCase();
+      if (!profile) {
+        document.getElementById("fullName").textContent =
+          "Profile record not found";
 
-      $("welcomeName").textContent = name;
-      $("profileName").textContent = name;
-      $("profilePost").textContent = data.post || "Club Member";
+        document.getElementById("welcomeName").textContent =
+          "Member";
 
-      $("detailName").textContent = name;
-      $("detailEmail").textContent = data.email || user.email || "—";
-      $("detailMobile").textContent = data.mobile || "—";
-      $("detailPost").textContent = data.post || "Club Member";
-      $("detailJoined").textContent = formatDate(data.created_at);
-      $("detailStatus").textContent = status.charAt(0).toUpperCase() + status.slice(1);
-
-      const statusEl = $("profileStatus");
-      statusEl.textContent = status.charAt(0).toUpperCase() + status.slice(1);
-      statusEl.className = "status " + (
-        status === "approved" ? "approved" :
-        status === "rejected" ? "rejected" : ""
-      );
-
-      $("memberStatusStat").textContent =
-        status.charAt(0).toUpperCase() + status.slice(1);
-
-      // Set initials or photo only after the correct member name is loaded.
-      setProfilePhoto(data.profile_photo_path, name);
-
-      if (status !== "approved") {
         showMessage(
-          status === "rejected"
-            ? "Your membership application has been rejected. Please contact the club administrator."
-            : "Your membership is awaiting approval. Some member features may be unavailable until approval."
+          "photoMessage",
+          "Your member profile was not found. Check whether member_profiles.id matches your Supabase Auth user ID.",
+          "error"
         );
+
+        return;
       }
+
+      currentProfile = profile;
+
+      const name = profile.full_name || "Member";
+
+      document.getElementById("welcomeName").textContent = name;
+      document.getElementById("profileName").textContent = name;
+      document.getElementById("fullName").textContent = name;
+
+      document.getElementById("emailAddress").textContent =
+        profile.email || currentUser.email || "—";
+
+      document.getElementById("mobileNumber").textContent =
+        profile.mobile || "—";
+
+      document.getElementById("membershipPost").textContent =
+        profile.post || "Member";
+
+      document.getElementById("profilePost").textContent =
+        profile.post || "Club Member";
+
+      document.getElementById("registrationDate").textContent =
+        formatDate(profile.created_at);
+
+      document.getElementById("profileInitial").textContent =
+        name.trim().charAt(0).toUpperCase() || "M";
+
+      setMemberStatus(profile.status);
+
+      setProfilePhoto(profile.profile_photo_path);
     }
 
-    async function uploadProfilePhoto() {
-      const input = $("profilePhotoInput");
-      const button = $("uploadPhotoBtn");
-      const file = input.files && input.files[0];
+    // =========================================
+    // UPLOAD PROFILE PHOTO
+    // =========================================
 
-      if (!file) {
-        toast("Please choose a picture first.");
-        return;
-      }
+    document
+      .getElementById("photoForm")
+      .addEventListener("submit", async function (event) {
+        event.preventDefault();
 
-      const allowedTypes = {
-        "image/jpeg": "jpg",
-        "image/png": "png",
-        "image/webp": "webp"
-      };
-
-      if (!allowedTypes[file.type]) {
-        toast("Choose a JPG, PNG or WebP image.");
-        return;
-      }
-
-      if (file.size > 5 * 1024 * 1024) {
-        toast("Image size must be 5 MB or less.");
-        return;
-      }
-
-      button.disabled = true;
-      button.textContent = "Uploading...";
-
-      let uploadedPath = null;
-
-      try {
-        const { data: authData, error: authError } = await db.auth.getUser();
-        if (authError || !authData.user) {
-          throw new Error("Your session has expired. Please sign in again.");
-        }
-
-        const user = authData.user;
-
-        const { data: profile, error: profileError } = await db
-          .from("member_profiles")
-          .select("id,profile_photo_path")
-          .eq("id", user.id)
-          .maybeSingle();
-
-        if (profileError) throw profileError;
-        if (!profile) throw new Error("Member profile not found.");
-
-        const oldPath = profile.profile_photo_path;
-        const path = `${user.id}/${Date.now()}.${allowedTypes[file.type]}`;
-
-        const { error: uploadError } = await db.storage
-          .from("profile-photos")
-          .upload(path, file, {
-            contentType: file.type,
-            upsert: false
-          });
-
-        if (uploadError) throw uploadError;
-        uploadedPath = path;
-
-        const { data: updatedRows, error: updateError } = await db
-          .from("member_profiles")
-          .update({ profile_photo_path: path })
-          .eq("id", user.id)
-          .select("id");
-
-        if (updateError) throw updateError;
-
-        if (!updatedRows || updatedRows.length === 0) {
-          throw new Error(
-            "Database permission blocked the profile update. Check member_profiles RLS policies."
+        if (!currentUser) {
+          showMessage(
+            "photoMessage",
+            "You are not logged in. Please log in again.",
+            "error"
           );
+          return;
         }
 
-        if (currentProfile) currentProfile.profile_photo_path = path;
-        setProfilePhoto(path, currentProfile?.full_name || "Club Member");
-        input.value = "";
-        toast("Profile picture updated successfully!");
+        if (!currentProfile) {
+          showMessage(
+            "photoMessage",
+            "Your profile could not be loaded. Refresh the page and try again.",
+            "error"
+          );
+          return;
+        }
 
-        if (oldPath && oldPath !== path) {
-          const { error: removeError } = await db.storage
-            .from("profile-photos")
-            .remove([oldPath]);
+        const input = document.getElementById("photoInput");
+        const file = input.files[0];
 
-          if (removeError) {
-            console.warn("Old profile picture could not be removed:", removeError.message);
+        if (!file) {
+          showMessage(
+            "photoMessage",
+            "Please select a photo first.",
+            "error"
+          );
+          return;
+        }
+
+        const allowedTypes = [
+          "image/jpeg",
+          "image/png",
+          "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+          showMessage(
+            "photoMessage",
+            "Only JPG, PNG and WebP images are allowed.",
+            "error"
+          );
+          return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+          showMessage(
+            "photoMessage",
+            "Image size must not exceed 5 MB.",
+            "error"
+          );
+          return;
+        }
+
+        const uploadBtn = document.getElementById("uploadBtn");
+        uploadBtn.disabled = true;
+        uploadBtn.textContent = "Uploading...";
+
+        clearMessage("photoMessage");
+
+        let uploadedPath = null;
+
+        try {
+          // Get the current authenticated user again.
+          const { data: authData, error: authError } =
+            await db.auth.getUser();
+
+          if (authError) throw authError;
+
+          if (!authData.user) {
+            throw new Error("Your login session has expired.");
           }
+
+          if (authData.user.id !== currentUser.id) {
+            throw new Error("Login session changed. Refresh the page.");
+          }
+
+          const extensionMap = {
+            "image/jpeg": "jpg",
+            "image/png": "png",
+            "image/webp": "webp"
+          };
+
+          const extension = extensionMap[file.type];
+
+          // Keep each user's files inside their own folder.
+          const path =
+            currentUser.id +
+            "/" +
+            Date.now() +
+            "." +
+            extension;
+
+          // Upload the image to Supabase Storage.
+          const { data: uploadData, error: uploadError } =
+            await db.storage
+              .from(PHOTO_BUCKET)
+              .upload(path, file, {
+                cacheControl: "3600",
+                contentType: file.type,
+                upsert: false
+              });
+
+          if (uploadError) throw uploadError;
+
+          uploadedPath = uploadData.path;
+
+          // Save the uploaded image path in member_profiles.
+          // Requires the update_my_profile_photo SQL function.
+          const { data: saved, error: updateError } =
+            await db.rpc("update_my_profile_photo", {
+              photo_path: uploadedPath
+            });
+
+          if (updateError) throw updateError;
+
+          if (saved !== true) {
+            throw new Error(
+              "The photo was uploaded, but its path was not saved. Check member_profiles.id and the SQL function."
+            );
+          }
+
+          // Refresh the profile photo.
+          currentProfile.profile_photo_path = uploadedPath;
+          setProfilePhoto(uploadedPath);
+
+          showMessage(
+            "photoMessage",
+            "Profile photo uploaded successfully!",
+            "success"
+          );
+
+          input.value = "";
+
+        } catch (error) {
+          console.error("Photo upload failed:", error);
+
+          // If the path could not be saved, remove the unused uploaded file.
+          if (uploadedPath) {
+            const { error: cleanupError } = await db.storage
+              .from(PHOTO_BUCKET)
+              .remove([uploadedPath]);
+
+            if (cleanupError) {
+              console.warn(
+                "Could not remove unused uploaded photo:",
+                cleanupError
+              );
+            }
+          }
+
+          showMessage(
+            "photoMessage",
+            "Upload failed: " + (error.message || "Unknown error"),
+            "error"
+          );
+
+        } finally {
+          uploadBtn.disabled = false;
+          uploadBtn.textContent = "Upload Photo";
         }
-      } catch (error) {
-        console.error("Profile photo upload error:", error);
+      });
 
-        // Remove the newly uploaded object if the database update failed.
-        if (uploadedPath) {
-          await db.storage.from("profile-photos").remove([uploadedPath]);
-        }
+    // =========================================
+    // LOAD ANNOUNCEMENTS
+    // =========================================
 
-        toast("Upload failed: " + (error.message || "Please try again."));
-      } finally {
-        button.disabled = false;
-        button.textContent = "Upload / Change Photo";
-      }
-    }
-
-    async function loadNotices() {
-      const container = $("noticesList");
+    async function loadAnnouncements() {
+      const container = document.getElementById("announcements");
 
       const { data, error } = await db
         .from("club_announcements")
         .select("*")
         .eq("published", true)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(10);
 
       if (error) {
-        console.error("Notice loading error:", error);
-        container.innerHTML = '<p class="empty">Unable to load notices. Check your database permissions.</p>';
+        console.error("Announcements error:", error);
+
+        container.innerHTML = "";
+
+        const message = document.createElement("p");
+        message.className = "empty";
+        message.textContent =
+          "Could not load notices. Check the club_announcements table and its RLS policies.";
+
+        container.appendChild(message);
         return;
       }
 
-      $("noticeCount").textContent = (data || []).length;
+      container.innerHTML = "";
 
       if (!data || data.length === 0) {
-        container.innerHTML = '<p class="empty">No published notices yet.</p>';
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "No announcements available right now.";
+        container.appendChild(empty);
         return;
       }
 
-      container.replaceChildren();
-
-      data.forEach(item => {
-        const box = document.createElement("div");
-        box.className = "notice";
+      data.forEach(function (item) {
+        const wrapper = document.createElement("article");
+        wrapper.className = "item";
 
         const title = document.createElement("h4");
-        title.textContent = item.title || item.subject || "Club Notice";
-        box.appendChild(title);
+        title.textContent =
+          item.title || item.subject || "Club Announcement";
 
-        const body = document.createElement("p");
-        body.textContent = item.content || item.message || item.description || "";
-        box.appendChild(body);
+        const content = document.createElement("p");
+        content.textContent =
+          item.content ||
+          item.message ||
+          item.description ||
+          "";
 
-        if (item.created_at) {
-          const date = document.createElement("p");
-          date.textContent = "Published: " + formatDate(item.created_at);
-          box.appendChild(date);
-        }
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = formatDate(item.created_at);
 
-        container.appendChild(box);
+        wrapper.appendChild(title);
+        wrapper.appendChild(content);
+        wrapper.appendChild(meta);
+
+        container.appendChild(wrapper);
       });
     }
 
+    // =========================================
+    // LOAD UPCOMING EVENTS
+    // =========================================
+
     async function loadEvents() {
-      const container = $("eventsList");
-      const today = new Date();
-      const localToday = [
-        today.getFullYear(),
-        String(today.getMonth() + 1).padStart(2, "0"),
-        String(today.getDate()).padStart(2, "0")
-      ].join("-");
+      const container = document.getElementById("events");
+
+      // Uses the user's local calendar date.
+      const now = new Date();
+      const localToday =
+        now.getFullYear() + "-" +
+        String(now.getMonth() + 1).padStart(2, "0") + "-" +
+        String(now.getDate()).padStart(2, "0");
 
       const { data, error } = await db
         .from("club_events")
-        .select("id,title,description,event_date,event_time,location")
+        .select(
+          "id,title,description,event_date,event_time,location,published,created_at"
+        )
         .eq("published", true)
         .gte("event_date", localToday)
-        .order("event_date", { ascending: true });
+        .order("event_date", { ascending: true })
+        .limit(10);
 
       if (error) {
-        console.error("Event loading error:", error);
-        container.innerHTML = '<p class="empty">Unable to load events. Check your database permissions.</p>';
+        console.error("Events error:", error);
+
+        container.innerHTML = "";
+
+        const message = document.createElement("p");
+        message.className = "empty";
+        message.textContent =
+          "Could not load events. Check the club_events table and its RLS policies.";
+
+        container.appendChild(message);
         return;
       }
 
-      $("eventCount").textContent = (data || []).length;
+      container.innerHTML = "";
 
       if (!data || data.length === 0) {
-        container.innerHTML = '<p class="empty">No upcoming events at the moment.</p>';
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "No upcoming events at the moment.";
+        container.appendChild(empty);
         return;
       }
 
-      container.replaceChildren();
-
-      data.forEach(item => {
-        const box = document.createElement("div");
-        box.className = "event";
+      data.forEach(function (eventItem) {
+        const wrapper = document.createElement("article");
+        wrapper.className = "item";
 
         const title = document.createElement("h4");
-        title.textContent = item.title || "Club Event";
-        box.appendChild(title);
+        title.textContent = eventItem.title || "Club Event";
 
-        const date = document.createElement("p");
-        date.className = "event-date";
-        date.textContent = formatDate(item.event_date) +
-          (item.event_time ? " · " + item.event_time : "");
-        box.appendChild(date);
+        const description = document.createElement("p");
+        description.textContent = eventItem.description || "";
 
-        if (item.location) {
-          const location = document.createElement("p");
-          location.textContent = "Location: " + item.location;
-          box.appendChild(location);
-        }
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent =
+          "Date: " +
+          formatDateTime(eventItem.event_date, eventItem.event_time) +
+          (eventItem.location
+            ? " • Location: " + eventItem.location
+            : "");
 
-        if (item.description) {
-          const description = document.createElement("p");
-          description.textContent = item.description;
-          box.appendChild(description);
-        }
+        wrapper.appendChild(title);
+        wrapper.appendChild(description);
+        wrapper.appendChild(meta);
 
-        container.appendChild(box);
+        container.appendChild(wrapper);
       });
     }
 
-    async function logout() {
-      $("logoutBtn").disabled = true;
+    // =========================================
+    // LOGOUT
+    // =========================================
 
-      const { error } = await db.auth.signOut();
-      if (error) {
-        console.error("Logout error:", error);
-        toast("Could not log out. Please try again.");
-        $("logoutBtn").disabled = false;
-        return;
-      }
+    document
+      .getElementById("logoutBtn")
+      .addEventListener("click", async function () {
+        const button = document.getElementById("logoutBtn");
+        button.disabled = true;
+        button.textContent = "Logging out...";
 
-      window.location.href = "member-login.html";
-    }
+        const { error } = await db.auth.signOut();
 
-    async function init() {
-      try {
-        const { data, error } = await db.auth.getSession();
-
-        if (error) throw error;
-
-        if (!data.session) {
-          window.location.replace("member-login.html");
+        if (error) {
+          console.error("Logout error:", error);
+          alert("Logout failed: " + error.message);
+          button.disabled = false;
+          button.textContent = "Logout";
           return;
         }
 
-        currentUser = data.session.user;
+        window.location.replace("member-login.html");
+      });
 
-        await loadProfile(currentUser);
+    // =========================================
+    // START DASHBOARD
+    // =========================================
 
-        // Notices and events can still be shown while membership is pending.
-        await Promise.all([loadNotices(), loadEvents()]);
-      } catch (error) {
-        console.error("Dashboard initialization error:", error);
-        showMessage(
-          "Dashboard could not load: " + (error.message || "Please try again."),
-          true
-        );
-      }
-    }
-
-    $("uploadPhotoBtn").addEventListener("click", uploadProfilePhoto);
-    $("logoutBtn").addEventListener("click", logout);
-
-    init();
+    initializeDashboard().catch(function (error) {
+      console.error("Dashboard initialization error:", error);
+      alert("Could not load the dashboard. Please log in again.");
+      window.location.replace("member-login.html");
+    });
   </script>
 </body>
 </html>
