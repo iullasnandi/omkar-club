@@ -5,189 +5,116 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Omkar Club - Member Dashboard</title>
-
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Yatra+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root {
-  --blue:#245cff;
-  --purple:#713cff;
-  --navy:#091b50;
-  --ink:#102b73;
-  --bg:#f4f7ff;
-}
-* {box-sizing:border-box;margin:0;padding:0}
-body {font-family:Inter,sans-serif;background:var(--bg);color:var(--ink)}
-a {text-decoration:none;color:inherit}
-button,input {font:inherit}
-
-.sidebar {
-  position:fixed;inset:0 auto 0 0;width:260px;
-  padding:24px 17px;color:white;
-  background:linear-gradient(180deg,#071747,#173b8c,#081746);
-  display:flex;flex-direction:column;z-index:10;
-}
-.brand {font-size:20px;font-weight:800;margin-bottom:35px}
-.brand span {color:#ff71bd;font-size:30px;margin-right:10px}
-.sidebar .label {font-size:10px;letter-spacing:2px;color:#a9c4ff;margin-bottom:13px}
-.nav {display:grid;gap:9px}
-.nav a {
-  padding:14px;border-radius:12px;color:#dce6ff;
-  font-size:13px;font-weight:600;display:flex;gap:13px;align-items:center
-}
-.nav a:hover,.nav a.active {background:linear-gradient(100deg,#2563ff,#743bff);color:white}
-.sidebar-bottom {margin-top:auto}
-.mantra {font-family:"Yatra One",cursive;text-align:center;line-height:2;color:#e7dfff;margin-bottom:20px}
-.logout {width:100%;padding:13px;border:1px solid #f24f9b;border-radius:10px;background:#9a238b30;color:white;cursor:pointer}
-.side-foot {text-align:center;font-size:10px;color:#a9c4ff;margin-top:15px}
-
-main {margin-left:260px;min-width:0}
-.topbar {
-  height:75px;background:white;border-bottom:1px solid #e4ebff;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 24px;position:sticky;top:0;z-index:5;gap:12px
-}
-.search {background:#eef3ff;border-radius:25px;padding:12px 16px;display:flex;gap:10px;max-width:420px;width:55%}
-.search input {background:transparent;border:0;outline:0;width:100%;min-width:0}
-.user {display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700}
-.avatar {width:43px;height:43px;display:grid;place-items:center;border-radius:50%;color:white;background:linear-gradient(135deg,#4548ff,#8b35ef);font-weight:800;overflow:hidden;flex-shrink:0}
-.avatar img {width:100%;height:100%;object-fit:cover;display:block}
-.content {padding:22px;max-width:1700px;margin:auto}
-
-.hero {
-  min-height:175px;border-radius:15px;padding:28px;color:white;
-  display:flex;align-items:center;justify-content:space-between;gap:15px;
-  background:linear-gradient(90deg,#0753b7ee,#4b3cc9a8),
-  url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=80") center/cover;
-  position:relative;overflow:hidden;margin-bottom:20px
-}
-.hero:after {content:"ॐ";font-family:serif;font-size:180px;position:absolute;right:20%;opacity:.12;pointer-events:none}
-.hero small {letter-spacing:2px;font-weight:700;color:#dce8ff}
-.hero h1 {font-size:clamp(25px,3vw,36px);margin:12px 0}
-.hero p {font-size:12px;line-height:1.8}
-.hero-mantra {font-family:"Yatra One",cursive;font-size:23px;text-align:center;z-index:1}
-.hero-mantra span {display:block;font-size:35px}
-
-.stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}
-.stat {padding:18px;border-radius:14px;display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,#edf5ff,#e4edff);border:1px solid #d8e6ff;min-width:0}
-.stat:nth-child(2) {background:linear-gradient(120deg,#fff0f2,#ffedf2);border-color:#ffdae3}
-.stat:nth-child(3) {background:linear-gradient(120deg,#f2edff,#eeeaff);border-color:#e1d8ff}
-.stat-icon {width:53px;height:53px;display:grid;place-items:center;border-radius:50%;background:#2864ff;color:white;font-size:21px;flex-shrink:0}
-.stat:nth-child(2) .stat-icon {background:#ff4567}
-.stat:nth-child(3) .stat-icon {background:#713cff}
-.stat strong {font-size:24px;display:block}
-.stat p {font-size:12px;font-weight:700;margin-top:5px}
-.stat small {font-size:10px;color:#7186bd;display:block;margin-top:5px}
-
-.columns {display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
-.panel {background:white;border:1px solid #dce8ff;border-radius:14px;padding:18px;margin-bottom:18px;min-width:0}
-.panel-head {display:flex;align-items:center;gap:12px;margin-bottom:17px}
-.panel-icon {width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#773aff,#4c3bfa);color:white}
-.panel-head h2 {font-size:16px}
-.panel-head p {font-size:10px;color:#7186bd;margin-top:5px}
-.view-all {margin-left:auto;color:#265bff;font-size:11px;font-weight:700}
-
-.profile-banner {display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:linear-gradient(110deg,#e0f0ff,#eee5ff);margin-bottom:13px;min-width:0}
-.profile-banner .avatar {width:62px;height:62px;font-size:21px;flex-shrink:0}
-.profile-banner h3 {font-size:16px;overflow-wrap:anywhere}
-.profile-banner p {font-size:11px;margin-top:5px}
-.approval {margin-left:auto;align-self:flex-start;background:#d9f9ed;color:#009a70;padding:7px 9px;border-radius:20px;font-size:9px;font-weight:800;white-space:nowrap}
-
-/* Added: profile photo controls, using the existing dashboard theme */
-.photo-controls {
-  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-  margin:0 0 13px;padding:12px;border:1px solid #e4ecff;
-  border-radius:10px;background:#fbfcff
-}
-.photo-btn {
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  padding:10px 13px;border:0;border-radius:9px;
-  background:linear-gradient(100deg,#2563ff,#743bff);
-  color:#fff;font-size:11px;font-weight:700;cursor:pointer
-}
-.photo-btn:hover {filter:brightness(1.06)}
-.photo-btn:disabled {opacity:.6;cursor:not-allowed}
-.photo-hint {font-size:10px;color:#7186bd;line-height:1.7}
-.photo-message {display:none;width:100%;font-size:10px;line-height:1.7;overflow-wrap:anywhere}
-.photo-message.show {display:block}
-.photo-message.success {color:#009a70}
-.photo-message.error {color:#d83258}
-
-.profile-fields {display:grid;grid-template-columns:1fr 1fr;border:1px solid #e4ecff;border-radius:10px;overflow:hidden}
-.field {display:flex;align-items:center;gap:9px;padding:12px 8px;border-bottom:1px solid #e8efff;min-width:0}
-.field:nth-child(odd) {border-right:1px solid #e8efff}
-.field:nth-last-child(-n+2) {border-bottom:0}
-.field-icon {width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#eeeaff;color:#654bfa;flex-shrink:0}
-.field small {display:block;font-size:9px;color:#7186bd;margin-bottom:5px}
-.field strong {display:block;font-size:10px;overflow-wrap:anywhere}
-.info-note {margin-top:12px;padding:12px;border-radius:10px;background:#eef3ff;color:#4968c4;font-size:10px;line-height:1.7}
-
-.notice {display:flex;gap:11px;padding:13px 0;border-bottom:1px solid #e7edfc}
-.notice:last-child {border-bottom:0}
-.notice-icon {width:43px;height:43px;display:grid;place-items:center;border-radius:50%;background:#ffe8ee;color:#ff466b;flex-shrink:0}
-.notice-copy {min-width:0;flex:1}
-.notice-copy h3 {font-size:12px;line-height:1.6;overflow-wrap:anywhere}
-.notice-copy p {font-size:10px;color:#6c83bd;line-height:1.7;margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere}
-.notice-copy small {font-size:9px;color:#7188bd;display:block;margin-top:7px}
-.empty {text-align:center;padding:25px 10px;color:#7286b6;font-size:12px;line-height:1.8}
-.empty i {font-size:24px;color:#9aaeff;display:block;margin-bottom:10px}
-
-.event-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
-.event-card {display:flex;align-items:center;gap:11px;padding:12px;border:1px solid #dce8ff;border-radius:12px;background:linear-gradient(120deg,#f0f6ff,#fbfcff);min-width:0}
-.event-card:nth-child(3n+2) {background:linear-gradient(120deg,#eafbf5,#fbfffd);border-color:#d6f2e8}
-.event-card:nth-child(3n) {background:linear-gradient(120deg,#f4efff,#fdfbff);border-color:#e7dcff}
-.event-date {width:50px;height:58px;border-radius:10px;background:#d9e8ff;color:#245cff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
-.event-date strong {font-size:20px}.event-date span {font-size:10px;font-weight:700}
-.event-info {min-width:0;flex:1}
-.event-info h3 {font-size:11px;line-height:1.5;overflow-wrap:anywhere}
-.event-info p {font-size:9px;color:#7186bd;line-height:1.8;margin-top:4px;overflow-wrap:anywhere}
-.footer {text-align:center;padding:22px 10px;color:#627cb5;font-size:10px}
-.toast {position:fixed;bottom:20px;right:20px;background:#102454;color:white;padding:13px 17px;border-radius:10px;font-size:12px;z-index:90;display:none;max-width:min(400px,90vw);overflow-wrap:anywhere}
-.toast.show {display:block}
-.menu-btn {display:none}
-
-@media(max-width:1150px) {
-  .sidebar {width:225px} main {margin-left:225px}
-  .columns {grid-template-columns:1fr}
-  .event-list {grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:720px) {
-  .sidebar {transform:translateX(-100%);transition:.25s;width:270px}
-  .sidebar.open {transform:translateX(0)}
-  main {margin-left:0}
-  .topbar {height:66px;padding:0 12px}
-  .menu-btn {display:block;border:0;background:#eef2ff;padding:10px;border-radius:9px;color:var(--ink)}
-  .search {width:auto;flex:1;padding:10px}
-  .user-text {display:none}
-  .content {padding:13px}
-  .hero {min-height:150px;padding:20px 16px}
-  .hero h1 {font-size:25px}
-  .hero p {font-size:10px}
-  .hero-mantra {font-size:16px}
-  .hero-mantra span {font-size:24px}
-  .stats {gap:8px}
-  .stat {padding:10px;gap:8px;min-height:80px}
-  .stat-icon {width:38px;height:38px;font-size:15px}
-  .stat strong {font-size:19px}
-  .stat p {font-size:10px}
-  .stat small {font-size:8px}
-  .panel {padding:13px}
-  .event-list {grid-template-columns:1fr}
-  .profile-banner .avatar {width:49px;height:49px}
-  .profile-banner h3 {font-size:13px}
-  .approval {font-size:8px;padding:6px}
-}
-@media(max-width:390px) {
-  .stats {grid-template-columns:1fr}
-  .profile-fields {grid-template-columns:1fr}
-  .field:nth-child(odd) {border-right:0}
-  .field:nth-last-child(2) {border-bottom:1px solid #e8efff}
-  .hero-mantra {display:none}
-}
+:root{--blue:#245cff;--purple:#713cff;--navy:#091b50;--ink:#102b73;--bg:#f4f7ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;background:var(--bg);color:var(--ink)}
+a{text-decoration:none;color:inherit}
+button,input{font:inherit}
+.sidebar{position:fixed;inset:0 auto 0 0;width:260px;padding:24px 17px;color:white;background:linear-gradient(180deg,#071747,#173b8c,#081746);display:flex;flex-direction:column;z-index:10}
+.brand{font-size:20px;font-weight:800;margin-bottom:35px}
+.brand span{color:#ff71bd;font-size:30px;margin-right:10px}
+.sidebar .label{font-size:10px;letter-spacing:2px;color:#a9c4ff;margin-bottom:13px}
+.nav{display:grid;gap:9px}
+.nav a{padding:14px;border-radius:12px;color:#dce6ff;font-size:13px;font-weight:600;display:flex;gap:13px;align-items:center}
+.nav a:hover,.nav a.active{background:linear-gradient(100deg,#2563ff,#743bff);color:white}
+.sidebar-bottom{margin-top:auto}
+.mantra{font-family:"Yatra One",cursive;text-align:center;line-height:2;color:#e7dfff;margin-bottom:20px}
+.logout{width:100%;padding:13px;border:1px solid #f24f9b;border-radius:10px;background:#9a238b30;color:white;cursor:pointer}
+.side-foot{text-align:center;font-size:10px;color:#a9c4ff;margin-top:15px}
+main{margin-left:260px;min-width:0}
+.topbar{height:75px;background:white;border-bottom:1px solid #e4ebff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:5;gap:12px}
+.search{background:#eef3ff;border-radius:25px;padding:12px 16px;display:flex;gap:10px;max-width:420px;width:55%}
+.search input{background:transparent;border:0;outline:0;width:100%;min-width:0}
+.user{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700}
+.avatar{width:43px;height:43px;display:grid;place-items:center;border-radius:50%;color:white;background:linear-gradient(135deg,#4548ff,#8b35ef);font-weight:800;overflow:hidden;flex-shrink:0}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.content{padding:22px;max-width:1700px;margin:auto}
+.hero{min-height:175px;border-radius:15px;padding:28px;color:white;display:flex;align-items:center;justify-content:space-between;gap:15px;background:linear-gradient(90deg,#0753b7ee,#4b3cc9a8),url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=80") center/cover;position:relative;overflow:hidden;margin-bottom:20px}
+.hero:after{content:"ॐ";font-family:serif;font-size:180px;position:absolute;right:20%;opacity:.12;pointer-events:none}
+.hero small{letter-spacing:2px;font-weight:700;color:#dce8ff}
+.hero h1{font-size:clamp(25px,3vw,36px);margin:12px 0}
+.hero p{font-size:12px;line-height:1.8}
+.hero-mantra{font-family:"Yatra One",cursive;font-size:23px;text-align:center;z-index:1}
+.hero-mantra span{display:block;font-size:35px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.stat{padding:18px;border-radius:14px;display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,#edf5ff,#e4edff);border:1px solid #d8e6ff;min-width:0}
+.stat:nth-child(2){background:linear-gradient(120deg,#fff0f2,#ffedf2);border-color:#ffdae3}
+.stat:nth-child(3){background:linear-gradient(120deg,#f2edff,#eeeaff);border-color:#e1d8ff}
+.stat-icon{width:53px;height:53px;display:grid;place-items:center;border-radius:50%;background:#2864ff;color:white;font-size:21px;flex-shrink:0}
+.stat:nth-child(2) .stat-icon{background:#ff4567}
+.stat:nth-child(3) .stat-icon{background:#713cff}
+.stat strong{font-size:24px;display:block}
+.stat p{font-size:12px;font-weight:700;margin-top:5px}
+.stat small{font-size:10px;color:#7186bd;display:block;margin-top:5px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.panel{background:white;border:1px solid #dce8ff;border-radius:14px;padding:18px;margin-bottom:18px;min-width:0}
+.panel-head{display:flex;align-items:center;gap:12px;margin-bottom:17px}
+.panel-icon{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#773aff,#4c3bfa);color:white}
+.panel-head h2{font-size:16px}
+.panel-head p{font-size:10px;color:#7186bd;margin-top:5px}
+.view-all{margin-left:auto;color:#265bff;font-size:11px;font-weight:700}
+.profile-banner{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:linear-gradient(110deg,#e0f0ff,#eee5ff);margin-bottom:13px;min-width:0}
+.profile-banner .avatar{width:62px;height:62px;font-size:21px;flex-shrink:0}
+.profile-banner h3{font-size:16px;overflow-wrap:anywhere}
+.profile-banner p{font-size:11px;margin-top:5px}
+.approval{margin-left:auto;align-self:flex-start;background:#d9f9ed;color:#009a70;padding:7px 9px;border-radius:20px;font-size:9px;font-weight:800;white-space:nowrap}
+.photo-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 13px;padding:12px;border:1px solid #e4ecff;border-radius:10px;background:#fbfcff}
+.photo-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 13px;border:0;border-radius:9px;background:linear-gradient(100deg,#2563ff,#743bff);color:#fff;font-size:11px;font-weight:700;cursor:pointer}
+.photo-btn:disabled,.profile-save-btn:disabled{opacity:.6;cursor:not-allowed}
+.photo-hint{font-size:10px;color:#7186bd;line-height:1.7}
+.photo-message{display:none;width:100%;font-size:10px;line-height:1.7;overflow-wrap:anywhere}
+.photo-message.show{display:block}
+.photo-message.success{color:#009a70}
+.photo-message.error{color:#d83258}
+.profile-fields{display:grid;grid-template-columns:1fr 1fr;border:1px solid #e4ecff;border-radius:10px;overflow:hidden}
+.field{display:flex;align-items:center;gap:9px;padding:12px 8px;border-bottom:1px solid #e8efff;min-width:0}
+.field:nth-child(odd){border-right:1px solid #e8efff}
+.field:nth-last-child(-n+2){border-bottom:0}
+.field-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#eeeaff;color:#654bfa;flex-shrink:0}
+.field small{display:block;font-size:9px;color:#7186bd;margin-bottom:5px}
+.field strong{display:block;font-size:10px;overflow-wrap:anywhere}
+.info-note{margin-top:12px;padding:12px;border-radius:10px;background:#eef3ff;color:#4968c4;font-size:10px;line-height:1.7}
+.profile-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.profile-edit-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.profile-edit-field label{font-size:11px;font-weight:700;color:#7186bd}
+.profile-edit-field input{width:100%;min-width:0;padding:12px;border:1px solid #dce8ff;border-radius:9px;outline:none;color:#102b73;background:#fbfcff;font-size:12px}
+.profile-edit-field input:focus{border-color:#713cff}
+.profile-edit-field input:disabled{background:#eef3ff;color:#7186bd}
+.profile-save-btn{margin-top:15px;padding:12px 17px;border:0;border-radius:9px;background:linear-gradient(100deg,#2563ff,#743bff);color:white;font-size:12px;font-weight:700;cursor:pointer}
+.notice{display:flex;gap:11px;padding:13px 0;border-bottom:1px solid #e7edfc}
+.notice:last-child{border-bottom:0}
+.notice-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:50%;background:#ffe8ee;color:#ff466b;flex-shrink:0}
+.notice-copy{min-width:0;flex:1}
+.notice-copy h3{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.notice-copy p{font-size:10px;color:#6c83bd;line-height:1.7;margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.notice-copy small{font-size:9px;color:#7188bd;display:block;margin-top:7px}
+.empty{text-align:center;padding:25px 10px;color:#7286b6;font-size:12px;line-height:1.8}
+.empty i{font-size:24px;color:#9aaeff;display:block;margin-bottom:10px}
+.event-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.event-card{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid #dce8ff;border-radius:12px;background:linear-gradient(120deg,#f0f6ff,#fbfcff);min-width:0}
+.event-card:nth-child(3n+2){background:linear-gradient(120deg,#eafbf5,#fbfffd);border-color:#d6f2e8}
+.event-card:nth-child(3n){background:linear-gradient(120deg,#f4efff,#fdfbff);border-color:#e7dcff}
+.event-date{width:50px;height:58px;border-radius:10px;background:#d9e8ff;color:#245cff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.event-date strong{font-size:20px}
+.event-date span{font-size:10px;font-weight:700}
+.event-info{min-width:0;flex:1}
+.event-info h3{font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.event-info p{font-size:9px;color:#7186bd;line-height:1.8;margin-top:4px;overflow-wrap:anywhere}
+.footer{text-align:center;padding:22px 10px;color:#627cb5;font-size:10px}
+.toast{position:fixed;bottom:20px;right:20px;background:#102454;color:white;padding:13px 17px;border-radius:10px;font-size:12px;z-index:90;display:none;max-width:min(400px,90vw);overflow-wrap:anywhere}
+.toast.show{display:block}
+.menu-btn{display:none}
+@media(max-width:1150px){.sidebar{width:225px}main{margin-left:225px}.columns{grid-template-columns:1fr}.event-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.sidebar{transform:translateX(-100%);transition:.25s;width:270px}.sidebar.open{transform:translateX(0)}main{margin-left:0}.topbar{height:66px;padding:0 12px}.menu-btn{display:block;border:0;background:#eef2ff;padding:10px;border-radius:9px;color:var(--ink)}.search{width:auto;flex:1;padding:10px}.user-text{display:none}.content{padding:13px}.hero{min-height:150px;padding:20px 16px}.hero h1{font-size:25px}.hero p{font-size:10px}.hero-mantra{font-size:16px}.hero-mantra span{font-size:24px}.stats{gap:8px}.stat{padding:10px;gap:8px;min-height:80px}.stat-icon{width:38px;height:38px;font-size:15px}.stat strong{font-size:19px}.stat p{font-size:10px}.stat small{font-size:8px}.panel{padding:13px}.event-list{grid-template-columns:1fr}.profile-banner .avatar{width:49px;height:49px}.profile-banner h3{font-size:13px}.approval{font-size:8px;padding:6px}}
+@media(max-width:390px){.stats{grid-template-columns:1fr}.profile-fields,.profile-edit-grid{grid-template-columns:1fr}.field:nth-child(odd){border-right:0}.field:nth-last-child(2){border-bottom:1px solid #e8efff}.hero-mantra{display:none}}
 </style>
 </head>
+
 <body>
 <aside class="sidebar" id="sidebar">
   <a href="#dashboard" class="brand"><span>❀</span> OMKAR CLUB</a>
@@ -243,12 +170,9 @@ main {margin-left:260px;min-width:0}
     <span class="approval" id="approval">Approved</span>
   </div>
 
-  <!-- Added: profile photo upload option -->
   <div class="photo-controls">
     <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" hidden>
-    <button class="photo-btn" id="choosePhotoBtn" type="button">
-      <i class="fa-solid fa-camera"></i> Change Photo
-    </button>
+    <button class="photo-btn" id="choosePhotoBtn" type="button"><i class="fa-solid fa-camera"></i> Change Photo</button>
     <span class="photo-hint">JPG, PNG or WebP · Max 5 MB</span>
     <div id="photoMessage" class="photo-message" role="status" aria-live="polite"></div>
   </div>
@@ -261,7 +185,29 @@ main {margin-left:260px;min-width:0}
     <div class="field"><div class="field-icon"><i class="fa-solid fa-shield-heart"></i></div><div><small>Account Status</small><strong id="profileStatus">—</strong></div></div>
     <div class="field"><div class="field-icon"><i class="fa-solid fa-people-group"></i></div><div><small>Membership</small><strong>Omkar Club</strong></div></div>
   </div>
-  <div class="info-note"><i class="fa-solid fa-circle-info"></i> Your profile information is taken from your registered account. Contact the club administration if any detail is incorrect.</div>
+
+  <div class="profile-edit-grid">
+    <div class="profile-edit-field">
+      <label for="editFullName">Full Name</label>
+      <input id="editFullName" type="text" maxlength="100" autocomplete="name" placeholder="Enter your full name">
+    </div>
+    <div class="profile-edit-field">
+      <label for="editMobile">Mobile Number</label>
+      <input id="editMobile" type="tel" maxlength="20" autocomplete="tel" placeholder="Enter your mobile number">
+    </div>
+    <div class="profile-edit-field">
+      <label for="editEmail">Email Address (read-only)</label>
+      <input id="editEmail" type="email" disabled>
+    </div>
+    <div class="profile-edit-field">
+      <label for="editPost">Club Position (Admin-managed)</label>
+      <input id="editPost" type="text" disabled>
+    </div>
+  </div>
+  <button class="profile-save-btn" id="saveProfileBtn" type="button"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+  <p id="profileEditMessage" role="status" style="font-size:11px;margin-top:10px;line-height:1.7"></p>
+
+  <div class="info-note"><i class="fa-solid fa-circle-info"></i> You can edit your name and mobile number. Email, club position and account status are managed separately.</div>
 </article>
 
 <article class="panel" id="notices">
@@ -280,26 +226,26 @@ main {margin-left:260px;min-width:0}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
-const PHOTO_BUCKET = "profile-photos";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const $ = id => document.getElementById(id);
+const SUPABASE_URL="https://ckxhvupdrifrzgolnqsw.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+const PHOTO_BUCKET="profile-photos";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
 
 document.querySelectorAll(".year").forEach(el=>el.textContent=new Date().getFullYear());
 
-function safe(v) {
-  return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function safe(v){
+  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-function initials(name) {
+function initials(name){
   return String(name||"Member").trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"M";
 }
-function formatDate(value) {
+function formatDate(value){
   if(!value)return "—";
   const d=new Date(value);
   return Number.isNaN(d.getTime())?"—":d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
 }
-function toast(message) {
+function toast(message){
   $("toast").textContent=message;
   $("toast").classList.add("show");
   clearTimeout(toast.timer);
@@ -308,71 +254,48 @@ function toast(message) {
 
 let notices=[],events=[],currentUser=null,currentProfile=null;
 
-function showPhotoMessage(message,type) {
+function showPhotoMessage(message,type){
   const el=$("photoMessage");
   el.textContent=message;
   el.className="photo-message show "+type;
 }
-
-function clearPhotoMessage() {
+function clearPhotoMessage(){
   $("photoMessage").textContent="";
   $("photoMessage").className="photo-message";
 }
 
-/* Display the same photo in both existing avatar positions. */
-function setAvatarPhoto(elementId,name,path) {
+function setAvatarPhoto(elementId,name,path){
   const el=$(elementId);
-  const fallback=initials(name);
-
   el.replaceChildren();
-
-  if(!path) {
-    el.textContent=fallback;
+  if(!path){
+    el.textContent=initials(name);
     return;
   }
-
   const {data}=db.storage.from(PHOTO_BUCKET).getPublicUrl(path);
-
-  if(!data?.publicUrl) {
-    el.textContent=fallback;
+  if(!data?.publicUrl){
+    el.textContent=initials(name);
     return;
   }
-
   const img=document.createElement("img");
   img.alt="Member profile photo";
   img.src=data.publicUrl;
-
-  img.onload=()=> {
-    el.replaceChildren(img);
-  };
-
-  img.onerror=()=> {
-    el.textContent=fallback;
-  };
-
-  el.textContent=fallback;
-  img.style.display="block";
-  img.style.width="100%";
-  img.style.height="100%";
-  img.style.objectFit="cover";
+  img.onerror=()=>{el.textContent=initials(name)};
+  el.textContent=initials(name);
   el.replaceChildren(img);
 }
-
-function updateProfilePhotos(name,path) {
+function updateProfilePhotos(name,path){
   setAvatarPhoto("topAvatar",name,path);
   setAvatarPhoto("profileAvatar",name,path);
 }
 
-async function loadProfile(user) {
+async function loadProfile(user){
   const {data,error}=await db.from("member_profiles")
     .select("id,full_name,email,mobile,post,status,created_at,profile_photo_path")
     .eq("id",user.id).maybeSingle();
-
-  if(error) throw error;
-  if(!data) throw new Error("Member profile not found.");
+  if(error)throw error;
+  if(!data)throw new Error("Member profile not found.");
 
   currentProfile=data;
-
   const name=data.full_name||"Club Member";
   const position=data.post||"Member";
 
@@ -385,26 +308,24 @@ async function loadProfile(user) {
   $("profileDate").textContent=formatDate(data.created_at);
   $("profileStatus").textContent=data.status||"pending";
 
+  $("editFullName").value=data.full_name||"";
+  $("editMobile").value=data.mobile||"";
+  $("editEmail").value=data.email||user.email||"";
+  $("editPost").value=position;
+
   updateProfilePhotos(name,data.profile_photo_path);
 
   const status=(data.status||"pending").toLowerCase();
   $("approval").textContent=status.charAt(0).toUpperCase()+status.slice(1);
-
-  const styles={
-    approved:["#d9f9ed","#009a70"],
-    pending:["#fff0ce","#a86c0b"],
-    rejected:["#ffe4e9","#c53e58"]
-  };
-
+  const styles={approved:["#d9f9ed","#009a70"],pending:["#fff0ce","#a86c0b"],rejected:["#ffe4e9","#c53e58"]};
   const style=styles[status]||styles.pending;
   $("approval").style.background=style[0];
   $("approval").style.color=style[1];
   $("welcomeTitle").innerHTML=`Welcome to<br>${safe(name.split(/\s+/)[0])}'s Club!`;
-
   return data;
 }
 
-/* Profile photo upload */
+/* Change profile photo */
 $("choosePhotoBtn").addEventListener("click",()=>{
   clearPhotoMessage();
   $("photoInput").click();
@@ -412,23 +333,20 @@ $("choosePhotoBtn").addEventListener("click",()=>{
 
 $("photoInput").addEventListener("change",async()=>{
   const file=$("photoInput").files[0];
-  if(!file) return;
+  if(!file)return;
 
-  if(!currentUser||!currentProfile) {
+  if(!currentUser||!currentProfile){
     showPhotoMessage("Your member profile is not ready. Refresh the page and try again.","error");
     $("photoInput").value="";
     return;
   }
 
-  const allowedTypes=["image/jpeg","image/png","image/webp"];
-
-  if(!allowedTypes.includes(file.type)) {
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
     showPhotoMessage("Please choose a JPG, PNG or WebP image.","error");
     $("photoInput").value="";
     return;
   }
-
-  if(file.size>5*1024*1024) {
+  if(file.size>5*1024*1024){
     showPhotoMessage("Image size must be 5 MB or less.","error");
     $("photoInput").value="";
     return;
@@ -442,102 +360,118 @@ $("photoInput").addEventListener("change",async()=>{
   let uploadedPath=null;
   let pathSaved=false;
 
-  try {
+  try{
     const {data:authData,error:authError}=await db.auth.getUser();
-    if(authError) throw authError;
-    if(!authData.user) throw new Error("Your login session has expired.");
+    if(authError)throw authError;
+    if(!authData.user||authData.user.id!==currentUser.id)throw new Error("Login session expired. Refresh and try again.");
 
-    if(authData.user.id!==currentUser.id) {
-      throw new Error("Your login session changed. Refresh the page.");
-    }
-
-    const extensionMap={
-      "image/jpeg":"jpg",
-      "image/png":"png",
-      "image/webp":"webp"
-    };
-
+    const extensionMap={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
     const path=`${currentUser.id}/${Date.now()}.${extensionMap[file.type]}`;
 
-    const {data:uploadData,error:uploadError}=await db.storage
-      .from(PHOTO_BUCKET)
-      .upload(path,file,{
-        cacheControl:"3600",
-        contentType:file.type,
-        upsert:false
-      });
-
-    if(uploadError) throw uploadError;
+    const {data:uploadData,error:uploadError}=await db.storage.from(PHOTO_BUCKET)
+      .upload(path,file,{cacheControl:"3600",contentType:file.type,upsert:false});
+    if(uploadError)throw uploadError;
     uploadedPath=uploadData.path;
 
-    /*
-      This RPC must exist in Supabase:
-      public.update_my_profile_photo(photo_path TEXT)
-    */
-    const {data:saved,error:updateError}=await db.rpc(
-      "update_my_profile_photo",
-      {photo_path:uploadedPath}
-    );
-
-    if(updateError) throw updateError;
-
-    if(saved!==true) {
-      throw new Error("The photo uploaded, but the database did not save its path. Check the profile ID and SQL function.");
-    }
+    const {data:saved,error:updateError}=await db.rpc("update_my_profile_photo",{photo_path:uploadedPath});
+    if(updateError)throw updateError;
+    if(saved!==true)throw new Error("Photo uploaded but database did not save its path.");
 
     pathSaved=true;
     const oldPath=currentProfile.profile_photo_path;
-
     currentProfile.profile_photo_path=uploadedPath;
     updateProfilePhotos(currentProfile.full_name,uploadedPath);
-
     showPhotoMessage("Profile photo updated successfully!","success");
     toast("Profile photo updated!");
 
-    /*
-      Remove the previous photo only after the new photo path
-      has successfully been saved.
-    */
-    if(oldPath && oldPath!==uploadedPath) {
-      const {error:removeError}=await db.storage
-        .from(PHOTO_BUCKET)
-        .remove([oldPath]);
-
-      if(removeError) {
-        console.warn("Old profile photo could not be removed:",removeError.message);
-      }
+    if(oldPath&&oldPath!==uploadedPath){
+      const {error:removeError}=await db.storage.from(PHOTO_BUCKET).remove([oldPath]);
+      if(removeError)console.warn("Old profile photo could not be removed:",removeError.message);
     }
-
-  } catch(err) {
+  }catch(err){
     console.error("Profile photo upload failed:",err);
-
-    if(uploadedPath && !pathSaved) {
-      const {error:cleanupError}=await db.storage
-        .from(PHOTO_BUCKET)
-        .remove([uploadedPath]);
-
-      if(cleanupError) {
-        console.warn("Could not remove unused uploaded file:",cleanupError.message);
-      }
+    if(uploadedPath&&!pathSaved){
+      const {error:cleanupError}=await db.storage.from(PHOTO_BUCKET).remove([uploadedPath]);
+      if(cleanupError)console.warn("Unused photo cleanup failed:",cleanupError.message);
     }
-
     showPhotoMessage("Upload failed: "+(err.message||"Unknown error"),"error");
-
-  } finally {
+  }finally{
     button.disabled=false;
     button.innerHTML='<i class="fa-solid fa-camera"></i> Change Photo';
     $("photoInput").value="";
   }
 });
 
-function renderNotices(list) {
-  const el=$("noticeList");
-
-  if(!list.length) {
-    el.innerHTML='<div class="empty"><i class="fa-regular fa-bell-slash"></i>No published notices yet.</div>';
+/* Save editable profile fields */
+$("saveProfileBtn").addEventListener("click",async()=>{
+  const button=$("saveProfileBtn");
+  const message=$("profileEditMessage");
+  if(!currentUser||!currentProfile){
+    message.style.color="#d83258";
+    message.textContent="Profile is not ready. Please refresh.";
     return;
   }
 
+  const fullName=$("editFullName").value.trim();
+  const mobile=$("editMobile").value.trim();
+
+  if(fullName.length<2||fullName.length>100){
+    message.style.color="#d83258";
+    message.textContent="Name must be between 2 and 100 characters.";
+    return;
+  }
+  if(mobile&&!/^[0-9+\-\s()]{7,20}$/.test(mobile)){
+    message.style.color="#d83258";
+    message.textContent="Please enter a valid mobile number.";
+    return;
+  }
+
+  button.disabled=true;
+  button.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+  message.textContent="";
+
+  try{
+    const {data:authData,error:authError}=await db.auth.getUser();
+    if(authError)throw authError;
+    if(!authData.user||authData.user.id!==currentUser.id)throw new Error("Session expired. Please log in again.");
+
+    const {data,error}=await db.from("member_profiles")
+      .update({full_name:fullName,mobile:mobile||null})
+      .eq("id",currentUser.id)
+      .select("id,full_name,mobile")
+      .maybeSingle();
+
+    if(error)throw error;
+    if(!data)throw new Error("Profile not updated. Check your Supabase UPDATE policy.");
+
+    currentProfile.full_name=data.full_name;
+    currentProfile.mobile=data.mobile;
+
+    $("topName").textContent=data.full_name;
+    $("profileName").textContent=data.full_name;
+    $("profileMobile").textContent=data.mobile||"Not provided";
+    $("welcomeTitle").innerHTML=`Welcome to<br>${safe(data.full_name.split(/\s+/)[0])}'s Club!`;
+    updateProfilePhotos(data.full_name,currentProfile.profile_photo_path);
+
+    message.style.color="#009a70";
+    message.textContent="Profile updated successfully!";
+    toast("Profile updated successfully!");
+  }catch(error){
+    console.error("Profile update failed:",error);
+    message.style.color="#d83258";
+    message.textContent=error.message||"Could not save profile changes.";
+  }finally{
+    button.disabled=false;
+    button.innerHTML='<i class="fa-solid fa-floppy-disk"></i> Save Changes';
+  }
+});
+
+function renderNotices(list){
+  const el=$("noticeList");
+  if(!list.length){
+    el.innerHTML='<div class="empty"><i class="fa-regular fa-bell-slash"></i>No published notices yet.</div>';
+    return;
+  }
   el.innerHTML=list.map((n,i)=>`
     <article class="notice">
       <div class="notice-icon"><i class="fa-solid ${i%3===0?"fa-bullhorn":i%3===1?"fa-file-lines":"fa-circle-info"}"></i></div>
@@ -549,18 +483,15 @@ function renderNotices(list) {
     </article>`).join("");
 }
 
-function renderEvents(list) {
+function renderEvents(list){
   const el=$("eventList");
-
-  if(!list.length) {
+  if(!list.length){
     el.innerHTML='<div class="empty" style="grid-column:1/-1"><i class="fa-regular fa-calendar-xmark"></i>No upcoming events published yet.</div>';
     return;
   }
-
   el.innerHTML=list.map(e=>{
     const d=new Date(e.event_date);
     const valid=!Number.isNaN(d.getTime());
-
     return `<article class="event-card">
       <div class="event-date"><strong>${valid?safe(d.toLocaleDateString("en-GB",{day:"2-digit"})):"—"}</strong><span>${valid?safe(d.toLocaleDateString("en-GB",{month:"short"})):""}</span></div>
       <div class="event-info"><h3>${safe(e.title||"Club Event")}</h3>
@@ -570,81 +501,58 @@ function renderEvents(list) {
   }).join("");
 }
 
-async function loadNotices() {
-  const {data,error}=await db.from("club_announcements")
-    .select("id,title,body,created_at")
-    .eq("published",true)
-    .order("created_at",{ascending:false})
-    .limit(10);
-
-  if(error) {
+async function loadNotices(){
+  const {data,error}=await db.from("club_announcements").select("id,title,body,created_at")
+    .eq("published",true).order("created_at",{ascending:false}).limit(10);
+  if(error){
     console.error("Notice loading error:",error);
     $("noticeList").innerHTML='<div class="empty">Unable to load notices. Please refresh.</div>';
     return;
   }
-
   notices=data||[];
   $("newNotices").textContent=notices.length;
   renderNotices(notices);
 }
 
-async function loadEvents() {
+async function loadEvents(){
   const now=new Date();
-  const localToday=now.getFullYear()+"-"+
-    String(now.getMonth()+1).padStart(2,"0")+"-"+
-    String(now.getDate()).padStart(2,"0");
-
-  const {data,error}=await db.from("club_events")
-    .select("id,title,event_date,event_time,location")
-    .eq("published",true)
-    .gte("event_date",localToday)
-    .order("event_date",{ascending:true})
-    .limit(6);
-
-  if(error) {
+  const localToday=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  const {data,error}=await db.from("club_events").select("id,title,event_date,event_time,location")
+    .eq("published",true).gte("event_date",localToday).order("event_date",{ascending:true}).limit(6);
+  if(error){
     console.warn("Event loading error:",error.message);
     events=[];
     renderEvents(events);
     return;
   }
-
   events=data||[];
   renderEvents(events);
 }
 
-async function loadStats() {
-  const {count,error}=await db.from("member_profiles")
-    .select("id",{count:"exact",head:true})
-    .eq("status","approved");
-
+async function loadStats(){
+  const {count,error}=await db.from("member_profiles").select("id",{count:"exact",head:true}).eq("status","approved");
   $("totalMembers").textContent=error?"—":String(count??0);
   $("resourceCount").textContent="—";
 }
 
-async function init() {
+async function init(){
   const {data,error}=await db.auth.getUser();
-
-  if(error||!data.user) {
+  if(error||!data.user){
     window.location.replace("member-login.html");
     return;
   }
-
   currentUser=data.user;
-
-  try {
+  try{
     const profile=await loadProfile(data.user);
-
-    if(profile.status!=="approved") {
+    if(profile.status!=="approved"){
       $("noticeList").innerHTML='<div class="empty">Notices will be available after membership approval.</div>';
       $("eventList").innerHTML='<div class="empty" style="grid-column:1/-1">Events will be available after membership approval.</div>';
       $("totalMembers").textContent="—";
       $("newNotices").textContent="—";
       return;
     }
-
     await Promise.all([loadNotices(),loadEvents(),loadStats()]);
-
-  } catch(err) {
+  }catch(err){
     console.error("Dashboard loading error:",err);
     toast("Could not load dashboard. Check your Supabase policies.");
   }
@@ -652,12 +560,10 @@ async function init() {
 
 $("logoutBtn").addEventListener("click",async()=>{
   const {error}=await db.auth.signOut();
-
-  if(error) {
+  if(error){
     toast("Sign out failed. Try again.");
     return;
   }
-
   window.location.replace("member-login.html");
 });
 
@@ -670,21 +576,15 @@ document.querySelectorAll(".nav a").forEach(a=>a.addEventListener("click",()=>{
 }));
 
 document.addEventListener("click",e=>{
-  if(innerWidth<=720 && $("sidebar").classList.contains("open") &&
-     !$("sidebar").contains(e.target) && !$("menuBtn").contains(e.target))
+  if(innerWidth<=720&&$("sidebar").classList.contains("open")&&!$("sidebar").contains(e.target)&&!$("menuBtn").contains(e.target)){
     $("sidebar").classList.remove("open");
+  }
 });
 
 $("searchInput").addEventListener("input",e=>{
   const q=e.target.value.trim().toLowerCase();
-
-  renderNotices(notices.filter(n=>
-    `${n.title||""} ${n.body||""}`.toLowerCase().includes(q)
-  ));
-
-  renderEvents(events.filter(n=>
-    `${n.title||""} ${n.location||""}`.toLowerCase().includes(q)
-  ));
+  renderNotices(notices.filter(n=>`${n.title||""} ${n.body||""}`.toLowerCase().includes(q)));
+  renderEvents(events.filter(n=>`${n.title||""} ${n.location||""}`.toLowerCase().includes(q)));
 });
 
 init();
