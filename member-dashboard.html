@@ -294,7 +294,11 @@
       pointer-events: none;
     }
 
-    .hero-content { position: relative; z-index: 1; max-width: 600px; }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 600px;
+    }
 
     .hero-kicker {
       color: #f0d68d;
@@ -452,6 +456,7 @@
     }
 
     .notice-item:first-child, .event-item:first-child { padding-top: 0; }
+
     .notice-item:last-child, .event-item:last-child {
       border-bottom: 0;
       padding-bottom: 0;
@@ -734,7 +739,10 @@
       margin-top: 17px;
     }
 
-    .photo-actions .btn { font-size: 11px; padding: 9px 12px; }
+    .photo-actions .btn {
+      font-size: 11px;
+      padding: 9px 12px;
+    }
 
     .info-note {
       margin-top: 18px;
@@ -802,7 +810,10 @@
       margin: 0;
     }
 
-    .loading-inner p { color: var(--muted); font-size: 13px; }
+    .loading-inner p {
+      color: var(--muted);
+      font-size: 13px;
+    }
 
     @keyframes pulse {
       0%, 100% { transform: scale(1); }
@@ -836,6 +847,7 @@
 
     @media (max-width: 800px) {
       .app { display: block; }
+
       .sidebar {
         position: fixed;
         left: 0;
@@ -847,6 +859,7 @@
         box-shadow: 10px 0 35px #0001;
         overflow-y: auto;
       }
+
       .sidebar.open { transform: translateX(0); }
       .mobile-overlay.show { display: block; }
       .icon-btn { display: grid; place-items: center; }
@@ -864,13 +877,26 @@
       .eyebrow { font-size: 9px; letter-spacing: 1.4px; }
       .member-chip { padding: 5px; border: 0; background: transparent; }
       .member-chip .member-chip-text { display: none; }
-      .member-chip img, .member-chip .avatar-fallback { width: 39px; height: 39px; }
+
+      .member-chip img,
+      .member-chip .avatar-fallback {
+        width: 39px;
+        height: 39px;
+      }
+
       .hero { min-height: 230px; padding: 28px 23px; }
       .hero::before { right: -15px; font-size: 150px; top: -18px; }
       .hero h3 { font-size: 28px; }
       .hero p { font-size: 12px; }
       .stats-grid { grid-template-columns: 1fr; gap: 10px; }
-      .stat-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+
+      .stat-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 16px;
+      }
+
       .stat-top { flex-shrink: 0; }
       .stat-value { font-size: 25px; margin-top: 0; }
       .stat-label { font-size: 12px; }
@@ -1144,7 +1170,10 @@
 
     // Supabase configuration
     const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wxKp2IHL";
+
+    // Updated Supabase Publishable Key
+    const SUPABASE_ANON_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+
     const PHOTO_BUCKET = "profile-photos";
 
     const db = window.supabase.createClient(
@@ -1165,6 +1194,7 @@
       toast.classList.add("show");
 
       if (toastTimer) clearTimeout(toastTimer);
+
       toastTimer = setTimeout(() => {
         toast.classList.remove("show");
       }, 4500);
@@ -1179,9 +1209,14 @@
     }
 
     function safeText(value, fallback = "—") {
-      if (value === null || value === undefined || String(value).trim() === "") {
+      if (
+        value === null ||
+        value === undefined ||
+        String(value).trim() === ""
+      ) {
         return fallback;
       }
+
       return String(value);
     }
 
@@ -1197,18 +1232,29 @@
 
     function getInitials(name) {
       const cleaned = String(name || "").trim();
+
       if (!cleaned) return "ॐ";
 
       const parts = cleaned.split(/\s+/);
-      if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
-      return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+
+      if (parts.length === 1) {
+        return parts[0].charAt(0).toUpperCase();
+      }
+
+      return (
+        parts[0].charAt(0) +
+        parts[parts.length - 1].charAt(0)
+      ).toUpperCase();
     }
 
     function formatDate(value) {
       if (!value) return "—";
 
       const date = new Date(value);
-      if (Number.isNaN(date.getTime())) return String(value);
+
+      if (Number.isNaN(date.getTime())) {
+        return String(value);
+      }
 
       return date.toLocaleDateString(undefined, {
         day: "numeric",
@@ -1220,7 +1266,11 @@
     function formatEventDate(dateValue, timeValue) {
       if (!dateValue) return "Date to be announced";
 
-      const date = new Date(dateValue + (String(dateValue).length === 10 ? "T00:00:00" : ""));
+      const date = new Date(
+        dateValue +
+        (String(dateValue).length === 10 ? "T00:00:00" : "")
+      );
+
       const formattedDate = Number.isNaN(date.getTime())
         ? String(dateValue)
         : date.toLocaleDateString(undefined, {
@@ -1229,7 +1279,9 @@
             year: "numeric"
           });
 
-      return timeValue ? formattedDate + " • " + timeValue : formattedDate;
+      return timeValue
+        ? formattedDate + " • " + timeValue
+        : formattedDate;
     }
 
     function statusClass(status) {
@@ -1262,7 +1314,9 @@
 
       if (url) {
         $("topAvatar").src = url;
-        $("topAvatar").alt = (name || "Member") + " profile photo";
+        $("topAvatar").alt =
+          (name || "Member") + " profile photo";
+
         $("topAvatar").onerror = () => {
           $("topAvatar").hidden = true;
           $("topAvatarFallback").hidden = false;
@@ -1277,7 +1331,9 @@
 
       if (url) {
         $("profilePhoto").src = url;
-        $("profilePhoto").alt = (name || "Member") + " profile photo";
+        $("profilePhoto").alt =
+          (name || "Member") + " profile photo";
+
         $("profilePhoto").onerror = () => {
           $("profilePhoto").hidden = true;
           $("profilePhotoPlaceholder").hidden = false;
@@ -1291,7 +1347,10 @@
       memberProfile = profile || {};
 
       const name = safeText(memberProfile.full_name, "Member");
-      const email = safeText(memberProfile.email || currentUser?.email, "—");
+      const email = safeText(
+        memberProfile.email || currentUser?.email,
+        "—"
+      );
       const status = safeText(memberProfile.status, "unknown");
       const post = safeText(memberProfile.post, "Member");
 
@@ -1299,11 +1358,13 @@
       $("topMemberStatus").textContent = status;
       $("welcomeTitle").textContent = "Welcome, " + name;
       $("membershipStatusValue").textContent = status;
+
       $("profileCardName").textContent = name;
       $("profileCardEmail").textContent = email;
 
       $("profileStatusBadge").textContent = status;
-      $("profileStatusBadge").className = "status-pill " + statusClass(status);
+      $("profileStatusBadge").className =
+        "status-pill " + statusClass(status);
 
       $("fullNameInput").value = memberProfile.full_name || "";
       $("mobileInput").value = memberProfile.mobile || "";
@@ -1311,24 +1372,37 @@
       $("postInput").value = post;
       $("statusInput").value = status;
 
-      $("memberSince").textContent = formatDate(memberProfile.created_at);
+      $("memberSince").textContent =
+        formatDate(memberProfile.created_at);
 
       renderAvatar(memberProfile.profile_photo_path, name);
     }
 
     function switchView(viewId) {
-      const allowedViews = ["dashboardView", "profileView"];
+      const allowedViews = [
+        "dashboardView",
+        "profileView"
+      ];
+
       if (!allowedViews.includes(viewId)) return;
 
       document.querySelectorAll(".view").forEach((view) => {
-        view.classList.toggle("active", view.id === viewId);
+        view.classList.toggle(
+          "active",
+          view.id === viewId
+        );
       });
 
       document.querySelectorAll("[data-view]").forEach((button) => {
-        button.classList.toggle("active", button.dataset.view === viewId);
+        button.classList.toggle(
+          "active",
+          button.dataset.view === viewId
+        );
       });
 
-      $("pageTitle").textContent = viewId === "profileView" ? "My Profile" : "Dashboard";
+      $("pageTitle").textContent =
+        viewId === "profileView" ? "My Profile" : "Dashboard";
+
       closeMobileMenu();
     }
 
@@ -1343,11 +1417,15 @@
     }
 
     async function loadMemberProfile() {
-      if (!currentUser) throw new Error("You are not logged in.");
+      if (!currentUser) {
+        throw new Error("You are not logged in.");
+      }
 
       const { data, error } = await db
         .from("member_profiles")
-        .select("id, full_name, email, mobile, post, status, created_at, profile_photo_path")
+        .select(
+          "id, full_name, email, mobile, post, status, created_at, profile_photo_path"
+        )
         .eq("id", currentUser.id)
         .maybeSingle();
 
@@ -1365,8 +1443,12 @@
 
     async function loadAnnouncements() {
       const container = $("announcementsList");
+
       container.innerHTML = `
-        <div class="empty-state"><span>🪷</span>Loading announcements...</div>
+        <div class="empty-state">
+          <span>🪷</span>
+          Loading announcements...
+        </div>
       `;
 
       const { data, error } = await db
@@ -1383,11 +1465,13 @@
             Could not load announcements.
           </div>
         `;
+
         console.error("Announcement load error:", error);
         return;
       }
 
       const items = data || [];
+
       $("announcementCount").textContent = String(items.length);
 
       if (!items.length) {
@@ -1402,7 +1486,9 @@
 
       container.innerHTML = items.map((item) => `
         <article class="notice-item">
-          <span class="item-date">${escapeHTML(formatDate(item.created_at))}</span>
+          <span class="item-date">
+            ${escapeHTML(formatDate(item.created_at))}
+          </span>
           <h4>${escapeHTML(safeText(item.title, "Announcement"))}</h4>
           <p>${escapeHTML(safeText(item.body, ""))}</p>
         </article>
@@ -1411,11 +1497,16 @@
 
     async function loadEvents() {
       const container = $("eventsList");
+
       container.innerHTML = `
-        <div class="empty-state"><span>🪷</span>Loading events...</div>
+        <div class="empty-state">
+          <span>🪷</span>
+          Loading events...
+        </div>
       `;
 
       const today = new Date();
+
       const todayString = [
         today.getFullYear(),
         String(today.getMonth() + 1).padStart(2, "0"),
@@ -1424,7 +1515,9 @@
 
       const { data, error } = await db
         .from("club_events")
-        .select("id, title, description, event_date, event_time, location, published")
+        .select(
+          "id, title, description, event_date, event_time, location, published"
+        )
         .eq("published", true)
         .gte("event_date", todayString)
         .order("event_date", { ascending: true })
@@ -1437,11 +1530,13 @@
             Could not load events.
           </div>
         `;
+
         console.error("Event load error:", error);
         return;
       }
 
       const items = data || [];
+
       $("eventCount").textContent = String(items.length);
 
       if (!items.length) {
@@ -1463,7 +1558,11 @@
 
         return `
           <article class="event-item">
-            <span class="item-date">${escapeHTML(formatEventDate(item.event_date, item.event_time))}</span>
+            <span class="item-date">
+              ${escapeHTML(
+                formatEventDate(item.event_date, item.event_time)
+              )}
+            </span>
             <h4>${escapeHTML(safeText(item.title, "Club Event"))}</h4>
             <p>${escapeHTML([
               item.location ? "📍 " + item.location : "",
@@ -1499,6 +1598,7 @@
       }
 
       const button = $("saveProfileButton");
+
       button.disabled = true;
       button.textContent = "Saving...";
 
@@ -1510,7 +1610,9 @@
             mobile: mobile || null
           })
           .eq("id", currentUser.id)
-          .select("id, full_name, email, mobile, post, status, created_at, profile_photo_path")
+          .select(
+            "id, full_name, email, mobile, post, status, created_at, profile_photo_path"
+          )
           .maybeSingle();
 
         if (error) throw error;
@@ -1525,8 +1627,10 @@
         showToast("Your profile has been updated successfully.");
       } catch (error) {
         console.error("Save profile error:", error);
+
         showToast(
-          error.message || "Could not save your profile. Please try again.",
+          error.message ||
+          "Could not save your profile. Please try again.",
           true
         );
       } finally {
@@ -1537,40 +1641,56 @@
 
     function resetProfileForm() {
       if (!memberProfile) return;
-      $("fullNameInput").value = memberProfile.full_name || "";
-      $("mobileInput").value = memberProfile.mobile || "";
+
+      $("fullNameInput").value =
+        memberProfile.full_name || "";
+
+      $("mobileInput").value =
+        memberProfile.mobile || "";
+
       showToast("Your unsaved changes have been reset.");
     }
 
     async function uploadProfilePhoto(file) {
       if (!currentUser || !file) return;
 
-      const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+      const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ];
+
       if (!allowedTypes.includes(file.type)) {
         showToast("Choose a JPG, PNG or WebP image.", true);
         return;
       }
 
       const maxSize = 5 * 1024 * 1024;
+
       if (file.size > maxSize) {
         showToast("The image must be smaller than 5 MB.", true);
         return;
       }
 
       const uploadButton = $("uploadPhotoButton");
+
       uploadButton.disabled = true;
       uploadButton.textContent = "Uploading...";
 
-      const oldPath = memberProfile?.profile_photo_path || "";
+      const oldPath =
+        memberProfile?.profile_photo_path || "";
+
       const extensionMap = {
         "image/jpeg": "jpg",
         "image/png": "png",
         "image/webp": "webp"
       };
+
       const extension = extensionMap[file.type] || "jpg";
 
       // Each member uploads to their own folder.
-      const newPath = `${currentUser.id}/${Date.now()}.${extension}`;
+      const newPath =
+        `${currentUser.id}/${Date.now()}.${extension}`;
 
       try {
         const { error: uploadError } = await db.storage
@@ -1591,7 +1711,10 @@
 
         if (rpcError) {
           // Clean up the newly uploaded file if the profile update failed.
-          await db.storage.from(PHOTO_BUCKET).remove([newPath]);
+          await db.storage
+            .from(PHOTO_BUCKET)
+            .remove([newPath]);
+
           throw rpcError;
         }
 
@@ -1605,15 +1728,20 @@
             .remove([oldPath]);
 
           if (removeError) {
-            console.warn("Old photo cleanup warning:", removeError);
+            console.warn(
+              "Old photo cleanup warning:",
+              removeError
+            );
           }
         }
 
         showToast("Your profile photo has been updated.");
       } catch (error) {
         console.error("Upload photo error:", error);
+
         showToast(
-          error.message || "Photo upload failed. Please try again.",
+          error.message ||
+          "Photo upload failed. Please try again.",
           true
         );
       } finally {
@@ -1626,10 +1754,14 @@
     async function deleteProfilePhoto() {
       if (!currentUser) return;
 
-      const oldPath = memberProfile?.profile_photo_path || "";
+      const oldPath =
+        memberProfile?.profile_photo_path || "";
 
       if (!oldPath) {
-        showToast("You do not have a profile photo to remove.", true);
+        showToast(
+          "You do not have a profile photo to remove.",
+          true
+        );
         return;
       }
 
@@ -1640,6 +1772,7 @@
       if (!confirmed) return;
 
       const button = $("deletePhotoButton");
+
       button.disabled = true;
       button.textContent = "Removing...";
 
@@ -1661,15 +1794,23 @@
           .remove([oldPath]);
 
         if (removeError) {
-          console.warn("Photo removed from profile but storage cleanup failed:", removeError);
-          showToast("Photo removed from your profile, but the stored file could not be deleted.");
+          console.warn(
+            "Photo removed from profile but storage cleanup failed:",
+            removeError
+          );
+
+          showToast(
+            "Photo removed from your profile, but the stored file could not be deleted."
+          );
         } else {
           showToast("Your profile photo has been removed.");
         }
       } catch (error) {
         console.error("Delete photo error:", error);
+
         showToast(
-          error.message || "Could not remove your photo. Please try again.",
+          error.message ||
+          "Could not remove your photo. Please try again.",
           true
         );
       } finally {
@@ -1684,6 +1825,7 @@
 
       try {
         const { error } = await db.auth.signOut();
+
         if (error) throw error;
 
         window.location.href = "index.html";
@@ -1698,8 +1840,10 @@
       try {
         setLoadingMessage("Checking your session...");
 
-        const { data: sessionData, error: sessionError } =
-          await db.auth.getSession();
+        const {
+          data: sessionData,
+          error: sessionError
+        } = await db.auth.getSession();
 
         if (sessionError) throw sessionError;
 
@@ -1720,10 +1864,19 @@
 
         hideLoading();
       } catch (error) {
-        console.error("Dashboard initialization error:", error);
-        setLoadingMessage(error.message || "Unable to load your dashboard.");
+        console.error(
+          "Dashboard initialization error:",
+          error
+        );
+
+        setLoadingMessage(
+          error.message ||
+          "Unable to load your dashboard."
+        );
+
         showToast(
-          error.message || "Unable to load your dashboard.",
+          error.message ||
+          "Unable to load your dashboard.",
           true
         );
 
@@ -1741,13 +1894,31 @@
       });
     });
 
-    $("menuButton").addEventListener("click", openMobileMenu);
-    $("mobileOverlay").addEventListener("click", closeMobileMenu);
-    $("logoutButton").addEventListener("click", logout);
+    $("menuButton").addEventListener(
+      "click",
+      openMobileMenu
+    );
+
+    $("mobileOverlay").addEventListener(
+      "click",
+      closeMobileMenu
+    );
+
+    $("logoutButton").addEventListener(
+      "click",
+      logout
+    );
 
     // Profile editing
-    $("profileForm").addEventListener("submit", saveProfile);
-    $("cancelEditButton").addEventListener("click", resetProfileForm);
+    $("profileForm").addEventListener(
+      "submit",
+      saveProfile
+    );
+
+    $("cancelEditButton").addEventListener(
+      "click",
+      resetProfileForm
+    );
 
     // Profile photo controls
     $("uploadPhotoButton").addEventListener("click", () => {
@@ -1756,16 +1927,25 @@
 
     $("photoInput").addEventListener("change", (event) => {
       const file = event.target.files?.[0];
-      if (file) uploadProfilePhoto(file);
+
+      if (file) {
+        uploadProfilePhoto(file);
+      }
     });
 
-    $("deletePhotoButton").addEventListener("click", deleteProfilePhoto);
+    $("deletePhotoButton").addEventListener(
+      "click",
+      deleteProfilePhoto
+    );
 
     // If the user's session expires, return to the login page.
     db.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT") {
         window.location.replace("index.html");
-      } else if (event === "TOKEN_REFRESHED" && !session) {
+      } else if (
+        event === "TOKEN_REFRESHED" &&
+        !session
+      ) {
         window.location.replace("index.html");
       }
     });
@@ -1773,4 +1953,4 @@
     initializeDashboard();
   </script>
 </body>
-</html>
+  </html>
