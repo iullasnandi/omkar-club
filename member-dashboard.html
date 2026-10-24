@@ -6,354 +6,1043 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Member Dashboard | Omkar Club</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f3f7f5;
-      color: #19382c;
+    :root {
+      --navy: #171b3b;
+      --navy-light: #242950;
+      --blue: #536dfe;
+      --purple: #8757f5;
+      --bg: #f5f6fc;
+      --text: #252947;
+      --muted: #858ba5;
+      --border: #eceefa;
+      --white: #ffffff;
     }
 
-    header {
-      background: #176b50;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    button, a { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .layout { min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+      padding: 28px 18px;
+      background: linear-gradient(180deg, #171b3b, #22234d);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 10px;
+      margin-bottom: 40px;
+    }
+
+    .brand-icon {
+      width: 43px;
+      height: 43px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #7792ff, #a36aff);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 6px 20px #6e72ff40;
+    }
+
+    .brand-name { font-size: 17px; font-weight: 800; }
+    .brand-sub { font-size: 10px; color: #aeb6e4; margin-top: 5px; }
+
+    .nav-label {
+      color: #858cb8;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      padding: 0 13px;
+      margin: 0 0 13px;
+    }
+
+    .nav-links { display: grid; gap: 7px; }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 15px;
+      color: #b9c0e4;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: .2s ease;
+    }
+
+    .nav-link i { width: 18px; text-align: center; font-size: 15px; }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: #fff;
+      background: linear-gradient(100deg, #536dfe, #8059ee);
+      box-shadow: 0 7px 20px #536dfe35;
+    }
+
+    .sidebar-bottom { margin-top: auto; padding-top: 30px; }
+
+    .help-card {
+      padding: 17px;
+      border-radius: 15px;
+      background: #ffffff0d;
+      border: 1px solid #ffffff14;
+    }
+
+    .help-icon {
+      color: #a99aff;
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    .help-card h4 { font-size: 12px; margin-bottom: 7px; }
+    .help-card p { font-size: 11px; line-height: 1.7; color: #aeb6d8; }
+
+    .sidebar-footer {
+      color: #858cb8;
+      font-size: 10px;
+      text-align: center;
+      padding-top: 20px;
+    }
+
+    /* Main area */
+    .main {
+      margin-left: 250px;
+      padding: 27px 34px 40px;
+      max-width: 1800px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .page-heading h1 { font-size: 23px; font-weight: 800; }
+    .page-heading p { color: var(--muted); font-size: 12px; margin-top: 7px; }
+
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: white;
+      color: #707794;
+      display: grid;
+      place-items: center;
+    }
+
+    .top-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 12px 5px 5px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      min-width: 155px;
+    }
+
+    .avatar {
+      width: 37px;
+      height: 37px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #e3e9ff, #eedfff);
+      color: #6557d9;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .top-profile strong { display: block; font-size: 11px; }
+    .top-profile small { display: block; color: var(--muted); font-size: 10px; margin-top: 4px; }
+
+    /* Welcome banner */
+    .welcome {
+      position: relative;
+      overflow: hidden;
+      padding: 30px 32px;
+      min-height: 205px;
+      border-radius: 23px;
       color: white;
-      padding: 18px 6%;
+      background: linear-gradient(115deg, #4e6bfa 0%, #6658f4 50%, #9954e8 100%);
+      box-shadow: 0 14px 35px #655cf329;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 27px;
+    }
+
+    .welcome::before,
+    .welcome::after {
+      content: "";
+      position: absolute;
+      border: 1px solid #ffffff20;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .welcome::before {
+      width: 300px; height: 300px;
+      right: -30px; top: -160px;
+    }
+
+    .welcome::after {
+      width: 240px; height: 240px;
+      right: 70px; bottom: -180px;
+    }
+
+    .welcome-content { position: relative; z-index: 1; max-width: 600px; }
+
+    .welcome-tag {
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+      padding: 7px 11px;
+      border-radius: 30px;
+      background: #ffffff20;
+      border: 1px solid #ffffff30;
+      font-size: 10px;
+      font-weight: 700;
+      margin-bottom: 17px;
+    }
+
+    .welcome h2 { font-size: clamp(23px, 2.5vw, 31px); line-height: 1.3; }
+    .welcome p { font-size: 12px; color: #eeedff; margin-top: 11px; line-height: 1.8; }
+
+    .welcome-art {
+      position: relative;
+      z-index: 1;
+      width: 115px;
+      height: 115px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 35px;
+      font-size: 47px;
+      background: #ffffff1d;
+      border: 1px solid #ffffff35;
+      transform: rotate(5deg);
+    }
+
+    /* Cards */
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 17px;
+    }
+
+    .section-title h3 { font-size: 16px; font-weight: 800; }
+    .section-title p { color: var(--muted); font-size: 11px; margin-top: 5px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 17px;
+      margin-bottom: 29px;
+    }
+
+    .stat-card {
+      min-width: 0;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 21px;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 25px #22254a0b;
+    }
+
+    .stat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .stat-icon {
+      width: 45px; height: 45px;
+      display: grid; place-items: center;
+      border-radius: 14px;
+      font-size: 18px;
+    }
+
+    .purple { color: #7655e8; background: #f0eaff; }
+    .green { color: #1ca87c; background: #e2faf1; }
+    .orange { color: #ee9840; background: #fff1df; }
+
+    .stat-label { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .stat-value { font-size: 19px; font-weight: 800; margin-top: 17px; overflow-wrap: anywhere; }
+    .stat-note { font-size: 10px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: capitalize;
+    }
+
+    .status-approved { color: #16825e; background: #dcf8ed; }
+    .status-pending { color: #a96b0d; background: #fff0cf; }
+    .status-rejected { color: #c14355; background: #ffe4e9; }
+    .status-unknown { color: #626a84; background: #edf0f7; }
+
+    /* Content columns */
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, .85fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 19px;
+      padding: 23px;
+      min-width: 0;
+      margin-bottom: 22px;
+    }
+
+    .panel-heading {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      margin-bottom: 20px;
     }
 
-    header h2 { margin: 0; font-size: 21px; }
+    .panel-heading h3 { font-size: 14px; font-weight: 800; }
+    .panel-heading p { color: var(--muted); font-size: 10px; margin-top: 5px; }
 
-    button {
-      border: 0;
-      border-radius: 8px;
-      padding: 11px 16px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: bold;
+    .small-icon {
+      width: 37px; height: 37px;
+      border-radius: 12px;
+      display: grid; place-items: center;
+      background: #efedff;
+      color: #7055e8;
     }
 
-    #logoutBtn {
-      background: white;
-      color: #176b50;
+    .profile-cover {
+      height: 74px;
+      border-radius: 13px;
+      background: linear-gradient(110deg, #e6eaff, #f2e7ff);
+      margin-bottom: 0;
     }
 
-    main {
-      max-width: 1000px;
-      margin: 30px auto;
-      padding: 0 16px;
+    .profile-person {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin: -24px 13px 23px;
+      position: relative;
     }
 
-    .welcome {
-      background: linear-gradient(120deg, #176b50, #26916b);
+    .profile-avatar {
+      width: 59px; height: 59px;
+      display: grid; place-items: center;
+      border-radius: 18px;
+      border: 4px solid white;
+      background: linear-gradient(135deg, #7187ff, #b078f5);
       color: white;
-      padding: 28px;
-      border-radius: 16px;
-      margin-bottom: 24px;
+      font-size: 22px;
+      font-weight: 800;
     }
 
-    .welcome h1 {
-      margin: 0 0 12px;
-      overflow-wrap: anywhere;
-    }
+    .profile-person h4 { font-size: 14px; overflow-wrap: anywhere; }
+    .profile-person p { color: var(--muted); font-size: 10px; margin-top: 5px; }
 
-    .welcome p { line-height: 1.6; }
-
-    .grid {
+    .profile-fields {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
+      gap: 18px 14px;
     }
 
-    .card {
-      background: white;
-      padding: 22px;
-      border: 1px solid #e0e9e4;
-      border-radius: 14px;
-      margin-bottom: 20px;
-      min-width: 0;
-    }
-
-    .card h3 { margin-top: 0; }
-
-    .detail {
+    .field { min-width: 0; }
+    .field-label {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 7px;
       display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 13px 0;
-      border-bottom: 1px solid #edf1ee;
+      gap: 7px;
+      align-items: center;
     }
 
-    .detail:last-child { border-bottom: 0; }
-
-    .detail span { color: #718078; font-size: 13px; }
-
-    .detail strong {
-      text-align: right;
+    .field-value {
+      font-size: 12px;
+      font-weight: 700;
       overflow-wrap: anywhere;
-      max-width: 65%;
+      line-height: 1.6;
     }
 
-    .status {
-      display: inline-block;
-      background: #e2f6e9;
-      color: #176b50;
-      padding: 6px 10px;
-      border-radius: 20px;
+    .notice-list { display: grid; gap: 14px; }
+
+    .notice-item {
+      display: flex;
+      gap: 13px;
+      padding: 15px;
+      border: 1px solid #eef0fa;
+      border-radius: 14px;
+      background: #fcfcff;
+      transition: .2s ease;
+    }
+
+    .notice-item:hover { border-color: #d8d7ff; background: #faf9ff; }
+
+    .notice-icon {
+      width: 39px; height: 39px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: #eceaff;
+      color: #7156e8;
+    }
+
+    .notice-item:nth-child(3n + 2) .notice-icon { background: #e2f8ef; color: #16976c; }
+    .notice-item:nth-child(3n) .notice-icon { background: #fff0df; color: #df8a30; }
+
+    .notice-text { min-width: 0; flex: 1; }
+    .notice-text h4 { font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+    .notice-text p {
+      color: #737993;
+      font-size: 11px;
+      line-height: 1.8;
+      margin-top: 7px;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .notice-date { font-size: 10px; color: #969bb0; margin-top: 10px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 15px;
+      color: var(--muted);
+    }
+
+    .empty-state i { font-size: 28px; color: #b5b4f5; margin-bottom: 13px; }
+    .empty-state h4 { color: var(--text); font-size: 13px; margin-bottom: 7px; }
+    .empty-state p { font-size: 11px; line-height: 1.7; }
+
+    .profile-note {
+      margin-top: 21px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f5f4ff;
+      color: #6862aa;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    .logout-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      border: 1px solid #ffe1e7;
+      border-radius: 12px;
+      background: #fff5f6;
+      color: #d24d62;
+      font-size: 11px;
+      font-weight: 800;
+      transition: .2s;
+    }
+
+    .logout-button:hover { background: #ffe7eb; }
+
+    .mobile-menu { display: none; }
+
+    .footer {
+      color: #9297ad;
+      font-size: 10px;
+      text-align: center;
+      padding-top: 15px;
+      line-height: 1.8;
+    }
+
+    .loading {
+      color: var(--muted);
+      text-align: center;
+      padding: 35px 10px;
       font-size: 12px;
     }
 
-    .notice {
-      padding: 16px;
-      margin: 12px 0;
-      border: 1px solid #e0e9e4;
-      border-left: 4px solid #176b50;
-      background: white;
-      border-radius: 10px;
-    }
+    .loading i { margin-right: 7px; color: var(--blue); }
 
-    .notice h4 { margin: 0 0 10px; }
-    .notice p { line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .notice small { color: #718078; }
-
-    #message {
-      text-align: center;
-      padding: 55px 15px;
-      color: #52645a;
-    }
-
-    footer {
-      text-align: center;
-      color: #718078;
-      padding: 25px 10px;
+    .toast {
+      position: fixed;
+      z-index: 100;
+      bottom: 22px;
+      right: 22px;
+      background: #202449;
+      color: white;
+      padding: 13px 18px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px #0002;
       font-size: 12px;
+      max-width: calc(100vw - 44px);
+      display: none;
     }
 
-    @media (max-width: 650px) {
-      .grid { grid-template-columns: 1fr; }
-      header { padding: 15px 4%; }
-      header h2 { font-size: 17px; }
-      #logoutBtn { padding: 10px; }
-      .welcome { padding: 22px; }
+    .toast.show { display: block; }
+
+    /* Responsive layout */
+    @media (min-width: 1500px) {
+      .main { padding-left: 45px; padding-right: 45px; }
+    }
+
+    @media (max-width: 1100px) {
+      .sidebar { width: 220px; }
+      .main { margin-left: 220px; padding: 25px 22px; }
+      .stats { gap: 12px; }
+      .stat-card { padding: 16px; }
+      .content-grid { grid-template-columns: minmax(0, 1fr); }
+      .welcome-art { width: 90px; height: 90px; font-size: 38px; }
+    }
+
+    @media (max-width: 700px) {
+      .sidebar {
+        width: 260px;
+        transform: translateX(-100%);
+        transition: transform .25s ease;
+        box-shadow: 10px 0 35px #0002;
+      }
+
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; padding: 20px 15px 30px; }
+      .mobile-menu { display: grid; }
+      .topbar { margin-bottom: 22px; }
+      .page-heading h1 { font-size: 19px; }
+      .page-heading p { font-size: 10px; }
+      .top-profile { min-width: 0; padding-right: 7px; }
+      .top-profile > div:last-child { display: none; }
+      .top-profile .avatar { width: 35px; height: 35px; }
+      .top-actions { gap: 7px; }
+
+      .welcome { padding: 25px 21px; min-height: 180px; border-radius: 19px; }
+      .welcome h2 { font-size: 23px; }
+      .welcome p { max-width: 280px; font-size: 11px; }
+      .welcome-art { width: 62px; height: 62px; font-size: 27px; border-radius: 20px; }
+
+      .stats { grid-template-columns: 1fr; gap: 11px; }
+      .stat-card { padding: 16px; }
+      .stat-value { margin-top: 10px; font-size: 17px; }
+      .stat-note { margin-top: 5px; }
+
+      .panel { padding: 17px; }
+      .profile-fields { gap: 17px 10px; }
+      .profile-person { margin-left: 5px; margin-right: 5px; }
+      .section-title h3 { font-size: 15px; }
+    }
+
+    @media (max-width: 380px) {
+      .main { padding-left: 11px; padding-right: 11px; }
+      .welcome-art { display: none; }
+      .welcome { padding: 23px 18px; }
+      .profile-fields { grid-template-columns: 1fr; }
+      .icon-button { width: 37px; height: 37px; }
     }
   </style>
 </head>
 
 <body>
-  <header>
-    <h2>Omkar Club</h2>
-    <button id="logoutBtn" hidden>Logout</button>
-  </header>
+<div class="layout">
 
-  <main id="app">
-    <div id="message">Loading your dashboard...</div>
-  </main>
+  <aside class="sidebar" id="sidebar">
+    <a href="#dashboard" class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-people-group"></i></div>
+      <div>
+        <div class="brand-name">OMKAR CLUB</div>
+        <div class="brand-sub">MEMBER COMMUNITY</div>
+      </div>
+    </a>
 
-  <footer>
-    © <span id="year"></span> Omkar Club. All rights reserved.
-  </footer>
+    <div class="nav-label">MAIN MENU</div>
+    <nav class="nav-links">
+      <a class="nav-link active" href="#dashboard" data-section="dashboard">
+        <i class="fa-solid fa-house"></i> Dashboard
+      </a>
+      <a class="nav-link" href="#profile" data-section="profile">
+        <i class="fa-solid fa-user"></i> My Profile
+      </a>
+      <a class="nav-link" href="#notices" data-section="notices">
+        <i class="fa-solid fa-bullhorn"></i> Notices
+      </a>
+    </nav>
 
-  <script>
-    const SUPABASE_URL =
-      "https://ckxhvupdrifrzgolnqsw.supabase.co";
+    <div class="sidebar-bottom">
+      <div class="help-card">
+        <div class="help-icon"><i class="fa-solid fa-circle-question"></i></div>
+        <h4>Need Assistance?</h4>
+        <p>For membership-related help, please contact the club administration.</p>
+      </div>
 
-    const SUPABASE_KEY =
-      "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+      <button class="logout-button" id="sidebarLogout">
+        <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+      </button>
 
-    const db = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+      <div class="sidebar-footer">© <span id="year"></span> Omkar Club<br>Member Portal</div>
+    </div>
+  </aside>
 
-    const app = document.getElementById("app");
-    const logoutBtn = document.getElementById("logoutBtn");
+  <main class="main" id="dashboard">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="icon-button mobile-menu" id="menuButton" aria-label="Open menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="page-heading">
+          <h1>Member Dashboard</h1>
+          <p>Welcome to your Omkar Club member portal.</p>
+        </div>
+      </div>
 
-    document.getElementById("year").textContent =
-      new Date().getFullYear();
+      <div class="top-actions">
+        <button class="icon-button" id="refreshButton" title="Refresh dashboard" aria-label="Refresh">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+        <div class="top-profile">
+          <div class="avatar" id="topAvatar">M</div>
+          <div>
+            <strong id="topName">Member</strong>
+            <small>Club Member</small>
+          </div>
+        </div>
+      </div>
+    </header>
 
-    function safe(value) {
-      return String(value ?? "").replace(/[&<>"']/g, ch => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      })[ch]);
-    }
+    <section class="welcome">
+      <div class="welcome-content">
+        <div class="welcome-tag"><i class="fa-solid fa-sparkles"></i> MEMBER PORTAL</div>
+        <h2 id="welcomeTitle">Welcome to Omkar Club!</h2>
+        <p id="welcomeText">Your community, your connections, your club. Everything you need in one place.</p>
+      </div>
+      <div class="welcome-art"><i class="fa-solid fa-people-roof"></i></div>
+    </section>
 
-    function dateText(value) {
-      if (!value) return "—";
-      const date = new Date(value);
+    <div class="section-title">
+      <div>
+        <h3>Your Membership Overview</h3>
+        <p>Here is a quick look at your membership.</p>
+      </div>
+    </div>
 
-      return Number.isNaN(date.getTime())
-        ? "—"
-        : date.toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric"
-          });
-    }
+    <section class="stats">
+      <article class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Membership Status</span>
+          <div class="stat-icon green"><i class="fa-solid fa-shield-heart"></i></div>
+        </div>
+        <div class="stat-value"><span class="status-pill status-unknown" id="statusBadge">Loading...</span></div>
+        <p class="stat-note" id="statusNote">Checking your membership status.</p>
+      </article>
 
-    function showMessage(text) {
-      app.innerHTML = `<div id="message">${safe(text)}</div>`;
-    }
+      <article class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Your Club Position</span>
+          <div class="stat-icon purple"><i class="fa-solid fa-id-badge"></i></div>
+        </div>
+        <div class="stat-value" id="postValue">Member</div>
+        <p class="stat-note">Your registered position in the club.</p>
+      </article>
 
-    async function init() {
-      if (!window.supabase) {
-        showMessage("Supabase could not load. Please refresh the page.");
-        return;
-      }
+      <article class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Member Since</span>
+          <div class="stat-icon orange"><i class="fa-solid fa-calendar-check"></i></div>
+        </div>
+        <div class="stat-value" id="joinedValue">—</div>
+        <p class="stat-note">Your membership registration date.</p>
+      </article>
+    </section>
 
-      const { data, error } = await db.auth.getUser();
+    <section class="content-grid">
+      <div>
+        <div class="section-title" id="profile">
+          <div>
+            <h3>My Profile</h3>
+            <p>Your registered membership information.</p>
+          </div>
+        </div>
 
-      if (error || !data.user) {
-        window.location.replace("member-login.html");
-        return;
-      }
-
-      const user = data.user;
-
-      const { data: profile, error: profileError } = await db
-        .from("member_profiles")
-        .select("id, full_name, email, mobile, post, status, created_at")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (profileError) {
-        console.error(profileError);
-        showMessage("Unable to load your membership. Please try again.");
-        return;
-      }
-
-      if (!profile || profile.status !== "approved") {
-        showMessage("Your membership is not approved yet. Redirecting to login...");
-
-        await db.auth.signOut();
-        window.location.replace("member-login.html");
-        return;
-      }
-
-      logoutBtn.hidden = false;
-
-      app.innerHTML = `
-        <section class="welcome">
-          <h1>Welcome, ${safe(profile.full_name || "Member")}!</h1>
-          <p>Welcome to your Omkar Club member dashboard.</p>
-        </section>
-
-        <h2>Your Membership</h2>
-
-        <section class="grid">
-          <div class="card">
-            <h3>Personal Information</h3>
-            <div class="detail">
-              <span>Full Name</span>
-              <strong>${safe(profile.full_name || "—")}</strong>
-            </div>
-            <div class="detail">
-              <span>Email</span>
-              <strong>${safe(profile.email || user.email || "—")}</strong>
-            </div>
-            <div class="detail">
-              <span>Mobile</span>
-              <strong>${safe(profile.mobile || "Not provided")}</strong>
-            </div>
-            <div class="detail">
-              <span>Designation</span>
-              <strong>${safe(profile.post || "Member")}</strong>
+        <article class="panel">
+          <div class="profile-cover"></div>
+          <div class="profile-person">
+            <div class="profile-avatar" id="profileAvatar">M</div>
+            <div>
+              <h4 id="profileName">Loading member...</h4>
+              <p id="profilePost">Club Member</p>
             </div>
           </div>
 
-          <div class="card">
-            <h3>Membership Details</h3>
-            <div class="detail">
-              <span>Status</span>
-              <strong><span class="status">Approved</span></strong>
+          <div class="profile-fields">
+            <div class="field">
+              <div class="field-label"><i class="fa-regular fa-envelope"></i> Email Address</div>
+              <div class="field-value" id="profileEmail">—</div>
             </div>
-            <div class="detail">
-              <span>Member Since</span>
-              <strong>${safe(dateText(profile.created_at))}</strong>
+            <div class="field">
+              <div class="field-label"><i class="fa-solid fa-phone"></i> Mobile Number</div>
+              <div class="field-value" id="profileMobile">—</div>
             </div>
-            <div class="detail">
-              <span>Member ID</span>
-              <strong>${safe(profile.id.slice(0, 8).toUpperCase())}</strong>
+            <div class="field">
+              <div class="field-label"><i class="fa-solid fa-user-tag"></i> Club Position</div>
+              <div class="field-value" id="profilePostValue">Member</div>
             </div>
-            <div class="detail">
-              <span>Organization</span>
-              <strong>Omkar Club</strong>
+            <div class="field">
+              <div class="field-label"><i class="fa-solid fa-circle-check"></i> Account Status</div>
+              <div class="field-value" id="profileStatus">—</div>
+            </div>
+            <div class="field">
+              <div class="field-label"><i class="fa-regular fa-calendar"></i> Registration Date</div>
+              <div class="field-value" id="profileJoined">—</div>
+            </div>
+            <div class="field">
+              <div class="field-label"><i class="fa-solid fa-users"></i> Membership</div>
+              <div class="field-value">Omkar Club</div>
             </div>
           </div>
-        </section>
 
-        <h2>Club Announcements</h2>
-        <section id="notices">
-          <div class="card">Loading announcements...</div>
-        </section>
-      `;
-
-      await loadNotices();
-    }
-
-    async function loadNotices() {
-      const area = document.getElementById("notices");
-      if (!area) return;
-
-      const { data, error } = await db
-        .from("club_announcements")
-        .select("id, title, body, created_at")
-        .eq("published", true)
-        .order("created_at", { ascending: false })
-        .limit(10);
-
-      if (error) {
-        console.error(error);
-        area.innerHTML =
-          '<div class="card">Announcements are temporarily unavailable.</div>';
-        return;
-      }
-
-      if (!data || data.length === 0) {
-        area.innerHTML =
-          '<div class="card">No announcements yet.</div>';
-        return;
-      }
-
-      area.innerHTML = data.map(item => `
-        <article class="notice">
-          <h4>${safe(item.title)}</h4>
-          <p>${safe(item.body)}</p>
-          <small>Posted: ${safe(dateText(item.created_at))}</small>
+          <div class="profile-note">
+            <i class="fa-solid fa-circle-info"></i>
+            Your profile information is shown from your registered club account.
+            If any information is incorrect, please contact the club administration.
+          </div>
         </article>
-      `).join("");
+      </div>
+
+      <div>
+        <div class="section-title" id="notices">
+          <div>
+            <h3>Latest Notices</h3>
+            <p>Updates published by club administration.</p>
+          </div>
+        </div>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Notice Center</h3>
+              <p>Stay updated with the club.</p>
+            </div>
+            <div class="small-icon"><i class="fa-solid fa-bell"></i></div>
+          </div>
+
+          <div class="notice-list" id="noticeList">
+            <div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading notices...</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="footer">
+      Made for the Omkar Club community.<br>
+      © <span id="footerYear"></span> Omkar Club. All rights reserved.
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  // Supabase project configuration
+  const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const $ = (id) => document.getElementById(id);
+
+  $("year").textContent = new Date().getFullYear();
+  $("footerYear").textContent = new Date().getFullYear();
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
+
+  function initials(name) {
+    const parts = String(name || "Member").trim().split(/\s+/).filter(Boolean);
+    return parts.slice(0, 2).map(part => part[0]).join("").toUpperCase() || "M";
+  }
+
+  function formatDate(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "—";
+    return date.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    });
+  }
+
+  function showToast(message) {
+    const toast = $("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => toast.classList.remove("show"), 3500);
+  }
+
+  function setStatus(status) {
+    const cleanStatus = String(status || "unknown").toLowerCase();
+    const labels = {
+      approved: "Approved",
+      pending: "Pending Approval",
+      rejected: "Rejected"
+    };
+
+    const classes = {
+      approved: "status-approved",
+      pending: "status-pending",
+      rejected: "status-rejected"
+    };
+
+    const badge = $("statusBadge");
+    badge.className = "status-pill " + (classes[cleanStatus] || "status-unknown");
+    badge.textContent = labels[cleanStatus] || cleanStatus;
+
+    $("profileStatus").textContent = labels[cleanStatus] || cleanStatus;
+
+    const notes = {
+      approved: "Your club membership is approved.",
+      pending: "Your registration is waiting for admin approval.",
+      rejected: "Your registration was not approved. Contact the administration if you need help."
+    };
+
+    $("statusNote").textContent = notes[cleanStatus] || "Your current membership status.";
+  }
+
+  function renderProfile(profile, authUser) {
+    const name = profile.full_name || "Club Member";
+    const email = profile.email || authUser.email || "Not provided";
+    const mobile = profile.mobile || "Not provided";
+    const post = profile.post || "Member";
+    const joined = formatDate(profile.created_at);
+
+    $("topName").textContent = name;
+    $("topAvatar").textContent = initials(name);
+    $("profileName").textContent = name;
+    $("profileAvatar").textContent = initials(name);
+    $("profileEmail").textContent = email;
+    $("profileMobile").textContent = mobile;
+    $("profilePost").textContent = post;
+    $("postValue").textContent = post;
+    $("profilePostValue").textContent = post;
+    $("joinedValue").textContent = joined;
+    $("profileJoined").textContent = joined;
+    $("welcomeTitle").textContent = "Welcome, " + name.split(/\s+/)[0] + "!";
+    setStatus(profile.status);
+  }
+
+  async function loadProfile(user) {
+    const { data, error } = await db
+      .from("member_profiles")
+      .select("id, full_name, email, mobile, post, status, created_at")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Profile loading error:", error);
+      showToast("Could not load your profile. Please refresh.");
+      throw error;
     }
 
-    logoutBtn.addEventListener("click", async () => {
-      logoutBtn.disabled = true;
-      logoutBtn.textContent = "Logging out...";
+    if (!data) {
+      showToast("Member profile not found. Please contact the administration.");
+      $("profileName").textContent = "Profile not found";
+      return null;
+    }
 
-      const { error } = await db.auth.signOut();
+    renderProfile(data, user);
+    return data;
+  }
 
-      if (error) {
-        console.error(error);
-        logoutBtn.disabled = false;
-        logoutBtn.textContent = "Logout";
-        alert("Logout failed. Please try again.");
-        return;
-      }
+  async function loadNotices() {
+    const container = $("noticeList");
+    container.innerHTML = '<div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading notices...</div>';
 
+    const { data, error } = await db
+      .from("club_announcements")
+      .select("id, title, body, created_at")
+      .eq("published", true)
+      .order("created_at", { ascending: false })
+      .limit(5);
+
+    if (error) {
+      console.error("Notice loading error:", error);
+      container.innerHTML = `
+        <div class="empty-state">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <h4>Unable to load notices</h4>
+          <p>Please refresh the dashboard and try again.</p>
+        </div>`;
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <i class="fa-regular fa-bell-slash"></i>
+          <h4>No notices yet</h4>
+          <p>New club announcements will appear here when the administration publishes them.</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = data.map(notice => `
+      <article class="notice-item">
+        <div class="notice-icon"><i class="fa-solid fa-bullhorn"></i></div>
+        <div class="notice-text">
+          <h4>${escapeHTML(notice.title || "Club Announcement")}</h4>
+          <p>${escapeHTML(notice.body || "")}</p>
+          <div class="notice-date">
+            <i class="fa-regular fa-clock"></i>
+            ${escapeHTML(formatDate(notice.created_at))}
+          </div>
+        </div>
+      </article>
+    `).join("");
+  }
+
+  async function init() {
+    $("noticeList").innerHTML =
+      '<div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading notices...</div>';
+
+    const { data: authData, error: authError } = await db.auth.getUser();
+
+    if (authError || !authData.user) {
       window.location.replace("member-login.html");
-    });
+      return;
+    }
 
-    init().catch(error => {
-      console.error(error);
-      showMessage("Something went wrong. Please refresh the page.");
+    try {
+      const profile = await loadProfile(authData.user);
+
+      if (profile && profile.status === "approved") {
+        await loadNotices();
+      } else {
+        $("noticeList").innerHTML = `
+          <div class="empty-state">
+            <i class="fa-solid fa-lock"></i>
+            <h4>Notices unavailable</h4>
+            <p>Your membership must be approved before you can view member notices.</p>
+          </div>`;
+      }
+    } catch (error) {
+      $("noticeList").innerHTML = `
+        <div class="empty-state">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <h4>Something went wrong</h4>
+          <p>Unable to load your membership details. Please try again.</p>
+        </div>`;
+    }
+  }
+
+  async function logout() {
+    const button = $("sidebarLogout");
+    button.disabled = true;
+    button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing out...';
+
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+      console.error("Sign out error:", error);
+      showToast("Could not sign out. Please try again.");
+      button.disabled = false;
+      button.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i> Sign Out';
+      return;
+    }
+
+    window.location.replace("member-login.html");
+  }
+
+  $("sidebarLogout").addEventListener("click", logout);
+  $("refreshButton").addEventListener("click", async () => {
+    const button = $("refreshButton");
+    button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+    await init();
+    button.innerHTML = '<i class="fa-solid fa-rotate-right"></i>';
+    showToast("Dashboard refreshed.");
+  });
+
+  $("menuButton").addEventListener("click", () => {
+    $("sidebar").classList.toggle("open");
+  });
+
+  document.querySelectorAll(".nav-link").forEach(link => {
+    link.addEventListener("click", () => {
+      document.querySelectorAll(".nav-link").forEach(item => item.classList.remove("active"));
+      link.classList.add("active");
+      $("sidebar").classList.remove("open");
     });
-  </script>
+  });
+
+  document.addEventListener("click", event => {
+    if (window.innerWidth > 700) return;
+
+    const sidebar = $("sidebar");
+    const menuButton = $("menuButton");
+
+    if (
+      sidebar.classList.contains("open") &&
+      !sidebar.contains(event.target) &&
+      !menuButton.contains(event.target)
+    ) {
+      sidebar.classList.remove("open");
+    }
+  });
+
+  init();
+</script>
 </body>
 </html>
