@@ -52,6 +52,7 @@
       padding: 9px 13px; border: 0; border-radius: 7px;
       cursor: pointer; font-weight: 600; margin: 2px;
     }
+    .btn:disabled { opacity: .55; cursor: wait; }
     .approve { background: #dcfce7; color: #166534; }
     .reject { background: #fee2e2; color: #991b1b; }
     .primary { background: #2563eb; color: white; }
@@ -64,7 +65,7 @@
     #message {
       white-space: pre-wrap; padding: 12px; border-radius: 8px;
       margin-bottom: 15px; display: none; background: #eff6ff;
-      color: #1e40af;
+      color: #1e40af; overflow-wrap: anywhere;
     }
     #loading { padding: 35px; text-align: center; }
     @media (max-width: 850px) {
@@ -105,7 +106,7 @@
       <button class="btn primary" id="refresh">Refresh Data</button>
     </header>
 
-    <div id="message"></div>
+    <div id="message" role="status" aria-live="polite"></div>
 
     <section id="dashboard" class="page">
       <div class="cards">
@@ -129,7 +130,13 @@
     </section>
 
     <section id="rejected" class="page hidden">
-      <div class="panel"><h2>Rejected Users</h2><div id="rejectedTable"></div></div>
+      <div class="panel">
+        <h2>Rejected Users</h2>
+        <p class="muted">
+          Rejected accounts are permanently deleted, so they will not appear here.
+        </p>
+        <div id="rejectedTable"></div>
+      </div>
     </section>
 
     <section id="settings" class="page hidden">
@@ -157,6 +164,7 @@
   const $ = id => document.getElementById(id);
   let members = [];
   let currentUser = null;
+  let busy = false;
 
   function showMessage(text) {
     $("message").textContent = text;
@@ -193,10 +201,6 @@
     }
 
     if (!role || role.role !== "admin") {
-      console.error("Admin role missing or incorrect", {
-        userId: user.id,
-        role: role?.role
-      });
       $("loading").textContent =
         "Admin role not found for this account. Check club_roles in Supabase.";
       return false;
@@ -219,12 +223,14 @@
   }
 
   function tableHTML(rows, allowActions) {
-    if (!rows.length) return "<p class='muted'>No members found in this section.</p>";
+    if (!rows.length) {
+      return "<p class='muted'>No members found in this section.</p>";
+    }
 
     const body = rows.map(m => {
       const actions = allowActions && m.status === "pending"
-        ? `<button class="btn approve" data-action="active" data-id="${escapeHTML(m.id)}">Approve</button>
-           <button class="btn reject" data-action="rejected" data-id="${escapeHTML(m.id)}">Reject</button>`
+        ? `<button class="btn approve" data-action="approve" data-id="${escapeHTML(m.id)}">Approve</button>
+           <button class="btn reject" data-action="reject" data-id="${escapeHTML(m.id)}">Reject</button>`
         : escapeHTML(m.status || "unknown");
 
       return `<tr>
@@ -247,7 +253,7 @@
 
   function render() {
     const pending = members.filter(m => m.status === "pending");
-    const active = members.filter(m => m.status === "active");
+    const active = members.filter(m => m.status === "approved");
     const rejected = members.filter(m => m.status === "rejected");
 
     $("total").textContent = members.length;
@@ -262,6 +268,7 @@
   }
 
   async function loadMembers() {
+    if (busy) return;
     clearMessage();
 
     const { data, error } = await db
@@ -275,7 +282,7 @@
         "Could not load member_profiles.\n" +
         "Supabase error: " + error.message +
         (error.code ? "\nCode: " + error.code : "") +
-        "\nCheck that the table exists and its SELECT RLS policy permits admins."
+        "\nCheck the table and admin SELECT RLS policy."
       );
       return;
     }
@@ -284,40 +291,108 @@
     render();
   }
 
-  async function changeStatus(id, status) {
-    if (!["active", "rejected"].includes(status)) return;
+  async function changeStatus(id, action) {
+    if (busy || !["approve", "reject"].includes(action)) return;
 
-    const action = status === "active" ? "approve" : "reject";
-    if (!confirm(`Are you sure you want to ${action} this request?`)) return;
+    const isReject = action === "reject";
 
+    const confirmed = confirm(
+      isReject
+        ? "Reject this request and permanently delete the member's Supabase Auth account and profile? They will need to register again."
+        : "Approve this membership request?"
+    );
+
+    if (!confirmed) return;
+
+    busy = true;
+    document.querySelectorAll("[data-action]").forEach(button => {
+      button.disabled = true;
+    });
     clearMessage();
 
-    const { data, error } = await db
-      .from("member_profiles")
-      .update({ status })
-      .eq("id", id)
-      .eq("status", "pending")
-      .select("id");
+    try {
+      if (isReject) {
+        showMessage("Rejecting request and deleting member account...");
 
-    if (error) {
-      console.error("Status update error:", error);
+        const { data, error } = await db.functions.invoke(
+          "reject-member",
+          { body: { user_id: id } }
+        );
+
+        if (error) {
+          console.error("Reject function error:", error);
+          let details = error.message || "Unknown function error.";
+
+          if (error.context && typeof error.context.json === "function") {
+            try {
+              const responseBody = await error.context.json();
+              if (responseBody.error) details = responseBody.error;
+            } catch (_) {}
+          }
+
+          showMessage(
+            "Could not reject this member.\n" + details +
+            "\nCheck that reject-member is deployed and its secrets are configured."
+          );
+          return;
+        }
+
+        if (!data || data.success !== true) {
+          showMessage(
+            "The server did not confirm account deletion. " +
+            (data?.error || "Please check the Supabase Function logs.")
+          );
+          return;
+        }
+
+        showMessage(
+          "Member rejected. Their Auth account and profile were deleted. " +
+          "They can register again using the same email."
+        );
+
+        await loadMembers();
+        return;
+      }
+
+      const { data, error } = await db
+        .from("member_profiles")
+        .update({ status: "approved" })
+        .eq("id", id)
+        .eq("status", "pending")
+        .select("id");
+
+      if (error) {
+        console.error("Approval error:", error);
+        showMessage(
+          "Could not approve membership.\n" + error.message +
+          "\nCheck the admin UPDATE RLS policy."
+        );
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        showMessage(
+          "No row was updated. The request may no longer be pending, " +
+          "or the database UPDATE policy does not permit this action."
+        );
+        return;
+      }
+
+      showMessage("Membership approved successfully.");
+      await loadMembers();
+
+    } catch (error) {
+      console.error("Membership action error:", error);
       showMessage(
-        "Could not update membership status.\n" + error.message +
-        "\nCheck the UPDATE RLS policy for admins."
+        "An unexpected error occurred: " +
+        (error.message || "Please try again.")
       );
-      return;
+    } finally {
+      busy = false;
+      document.querySelectorAll("[data-action]").forEach(button => {
+        button.disabled = false;
+      });
     }
-
-    if (!data || data.length === 0) {
-      showMessage(
-        "No row was updated. The request may no longer be pending, " +
-        "or the database UPDATE policy does not allow this action."
-      );
-      return;
-    }
-
-    showMessage(`Membership request ${action}d successfully.`);
-    await loadMembers();
   }
 
   function openPage(page) {
@@ -347,7 +422,9 @@
 
   document.addEventListener("click", event => {
     const button = event.target.closest("button[data-action][data-id]");
-    if (button) changeStatus(button.dataset.id, button.dataset.action);
+    if (button) {
+      changeStatus(button.dataset.id, button.dataset.action);
+    }
   });
 
   $("refresh").addEventListener("click", loadMembers);
@@ -364,7 +441,8 @@
 
     $("loading").classList.add("hidden");
     $("app").classList.remove("hidden");
-    $("adminEmail").textContent = currentUser.email || "Signed-in administrator";
+    $("adminEmail").textContent =
+      currentUser.email || "Signed-in administrator";
     $("welcome").textContent =
       "Signed in as " + (currentUser.email || "administrator");
 
