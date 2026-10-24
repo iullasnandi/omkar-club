@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Login | Omkar Club</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      color: #f5e7bd;
+      background: #071b13;
+    }
+    .login {
+      width: 100%;
+      max-width: 380px;
+      padding: 30px;
+      border: 1px solid #b99a52;
+      border-radius: 14px;
+      background: #10271d;
+    }
+    h1, p { text-align: center; }
+    p { color: #c9c9b8; }
+    input, button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 14px;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+    input {
+      border: 1px solid #66786a;
+      background: #071b13;
+      color: white;
+    }
+    button {
+      border: 0;
+      background: #c6a45b;
+      color: #102015;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #message { overflow-wrap: anywhere; }
+    a { color: #e7cb80; }
+  </style>
+</head>
+<body>
+  <main class="login">
+    <h1>Omkar Club</h1>
+    <p>Member Login</p>
+
+    <form id="loginForm">
+      <input id="email" type="email" placeholder="Member email"
+        autocomplete="username" required>
+      <input id="password" type="password" placeholder="Password"
+        autocomplete="current-password" required>
+      <button type="submit">Sign In</button>
+    </form>
+
+    <p id="message" role="status"></p>
+    <p><a href="index.html">Back to Home</a></p>
+  </main>
+
+  <script type="module">
+    import { createClient } from
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    // Use the same Supabase project values as admin-login.html.
+    const SUPABASE_URL = 'YOUR_SUPABASE_PROJECT_URL';
+    const SUPABASE_PUBLISHABLE_KEY = 'YOUR_SUPABASE_PUBLISHABLE_KEY';
+
+    const message = document.getElementById('message');
+    const form = document.getElementById('loginForm');
+
+    if (SUPABASE_URL.startsWith('https://') &&
+        !SUPABASE_PUBLISHABLE_KEY.startsWith('YOUR_')) {
+      const supabase = createClient(
+        SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY
+      );
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        message.textContent = 'Signing in...';
+
+        const { error } = await supabase.auth.signInWithPassword({
+          email: document.getElementById('email').value.trim(),
+          password: document.getElementById('password').value
+        });
+
+        message.textContent = error
+          ? 'Login failed. Check your email and password.'
+          : 'Login successful. Member access still needs to be configured.';
+      });
+    } else {
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        message.textContent =
+          'Supabase setup is incomplete. Configure the project URL and publishable key.';
+      });
+    }
+  </script>
+</body>
+</html>
