@@ -1,0 +1,556 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Dashboard | Omkar Club</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --primary: #176b50;
+      --primary-dark: #10523d;
+      --bg: #f4f7f6;
+      --text: #18352b;
+      --muted: #718078;
+      --border: #e0e9e4;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 17px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      height: 44px;
+      width: 44px;
+      display: grid;
+      place-items: center;
+      background: var(--primary);
+      color: white;
+      font-size: 19px;
+      font-weight: bold;
+      border-radius: 13px;
+    }
+
+    .brand h2 {
+      margin: 0;
+      font-size: 19px;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .logout-btn {
+      background: white;
+      color: #a13b3b;
+      border: 1px solid #e8cccc;
+      padding: 10px 15px;
+      border-radius: 9px;
+      font-weight: 600;
+    }
+
+    .logout-btn:hover {
+      background: #fff4f4;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 32px auto;
+      padding: 0 20px 40px;
+    }
+
+    .welcome {
+      background: linear-gradient(125deg, #176b50, #26916b);
+      color: white;
+      padding: 30px;
+      border-radius: 18px;
+      margin-bottom: 25px;
+    }
+
+    .welcome .eyebrow {
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      opacity: .8;
+    }
+
+    .welcome h1 {
+      font-size: clamp(25px, 4vw, 34px);
+      margin: 12px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .welcome p {
+      margin: 0;
+      line-height: 1.6;
+      opacity: .9;
+    }
+
+    .section-title {
+      font-size: 20px;
+      margin: 30px 0 15px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 22px;
+      min-width: 0;
+    }
+
+    .card h3 {
+      margin: 0 0 20px;
+      font-size: 17px;
+    }
+
+    .detail {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 15px;
+      padding: 13px 0;
+      border-bottom: 1px solid #edf1ee;
+    }
+
+    .detail:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .detail span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .detail strong {
+      font-size: 14px;
+      text-align: right;
+      overflow-wrap: anywhere;
+      max-width: 60%;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 30px;
+      background: #e5f6eb;
+      color: #176b50;
+      font-size: 12px;
+      text-transform: capitalize;
+    }
+
+    .notice-card {
+      border-left: 4px solid var(--primary);
+      background: #fff;
+      border-radius: 12px;
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+
+    .notice-card h4 {
+      margin: 0 0 9px;
+      font-size: 16px;
+      overflow-wrap: anywhere;
+    }
+
+    .notice-card p {
+      margin: 0;
+      color: #58665e;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .notice-date {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 13px;
+    }
+
+    .empty {
+      background: white;
+      border: 1px dashed #cbd8d0;
+      padding: 25px;
+      border-radius: 12px;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .message {
+      text-align: center;
+      padding: 70px 20px;
+      color: var(--muted);
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #dce8e1;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      margin: 0 auto 15px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 25px 10px;
+    }
+
+    @media (max-width: 650px) {
+      .topbar {
+        padding: 14px 4%;
+      }
+
+      .brand h2 {
+        font-size: 16px;
+      }
+
+      .logo {
+        width: 38px;
+        height: 38px;
+      }
+
+      .logout-btn {
+        padding: 9px 11px;
+        font-size: 13px;
+      }
+
+      .container {
+        margin-top: 20px;
+        padding: 0 14px 30px;
+      }
+
+      .welcome {
+        padding: 23px 20px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 19px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">OC</div>
+      <div>
+        <h2>Omkar Club</h2>
+        <p>Member Portal</p>
+      </div>
+    </div>
+
+    <button class="logout-btn" id="logoutBtn">
+      Logout
+    </button>
+  </header>
+
+  <main class="container" id="app">
+    <div class="message">
+      <div class="spinner"></div>
+      <p>Loading your dashboard...</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    © <span id="year"></span> Omkar Club. All rights reserved.
+  </footer>
+
+  <script>
+    // Supabase project configuration
+    const SUPABASE_URL =
+      "https://ckxhvupdrifrzgolnqsw.supabase.co";
+
+    const SUPABASE_PUBLISHABLE_KEY =
+      "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+
+    const app = document.getElementById("app");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[char];
+      });
+    }
+
+    function formatDate(value) {
+      if (!value) return "—";
+
+      const date = new Date(value);
+
+      if (Number.isNaN(date.getTime())) return "—";
+
+      return date.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function showMessage(message) {
+      app.innerHTML = `
+        <div class="message">
+          <p>${escapeHTML(message)}</p>
+        </div>
+      `;
+    }
+
+    async function loadDashboard() {
+      const {
+        data: { user },
+        error: authError
+      } = await supabaseClient.auth.getUser();
+
+      if (authError || !user) {
+        window.location.replace("member-login.html");
+        return;
+      }
+
+      // Load only the currently logged-in member's profile.
+      const { data: profile, error: profileError } =
+        await supabaseClient
+          .from("member_profiles")
+          .select("id, full_name, email, mobile, post, status, created_at")
+          .eq("id", user.id)
+          .maybeSingle();
+
+      if (profileError) {
+        console.error("Profile loading error:", profileError);
+        showMessage(
+          "Could not load your profile. Please refresh the page or try again later."
+        );
+        return;
+      }
+
+      if (!profile || profile.status !== "approved") {
+        await supabaseClient.auth.signOut();
+        window.location.replace("member-login.html");
+        return;
+      }
+
+      renderDashboard(profile);
+      loadAnnouncements();
+    }
+
+    function renderDashboard(profile) {
+      const fullName = profile.full_name || "Member";
+      const email = profile.email || "";
+      const mobile = profile.mobile || "Not provided";
+      const post = profile.post || "Member";
+      const joined = formatDate(profile.created_at);
+
+      app.innerHTML = `
+        <section class="welcome">
+          <div class="eyebrow">Member Dashboard</div>
+          <h1>Welcome back, ${escapeHTML(fullName)}!</h1>
+          <p>
+            Welcome to Omkar Club. You can view your membership
+            information and the latest club notices here.
+          </p>
+        </section>
+
+        <h2 class="section-title">Your Membership</h2>
+
+        <section class="grid">
+          <div class="card">
+            <h3>Personal Information</h3>
+
+            <div class="detail">
+              <span>Full Name</span>
+              <strong>${escapeHTML(fullName)}</strong>
+            </div>
+
+            <div class="detail">
+              <span>Email Address</span>
+              <strong>${escapeHTML(email || "Not provided")}</strong>
+            </div>
+
+            <div class="detail">
+              <span>Mobile Number</span>
+              <strong>${escapeHTML(mobile)}</strong>
+            </div>
+
+            <div class="detail">
+              <span>Designation</span>
+              <strong>${escapeHTML(post)}</strong>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Membership Details</h3>
+
+            <div class="detail">
+              <span>Member Status</span>
+              <strong>
+                <span class="status">Approved</span>
+              </strong>
+            </div>
+
+            <div class="detail">
+              <span>Member Since</span>
+              <strong>${escapeHTML(joined)}</strong>
+            </div>
+
+            <div class="detail">
+              <span>Member ID</span>
+              <strong>${escapeHTML(profile.id.slice(0, 8).toUpperCase())}</strong>
+            </div>
+
+            <div class="detail">
+              <span>Organization</span>
+              <strong>Omkar Club</strong>
+            </div>
+          </div>
+        </section>
+
+        <h2 class="section-title">Recent Announcements</h2>
+
+        <section id="announcements">
+          <div class="empty">Loading club notices...</div>
+        </section>
+      `;
+    }
+
+    async function loadAnnouncements() {
+      const noticeArea = document.getElementById("announcements");
+
+      if (!noticeArea) return;
+
+      const { data, error } = await supabaseClient
+        .from("club_announcements")
+        .select("id, title, body, created_at")
+        .eq("published", true)
+        .order("created_at", { ascending: false })
+        .limit(5);
+
+      if (error) {
+        console.error("Announcement loading error:", error);
+
+        noticeArea.innerHTML = `
+          <div class="empty">
+            Club notices are not available right now.
+            Please try again later.
+          </div>
+        `;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        noticeArea.innerHTML = `
+          <div class="empty">
+            No announcements yet.<br>
+            New club notices will appear here.
+          </div>
+        `;
+        return;
+      }
+
+      noticeArea.innerHTML = data.map(function (notice) {
+        return `
+          <article class="notice-card">
+            <h4>${escapeHTML(notice.title)}</h4>
+            <p>${escapeHTML(notice.body)}</p>
+            <span class="notice-date">
+              Posted: ${escapeHTML(formatDate(notice.created_at))}
+            </span>
+          </article>
+        `;
+      }).join("");
+    }
+
+    logoutBtn.addEventListener("click", async function () {
+      logoutBtn.disabled = true;
+      logoutBtn.textContent = "Logging out...";
+
+      const { error } = await supabaseClient.auth.signOut();
+
+      if (error) {
+        console.error("Logout error:", error);
+        logoutBtn.disabled = false;
+        logoutBtn.textContent = "Logout";
+        alert("Logout failed. Please try again.");
+        return;
+      }
+
+      window.location.replace("member-login.html");
+    });
+
+    loadDashboard().catch(function (error) {
+      console.error("Dashboard error:", error);
+      showMessage("Something went wrong. Please refresh the page.");
+    });
+  </script>
+</body>
+</html>
