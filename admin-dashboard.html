@@ -1,0 +1,729 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Omkar Club | Admin Dashboard</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --sidebar: #172554;
+      --primary: #4f46e5;
+      --text: #172033;
+      --muted: #718096;
+      --border: #e7eaf1;
+      --green: #15803d;
+      --red: #dc2626;
+      --orange: #c27803;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .layout { min-height: 100vh; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 245px;
+      background: var(--sidebar);
+      color: white;
+      padding: 26px 16px;
+      display: flex;
+      flex-direction: column;
+      z-index: 5;
+    }
+
+    .brand {
+      font-size: 21px;
+      font-weight: 800;
+      padding: 4px 12px 30px;
+    }
+
+    .brand span { color: #a5b4fc; }
+
+    .nav-label {
+      color: #a5b4fc;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      padding: 12px;
+    }
+
+    .nav {
+      display: block;
+      width: 100%;
+      border: 0;
+      color: #dbeafe;
+      background: transparent;
+      text-align: left;
+      padding: 13px 12px;
+      margin: 3px 0;
+      border-radius: 9px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .nav:hover, .nav.active {
+      color: white;
+      background: #3730a3;
+    }
+
+    .sidebar-bottom { margin-top: auto; }
+
+    .main {
+      margin-left: 245px;
+      padding: 30px;
+      max-width: 1700px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 28px;
+    }
+
+    h1 { font-size: 27px; margin: 0 0 7px; }
+    h2 { font-size: 18px; margin: 0; }
+    p { color: var(--muted); }
+
+    .sub { margin: 0; font-size: 14px; }
+
+    .admin-chip {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 17px;
+      margin-bottom: 24px;
+    }
+
+    .card, .panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 21px;
+      box-shadow: 0 4px 18px #17255408;
+      min-width: 0;
+    }
+
+    .card-title { color: var(--muted); font-size: 13px; }
+    .card-number { font-size: 30px; font-weight: 800; margin: 14px 0 7px; }
+    .card-note { font-size: 12px; color: var(--muted); }
+    .purple { color: #4f46e5; }
+    .orange { color: var(--orange); }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+
+    .panel { margin-bottom: 22px; }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 650px;
+    }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      background: #f8fafc;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .person { font-weight: 700; }
+    .email { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+    .badge {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #f1f5f9;
+    }
+
+    .badge.pending { background: #fff7ed; color: #c2410c; }
+    .badge.active { background: #dcfce7; color: #166534; }
+    .badge.rejected { background: #fee2e2; color: #b91c1c; }
+
+    .btn {
+      border: 0;
+      border-radius: 7px;
+      padding: 9px 12px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 2px;
+    }
+
+    .btn:disabled { opacity: .5; cursor: wait; }
+    .btn-approve { background: #dcfce7; color: #166534; }
+    .btn-reject { background: #fee2e2; color: #b91c1c; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-light { background: #eef2ff; color: #3730a3; }
+
+    .empty, .notice {
+      color: var(--muted);
+      padding: 25px 10px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .notice {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .message {
+      padding: 12px 14px;
+      border-radius: 9px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      display: none;
+      overflow-wrap: anywhere;
+    }
+
+    .message.show { display: block; }
+    .message.error { background: #fee2e2; color: #991b1b; }
+    .message.success { background: #dcfce7; color: #166534; }
+
+    .overview {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+      flex-wrap: wrap;
+    }
+
+    .donut {
+      width: 145px;
+      height: 145px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(
+        #16a34a var(--active-angle, 0deg),
+        #f59e0b var(--active-angle, 0deg) var(--pending-angle, 0deg),
+        #ef4444 var(--pending-angle, 0deg) 360deg
+      );
+      flex-shrink: 0;
+    }
+
+    .donut-hole {
+      width: 95px;
+      height: 95px;
+      background: white;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend { display: grid; gap: 13px; font-size: 13px; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; }
+
+    .search {
+      width: 100%;
+      max-width: 330px;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 13px;
+    }
+
+    .settings-note {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #475569;
+    }
+
+    #loading { text-align: center; padding: 70px 20px; }
+
+    @media (max-width: 1000px) {
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sidebar { width: 205px; }
+      .main { margin-left: 205px; padding: 22px; }
+    }
+
+    @media (max-width: 650px) {
+      .sidebar {
+        position: static;
+        width: 100%;
+        padding: 16px;
+      }
+
+      .brand { padding: 5px 6px 14px; }
+      .nav-label { padding: 8px 6px; }
+      .nav { display: inline-block; width: auto; padding: 10px; }
+      .sidebar-bottom { margin-top: 10px; }
+      .main { margin-left: 0; padding: 17px; }
+      .cards { gap: 10px; }
+      .card, .panel { padding: 15px; }
+      .card-number { font-size: 25px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      h1 { font-size: 23px; }
+    }
+  </style>
+</head>
+
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">OMKAR <span>CLUB</span></div>
+    <div class="nav-label">MAIN MENU</div>
+
+    <button class="nav active" data-section="dashboard">▦ &nbsp; Dashboard</button>
+    <button class="nav" data-section="pending">◷ &nbsp; Pending Requests</button>
+    <button class="nav" data-section="active">✓ &nbsp; Active Members</button>
+    <button class="nav" data-section="rejected">✕ &nbsp; Rejected Users</button>
+    <button class="nav" data-section="settings">⚙ &nbsp; Settings</button>
+
+    <div class="sidebar-bottom">
+      <button class="nav" id="logoutBtn">↪ &nbsp; Logout</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="loading">Checking admin access...</div>
+
+    <div id="app" hidden>
+      <div class="topbar">
+        <div>
+          <h1 id="pageTitle">Dashboard Overview</h1>
+          <p class="sub">Welcome to your Omkar Club admin panel.</p>
+        </div>
+        <div class="admin-chip">🔐 Admin: <span id="adminEmail">Loading...</span></div>
+      </div>
+
+      <div id="message" class="message"></div>
+
+      <section id="dashboard" class="section active">
+        <div class="cards">
+          <div class="card">
+            <div class="card-title">Total Requests & Members</div>
+            <div class="card-number purple" id="totalCount">0</div>
+            <div class="card-note">All registered profiles</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Pending Requests</div>
+            <div class="card-number orange" id="pendingCount">0</div>
+            <div class="card-note">Waiting for your decision</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Active Members</div>
+            <div class="card-number green" id="activeCount">0</div>
+            <div class="card-note">Approved members</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Rejected Users</div>
+            <div class="card-number red" id="rejectedCount">0</div>
+            <div class="card-note">Rejected requests</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Membership Overview</h2>
+            <button class="btn btn-light" id="refreshBtn">↻ Refresh</button>
+          </div>
+          <div class="overview">
+            <div class="donut" id="donut">
+              <div class="donut-hole">
+                <div><strong id="totalInDonut">0</strong><br>Profiles</div>
+              </div>
+            </div>
+            <div class="legend">
+              <div><span class="dot" style="background:#16a34a"></span>Active: <strong id="legendActive">0</strong></div>
+              <div><span class="dot" style="background:#f59e0b"></span>Pending: <strong id="legendPending">0</strong></div>
+              <div><span class="dot" style="background:#ef4444"></span>Rejected: <strong id="legendRejected">0</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Recent Pending Requests</h2>
+            <button class="btn btn-light" data-go="pending">View all →</button>
+          </div>
+          <div id="recentTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="pending" class="section">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Pending User Requests</h2>
+            <span class="badge pending" id="pendingBadge">0 pending</span>
+          </div>
+          <div id="pendingTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="active" class="section">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Active Members</h2>
+            <span class="badge active" id="activeBadge">0 active</span>
+          </div>
+          <input class="search" id="activeSearch" placeholder="Search name, email or mobile...">
+          <br><br>
+          <div id="activeTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="rejected" class="section">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Rejected Users</h2>
+            <span class="badge rejected" id="rejectedBadge">0 rejected</span>
+          </div>
+          <div id="rejectedTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="settings" class="section">
+        <div class="panel">
+          <h2>Admin Settings</h2>
+          <p>Signed in as <strong id="settingsEmail"></strong></p>
+          <div class="settings-note">
+            <strong>Security reminder</strong><br>
+            • This dashboard checks your admin role before displaying member data.<br>
+            • Database Row Level Security (RLS) must also restrict who can read or change member records.<br>
+            • Never put a Supabase service_role or secret key in this HTML file.<br>
+            • Member login must separately check that the member's status is active.
+          </div>
+          <br>
+          <button class="btn btn-primary" id="settingsRefresh">Refresh data</button>
+          <button class="btn btn-reject" id="settingsLogout">Logout</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Supabase project configuration
+  const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wxKp2IHL";
+
+  const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  let members = [];
+  let messageTimer;
+
+  const $ = (id) => document.getElementById(id);
+
+  function showMessage(text, type = "success") {
+    const box = $("message");
+    box.textContent = text;
+    box.className = "message show " + type;
+    clearTimeout(messageTimer);
+    messageTimer = setTimeout(() => box.classList.remove("show"), 5000);
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
+
+  function dateText(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString();
+  }
+
+  function memberRow(member, showActions = false) {
+    const name = escapeHTML(member.full_name || "Unnamed member");
+    const email = escapeHTML(member.email || "");
+    const mobile = escapeHTML(member.mobile || "—");
+    const created = dateText(member.created_at);
+    const status = escapeHTML(member.status || "pending");
+
+    let actions = "—";
+    if (showActions) {
+      actions = `
+        <button class="btn btn-approve" data-action="approve"
+          data-id="${escapeHTML(member.id)}">Approve</button>
+        <button class="btn btn-reject" data-action="reject"
+          data-id="${escapeHTML(member.id)}">Reject</button>`;
+    }
+
+    return `<tr>
+      <td><div class="person">${name}</div><div class="email">${email}</div></td>
+      <td>${mobile}</td>
+      <td>${created}</td>
+      <td><span class="badge ${status}">${status}</span></td>
+      <td>${actions}</td>
+    </tr>`;
+  }
+
+  function renderTable(containerId, list, showActions = false) {
+    const container = $(containerId);
+
+    if (!list.length) {
+      container.innerHTML = '<div class="empty">No records found.</div>';
+      return;
+    }
+
+    container.innerHTML = `
+      <table>
+        <thead><tr>
+          <th>Member</th><th>Mobile</th><th>Joined</th>
+          <th>Status</th><th>Action</th>
+        </tr></thead>
+        <tbody>${list.map(m => memberRow(m, showActions)).join("")}</tbody>
+      </table>`;
+  }
+
+  async function checkAdmin() {
+    const { data: { session }, error: sessionError } =
+      await db.auth.getSession();
+
+    if (sessionError || !session) {
+      window.location.replace("admin-login.html");
+      return false;
+    }
+
+    const { data: role, error } = await db
+      .from("club_roles")
+      .select("role")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+    if (error || !role || role.role !== "admin") {
+      await db.auth.signOut();
+      $("loading").textContent =
+        "Admin access denied. Please sign in with an authorized admin account.";
+      return false;
+    }
+
+    $("adminEmail").textContent = session.user.email || "Admin";
+    $("settingsEmail").textContent = session.user.email || "Admin";
+    $("loading").hidden = true;
+    $("app").hidden = false;
+    return true;
+  }
+
+  async function loadMembers() {
+    $("refreshBtn").disabled = true;
+
+    const { data, error } = await db
+      .from("member_profiles")
+      .select("id, full_name, email, mobile, status, created_at")
+      .order("created_at", { ascending: false });
+
+    $("refreshBtn").disabled = false;
+
+    if (error) {
+      showMessage(
+        "Could not load member data. Check the member_profiles table and its RLS policies. " + error.message,
+        "error"
+      );
+      return;
+    }
+
+    members = data || [];
+    renderDashboard();
+  }
+
+  function renderDashboard() {
+    const pending = members.filter(m => m.status === "pending");
+    const active = members.filter(m => m.status === "active");
+    const rejected = members.filter(m => m.status === "rejected");
+
+    $("totalCount").textContent = members.length;
+    $("pendingCount").textContent = pending.length;
+    $("activeCount").textContent = active.length;
+    $("rejectedCount").textContent = rejected.length;
+
+    $("pendingBadge").textContent = pending.length + " pending";
+    $("activeBadge").textContent = active.length + " active";
+    $("rejectedBadge").textContent = rejected.length + " rejected";
+
+    $("totalInDonut").textContent = members.length;
+    $("legendActive").textContent = active.length;
+    $("legendPending").textContent = pending.length;
+    $("legendRejected").textContent = rejected.length;
+
+    const total = members.length || 1;
+    const activeAngle = active.length / total * 360;
+    const pendingAngle = (active.length + pending.length) / total * 360;
+
+    $("donut").style.setProperty("--active-angle", activeAngle + "deg");
+    $("donut").style.setProperty("--pending-angle", pendingAngle + "deg");
+
+    renderTable("recentTable", pending.slice(0, 5), true);
+    renderTable("pendingTable", pending, true);
+    renderTable("activeTable", filterActive(), false);
+    renderTable("rejectedTable", rejected, false);
+  }
+
+  function filterActive() {
+    const term = ($("activeSearch")?.value || "").toLowerCase().trim();
+    return members.filter(m => m.status === "active").filter(m =>
+      [m.full_name, m.email, m.mobile]
+        .some(v => String(v || "").toLowerCase().includes(term))
+    );
+  }
+
+  async function changeStatus(id, status) {
+    if (!["active", "rejected"].includes(status)) return;
+
+    const member = members.find(m => String(m.id) === String(id));
+    if (!member) {
+      showMessage("Member record not found. Refresh and try again.", "error");
+      return;
+    }
+
+    const action = status === "active" ? "approve" : "reject";
+    const confirmed = confirm(
+      `Are you sure you want to ${action} ${member.full_name || member.email}?`
+    );
+    if (!confirmed) return;
+
+    const buttons = [...document.querySelectorAll(`[data-id="${CSS.escape(String(id))}"]`)];
+    buttons.forEach(b => b.disabled = true);
+
+    const { data, error } = await db
+      .from("member_profiles")
+      .update({ status })
+      .eq("id", id)
+      .eq("status", "pending")
+      .select("id");
+
+    if (error) {
+      showMessage("Status update failed: " + error.message, "error");
+      buttons.forEach(b => b.disabled = false);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      showMessage(
+        "No row was changed. Check your admin RLS update policy or refresh the page.",
+        "error"
+      );
+      await loadMembers();
+      return;
+    }
+
+    showMessage(
+      status === "active"
+        ? "Member approved successfully."
+        : "Request rejected successfully."
+    );
+
+    await loadMembers();
+  }
+
+  document.addEventListener("click", async (event) => {
+    const nav = event.target.closest("[data-section]");
+    if (nav) {
+      const sectionId = nav.dataset.section;
+
+      document.querySelectorAll(".nav[data-section]")
+        .forEach(button => button.classList.toggle("active", button === nav));
+
+      document.querySelectorAll(".section")
+        .forEach(section => section.classList.toggle("active", section.id === sectionId));
+
+      const titles = {
+        dashboard: "Dashboard Overview",
+        pending: "Pending Requests",
+        active: "Active Members",
+        rejected: "Rejected Users",
+        settings: "Settings"
+      };
+
+      $("pageTitle").textContent = titles[sectionId] || "Dashboard";
+    }
+
+    const go = event.target.closest("[data-go]");
+    if (go) {
+      document.querySelector('[data-section="pending"]').click();
+    }
+
+    const actionButton = event.target.closest("[data-action]");
+    if (actionButton) {
+      await changeStatus(
+        actionButton.dataset.id,
+        actionButton.dataset.action === "approve" ? "active" : "rejected"
+      );
+    }
+  });
+
+  $("refreshBtn").addEventListener("click", loadMembers);
+  $("settingsRefresh").addEventListener("click", loadMembers);
+  $("activeSearch").addEventListener("input", () => renderTable("activeTable", filterActive()));
+
+  async function logout() {
+    await db.auth.signOut();
+    window.location.replace("admin-login.html");
+  }
+
+  $("logoutBtn").addEventListener("click", logout);
+  $("settingsLogout").addEventListener("click", logout);
+
+  async function init() {
+    const allowed = await checkAdmin();
+    if (allowed) await loadMembers();
+  }
+
+  init();
+</script>
+</body>
+</html>
