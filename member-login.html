@@ -60,7 +60,6 @@
     }
 
     button:disabled { opacity: .6; cursor: wait; }
-
     #message { overflow-wrap: anywhere; }
     a { color: #e7cb80; }
     .hidden { display: none; }
@@ -84,6 +83,10 @@
     <form id="registerForm" class="hidden">
       <input id="fullName" type="text"
         placeholder="Full name" autocomplete="name" required>
+
+      <input id="post" type="text"
+        placeholder="Post / Designation (e.g. President, Member)"
+        autocomplete="organization-title" required>
 
       <input id="mobile" type="tel"
         placeholder="Mobile number" autocomplete="tel" required>
@@ -125,15 +128,16 @@
     );
 
     const $ = id => document.getElementById(id);
-
     let registering = false;
+    let loggingIn = false;
 
     function showMessage(text) {
       $('message').textContent = text;
     }
 
     $('toggleButton').addEventListener('click', () => {
-      const showRegister = $('registerForm').classList.contains('hidden');
+      const showRegister =
+        $('registerForm').classList.contains('hidden');
 
       $('loginForm').classList.toggle('hidden', showRegister);
       $('registerForm').classList.toggle('hidden', !showRegister);
@@ -142,25 +146,31 @@
         showRegister ? 'Create New Account' : 'Member Login';
 
       $('toggleButton').textContent =
-        showRegister ? 'Already have an account? Sign In'
-                     : 'Create New Account';
+        showRegister
+          ? 'Already have an account? Sign In'
+          : 'Create New Account';
 
       showMessage('');
     });
 
     $('registerForm').addEventListener('submit', async event => {
       event.preventDefault();
-
       if (registering) return;
+
       registering = true;
       $('registerButton').disabled = true;
       showMessage('Submitting registration request...');
 
       try {
         const fullName = $('fullName').value.trim();
+        const post = $('post').value.trim();
         const mobile = $('mobile').value.trim();
         const email = $('regEmail').value.trim();
         const password = $('regPassword').value;
+
+        if (!post) {
+          throw new Error('Please enter your post/designation.');
+        }
 
         const { data, error } = await db.auth.signUp({
           email,
@@ -168,6 +178,7 @@
           options: {
             data: {
               full_name: fullName,
+              post,
               mobile
             }
           }
@@ -180,9 +191,8 @@
         }
 
         showMessage(
-          'Your registration request has been submitted. ' +
-          'Please wait for admin approval. If email confirmation is ' +
-          'required, check your email to confirm your address.'
+          'Registration request submitted successfully. ' +
+          'Please wait for admin approval.'
         );
 
         $('registerForm').reset();
@@ -200,7 +210,9 @@
 
     $('loginForm').addEventListener('submit', async event => {
       event.preventDefault();
+      if (loggingIn) return;
 
+      loggingIn = true;
       $('loginButton').disabled = true;
       showMessage('Checking your account...');
 
@@ -226,7 +238,7 @@
         if (profileError) {
           await db.auth.signOut();
           throw new Error(
-            'Could not verify your membership. Please contact with Ullas Nandi.'
+            'Could not verify membership. Please contact the club admin.'
           );
         }
 
@@ -235,17 +247,15 @@
 
           showMessage(
             !profile
-              ? 'Your member profile was not found. Please contact with Ullas Nandi.'
+              ? 'Member profile not found. Please contact the club admin.'
               : profile.status === 'pending'
-                ? 'Your request is awaiting admin approval. If there is any delay, please contact Ullas Nandi.'
-                : 'Your registration was not approved. Please contact with Ullas Nandi.'
+                ? 'Your request is awaiting admin approval.'
+                : 'Your registration was not approved. Please contact the club admin.'
           );
           return;
         }
 
         showMessage('Login successful!');
-
-        // Replace this with your actual member dashboard page.
         window.location.href = 'member-dashboard.html';
 
       } catch (error) {
@@ -254,6 +264,7 @@
           error.message || 'Login failed. Check your email and password.'
         );
       } finally {
+        loggingIn = false;
         $('loginButton').disabled = false;
       }
     });
