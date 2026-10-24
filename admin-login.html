@@ -93,9 +93,24 @@
           password: document.getElementById('password').value
         });
 
-        message.textContent = error
-          ? 'Login failed. Check your email and password.'
-          : 'Login successful, but admin access is not configured yet.';
+        
+if (error) {
+  message.textContent = 'Login failed. Check your email and password.';
+} else {
+  const { data: roleData, error: roleError } = await supabase
+    .from('club_roles')
+    .select('role')
+    .eq('user_id', (await supabase.auth.getUser()).data.user.id)
+    .maybeSingle();
+
+  if (roleError || roleData?.role !== 'admin') {
+    await supabase.auth.signOut();
+    message.textContent = 'Access denied. Admin account required.';
+  } else {
+    message.textContent = 'Admin login successful!';
+    // Admin dashboard will be connected in the next step.
+  }
+}
       });
     } else {
       form.addEventListener('submit', (event) => {
