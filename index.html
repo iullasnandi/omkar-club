@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,6 +16,7 @@
 
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: 20px;
     }
 
     body {
@@ -25,7 +25,7 @@
       color: #fff;
     }
 
-    /* Cinematic video background */
+    /* Hero and video background */
     .hero {
       position: relative;
       min-height: 100vh;
@@ -182,6 +182,7 @@
       border-top: 1px solid rgba(255,255,255,.15);
     }
 
+    /* General content sections */
     .content-section {
       padding: 80px 8%;
       background: #f6f4ed;
@@ -199,6 +200,154 @@
       max-width: 650px;
       margin: 0 auto;
       color: #536158;
+    }
+
+    /* MEMBERS section */
+    #members {
+      scroll-margin-top: 20px;
+      min-height: 100vh;
+      padding: 90px 6%;
+      background: #f6f4ed;
+      color: #20352a;
+    }
+
+    .members-heading {
+      text-align: center;
+      margin-bottom: 45px;
+    }
+
+    .members-heading h2 {
+      font-size: clamp(48px, 8vw, 82px);
+      font-weight: 900;
+      letter-spacing: 5px;
+      line-height: 1.15;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+      color: #203c2b;
+    }
+
+    .members-heading p {
+      font-size: 18px;
+      line-height: 1.7;
+      color: #647067;
+    }
+
+    .members-grid {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 32px;
+    }
+
+    .member-card {
+      background: #fff;
+      border: 1px solid #e8e3d7;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(25, 45, 32, .09);
+      text-align: center;
+      transition: transform .25s, box-shadow .25s;
+    }
+
+    .member-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 15px 35px rgba(25, 45, 32, .16);
+    }
+
+    .member-card-top {
+      height: 110px;
+      background: linear-gradient(135deg, #203c2b, #52724f);
+    }
+
+    .member-photo-wrap {
+      width: 180px;
+      height: 180px;
+      margin: -70px auto 22px;
+      position: relative;
+      border-radius: 50%;
+      padding: 5px;
+      background: #fff;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, .16);
+    }
+
+    .member-photo {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: #e5e9e3;
+    }
+
+    .member-initials {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #203c2b;
+      color: #e8d2a0;
+      font-size: 48px;
+      font-weight: 800;
+    }
+
+    .member-info {
+      padding: 0 22px 30px;
+      overflow-wrap: anywhere;
+    }
+
+    .member-name {
+      color: #20352a;
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+
+    .member-post {
+      display: inline-block;
+      background: #f4ecd8;
+      color: #6b5120;
+      border: 1px solid #e9d7aa;
+      border-radius: 30px;
+      padding: 10px 20px;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .member-phone {
+      color: #526056;
+      font-size: 17px;
+      line-height: 1.8;
+    }
+
+    .member-phone a {
+      color: #315b3c;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .member-phone a:hover {
+      text-decoration: underline;
+    }
+
+    .members-message {
+      grid-column: 1 / -1;
+      background: #fff;
+      padding: 30px 22px;
+      border-radius: 12px;
+      color: #536158;
+      text-align: center;
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    .members-message.error {
+      color: #a52a2a;
     }
 
     @keyframes appear {
@@ -238,6 +387,7 @@
 
       nav {
         gap: 3px;
+        justify-content: center;
       }
 
       nav a {
@@ -252,6 +402,34 @@
       .description {
         font-size: 15px;
       }
+
+      #members {
+        padding: 65px 5%;
+      }
+
+      .members-heading h2 {
+        font-size: 44px;
+        letter-spacing: 3px;
+      }
+
+      .members-heading p {
+        font-size: 16px;
+      }
+
+      .members-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+      }
+
+      .member-photo-wrap {
+        width: 160px;
+        height: 160px;
+        margin-top: -65px;
+      }
+
+      .member-name {
+        font-size: 23px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -265,9 +443,8 @@
 </head>
 
 <body>
+  <!-- HOME -->
   <section class="hero" id="home">
-
-    <!-- Upload your video as club-background.mp4 -->
     <video
       class="background-video"
       autoplay
@@ -275,7 +452,6 @@
       loop
       playsinline
       preload="auto"
-      poster=""
       aria-hidden="true">
       <source src="club-background.mp4" type="video/mp4">
     </video>
@@ -322,6 +498,7 @@
     </footer>
   </section>
 
+  <!-- ABOUT -->
   <section class="content-section" id="about">
     <h2>About Omkar Club</h2>
     <p>
@@ -330,19 +507,190 @@
     </p>
   </section>
 
+  <!-- NOTICE BOARD -->
   <section class="content-section" id="notices">
     <h2>Notice Board</h2>
     <p>Club announcements and upcoming events will appear here.</p>
   </section>
 
-  <section class="content-section" id="members">
-    <h2>Our Members</h2>
-    <p>Official club member information will appear here.</p>
+  <!-- MEMBERS -->
+  <section id="members">
+    <div class="members-heading">
+      <h2>MEMBERS</h2>
+      <p>Meet the approved members of Omkar Club.</p>
+    </div>
+
+    <div class="members-grid" id="membersGrid" aria-live="polite">
+      <div class="members-message">Loading club members...</div>
+    </div>
   </section>
+
+  <!-- Supabase client library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
     document.getElementById("year").textContent =
       new Date().getFullYear();
+
+    /*
+      Existing Omkar Club Supabase project.
+      Do not use a service_role key in public website code.
+    */
+    const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+    const PHOTO_BUCKET = "profile-photos";
+
+    const membersGrid = document.getElementById("membersGrid");
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    function showMembersMessage(message, isError = false) {
+      membersGrid.replaceChildren();
+
+      const box = document.createElement("div");
+      box.className =
+        "members-message" + (isError ? " error" : "");
+      box.textContent = message;
+
+      membersGrid.appendChild(box);
+    }
+
+    function getInitials(name) {
+      return String(name || "M")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part.charAt(0))
+        .join("")
+        .toUpperCase();
+    }
+
+    function getPhotoUrl(path) {
+      if (!path) return null;
+
+      if (/^https?:\/\//i.test(path)) {
+        return path;
+      }
+
+      const { data } = supabaseClient.storage
+        .from(PHOTO_BUCKET)
+        .getPublicUrl(path);
+
+      return data?.publicUrl || null;
+    }
+
+    function createMemberCard(member) {
+      const card = document.createElement("article");
+      card.className = "member-card";
+
+      const top = document.createElement("div");
+      top.className = "member-card-top";
+
+      const photoWrap = document.createElement("div");
+      photoWrap.className = "member-photo-wrap";
+
+      const initials = document.createElement("div");
+      initials.className = "member-initials";
+      initials.textContent = getInitials(member.full_name);
+      photoWrap.appendChild(initials);
+
+      const photoUrl = getPhotoUrl(member.profile_photo_path);
+
+      if (photoUrl) {
+        const img = document.createElement("img");
+        img.className = "member-photo";
+        img.alt = member.full_name
+          ? member.full_name + " profile photo"
+          : "Member profile photo";
+        img.loading = "lazy";
+        img.src = photoUrl;
+
+        img.addEventListener("load", () => {
+          initials.remove();
+        });
+
+        img.addEventListener("error", () => {
+          img.remove();
+        });
+
+        photoWrap.appendChild(img);
+      }
+
+      const info = document.createElement("div");
+      info.className = "member-info";
+
+      const name = document.createElement("h3");
+      name.className = "member-name";
+      name.textContent = member.full_name || "Club Member";
+
+      const post = document.createElement("div");
+      post.className = "member-post";
+      post.textContent = member.post || "Member";
+
+      const phone = document.createElement("div");
+      phone.className = "member-phone";
+
+      const phoneLabel = document.createElement("span");
+      phoneLabel.textContent = "Phone: ";
+      phone.appendChild(phoneLabel);
+
+      if (member.mobile) {
+        const phoneLink = document.createElement("a");
+        phoneLink.textContent = member.mobile;
+        phoneLink.href =
+          "tel:" + String(member.mobile).replace(/[^\d+*#]/g, "");
+        phone.appendChild(phoneLink);
+      } else {
+        const notProvided = document.createElement("span");
+        notProvided.textContent = "Not provided";
+        phone.appendChild(notProvided);
+      }
+
+      info.append(name, post, phone);
+      card.append(top, photoWrap, info);
+
+      return card;
+    }
+
+    async function loadMembers() {
+      showMembersMessage("Loading club members...");
+
+      try {
+        const { data, error } = await supabaseClient
+          .from("member_profiles")
+          .select("id, full_name, mobile, post, profile_photo_path")
+          .eq("status", "approved")
+          .order("full_name", { ascending: true });
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+          showMembersMessage(
+            "No approved members are available to display yet."
+          );
+          return;
+        }
+
+        membersGrid.replaceChildren();
+
+        data.forEach(member => {
+          membersGrid.appendChild(createMemberCard(member));
+        });
+
+      } catch (error) {
+        console.error("Could not load members:", error);
+
+        showMembersMessage(
+          "Members could not be loaded. Please check the Supabase table, SELECT policy, and profile photo storage settings.",
+          true
+        );
+      }
+    }
+
+    loadMembers();
   </script>
 </body>
 </html>
