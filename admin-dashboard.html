@@ -5,90 +5,226 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Omkar Club | Admin Dashboard</title>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     * { box-sizing: border-box; }
+
     body {
-      margin: 0; font-family: Arial, sans-serif;
-      background: #f4f6fb; color: #172033;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6fb;
+      color: #172033;
     }
-    .layout { display: flex; min-height: 100vh; }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
     aside {
-      width: 235px; background: #172554; color: white;
-      padding: 25px 16px; flex-shrink: 0;
+      width: 235px;
+      background: #172554;
+      color: white;
+      padding: 25px 16px;
+      flex-shrink: 0;
     }
-    .brand { font-size: 22px; font-weight: bold; margin: 0 8px 30px; }
+
+    .brand {
+      font-size: 22px;
+      font-weight: bold;
+      margin: 0 8px 30px;
+    }
+
     .nav {
-      width: 100%; border: 0; color: #dbeafe; background: transparent;
-      padding: 14px 12px; margin: 4px 0; text-align: left;
-      border-radius: 8px; cursor: pointer; font-size: 15px;
+      width: 100%;
+      border: 0;
+      color: #dbeafe;
+      background: transparent;
+      padding: 14px 12px;
+      margin: 4px 0;
+      text-align: left;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
     }
-    .nav:hover, .nav.active { background: #2563eb; color: white; }
-    main { flex: 1; padding: 28px; min-width: 0; }
+
+    .nav:hover, .nav.active {
+      background: #2563eb;
+      color: white;
+    }
+
+    main {
+      flex: 1;
+      padding: 28px;
+      min-width: 0;
+    }
+
     header {
-      display: flex; justify-content: space-between;
-      align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 25px;
     }
-    h1 { font-size: 27px; margin: 0 0 6px; }
-    .muted { color: #64748b; font-size: 14px; }
+
+    h1 {
+      font-size: 27px;
+      margin: 0 0 6px;
+    }
+
+    .muted {
+      color: #64748b;
+      font-size: 14px;
+    }
+
     .cards {
-      display: grid; grid-template-columns: repeat(4, minmax(130px, 1fr));
-      gap: 16px; margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(130px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
     }
+
     .card, .panel {
-      background: white; border-radius: 13px; padding: 21px;
+      background: white;
+      border-radius: 13px;
+      padding: 21px;
       box-shadow: 0 3px 15px #0f172a0a;
     }
-    .card strong { display: block; font-size: 30px; margin-top: 12px; }
-    .panel { margin-bottom: 20px; overflow-x: auto; }
-    .panel h2 { font-size: 19px; margin: 0 0 17px; }
-    table { border-collapse: collapse; width: 100%; min-width: 650px; }
+
+    .card strong {
+      display: block;
+      font-size: 30px;
+      margin-top: 12px;
+    }
+
+    .panel {
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .panel h2 {
+      font-size: 19px;
+      margin: 0 0 17px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 850px;
+    }
+
     th, td {
-      padding: 13px 10px; text-align: left;
-      border-bottom: 1px solid #e8edf5; font-size: 14px;
+      padding: 13px 10px;
+      text-align: left;
+      border-bottom: 1px solid #e8edf5;
+      font-size: 14px;
+      overflow-wrap: anywhere;
     }
-    th { color: #64748b; font-weight: 600; }
+
+    th {
+      color: #64748b;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
     .btn {
-      padding: 9px 13px; border: 0; border-radius: 7px;
-      cursor: pointer; font-weight: 600; margin: 2px;
+      padding: 9px 13px;
+      border: 0;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+      margin: 2px;
     }
-    .btn:disabled { opacity: .55; cursor: wait; }
-    .approve { background: #dcfce7; color: #166534; }
-    .reject { background: #fee2e2; color: #991b1b; }
-    .primary { background: #2563eb; color: white; }
-    .logout { background: #334155; color: white; }
+
+    .btn:disabled {
+      opacity: .55;
+      cursor: wait;
+    }
+
+    .approve {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .reject {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .primary {
+      background: #2563eb;
+      color: white;
+    }
+
+    .logout {
+      background: #334155;
+      color: white;
+    }
+
     input {
-      padding: 11px 12px; border: 1px solid #cbd5e1;
-      border-radius: 8px; margin-bottom: 12px; width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      width: 100%;
     }
-    .hidden { display: none !important; }
+
+    .hidden {
+      display: none !important;
+    }
+
     #message {
-      white-space: pre-wrap; padding: 12px; border-radius: 8px;
-      margin-bottom: 15px; display: none; background: #eff6ff;
-      color: #1e40af; overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      display: none;
+      background: #eff6ff;
+      color: #1e40af;
+      overflow-wrap: anywhere;
     }
-    #loading { padding: 35px; text-align: center; }
+
+    #loading {
+      padding: 35px;
+      text-align: center;
+    }
+
     @media (max-width: 850px) {
-      .cards { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+      .cards {
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+      }
+
       aside { width: 190px; }
       main { padding: 18px; }
     }
+
     @media (max-width: 560px) {
       .layout { display: block; }
       aside { width: 100%; padding: 15px; }
       .brand { margin-bottom: 12px; }
-      .nav { width: auto; display: inline-block; padding: 10px; }
+
+      .nav {
+        width: auto;
+        display: inline-block;
+        padding: 10px;
+      }
+
       main { padding: 15px; }
       h1 { font-size: 23px; }
     }
   </style>
 </head>
+
 <body>
 <div id="loading">Checking administrator access...</div>
 
 <div id="app" class="layout hidden">
   <aside>
     <div class="brand">Omkar Club</div>
+
     <button class="nav active" data-page="dashboard">Dashboard</button>
     <button class="nav" data-page="pending">Pending Requests</button>
     <button class="nav" data-page="active">Active Members</button>
@@ -101,8 +237,11 @@
     <header>
       <div>
         <h1 id="pageTitle">Dashboard</h1>
-        <div class="muted" id="welcome">Omkar Club membership management</div>
+        <div class="muted" id="welcome">
+          Omkar Club membership management
+        </div>
       </div>
+
       <button class="btn primary" id="refresh">Refresh Data</button>
     </header>
 
@@ -110,11 +249,27 @@
 
     <section id="dashboard" class="page">
       <div class="cards">
-        <div class="card">Total Members<strong id="total">0</strong></div>
-        <div class="card">Pending Requests<strong id="pendingCount">0</strong></div>
-        <div class="card">Active Members<strong id="activeCount">0</strong></div>
-        <div class="card">Rejected Users<strong id="rejectedCount">0</strong></div>
+        <div class="card">
+          Total Members
+          <strong id="total">0</strong>
+        </div>
+
+        <div class="card">
+          Pending Requests
+          <strong id="pendingCount">0</strong>
+        </div>
+
+        <div class="card">
+          Active Members
+          <strong id="activeCount">0</strong>
+        </div>
+
+        <div class="card">
+          Rejected Users
+          <strong id="rejectedCount">0</strong>
+        </div>
       </div>
+
       <div class="panel">
         <h2>Recent Membership Requests</h2>
         <div id="recent"></div>
@@ -122,11 +277,17 @@
     </section>
 
     <section id="pending" class="page hidden">
-      <div class="panel"><h2>Pending Requests</h2><div id="pendingTable"></div></div>
+      <div class="panel">
+        <h2>Pending Requests</h2>
+        <div id="pendingTable"></div>
+      </div>
     </section>
 
     <section id="active" class="page hidden">
-      <div class="panel"><h2>Active Members</h2><div id="activeTable"></div></div>
+      <div class="panel">
+        <h2>Active Members</h2>
+        <div id="activeTable"></div>
+      </div>
     </section>
 
     <section id="rejected" class="page hidden">
@@ -144,8 +305,12 @@
         <h2>Settings</h2>
         <p>Signed-in administrator:</p>
         <p id="adminEmail"></p>
-        <p class="muted">Member passwords are managed by Supabase Auth and are not displayed here.</p>
-        <button class="btn primary" id="settingsRefresh">Reload membership data</button>
+        <p class="muted">
+          Member passwords are managed by Supabase Auth and are not displayed here.
+        </p>
+        <button class="btn primary" id="settingsRefresh">
+          Reload membership data
+        </button>
       </div>
     </section>
   </main>
@@ -153,15 +318,19 @@
 
 <script>
 (() => {
-  const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
+  const SUPABASE_URL =
+    "https://ckxhvupdrifrzgolnqsw.supabase.co";
+
   const SUPABASE_PUBLISHABLE_KEY =
     "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
 
   const db = window.supabase.createClient(
-    SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
   );
 
   const $ = id => document.getElementById(id);
+
   let members = [];
   let currentUser = null;
   let busy = false;
@@ -177,10 +346,15 @@
   }
 
   async function checkAdmin() {
-    const { data: { user }, error: userError } = await db.auth.getUser();
+    const {
+      data: { user },
+      error: userError
+    } = await db.auth.getUser();
 
     if (userError || !user) {
-      $("loading").textContent = "Please sign in first. Redirecting...";
+      $("loading").textContent =
+        "Please sign in first. Redirecting...";
+
       window.location.replace("admin-login.html");
       return false;
     }
@@ -195,14 +369,17 @@
 
     if (error) {
       console.error("Admin role check error:", error);
+
       $("loading").textContent =
         "Could not verify admin role. Check the club_roles SELECT RLS policy.";
+
       return false;
     }
 
     if (!role || role.role !== "admin") {
       $("loading").textContent =
         "Admin role not found for this account. Check club_roles in Supabase.";
+
       return false;
     }
 
@@ -211,32 +388,46 @@
 
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;",
-      '"': "&quot;", "'": "&#39;"
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
     })[char]);
   }
 
   function formatDate(value) {
     if (!value) return "—";
+
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString();
+
+    return Number.isNaN(date.getTime())
+      ? "—"
+      : date.toLocaleDateString();
   }
 
+  // Table now includes the member's Post / Designation.
   function tableHTML(rows, allowActions) {
     if (!rows.length) {
       return "<p class='muted'>No members found in this section.</p>";
     }
 
     const body = rows.map(m => {
-      const actions = allowActions && m.status === "pending"
-        ? `<button class="btn approve" data-action="approve" data-id="${escapeHTML(m.id)}">Approve</button>
-           <button class="btn reject" data-action="reject" data-id="${escapeHTML(m.id)}">Reject</button>`
-        : escapeHTML(m.status || "unknown");
+      const actions =
+        allowActions && m.status === "pending"
+          ? `<button class="btn approve"
+                data-action="approve"
+                data-id="${escapeHTML(m.id)}">Approve</button>
+             <button class="btn reject"
+                data-action="reject"
+                data-id="${escapeHTML(m.id)}">Reject</button>`
+          : escapeHTML(m.status || "unknown");
 
       return `<tr>
         <td>${escapeHTML(m.full_name)}</td>
         <td>${escapeHTML(m.email)}</td>
         <td>${escapeHTML(m.mobile)}</td>
+        <td>${escapeHTML(m.post || "—")}</td>
         <td>${escapeHTML(m.status)}</td>
         <td>${formatDate(m.created_at)}</td>
         <td>${actions}</td>
@@ -244,10 +435,18 @@
     }).join("");
 
     return `<table>
-      <thead><tr>
-        <th>Name</th><th>Email</th><th>Mobile</th>
-        <th>Status</th><th>Created</th><th>Action</th>
-      </tr></thead><tbody>${body}</tbody>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Mobile</th>
+          <th>Post / Designation</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>${body}</tbody>
     </table>`;
   }
 
@@ -269,21 +468,24 @@
 
   async function loadMembers() {
     if (busy) return;
+
     clearMessage();
 
     const { data, error } = await db
       .from("member_profiles")
-      .select("id, full_name, email, mobile, status, created_at")
+      .select("id, full_name, email, mobile, post, status, created_at")
       .order("created_at", { ascending: false });
 
     if (error) {
       console.error("Member load error:", error);
+
       showMessage(
         "Could not load member_profiles.\n" +
         "Supabase error: " + error.message +
         (error.code ? "\nCode: " + error.code : "") +
-        "\nCheck the table and admin SELECT RLS policy."
+        "\nCheck that the post column exists and the admin SELECT RLS policy is configured."
       );
+
       return;
     }
 
@@ -305,14 +507,18 @@
     if (!confirmed) return;
 
     busy = true;
+
     document.querySelectorAll("[data-action]").forEach(button => {
       button.disabled = true;
     });
+
     clearMessage();
 
     try {
       if (isReject) {
-        showMessage("Rejecting request and deleting member account...");
+        showMessage(
+          "Rejecting request and deleting member account..."
+        );
 
         const { data, error } = await db.functions.invoke(
           "reject-member",
@@ -321,12 +527,17 @@
 
         if (error) {
           console.error("Reject function error:", error);
+
           let details = error.message || "Unknown function error.";
 
-          if (error.context && typeof error.context.json === "function") {
+          if (error.context &&
+              typeof error.context.json === "function") {
             try {
               const responseBody = await error.context.json();
-              if (responseBody.error) details = responseBody.error;
+
+              if (responseBody.error) {
+                details = responseBody.error;
+              }
             } catch (_) {}
           }
 
@@ -334,6 +545,7 @@
             "Could not reject this member.\n" + details +
             "\nCheck that reject-member is deployed and its secrets are configured."
           );
+
           return;
         }
 
@@ -342,6 +554,7 @@
             "The server did not confirm account deletion. " +
             (data?.error || "Please check the Supabase Function logs.")
           );
+
           return;
         }
 
@@ -363,10 +576,12 @@
 
       if (error) {
         console.error("Approval error:", error);
+
         showMessage(
           "Could not approve membership.\n" + error.message +
           "\nCheck the admin UPDATE RLS policy."
         );
+
         return;
       }
 
@@ -375,6 +590,7 @@
           "No row was updated. The request may no longer be pending, " +
           "or the database UPDATE policy does not permit this action."
         );
+
         return;
       }
 
@@ -383,12 +599,15 @@
 
     } catch (error) {
       console.error("Membership action error:", error);
+
       showMessage(
         "An unexpected error occurred: " +
         (error.message || "Please try again.")
       );
+
     } finally {
       busy = false;
+
       document.querySelectorAll("[data-action]").forEach(button => {
         button.disabled = false;
       });
@@ -401,7 +620,10 @@
     });
 
     document.querySelectorAll(".nav[data-page]").forEach(button => {
-      button.classList.toggle("active", button.dataset.page === page);
+      button.classList.toggle(
+        "active",
+        button.dataset.page === page
+      );
     });
 
     const titles = {
@@ -417,11 +639,16 @@
   }
 
   document.querySelectorAll(".nav[data-page]").forEach(button => {
-    button.addEventListener("click", () => openPage(button.dataset.page));
+    button.addEventListener("click", () => {
+      openPage(button.dataset.page);
+    });
   });
 
   document.addEventListener("click", event => {
-    const button = event.target.closest("button[data-action][data-id]");
+    const button = event.target.closest(
+      "button[data-action][data-id]"
+    );
+
     if (button) {
       changeStatus(button.dataset.id, button.dataset.action);
     }
@@ -437,12 +664,15 @@
 
   async function init() {
     const allowed = await checkAdmin();
+
     if (!allowed) return;
 
     $("loading").classList.add("hidden");
     $("app").classList.remove("hidden");
+
     $("adminEmail").textContent =
       currentUser.email || "Signed-in administrator";
+
     $("welcome").textContent =
       "Signed in as " + (currentUser.email || "administrator");
 
@@ -451,6 +681,7 @@
 
   init().catch(error => {
     console.error("Dashboard initialization error:", error);
+
     $("loading").textContent =
       "Dashboard error: " + (error.message || "Unknown error");
   });
