@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Omkar Club | Admin Dashboard</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -49,6 +48,18 @@ label{display:block;font-size:14px;font-weight:600;margin-top:8px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .event-meta{color:#64748b;font-size:13px;line-height:1.9}
 .section-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+
+/* Member profile photos */
+.member-identity{display:flex;align-items:center;gap:10px;min-width:180px}
+.member-photo-link{display:inline-flex;flex-shrink:0;text-decoration:none}
+.member-photo{
+  width:44px;height:44px;border-radius:50%;object-fit:cover;
+  display:flex;align-items:center;justify-content:center;
+  background:#e0e7ff;color:#1d4ed8;font-size:13px;font-weight:700;
+  border:2px solid #dbeafe;overflow:hidden
+}
+.member-name{font-weight:700;color:#172033;overflow-wrap:anywhere}
+.photo-missing{background:#e0e7ff;color:#1d4ed8}
 @media(max-width:850px){
  .cards{grid-template-columns:repeat(2,minmax(120px,1fr))}
  aside{width:190px}
@@ -117,6 +128,7 @@ label{display:block;font-size:14px;font-weight:600;margin-top:8px}
 <section id="active" class="page hidden">
   <div class="panel">
     <h2>Active Members</h2>
+    <p class="muted">Members' profile pictures appear beside their names.</p>
     <div id="activeTable"></div>
   </div>
 </section>
@@ -150,21 +162,15 @@ label{display:block;font-size:14px;font-weight:600;margin-top:8px}
   </div>
 </section>
 
-<!-- UPCOMING EVENTS MANAGEMENT -->
 <section id="events" class="page hidden">
   <div class="panel">
     <h2>📅 Publish Upcoming Event</h2>
     <p class="muted">Create an event here to show it on the Member Dashboard.</p>
-
     <form id="eventForm">
       <label for="eventTitle">Event Title *</label>
-      <input id="eventTitle" type="text" maxlength="150"
-        placeholder="e.g. Annual Cultural Program" required>
-
+      <input id="eventTitle" type="text" maxlength="150" placeholder="e.g. Annual Cultural Program" required>
       <label for="eventDescription">Event Description</label>
-      <textarea id="eventDescription" maxlength="5000"
-        placeholder="Write event details..."></textarea>
-
+      <textarea id="eventDescription" maxlength="5000" placeholder="Write event details..."></textarea>
       <div class="form-grid">
         <div>
           <label for="eventDate">Event Date *</label>
@@ -172,24 +178,15 @@ label{display:block;font-size:14px;font-weight:600;margin-top:8px}
         </div>
         <div>
           <label for="eventTime">Event Time</label>
-          <input id="eventTime" type="text" maxlength="80"
-            placeholder="e.g. 5:00 PM">
+          <input id="eventTime" type="text" maxlength="80" placeholder="e.g. 5:00 PM">
         </div>
       </div>
-
       <label for="eventLocation">Event Location</label>
-      <input id="eventLocation" type="text" maxlength="250"
-        placeholder="Enter venue">
-
-      <button type="submit" class="btn primary" id="publishEventBtn">
-        Publish Event
-      </button>
-      <button type="reset" class="btn" style="background:#e2e8f0">
-        Clear Form
-      </button>
+      <input id="eventLocation" type="text" maxlength="250" placeholder="Enter venue">
+      <button type="submit" class="btn primary" id="publishEventBtn">Publish Event</button>
+      <button type="reset" class="btn" style="background:#e2e8f0">Clear Form</button>
     </form>
   </div>
-
   <div class="panel">
     <div class="section-top">
       <h2 style="margin:0">Manage Upcoming Events</h2>
@@ -217,9 +214,9 @@ label{display:block;font-size:14px;font-weight:600;margin-top:8px}
 
 const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+const PHOTO_BUCKET = "profile-photos";
 
 const $ = id => document.getElementById(id);
-
 let db;
 let members = [];
 let currentUser = null;
@@ -248,6 +245,36 @@ function formatDate(value) {
       day:"2-digit", month:"short", year:"numeric"
     });
 }
+function initials(name) {
+  return String(name || "Member").trim().split(/\s+/)
+    .filter(Boolean).slice(0,2).map(part => part[0]).join("").toUpperCase() || "M";
+}
+
+/* Convert the stored photo path into a public Storage URL. */
+function getPhotoURL(path) {
+  if (!path) return "";
+  if (/^https?:\/\//i.test(path)) return path;
+
+  const cleanPath = String(path).replace(/^\/+/, "");
+  const {data} = db.storage.from(PHOTO_BUCKET).getPublicUrl(cleanPath);
+  return data?.publicUrl || "";
+}
+
+/* Render a member's picture and name together. */
+function memberIdentityHTML(member) {
+  const name = member.full_name || "Unnamed Member";
+  const photoURL = getPhotoURL(member.profile_photo_path);
+  const fallback = initials(name);
+
+  const image = photoURL
+    ? `<a class="member-photo-link" href="${escapeHTML(photoURL)}" target="_blank" rel="noopener noreferrer" title="Open profile photo">
+         <img class="member-photo" src="${escapeHTML(photoURL)}" alt="${escapeHTML(name)} profile photo"
+              loading="lazy" onerror="this.outerHTML='<span class=&quot;member-photo photo-missing&quot;>${escapeHTML(fallback)}</span>'">
+       </a>`
+    : `<span class="member-photo photo-missing" title="No profile photo uploaded">${escapeHTML(fallback)}</span>`;
+
+  return `<div class="member-identity">${image}<span class="member-name">${escapeHTML(name)}</span></div>`;
+}
 
 /* ADMIN AUTHENTICATION */
 async function checkAdmin() {
@@ -266,8 +293,7 @@ async function checkAdmin() {
 
   if (error) {
     console.error(error);
-    $("loading").textContent =
-      "Could not verify admin role. Check the club_roles SELECT policy.";
+    $("loading").textContent = "Could not verify admin role. Check the club_roles SELECT policy.";
     return false;
   }
 
@@ -279,12 +305,13 @@ async function checkAdmin() {
 }
 
 /* MEMBERS */
-function tableHTML(rows,allowActions) {
+function tableHTML(rows,allowActions,showPhotos=false) {
   if (!rows.length) return "<p class='empty'>No members found in this section.</p>";
 
   return `<table>
     <thead><tr>
-      <th>Name</th><th>Email</th><th>Mobile</th><th>Post / Designation</th>
+      <th>${showPhotos ? "Member" : "Name"}</th>
+      <th>Email</th><th>Mobile</th><th>Post / Designation</th>
       <th>Status</th><th>Created</th><th>Action</th>
     </tr></thead>
     <tbody>${rows.map(m => {
@@ -296,12 +323,17 @@ function tableHTML(rows,allowActions) {
           <button type="button" class="btn reject"
             data-action="reject" data-id="${escapeHTML(m.id)}">Reject</button>`;
       }
+
+      const nameCell = showPhotos
+        ? memberIdentityHTML(m)
+        : escapeHTML(m.full_name || "—");
+
       return `<tr>
-        <td>${escapeHTML(m.full_name)}</td>
-        <td>${escapeHTML(m.email)}</td>
-        <td>${escapeHTML(m.mobile)}</td>
+        <td>${nameCell}</td>
+        <td>${escapeHTML(m.email || "—")}</td>
+        <td>${escapeHTML(m.mobile || "—")}</td>
         <td>${escapeHTML(m.post || "—")}</td>
-        <td>${escapeHTML(m.status)}</td>
+        <td>${escapeHTML(m.status || "unknown")}</td>
         <td>${formatDate(m.created_at)}</td>
         <td>${actions}</td>
       </tr>`;
@@ -320,7 +352,8 @@ function renderMembers() {
   $("rejectedCount").textContent = rejected.length;
 
   $("pendingTable").innerHTML = tableHTML(pending,true);
-  $("activeTable").innerHTML = tableHTML(active,false);
+  /* Photos are shown beside names in Active Members. */
+  $("activeTable").innerHTML = tableHTML(active,false,true);
   $("rejectedTable").innerHTML = tableHTML(rejected,false);
   $("recent").innerHTML = tableHTML(members.slice(0,5),true);
 }
@@ -329,7 +362,7 @@ async function loadMembers() {
   clearMessage();
 
   const {data,error} = await db.from("member_profiles")
-    .select("id,full_name,email,mobile,post,status,created_at")
+    .select("id,full_name,email,mobile,post,status,created_at,profile_photo_path")
     .order("created_at",{ascending:false});
 
   if (error) {
@@ -358,7 +391,6 @@ async function changeStatus(id,action) {
   try {
     if (isReject) {
       showMessage("Rejecting request and deleting member account...");
-
       const {data,error} = await db.functions.invoke("reject-member", {
         body:{user_id:id}
       });
@@ -407,7 +439,6 @@ async function changeStatus(id,action) {
 
     showMessage("Membership approved successfully.");
     await loadMembers();
-
   } catch (error) {
     console.error(error);
     showMessage("An unexpected error occurred: " + (error.message || "Please try again."));
@@ -581,7 +612,6 @@ $("eventForm").addEventListener("submit",async event => {
     return;
   }
 
-  // Compare date strings in YYYY-MM-DD format using local calendar date.
   const now = new Date();
   const today = [
     now.getFullYear(),
@@ -625,7 +655,6 @@ $("eventForm").addEventListener("submit",async event => {
     $("eventForm").reset();
     showMessage("Event published successfully! It is now available to members.");
     await loadAdminEvents();
-
   } catch (error) {
     console.error(error);
     showMessage("Could not publish event: " + (error.message || "Unknown error"));
@@ -667,7 +696,6 @@ $("adminEventList").addEventListener("click",async event => {
 
     showMessage("Event deleted successfully.");
     await loadAdminEvents();
-
   } catch (error) {
     console.error(error);
     showMessage("Could not delete event: " + (error.message || "Unknown error"));
@@ -749,7 +777,6 @@ init().catch(error => {
   console.error("Dashboard initialization error:",error);
   $("loading").textContent = "Dashboard error: " + (error.message || "Unknown error");
 });
-
 })();
 </script>
 </body>
