@@ -1,705 +1,1060 @@
 
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Omkar Club | Member Dashboard</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Dashboard | Omkar Club</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 
-<style>
-:root {
-  --maroon:#741d2b;
-  --red:#a52a3a;
-  --gold:#c99a3b;
-  --cream:#fbf8f0;
-  --white:#fffdf8;
-  --ink:#352b2b;
-  --muted:#847777;
-  --line:#eee4d5;
-  --shadow:0 12px 32px rgba(82,32,34,.08);
-}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top right,#f3e6c9,transparent 35%),var(--cream);color:var(--ink);font-family:"Hind Siliguri",sans-serif}
-button,input,textarea{font:inherit}
-button{cursor:pointer}
-.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
-.sidebar{background:linear-gradient(165deg,#6e1827,#8e2534 65%,#641723);color:white;padding:24px 17px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow-y:auto}
-.brand{display:flex;align-items:center;gap:12px;padding:5px 7px 22px;border-bottom:1px solid #ffffff26}
-.brand-mark{width:48px;height:48px;border:1px solid #e9c879;border-radius:50%;display:grid;place-items:center;color:#f2d58f;font-size:25px}
-.brand h1{font:700 20px "Playfair Display",serif;margin:0}
-.brand small{color:#f0dcae}
-.nav-label{color:#e9c879;font-size:11px;letter-spacing:1.5px;margin:25px 12px 10px}
-.nav{display:grid;gap:6px}
-.nav button{border:0;background:transparent;color:#f7e9e8;text-align:left;padding:12px;border-radius:11px;display:flex;gap:12px;align-items:center}
-.nav button:hover,.nav button.active{background:#ffffff18;color:#ffe1a0}
-.nav button.active{box-shadow:inset 3px 0 var(--gold)}
-.nav .ico{width:22px;text-align:center;font-size:18px}
-.sidebar-foot{margin-top:auto;padding:20px 10px 4px;color:#f0d9d8;font-size:12px;line-height:1.8}
-.main{min-width:0;padding:28px clamp(16px,4vw,46px) 40px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:28px}
-.eyebrow{font-size:12px;color:var(--red);font-weight:700;letter-spacing:1px}
-.page-title{font:700 clamp(25px,3vw,34px) "Playfair Display",serif;margin:5px 0;color:var(--maroon)}
-.top-actions{display:flex;align-items:center;gap:12px}
-.icon-btn{border:1px solid var(--line);background:var(--white);width:42px;height:42px;border-radius:13px;color:var(--maroon)}
-.mini-profile{display:flex;align-items:center;gap:10px}
-.mini-profile strong{display:block;font-size:13px}
-.mini-profile small{color:var(--muted);font-size:11px}
-.avatar{height:42px;width:42px;border-radius:50%;border:2px solid var(--gold);background:#f2e3c4;display:grid;place-items:center;overflow:hidden;color:var(--maroon);font-weight:700;flex-shrink:0}
-.avatar img{height:100%;width:100%;object-fit:cover;display:none}
-.avatar .initial{display:grid}
-.hero{position:relative;overflow:hidden;background:linear-gradient(115deg,#741d2b,#a52b3b 72%,#b44c46);color:white;padding:30px 32px;border-radius:22px;box-shadow:var(--shadow);margin-bottom:23px}
-.hero:after{content:"ॐ";position:absolute;right:25px;top:-30px;font:160px Georgia,serif;color:white;opacity:.07}
-.hero-content{position:relative;z-index:1;max-width:680px}
-.hero .eyebrow{color:#f4d58b}
-.hero h2{font:700 clamp(24px,3vw,34px) "Playfair Display",serif;margin:8px 0}
-.hero p{color:#f8e8e4;line-height:1.8;margin:0}
-.hero-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
-.btn{border:0;border-radius:11px;padding:11px 17px;font-weight:700;transition:.2s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 7px 16px #00000018}
-.btn-gold{background:linear-gradient(135deg,#f1d58f,#c99a3b);color:#4e2020}
-.btn-light{background:#fffaf0;color:var(--maroon)}
-.btn-outline{border:1px solid #d8bd80;background:transparent;color:var(--maroon)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
-.stat,.panel{background:var(--white);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
-.stat{padding:20px;display:flex;align-items:center;gap:14px}
-.stat-icon{width:47px;height:47px;display:grid;place-items:center;background:#f6e9d0;border-radius:14px;font-size:22px}
-.stat small{color:var(--muted);display:block}
-.stat strong{font:700 25px "Playfair Display",serif;color:var(--maroon)}
-.content-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:20px}
-.panel{padding:22px;margin-bottom:20px}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}
-.panel h3{margin:0;font:700 20px "Playfair Display",serif;color:var(--maroon)}
-.text-link{border:0;background:none;color:var(--red);font-weight:700}
-.announcement{display:flex;gap:13px;padding:14px 0;border-bottom:1px solid var(--line)}
-.announcement:last-child{border:0}
-.announce-icon{flex:0 0 40px;height:40px;border-radius:12px;background:#f7ebd3;display:grid;place-items:center}
-.announcement h4{margin:0 0 4px;font-size:15px}
-.announcement p{margin:0;color:var(--muted);font-size:13px;line-height:1.7;overflow-wrap:anywhere}
-.date-tag{display:inline-block;font-size:11px;color:var(--red);background:#f9e9e8;padding:3px 8px;border-radius:20px;margin-top:7px}
-.status-card{background:linear-gradient(145deg,#fffaf0,#f7edda);border:1px solid #e9d5a8;border-radius:16px;padding:19px}
-.status-top{display:flex;align-items:center;gap:12px}
-.status-check{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#dcefe2;color:#28734b;font-size:22px}
-.status-card h4{margin:0;color:var(--maroon)}
-.status-card p{margin:2px 0 0;font-size:12px;color:var(--muted)}
-.pill{display:inline-block;border-radius:99px;background:#dcefe2;color:#28734b;padding:5px 10px;font-size:12px;font-weight:700;margin-top:15px}
-.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.quick-actions button{min-height:84px;border:1px solid var(--line);background:#fffaf1;border-radius:14px;color:var(--maroon);text-align:left;padding:14px}
-.quick-actions button:hover{border-color:var(--gold);background:#fff4dc}
-.quick-actions span{display:block;font-size:21px;margin-bottom:7px}
-.event{display:flex;gap:13px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.event:last-child{border:0}
-.event-date{flex:0 0 52px;text-align:center;border:1px solid #e6d4ad;border-radius:12px;background:#fff5dd;padding:7px 3px;color:var(--maroon)}
-.event-date b{font:700 20px "Playfair Display",serif;display:block}
-.event-date small{font-size:10px;text-transform:uppercase}
-.event h4{margin:0 0 3px;font-size:14px}
-.event p{margin:0;color:var(--muted);font-size:12px}
-.page{display:none}
-.page.active{display:block}
-.profile-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px}
-.profile-card{text-align:center}
-.profile-card .avatar{width:100px;height:100px;margin:4px auto 15px;font-size:34px}
-.profile-card h3{margin-bottom:4px}
-.profile-card p{margin:0;color:var(--muted);overflow-wrap:anywhere}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.field{display:grid;gap:7px}
-.field label{font-size:13px;font-weight:700;color:#5e4444}
-.field input,.field textarea{width:100%;border:1px solid #e6d9c8;background:#fffdf9;border-radius:10px;padding:12px;color:var(--ink);outline:none}
-.field input:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #c99a3b20}
-.field.full{grid-column:1/-1}
-.field textarea{min-height:90px;resize:vertical}
-.page-intro{color:var(--muted);margin:-12px 0 22px}
-.empty{padding:24px;text-align:center;color:var(--muted);background:#fffaf1;border-radius:12px}
-.notice{padding:12px 14px;border-radius:10px;background:#fff4dc;color:#684f22;font-size:13px;margin-bottom:16px;display:none;overflow-wrap:anywhere}
-.notice.show{display:block}
-.mobile-menu{display:none}
-@media(max-width:900px){.app{grid-template-columns:220px minmax(0,1fr)}.content-grid{grid-template-columns:1fr}.profile-layout{grid-template-columns:1fr}.stat{padding:15px;gap:10px}}
-@media(max-width:680px){.app{display:block}.sidebar{position:fixed;z-index:10;left:-270px;top:0;width:250px;transition:left .25s;box-shadow:10px 0 30px #0002}.sidebar.open{left:0}.main{padding:18px 14px 30px}.mobile-menu{display:inline-grid;place-items:center}.topbar{align-items:flex-start}.mini-profile .who{display:none}.hero{padding:24px 20px}.stats{grid-template-columns:1fr;gap:10px}.stat{padding:13px 16px}.panel{padding:17px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --maroon: #681d2d;
+      --maroon-dark: #45121f;
+      --gold: #c7a45c;
+      --cream: #faf7f0;
+      --white: #ffffff;
+      --text: #29242a;
+      --muted: #817780;
+      --border: #eee5e4;
+      --green: #247a50;
+      --red: #b42335;
+      --shadow: 0 8px 28px rgba(60, 23, 33, .06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .app { min-height: 100vh; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 250px;
+      background: var(--maroon-dark);
+      color: white;
+      padding: 26px 17px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      transition: transform .25s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 10px 30px;
+      border-bottom: 1px solid rgba(255,255,255,.13);
+    }
+
+    .brand-logo {
+      display: grid;
+      place-items: center;
+      width: 43px;
+      height: 43px;
+      border-radius: 13px;
+      background: var(--gold);
+      color: var(--maroon-dark);
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .brand h2 { margin: 0; font-size: 16px; }
+    .brand p { margin: 5px 0 0; color: #d8c6c9; font-size: 11px; }
+
+    .nav-label {
+      margin: 27px 12px 12px;
+      color: #cbb5bb;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 13px;
+      color: #eadfe1;
+      background: transparent;
+      border: 0;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 13px;
+      transition: .2s;
+    }
+
+    .nav button:hover,
+    .nav button.active {
+      color: white;
+      background: rgba(255,255,255,.12);
+    }
+
+    .nav button.active { box-shadow: inset 3px 0 var(--gold); }
+    .nav-icon { width: 21px; text-align: center; font-size: 17px; }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      border-top: 1px solid rgba(255,255,255,.13);
+      padding-top: 15px;
+    }
+
+    .main {
+      margin-left: 250px;
+      min-height: 100vh;
+      padding: 28px 34px 45px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .topbar h1 { margin: 0; font-size: 25px; letter-spacing: -.7px; }
+    .topbar p { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+
+    .top-right { display: flex; align-items: center; gap: 12px; }
+    .user-summary { text-align: right; }
+    .user-summary strong { display: block; font-size: 12px; }
+    .user-summary small { color: var(--muted); font-size: 11px; }
+
+    .avatar {
+      width: 43px;
+      height: 43px;
+      border-radius: 50%;
+      background: #f0e2d0;
+      border: 2px solid white;
+      box-shadow: 0 0 0 1px var(--border);
+      object-fit: cover;
+      display: grid;
+      place-items: center;
+      color: var(--maroon);
+      font-weight: 800;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .menu-btn {
+      display: none;
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 9px;
+      padding: 9px 12px;
+    }
+
+    .notice {
+      display: none;
+      padding: 13px 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .notice.show { display: block; }
+    .notice.info { background: #f0eaf6; color: #593c73; }
+    .notice.success { background: #e8f5ed; color: #17603b; }
+    .notice.error { background: #fff0f0; color: #9b2430; }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .welcome {
+      background: linear-gradient(115deg, #681d2d, #87354a);
+      color: white;
+      border-radius: 17px;
+      padding: 27px 28px;
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome::after {
+      content: "";
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 50%;
+      right: -30px;
+      top: -65px;
+      box-shadow: 0 0 0 25px rgba(255,255,255,.035),
+                  0 0 0 50px rgba(255,255,255,.025);
+    }
+
+    .welcome small { color: #edcfa0; font-weight: 700; }
+    .welcome h2 { margin: 10px 0; font-size: 25px; }
+    .welcome p { margin: 0; color: #f0dfe3; font-size: 13px; line-height: 1.7; }
+
+    .grid { display: grid; gap: 18px; }
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 22px; }
+    .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 21px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .stat-card { display: flex; align-items: center; gap: 15px; }
+    .stat-icon {
+      width: 47px;
+      height: 47px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: #f6e9eb;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+
+    .stat-card small { color: var(--muted); font-size: 11px; }
+    .stat-card h3 { margin: 7px 0 0; font-size: 22px; }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 17px;
+    }
+
+    .section-heading h2 { margin: 0; font-size: 16px; }
+    .section-heading button {
+      border: 0;
+      color: var(--maroon);
+      background: transparent;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .list { display: grid; gap: 12px; }
+    .list-item {
+      padding: 13px 0;
+      border-bottom: 1px solid #f2ebea;
+    }
+    .list-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .list-item strong { display: block; font-size: 13px; line-height: 1.6; }
+    .list-item p { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .list-item time { color: var(--muted); font-size: 11px; display: block; margin-top: 7px; }
+
+    .empty {
+      padding: 24px 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .profile-card { text-align: center; }
+    .profile-big {
+      width: 94px;
+      height: 94px;
+      margin: 5px auto 15px;
+      font-size: 28px;
+    }
+
+    .profile-card h2 { margin: 0; font-size: 17px; }
+    .profile-card p { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+
+    .pill {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 6px 10px;
+      background: #e7f5ec;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .profile-upload { margin-top: 17px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 11px 15px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: .2s;
+    }
+
+    .btn-primary { background: var(--maroon); color: white; }
+    .btn-primary:hover { background: var(--maroon-dark); }
+    .btn-light { background: white; color: var(--maroon); border-color: var(--border); }
+    .btn-danger { background: #fff0f0; color: var(--red); }
+    .btn:disabled { opacity: .6; cursor: wait; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+    .field { display: grid; gap: 8px; min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 12px; font-weight: 700; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #e7dede;
+      border-radius: 9px;
+      background: #fff;
+      outline: none;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .field input:focus, .field textarea:focus { border-color: var(--gold); }
+    .field input[readonly] { background: #f8f5f3; color: var(--muted); }
+    .field textarea { min-height: 90px; resize: vertical; }
+    .form-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; }
+
+    .page-title { margin: 0 0 7px; font-size: 22px; }
+    .page-description { margin: 0 0 22px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .settings-row:last-child { border-bottom: 0; }
+    .settings-row strong { font-size: 13px; }
+    .settings-row p { margin: 5px 0 0; font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+    .mobile-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20,10,14,.45);
+      z-index: 15;
+    }
+
+    @media (max-width: 1000px) {
+      .main { padding: 24px 22px; }
+      .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .profile-layout { grid-template-columns: 230px minmax(0, 1fr); }
+    }
+
+    @media (max-width: 760px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-overlay.show { display: block; }
+      .main { margin-left: 0; padding: 20px 15px 35px; }
+      .menu-btn { display: inline-block; }
+      .topbar { align-items: flex-start; }
+      .topbar h1 { font-size: 21px; }
+      .top-right { gap: 8px; }
+      .user-summary { display: none; }
+      .stats { grid-template-columns: 1fr; gap: 11px; }
+      .two-col, .profile-layout { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .welcome { padding: 23px 20px; }
+      .welcome h2 { font-size: 22px; }
+    }
+  </style>
 </head>
 
 <body>
 <div class="app">
-<aside class="sidebar" id="sidebar">
-  <div class="brand">
-    <div class="brand-mark">ॐ</div>
-    <div><h1>Omkar Club</h1><small>Tradition • Unity • Service</small></div>
-  </div>
-  <div class="nav-label">Member Area</div>
-  <nav class="nav" id="nav">
-    <button class="active" data-page="dashboard"><span class="ico">⌂</span>Dashboard</button>
-    <button data-page="profile"><span class="ico">♙</span>My Profile</button>
-    <button data-page="activities"><span class="ico">✦</span>My Activities</button>
-    <button data-page="messages"><span class="ico">✉</span>Messages</button>
-    <button data-page="documents"><span class="ico">▤</span>Documents</button>
-    <button data-page="events"><span class="ico">▦</span>Upcoming Events</button>
-    <button data-page="settings"><span class="ico">⚙</span>Settings</button>
-  </nav>
-  <div class="sidebar-foot"><b>ॐ Omkar Club</b><br>Tradition • Unity • Service<br><span>Member Portal</span></div>
-</aside>
-
-<main class="main">
-  <div class="topbar">
-    <div style="display:flex;align-items:center;gap:12px">
-      <button class="icon-btn mobile-menu" id="menuBtn" aria-label="Open menu">☰</button>
-      <div><div class="eyebrow">OMKAR CLUB • MEMBER PORTAL</div><h1 class="page-title" id="pageTitle">Dashboard</h1></div>
-    </div>
-    <div class="top-actions">
-      <div class="mini-profile">
-        <div class="avatar"><img id="topAvatar" alt="Profile photo"><span class="initial" id="topInitial">M</span></div>
-        <div class="who"><strong id="topName">Member</strong><small>Club Member</small></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">O</div>
+      <div>
+        <h2>OMKAR CLUB</h2>
+        <p>Member Portal</p>
       </div>
     </div>
-  </div>
 
-  <div class="notice" id="notice" role="status"></div>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav">
+      <button class="active" data-page="dashboard"><span class="nav-icon">⌂</span> Dashboard</button>
+      <button data-page="profile"><span class="nav-icon">♙</span> My Profile</button>
+      <button data-page="activities"><span class="nav-icon">◷</span> Activities</button>
+      <button data-page="messages"><span class="nav-icon">✉</span> Messages</button>
+      <button data-page="documents"><span class="nav-icon">▤</span> Documents</button>
+      <button data-page="events"><span class="nav-icon">▦</span> Club Events</button>
+    </nav>
 
-  <section class="page active" id="page-dashboard">
-    <div class="hero"><div class="hero-content">
-      <div class="eyebrow">WELCOME TO OMKAR CLUB</div>
-      <h2>Namaste, <span id="welcomeName">Member</span>!</h2>
-      <p>একতা, ঐতিহ্য ও সেবার বন্ধনে—আপনার Omkar Club Member Dashboard-এ স্বাগতম।</p>
-      <div class="hero-row"><button class="btn btn-gold" data-go="profile">View My Profile ↗</button><button class="btn btn-light" data-go="events">Explore Events</button></div>
-    </div></div>
-
-    <div class="stats">
-      <div class="stat"><div class="stat-icon">♙</div><div><small>Member Status</small><strong id="statStatus">—</strong></div></div>
-      <div class="stat"><div class="stat-icon">✦</div><div><small>Announcements</small><strong id="announcementCount">0</strong></div></div>
-      <div class="stat"><div class="stat-icon">▦</div><div><small>Upcoming Events</small><strong id="eventCount">0</strong></div></div>
+    <div class="sidebar-bottom">
+      <nav class="nav">
+        <button data-page="settings"><span class="nav-icon">⚙</span> Settings</button>
+        <button id="signOutBtn"><span class="nav-icon">⇥</span> Sign Out</button>
+      </nav>
     </div>
+  </aside>
 
-    <div class="content-grid"><div>
-      <section class="panel"><div class="panel-head"><h3>Latest Updates</h3><button class="text-link" data-go="messages">View all →</button></div><div id="announcementList"><div class="empty">Loading announcements…</div></div></section>
-      <section class="panel"><div class="panel-head"><h3>Upcoming Events</h3><button class="text-link" data-go="events">View all →</button></div><div id="eventPreview"><div class="empty">Loading events…</div></div></section>
-    </div><div>
-      <section class="panel"><div class="panel-head"><h3>Membership</h3></div><div class="status-card">
-        <div class="status-top"><div class="status-check">✓</div><div><h4 id="statusHeading">Member</h4><p id="statusDescription">Membership status</p></div></div>
-        <span class="pill" id="statusPill">Member</span>
-      </div></section>
-      <section class="panel"><div class="panel-head"><h3>Quick Actions</h3></div><div class="quick-actions">
-        <button data-go="profile"><span>♙</span>My Profile</button><button data-go="events"><span>▦</span>View Events</button><button data-go="messages"><span>✉</span>Messages</button><button data-go="documents"><span>▤</span>Documents</button>
-      </div></section>
-    </div></div>
-  </section>
+  <div class="mobile-overlay" id="mobileOverlay"></div>
 
-  <section class="page" id="page-profile">
-    <p class="page-intro">View and update your member information.</p>
-    <div class="profile-layout">
-      <section class="panel profile-card">
-        <div class="avatar"><img id="profileAvatar" alt="Member profile photo"><span class="initial" id="profileInitial">M</span></div>
-        <h3 id="profileName">Member</h3><p id="profileEmail">—</p><span class="pill" id="profileStatus">Member</span>
-        <div style="margin-top:18px"><label class="btn btn-outline" for="photoInput">Upload Photo</label><input type="file" id="photoInput" accept="image/*" hidden></div>
-        <p style="font-size:11px;margin-top:12px">JPG or PNG · Max 5 MB</p>
-      </section>
-      <section class="panel">
-        <div class="panel-head"><h3>Personal Information</h3></div>
-        <form id="profileForm"><div class="form-grid">
-          <div class="field"><label for="fullName">Full name</label><input id="fullName" autocomplete="name" required></div>
-          <div class="field"><label for="phone">Phone</label><input id="phone" autocomplete="tel"></div>
-          <div class="field full"><label for="address">Address</label><textarea id="address" autocomplete="street-address"></textarea></div>
-        </div><div style="margin-top:20px"><button class="btn btn-gold" id="saveProfileBtn" type="submit">Save Changes</button></div></form>
-      </section>
-    </div>
-  </section>
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+        <div>
+          <h1 id="pageHeading">Dashboard</h1>
+          <p>Welcome to your Omkar Club member portal.</p>
+        </div>
+      </div>
 
-  <section class="page" id="page-activities"><p class="page-intro">Your club participation and membership activity.</p><section class="panel"><h3 style="margin-bottom:16px">My Activities</h3><div class="empty">Your activity history will appear here when available.</div></section></section>
-  <section class="page" id="page-messages"><p class="page-intro">Announcements and important club messages.</p><section class="panel"><div class="panel-head"><h3>Club Updates</h3></div><div id="allAnnouncements"><div class="empty">Loading messages…</div></div></section></section>
-  <section class="page" id="page-documents"><p class="page-intro">Access membership documents and club resources.</p><section class="panel"><h3 style="margin-bottom:16px">My Documents</h3><div class="empty">No documents have been added yet.</div></section></section>
-  <section class="page" id="page-events"><p class="page-intro">Stay involved in upcoming club activities.</p><section class="panel"><div class="panel-head"><h3>Upcoming Events</h3></div><div id="allEvents"><div class="empty">Loading events…</div></div></section></section>
-  <section class="page" id="page-settings"><p class="page-intro">Manage your account and sign-in session.</p><section class="panel"><h3 style="margin-bottom:12px">Account Settings</h3><p style="color:var(--muted)">Signed in as <b id="settingsEmail">—</b></p><button class="btn btn-outline" id="signOutBtn">Sign Out</button></section></section>
-</main>
+      <div class="top-right">
+        <div class="user-summary">
+          <strong id="topName">Member</strong>
+          <small id="topEmail">Loading profile...</small>
+        </div>
+        <div class="avatar" id="topAvatar"><span id="topInitial">M</span></div>
+      </div>
+    </header>
+
+    <div class="notice" id="notice" role="status" aria-live="polite"></div>
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <div class="welcome">
+        <small>OMKAR CLUB · MEMBER AREA</small>
+        <h2>Welcome back, <span id="welcomeName">Member</span>!</h2>
+        <p>Stay connected with club announcements, upcoming events and your member profile.</p>
+      </div>
+
+      <div class="grid stats">
+        <div class="card stat-card">
+          <div class="stat-icon">♙</div>
+          <div><small>Membership Status</small><h3 id="statStatus">—</h3></div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon">▤</div>
+          <div><small>Announcements</small><h3 id="announcementCount">0</h3></div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon">▦</div>
+          <div><small>Upcoming Events</small><h3 id="eventCount">0</h3></div>
+        </div>
+      </div>
+
+      <div class="grid two-col">
+        <div class="card">
+          <div class="section-heading">
+            <h2>Latest Announcements</h2>
+            <button data-go="activities">View all</button>
+          </div>
+          <div class="list" id="announcementList"><div class="empty">Loading announcements...</div></div>
+        </div>
+
+        <div class="card">
+          <div class="section-heading">
+            <h2>Upcoming Events</h2>
+            <button data-go="events">View all</button>
+          </div>
+          <div class="list" id="eventPreview"><div class="empty">Loading events...</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MY PROFILE -->
+    <section class="page" id="page-profile">
+      <h2 class="page-title">My Profile</h2>
+      <p class="page-description">View and update your member information and profile photo.</p>
+
+      <div class="profile-layout">
+        <div class="card profile-card">
+          <div class="avatar profile-big" id="profileAvatar"><span id="profileInitial">M</span></div>
+          <h2 id="profileName">Member</h2>
+          <p id="profileEmail">Loading email...</p>
+          <span class="pill" id="profileStatus">Member</span>
+          <div class="profile-upload">
+            <label class="btn btn-light" for="photoInput">Upload photo</label>
+            <input id="photoInput" type="file" accept="image/*" hidden>
+            <p style="font-size:10px;line-height:1.7">Image files only, maximum 5 MB.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-heading"><h2>Personal Information</h2></div>
+          <form id="profileForm">
+            <div class="form-grid">
+              <div class="field full">
+                <label for="fullName">Full Name</label>
+                <input id="fullName" name="full_name" type="text" maxlength="120" required>
+              </div>
+              <div class="field full">
+                <label for="email">Email Address</label>
+                <input id="email" type="email" readonly>
+              </div>
+              <div class="field">
+                <label for="phone">Phone Number</label>
+                <input id="phone" name="phone" type="tel" maxlength="30" placeholder="Your phone number">
+              </div>
+              <div class="field">
+                <label for="mobile">Mobile Number</label>
+                <input id="mobile" name="mobile" type="tel" maxlength="30" placeholder="Your mobile number">
+              </div>
+              <div class="field full">
+                <label for="address">Address</label>
+                <textarea id="address" name="address" maxlength="500" placeholder="Your address"></textarea>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" id="saveProfileBtn" type="submit">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVITIES / ANNOUNCEMENTS -->
+    <section class="page" id="page-activities">
+      <h2 class="page-title">Club Activities</h2>
+      <p class="page-description">Read the latest announcements published by the club.</p>
+      <div class="card">
+        <div class="section-heading"><h2>Announcements</h2></div>
+        <div class="list" id="allAnnouncements"><div class="empty">Loading announcements...</div></div>
+      </div>
+    </section>
+
+    <!-- MESSAGES -->
+    <section class="page" id="page-messages">
+      <h2 class="page-title">Messages</h2>
+      <p class="page-description">Your member messages area.</p>
+      <div class="card">
+        <div class="empty">There is no message inbox connected to this page yet.</div>
+      </div>
+    </section>
+
+    <!-- DOCUMENTS -->
+    <section class="page" id="page-documents">
+      <h2 class="page-title">Documents</h2>
+      <p class="page-description">Your club documents area.</p>
+      <div class="card">
+        <div class="empty">No documents are available here yet.</div>
+      </div>
+    </section>
+
+    <!-- EVENTS -->
+    <section class="page" id="page-events">
+      <h2 class="page-title">Club Events</h2>
+      <p class="page-description">Browse upcoming club events.</p>
+      <div class="card">
+        <div class="section-heading"><h2>Events</h2></div>
+        <div class="list" id="allEvents"><div class="empty">Loading events...</div></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="page-settings">
+      <h2 class="page-title">Settings</h2>
+      <p class="page-description">Account information and session controls.</p>
+      <div class="card">
+        <div class="settings-row">
+          <div><strong>Account email</strong><p id="settingsEmail">Loading...</p></div>
+        </div>
+        <div class="settings-row">
+          <div><strong>Membership status</strong><p id="settingsStatus">Loading...</p></div>
+        </div>
+        <div class="settings-row">
+          <div><strong>Profile information</strong><p>Keep your name, phone number and address up to date.</p></div>
+          <button class="btn btn-light" data-go="profile">Edit Profile</button>
+        </div>
+        <div class="settings-row">
+          <div><strong>Sign out</strong><p>Sign out of your current member account.</p></div>
+          <button class="btn btn-danger" id="settingsSignOutBtn">Sign Out</button>
+        </div>
+      </div>
+    </section>
+  </main>
 </div>
 
 <script>
-/* SUPABASE CONFIGURATION */
-const SUPABASE_URL = 'https://ckxhvupdrifrzgolnqsw.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL';
+(() => {
+  'use strict';
 
-const $ = id => document.getElementById(id);
+  // SUPABASE CONFIGURATION
+  const SUPABASE_URL = 'https://ckxhvupdrifrzgolnqsw.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL';
+  const PHOTO_BUCKET = 'profile-photos';
 
-let db;
-let currentUser = null;
-let memberProfile = null;
-let avatarUrl = '';
+  const $ = (id) => document.getElementById(id);
 
-function showNotice(message) {
-  const notice = $('notice');
-  if (!notice) return;
-  notice.textContent = message;
-  notice.classList.add('show');
-}
-
-function cleanText(value) {
-  return value == null ? '' : String(value);
-}
-
-function esc(value) {
-  return cleanText(value).replace(/[&<>"']/g, char => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
-  }[char]));
-}
-
-function setAvatar(imgId, initialId, url, name) {
-  const img = $(imgId);
-  const initial = $(initialId);
-
-  if (!img || !initial) return;
-
-  initial.textContent =
-    (name || 'M').trim().charAt(0).toUpperCase() || 'M';
-
-  img.style.display = 'none';
-  initial.style.display = 'grid';
-
-  img.onload = () => {
-    img.style.display = 'block';
-    initial.style.display = 'none';
-  };
-
-  img.onerror = () => {
-    img.style.display = 'none';
-    initial.style.display = 'grid';
-  };
-
-  if (url) {
-    img.src = url;
-  } else {
-    img.removeAttribute('src');
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    alert('Supabase library could not load. Check your internet connection and reload this page.');
+    return;
   }
-}
 
-function updateAvatar(name, url) {
-  setAvatar('topAvatar', 'topInitial', url, name);
-  setAvatar('profileAvatar', 'profileInitial', url, name);
-}
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-/* NAVIGATION */
-function go(page) {
-  document.querySelectorAll('.page').forEach(section => {
-    section.classList.toggle('active', section.id === 'page-' + page);
+  let currentUser = null;
+  let memberProfile = null;
+  let avatarUrl = '';
+  let noticeTimer = null;
+
+  const PAGE_TITLES = {
+    dashboard: 'Dashboard',
+    profile: 'My Profile',
+    activities: 'Activities',
+    messages: 'Messages',
+    documents: 'Documents',
+    events: 'Club Events',
+    settings: 'Settings'
+  };
+
+  function showNotice(message, type = 'info') {
+    const box = $('notice');
+    box.textContent = message;
+    box.className = 'notice show ' + type;
+
+    if (noticeTimer) clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => {
+      box.className = 'notice';
+    }, 7000);
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]);
+  }
+
+  function initials(name) {
+    const words = String(name || 'Member').trim().split(/\s+/).filter(Boolean);
+    return words.slice(0, 2).map(word => word[0]).join('').toUpperCase() || 'M';
+  }
+
+  function updateOneAvatar(element, initialElement, name, url) {
+    element.replaceChildren();
+
+    if (url) {
+      const image = document.createElement('img');
+      image.src = url;
+      image.alt = 'Profile photo';
+      image.className = 'avatar';
+      image.style.width = '100%';
+      image.style.height = '100%';
+      image.style.border = '0';
+      image.onerror = () => {
+        element.replaceChildren();
+        const span = document.createElement('span');
+        span.textContent = initials(name);
+        element.appendChild(span);
+      };
+      element.appendChild(image);
+    } else {
+      const span = document.createElement('span');
+      span.textContent = initials(name);
+      element.appendChild(span);
+    }
+  }
+
+  function updateAvatar(name, url) {
+    avatarUrl = url || '';
+    updateOneAvatar($('topAvatar'), $('topInitial'), name, avatarUrl);
+    updateOneAvatar($('profileAvatar'), $('profileInitial'), name, avatarUrl);
+  }
+
+  function showPage(pageName) {
+    if (!PAGE_TITLES[pageName]) pageName = 'dashboard';
+
+    document.querySelectorAll('.page').forEach(page => {
+      page.classList.toggle('active', page.id === 'page-' + pageName);
+    });
+
+    document.querySelectorAll('[data-page]').forEach(button => {
+      button.classList.toggle('active', button.dataset.page === pageName);
+    });
+
+    $('pageHeading').textContent = PAGE_TITLES[pageName];
+    $('sidebar').classList.remove('open');
+    $('mobileOverlay').classList.remove('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('[data-page]').forEach(button => {
+    button.addEventListener('click', () => showPage(button.dataset.page));
   });
 
-  document.querySelectorAll('#nav button').forEach(button => {
-    button.classList.toggle('active', button.dataset.page === page);
+  document.querySelectorAll('[data-go]').forEach(button => {
+    button.addEventListener('click', () => showPage(button.dataset.go));
   });
 
-  const labels = {
-    dashboard:'Dashboard',
-    profile:'My Profile',
-    activities:'My Activities',
-    messages:'Messages',
-    documents:'Documents',
-    events:'Upcoming Events',
-    settings:'Settings'
-  };
+  $('menuBtn').addEventListener('click', () => {
+    $('sidebar').classList.toggle('open');
+    $('mobileOverlay').classList.toggle('show');
+  });
 
-  $('pageTitle').textContent = labels[page] || 'Dashboard';
-  $('sidebar').classList.remove('open');
-  window.scrollTo({top:0, behavior:'smooth'});
-}
+  $('mobileOverlay').addEventListener('click', () => {
+    $('sidebar').classList.remove('open');
+    $('mobileOverlay').classList.remove('show');
+  });
 
-document.querySelectorAll('[data-page]').forEach(button => {
-  button.addEventListener('click', () => go(button.dataset.page));
-});
-
-document.querySelectorAll('[data-go]').forEach(button => {
-  button.addEventListener('click', () => go(button.dataset.go));
-});
-
-$('menuBtn').addEventListener('click', () => {
-  $('sidebar').classList.toggle('open');
-});
-
-/* DATE AND CONTENT RENDERING */
-function dateLabel(value) {
-  if (!value) return 'Date to be announced';
-
-  const date = new Date(value);
-
-  return isNaN(date.getTime())
-    ? esc(value)
-    : date.toLocaleDateString(undefined, {
-        day:'2-digit',
-        month:'short',
-        year:'numeric'
-      });
-}
-
-function announcementHTML(items) {
-  if (!items.length) {
-    return '<div class="empty">No announcements yet.</div>';
+  function renderEmpty(elementId, message) {
+    $(elementId).innerHTML = '<div class="empty">' + escapeHTML(message) + '</div>';
   }
 
-  return items.map(item => `
-    <article class="announcement">
-      <div class="announce-icon">✦</div>
-      <div>
-        <h4>${esc(item.title || item.name || 'Club Announcement')}</h4>
-        <p>${esc(item.content || item.description || item.message || '')}</p>
-        <span class="date-tag">${dateLabel(item.created_at || item.date || item.published_at)}</span>
-      </div>
-    </article>
-  `).join('');
-}
-
-function eventHTML(items) {
-  if (!items.length) {
-    return '<div class="empty">No upcoming events announced yet.</div>';
+  function formatDate(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    return date.toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
   }
 
-  return items.map(item => {
-    const eventDate = item.event_date || item.date || item.start_date;
-    const date = new Date(eventDate || '');
-    const valid = !isNaN(date.getTime());
+  function announcementMarkup(row) {
+    const title = row.title || row.heading || row.name || 'Announcement';
+    const body = row.content || row.message || row.description || '';
+    const date = row.created_at || row.published_at || '';
 
     return `
-      <article class="event">
-        <div class="event-date">
-          <b>${valid ? date.getDate() : '—'}</b>
-          <small>${valid ? date.toLocaleDateString(undefined,{month:'short'}) : 'DATE'}</small>
-        </div>
-        <div>
-          <h4>${esc(item.title || item.name || 'Club Event')}</h4>
-          <p>${esc(item.location || item.venue || 'Omkar Club')}${eventDate ? ' · ' + dateLabel(eventDate) : ''}</p>
-        </div>
-      </article>
-    `;
-  }).join('');
-}
-
-/* PROFILE PHOTO URL */
-function resolvePhotoUrl(profile) {
-  if (profile.avatar_url) return profile.avatar_url;
-
-  const path = profile.profile_photo_path;
-  if (!path) return '';
-
-  if (/^https?:\/\//i.test(path)) return path;
-
-  const {data} = db.storage
-    .from('profile-photos')
-    .getPublicUrl(path);
-
-  return data?.publicUrl || '';
-}
-
-/* LOAD PROFILE: id IS THE AUTH USER ID */
-async function loadProfile() {
-  const {data: authData, error: authError} = await db.auth.getUser();
-
-  if (authError) throw authError;
-
-  if (!authData.user) {
-    location.href = 'login.html';
-    return;
+      <article class="list-item">
+        <strong>${escapeHTML(title)}</strong>
+        <p>${escapeHTML(body || 'No additional details.')}</p>
+        ${date ? `<time>${escapeHTML(formatDate(date))}</time>` : ''}
+      </article>`;
   }
 
-  currentUser = authData.user;
+  function eventMarkup(row) {
+    const title = row.title || row.name || 'Club event';
+    const description = row.description || row.content || '';
+    const date = row.event_date || row.date || row.start_date || '';
 
-  const {data, error} = await db
-    .from('member_profiles')
-    .select('*')
-    .eq('id', currentUser.id)
-    .maybeSingle();
-
-  if (error) throw error;
-
-  if (!data) {
-    throw new Error(
-      'No profile row found for this logged-in user. Check member_profiles SELECT permissions.'
-    );
+    return `
+      <article class="list-item">
+        <strong>${escapeHTML(title)}</strong>
+        <p>${escapeHTML(description || 'No additional details.')}</p>
+        ${date ? `<time>${escapeHTML(formatDate(date))}</time>` : ''}
+      </article>`;
   }
 
-  memberProfile = data;
+  async function loadProfile() {
+    if (!currentUser) return;
 
-  const name =
-    memberProfile.full_name ||
-    currentUser.user_metadata?.full_name ||
-    currentUser.email?.split('@')[0] ||
-    'Member';
+    const { data, error } = await db
+      .from('member_profiles')
+      .select('id, full_name, email, mobile, phone, address, status, post, profile_photo_path, avatar_url, created_at')
+      .eq('id', currentUser.id)
+      .maybeSingle();
 
-  avatarUrl = resolvePhotoUrl(memberProfile);
-
-  $('welcomeName').textContent = name;
-  $('topName').textContent = name;
-  $('profileName').textContent = name;
-
-  $('profileEmail').textContent =
-    memberProfile.email || currentUser.email || '—';
-
-  $('settingsEmail').textContent = currentUser.email || '—';
-  $('fullName').value = memberProfile.full_name || name;
-
-  $('phone').value =
-    memberProfile.phone || memberProfile.mobile || '';
-
-  $('address').value = memberProfile.address || '';
-
-  updateAvatar(name, avatarUrl);
-
-  const status = memberProfile.status || 'Pending';
-
-  $('statStatus').textContent = status;
-  $('statusHeading').textContent = status;
-  $('statusPill').textContent = status;
-  $('profileStatus').textContent = status;
-
-  $('statusDescription').textContent =
-    status.toLowerCase() === 'approved'
-      ? 'Your membership is approved.'
-      : 'Your membership status is ' + status.toLowerCase() + '.';
-}
-
-/* ANNOUNCEMENTS */
-async function loadAnnouncements() {
-  const {data, error} = await db
-    .from('club_announcements')
-    .select('*')
-    .order('created_at', {ascending:false})
-    .limit(8);
-
-  if (error) throw error;
-
-  const rows = data || [];
-
-  $('announcementCount').textContent = rows.length;
-  $('announcementList').innerHTML = announcementHTML(rows.slice(0,4));
-  $('allAnnouncements').innerHTML = announcementHTML(rows);
-}
-
-/* EVENTS */
-async function loadEvents() {
-  const {data, error} = await db
-    .from('club_events')
-    .select('*')
-    .order('event_date', {ascending:true})
-    .limit(12);
-
-  if (error) throw error;
-
-  const today = new Date().toISOString().slice(0,10);
-
-  const rows = (data || []).filter(item => {
-    const date = item.event_date || item.date || item.start_date;
-    return !date || String(date).slice(0,10) >= today;
-  });
-
-  $('eventCount').textContent = rows.length;
-  $('eventPreview').innerHTML = eventHTML(rows.slice(0,3));
-  $('allEvents').innerHTML = eventHTML(rows);
-}
-
-/* INITIALIZE */
-async function init() {
-  if (!window.supabase ||
-      typeof window.supabase.createClient !== 'function') {
-    showNotice(
-      'Supabase library could not load. Check your internet connection and reload this page.'
-    );
-    console.error('Supabase CDN unavailable. Check the script URL and Network tab.');
-    return;
-  }
-
-  db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_ANON_KEY
-  );
-
-  const {data, error} = await db.auth.getSession();
-
-  if (error) {
-    console.error('Session error:', error);
-    showNotice('Could not verify login session: ' + error.message);
-    return;
-  }
-
-  if (!data.session) {
-    location.href = 'login.html';
-    return;
-  }
-
-  currentUser = data.session.user;
-
-  try {
-    await loadProfile();
-  } catch (error) {
-    console.error('Profile loading error:', error);
-    showNotice('Could not load member profile: ' + error.message);
-  }
-
-  try {
-    await loadAnnouncements();
-  } catch (error) {
-    console.error('Announcement loading error:', error);
-    $('announcementList').innerHTML =
-      '<div class="empty">Could not load announcements. Check table permissions and columns.</div>';
-    $('allAnnouncements').innerHTML =
-      '<div class="empty">Could not load messages.</div>';
-  }
-
-  try {
-    await loadEvents();
-  } catch (error) {
-    console.error('Events loading error:', error);
-    $('eventPreview').innerHTML =
-      '<div class="empty">Could not load events. Check table permissions and columns.</div>';
-    $('allEvents').innerHTML =
-      '<div class="empty">Could not load events.</div>';
-  }
-}
-
-/* SAVE PROFILE */
-$('profileForm').addEventListener('submit', async event => {
-  event.preventDefault();
-
-  if (!currentUser || !memberProfile) {
-    showNotice('Profile is not loaded. Refresh and try again.');
-    return;
-  }
-
-  const button = $('saveProfileBtn');
-  button.disabled = true;
-  button.textContent = 'Saving…';
-
-  try {
-    const fullName = $('fullName').value.trim();
-    const phone = $('phone').value.trim();
-    const address = $('address').value.trim();
-
-    if (!fullName) {
-      throw new Error('Please enter your full name.');
+    if (error) {
+      console.error('Profile load error:', error);
+      showNotice('Could not load member profile. Check member_profiles SELECT policy. Details: ' + error.message, 'error');
+      return;
     }
 
-    const {data, error} = await db
-      .from('member_profiles')
-      .update({
-        full_name:fullName,
-        phone:phone,
-        mobile:phone,
-        address:address
-      })
-      .eq('id', currentUser.id)
-      .select('*')
-      .single();
-
-    if (error) throw error;
+    if (!data) {
+      showNotice('No member profile was found for this account. Confirm that member_profiles.id matches the logged-in auth user ID.', 'error');
+      return;
+    }
 
     memberProfile = data;
 
-    showNotice('Profile updated successfully.');
-    await loadProfile();
-  } catch (error) {
-    console.error('Save profile error:', error);
-    showNotice('Could not save profile: ' + error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = 'Save Changes';
-  }
-});
+    const name = data.full_name || currentUser.user_metadata?.full_name || 'Member';
+    const email = data.email || currentUser.email || '';
+    const status = data.status || 'Member';
 
-/* UPLOAD PROFILE PHOTO */
-$('photoInput').addEventListener('change', async event => {
-  const file = event.target.files?.[0];
+    $('welcomeName').textContent = name.split(/\s+/)[0];
+    $('topName').textContent = name;
+    $('topEmail').textContent = email;
+    $('profileName').textContent = name;
+    $('profileEmail').textContent = email;
+    $('profileStatus').textContent = status;
+    $('statStatus').textContent = status;
+    $('settingsEmail').textContent = email;
+    $('settingsStatus').textContent = status;
 
-  if (!file) return;
+    $('fullName').value = data.full_name || '';
+    $('email').value = email;
+    $('phone').value = data.phone || '';
+    $('mobile').value = data.mobile || '';
+    $('address').value = data.address || '';
 
-  if (!currentUser || !memberProfile) {
-    showNotice('Profile is not loaded. Refresh and try again.');
-    event.target.value = '';
-    return;
-  }
+    updateAvatar(name, data.avatar_url || '');
 
-  if (!file.type.startsWith('image/')) {
-    showNotice('Please choose an image file.');
-    event.target.value = '';
-    return;
-  }
-
-  if (file.size > 5 * 1024 * 1024) {
-    showNotice('Please choose an image under 5 MB.');
-    event.target.value = '';
-    return;
+    if (data.status && data.status.toLowerCase() !== 'active') {
+      $('profileStatus').style.background = '#fff1d6';
+      $('profileStatus').style.color = '#895c0a';
+    }
   }
 
-  try {
-    const extension =
-      (file.name.split('.').pop() || 'jpg')
-        .replace(/[^a-z0-9]/gi,'')
-        .toLowerCase() || 'jpg';
+  async function loadAnnouncements() {
+    const targets = ['announcementList', 'allAnnouncements'];
 
-    const path = `${currentUser.id}/avatar-${Date.now()}.${extension}`;
-
-    const {error:uploadError} = await db.storage
-      .from('profile-photos')
-      .upload(path, file, {
-        upsert:true,
-        contentType:file.type
-      });
-
-    if (uploadError) throw uploadError;
-
-    const {data:publicData} = db.storage
-      .from('profile-photos')
-      .getPublicUrl(path);
-
-    const url = publicData.publicUrl;
-
-    const {data, error} = await db
-      .from('member_profiles')
-      .update({
-        avatar_url:url,
-        profile_photo_path:path
-      })
-      .eq('id', currentUser.id)
+    const { data, error } = await db
+      .from('club_announcements')
       .select('*')
-      .single();
+      .order('created_at', { ascending: false })
+      .limit(30);
 
-    if (error) throw error;
+    if (error) {
+      console.error('Announcements load error:', error);
+      targets.forEach(id => renderEmpty(id, 'Could not load announcements. Check the table SELECT policy.'));
+      return;
+    }
 
-    memberProfile = data;
-    avatarUrl = url;
+    const rows = data || [];
+    $('announcementCount').textContent = rows.length;
 
-    updateAvatar(
-      memberProfile.full_name || 'Member',
-      avatarUrl
-    );
+    if (!rows.length) {
+      targets.forEach(id => renderEmpty(id, 'No announcements have been published yet.'));
+      return;
+    }
 
-    showNotice('Profile photo updated successfully.');
-  } catch (error) {
-    console.error('Photo upload error:', error);
-    showNotice(
-      'Photo upload failed: ' + error.message +
-      '. Check profile-photos bucket and storage policies.'
-    );
-  } finally {
-    event.target.value = '';
-  }
-});
-
-/* SIGN OUT */
-$('signOutBtn').addEventListener('click', async () => {
-  const {error} = await db.auth.signOut();
-
-  if (error) {
-    showNotice('Sign out failed: ' + error.message);
-    return;
+    $('announcementList').innerHTML = rows.slice(0, 5).map(announcementMarkup).join('');
+    $('allAnnouncements').innerHTML = rows.map(announcementMarkup).join('');
   }
 
-  location.href = 'login.html';
-});
+  async function loadEvents() {
+    const { data, error } = await db
+      .from('club_events')
+      .select('*')
+      .order('event_date', { ascending: true })
+      .limit(50);
 
-/* START AFTER DOCUMENT IS READY */
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', init);
-} else {
+    if (error) {
+      console.error('Events load error:', error);
+      $('eventCount').textContent = '—';
+      renderEmpty('eventPreview', 'Could not load events. Check the table SELECT policy and event_date column.');
+      renderEmpty('allEvents', 'Could not load events. Check the table SELECT policy and event_date column.');
+      return;
+    }
+
+    const now = new Date();
+    const rows = (data || []).filter(row => {
+      const dateValue = row.event_date || row.date || row.start_date;
+      if (!dateValue) return true;
+      const date = new Date(dateValue);
+      return Number.isNaN(date.getTime()) || date >= now;
+    });
+
+    $('eventCount').textContent = rows.length;
+
+    if (!rows.length) {
+      renderEmpty('eventPreview', 'There are no upcoming events.');
+      renderEmpty('allEvents', 'There are no upcoming events.');
+      return;
+    }
+
+    $('eventPreview').innerHTML = rows.slice(0, 5).map(eventMarkup).join('');
+    $('allEvents').innerHTML = rows.map(eventMarkup).join('');
+  }
+
+  $('profileForm').addEventListener('submit', async event => {
+    event.preventDefault();
+
+    if (!currentUser || !memberProfile) {
+      showNotice('Profile is not loaded. Refresh the page and try again.', 'error');
+      return;
+    }
+
+    const button = $('saveProfileBtn');
+    button.disabled = true;
+    button.textContent = 'Saving...';
+
+    try {
+      const fullName = $('fullName').value.trim();
+      if (!fullName) throw new Error('Please enter your full name.');
+
+      const updates = {
+        full_name: fullName,
+        phone: $('phone').value.trim() || null,
+        mobile: $('mobile').value.trim() || null,
+        address: $('address').value.trim() || null
+      };
+
+      const { data, error } = await db
+        .from('member_profiles')
+        .update(updates)
+        .eq('id', currentUser.id)
+        .select('id, full_name, email, phone, mobile, address, status, avatar_url, profile_photo_path');
+
+      if (error) {
+        throw new Error('Profile update failed: ' + error.message);
+      }
+
+      if (!data || data.length === 0) {
+        throw new Error('No profile row was updated. Check the member_profiles UPDATE and SELECT RLS policies.');
+      }
+
+      memberProfile = { ...memberProfile, ...data[0] };
+      await loadProfile();
+      showNotice('Profile updated successfully.', 'success');
+    } catch (error) {
+      console.error('Profile update error:', error);
+      showNotice(error.message || 'Could not update profile.', 'error');
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Save Changes';
+    }
+  });
+
+  // UPLOAD PROFILE PHOTO
+  $('photoInput').addEventListener('change', async event => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+
+    try {
+      if (!currentUser || !memberProfile) {
+        throw new Error('Profile is not loaded. Refresh the page and try again.');
+      }
+
+      if (!file.type.startsWith('image/')) {
+        throw new Error('Please choose an image file.');
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error('Please choose an image under 5 MB.');
+      }
+
+      showNotice('Uploading photo...', 'info');
+
+      const rawExtension = file.name.split('.').pop() || 'jpg';
+      const extension = rawExtension.replace(/[^a-z0-9]/gi, '').toLowerCase() || 'jpg';
+      const path = `${currentUser.id}/avatar-${Date.now()}.${extension}`;
+
+      const { error: uploadError } = await db.storage
+        .from(PHOTO_BUCKET)
+        .upload(path, file, {
+          upsert: true,
+          contentType: file.type
+        });
+
+      if (uploadError) {
+        throw new Error('Storage upload failed: ' + uploadError.message);
+      }
+
+      const { data: publicData } = db.storage
+        .from(PHOTO_BUCKET)
+        .getPublicUrl(path);
+
+      const url = publicData?.publicUrl;
+
+      if (!url) {
+        throw new Error('Photo uploaded, but Supabase did not return a public URL.');
+      }
+
+      // Do not use .single(): zero updated rows must be handled explicitly.
+      const { data, error } = await db
+        .from('member_profiles')
+        .update({
+          avatar_url: url,
+          profile_photo_path: path
+        })
+        .eq('id', currentUser.id)
+        .select('id, full_name, avatar_url, profile_photo_path');
+
+      if (error) {
+        throw new Error('Photo uploaded, but profile update failed: ' + error.message);
+      }
+
+      if (!data || data.length === 0) {
+        throw new Error(
+          'Photo uploaded, but no profile row was updated. Check member_profiles UPDATE and SELECT policies; confirm that member_profiles.id equals the logged-in auth user ID.'
+        );
+      }
+
+      memberProfile = { ...memberProfile, ...data[0] };
+      updateAvatar(memberProfile.full_name || $('fullName').value || 'Member', url);
+      showNotice('Profile photo updated successfully.', 'success');
+
+    } catch (error) {
+      console.error('Photo upload error:', error);
+      showNotice(error.message || 'Photo upload failed. Check the browser console.', 'error');
+    } finally {
+      event.target.value = '';
+    }
+  });
+
+  async function signOut() {
+    const button1 = $('signOutBtn');
+    const button2 = $('settingsSignOutBtn');
+
+    button1.disabled = true;
+    button2.disabled = true;
+
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+      console.error('Sign out error:', error);
+      showNotice('Could not sign out: ' + error.message, 'error');
+      button1.disabled = false;
+      button2.disabled = false;
+      return;
+    }
+
+    window.location.href = 'login.html';
+  }
+
+  $('signOutBtn').addEventListener('click', signOut);
+  $('settingsSignOutBtn').addEventListener('click', signOut);
+
+  async function init() {
+    try {
+      const { data, error } = await db.auth.getSession();
+
+      if (error) throw error;
+
+      const session = data?.session;
+
+      if (!session) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      currentUser = session.user;
+
+      await Promise.all([
+        loadProfile(),
+        loadAnnouncements(),
+        loadEvents()
+      ]);
+
+    } catch (error) {
+      console.error('Dashboard initialization error:', error);
+      showNotice('Dashboard could not initialize: ' + (error.message || 'Unknown error'), 'error');
+    }
+  }
+
   init();
-}
+})();
 </script>
 </body>
 </html>
