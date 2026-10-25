@@ -13,57 +13,93 @@
 :root{--maroon:#681d2d;--dark:#45121f;--gold:#c7a45c;--cream:#faf7f0;--white:#fff;--text:#29242a;--muted:#817780;--border:#eee5e4;--green:#247a50;--red:#b42335;--shadow:0 8px 28px rgba(60,23,33,.06)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--cream);color:var(--text);font-family:Inter,Arial,sans-serif}
-button,input,textarea,select{font:inherit}button{cursor:pointer}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
 .sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:var(--dark);color:white;padding:26px 17px;z-index:20;display:flex;flex-direction:column;transition:transform .25s}
 .brand{display:flex;align-items:center;gap:12px;padding:0 10px 30px;border-bottom:1px solid #ffffff22}
 .brand-logo{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:var(--gold);color:var(--dark);font-size:20px;font-weight:800}
-.brand h2{margin:0;font-size:16px}.brand p{margin:5px 0 0;color:#d8c6c9;font-size:11px}
+.brand h2{margin:0;font-size:16px}
+.brand p{margin:5px 0 0;color:#d8c6c9;font-size:11px}
 .nav-label{margin:27px 12px 12px;color:#cbb5bb;font-size:10px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase}
-.nav{display:grid;gap:6px}.nav button{width:100%;display:flex;align-items:center;gap:12px;padding:12px 13px;color:#eadfe1;background:transparent;border:0;border-radius:10px;text-align:left;font-size:13px}
-.nav button:hover,.nav button.active{color:white;background:#ffffff1f}.nav button.active{box-shadow:inset 3px 0 var(--gold)}.nav-icon{width:21px;text-align:center;font-size:17px}
+.nav{display:grid;gap:6px}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;padding:12px 13px;color:#eadfe1;background:transparent;border:0;border-radius:10px;text-align:left;font-size:13px}
+.nav button:hover,.nav button.active{color:white;background:#ffffff1f}
+.nav button.active{box-shadow:inset 3px 0 var(--gold)}
+.nav-icon{width:21px;text-align:center;font-size:17px}
 .sidebar-bottom{margin-top:auto;border-top:1px solid #ffffff22;padding-top:15px}
 .main{margin-left:250px;min-height:100vh;padding:28px 34px 45px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:28px}
-.topbar h1{margin:0;font-size:25px;letter-spacing:-.7px}.topbar p{margin:7px 0 0;color:var(--muted);font-size:13px}
-.top-right{display:flex;align-items:center;gap:12px}.user-summary{text-align:right}.user-summary strong{display:block;font-size:12px}.user-summary small{color:var(--muted);font-size:11px}
+.topbar h1{margin:0;font-size:25px;letter-spacing:-.7px}
+.topbar p{margin:7px 0 0;color:var(--muted);font-size:13px}
+.top-right{display:flex;align-items:center;gap:12px}
+.user-summary{text-align:right}
+.user-summary strong{display:block;font-size:12px}
+.user-summary small{color:var(--muted);font-size:11px}
 .avatar{width:43px;height:43px;border-radius:50%;background:#f0e2d0;border:2px solid white;box-shadow:0 0 0 1px var(--border);object-fit:cover;display:grid;place-items:center;color:var(--maroon);font-weight:800;overflow:hidden;flex-shrink:0}
 .menu-btn{display:none;border:1px solid var(--border);background:white;border-radius:9px;padding:9px 12px}
 .notice{display:none;padding:13px 15px;border-radius:10px;margin-bottom:20px;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
-.notice.show{display:block}.notice.info{background:#f0eaf6;color:#593c73}.notice.success{background:#e8f5ed;color:#17603b}.notice.error{background:#fff0f0;color:#9b2430}
-.page{display:none}.page.active{display:block}
+.notice.show{display:block}
+.notice.info{background:#f0eaf6;color:#593c73}
+.notice.success{background:#e8f5ed;color:#17603b}
+.notice.error{background:#fff0f0;color:#9b2430}
+.page{display:none}
+.page.active{display:block}
 .welcome{background:linear-gradient(115deg,#681d2d,#87354a);color:white;border-radius:17px;padding:27px 28px;margin-bottom:22px;position:relative;overflow:hidden}
 .welcome:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #ffffff24;border-radius:50%;right:-30px;top:-65px;box-shadow:0 0 0 25px #ffffff09,0 0 0 50px #ffffff06}
-.welcome small{color:#edcfa0;font-weight:700}.welcome h2{margin:10px 0;font-size:25px}.welcome p{margin:0;color:#f0dfe3;font-size:13px;line-height:1.7}
-.grid{display:grid;gap:18px}.stats{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:22px}.two-col{grid-template-columns:repeat(2,minmax(0,1fr))}
+.welcome small{color:#edcfa0;font-weight:700}
+.welcome h2{margin:10px 0;font-size:25px}
+.welcome p{margin:0;color:#f0dfe3;font-size:13px;line-height:1.7}
+.grid{display:grid;gap:18px}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:22px}
+.two-col{grid-template-columns:repeat(2,minmax(0,1fr))}
 .card{background:white;border:1px solid var(--border);border-radius:14px;padding:21px;box-shadow:var(--shadow);min-width:0}
-.stat-card{display:flex;align-items:center;gap:15px}.stat-icon{width:47px;height:47px;border-radius:13px;display:grid;place-items:center;background:#f6e9eb;font-size:21px;flex-shrink:0}
-.stat-card small{color:var(--muted);font-size:11px}.stat-card h3{margin:7px 0 0;font-size:22px}
-.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.section-heading h2{margin:0;font-size:16px}
+.stat-card{display:flex;align-items:center;gap:15px}
+.stat-icon{width:47px;height:47px;border-radius:13px;display:grid;place-items:center;background:#f6e9eb;font-size:21px;flex-shrink:0}
+.stat-card small{color:var(--muted);font-size:11px}
+.stat-card h3{margin:7px 0 0;font-size:22px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.section-heading h2{margin:0;font-size:16px}
 .section-heading button{border:0;color:var(--maroon);background:transparent;font-size:12px;font-weight:700}
-.list{display:grid;gap:12px}.list-item{padding:13px 0;border-bottom:1px solid #f2ebea}.list-item:last-child{border-bottom:0;padding-bottom:0}
-.list-item strong{display:block;font-size:13px;line-height:1.6}.list-item p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.7}
+.list{display:grid;gap:12px}
+.list-item{padding:13px 0;border-bottom:1px solid #f2ebea}
+.list-item:last-child{border-bottom:0;padding-bottom:0}
+.list-item strong{display:block;font-size:13px;line-height:1.6}
+.list-item p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.7;overflow-wrap:anywhere}
 .list-item time{color:var(--muted);font-size:11px;display:block;margin-top:7px}
 .empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
 .profile-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;align-items:start}
-.profile-card{text-align:center}.profile-big{width:94px;height:94px;margin:5px auto 15px;font-size:28px}
-.profile-card h2{margin:0;font-size:17px}.profile-card p{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.profile-card{text-align:center}
+.profile-big{width:94px;height:94px;margin:5px auto 15px;font-size:28px}
+.profile-card h2{margin:0;font-size:17px}
+.profile-card p{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
 .pill{display:inline-block;border-radius:20px;padding:6px 10px;background:#e7f5ec;color:var(--green);font-size:10px;font-weight:700;text-transform:capitalize}
-.profile-upload{margin-top:17px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:9px;padding:11px 15px;font-size:12px;font-weight:700;transition:.2s}
-.btn-primary{background:var(--maroon);color:white}.btn-primary:hover{background:var(--dark)}.btn-light{background:white;color:var(--maroon);border-color:var(--border)}.btn-danger{background:#fff0f0;color:var(--red)}
+.profile-upload{margin-top:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:9px;padding:11px 15px;font-size:12px;font-weight:700;transition:.2s}
+.btn-primary{background:var(--maroon);color:white}
+.btn-primary:hover{background:var(--dark)}
+.btn-light{background:white;color:var(--maroon);border-color:var(--border)}
+.btn-danger{background:#fff0f0;color:var(--red)}
 .btn:disabled{opacity:.6;cursor:wait}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}.field{display:grid;gap:8px;min-width:0}.field.full{grid-column:1/-1}
-.field label{font-size:12px;font-weight:700}.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid #e7dede;border-radius:9px;background:white;outline:none;color:var(--text);font-size:12px}
-.field input:focus,.field textarea:focus{border-color:var(--gold)}.field input[readonly]{background:#f8f5f3;color:var(--muted)}
-.field textarea{min-height:90px;resize:vertical}.form-actions{margin-top:20px;display:flex;justify-content:flex-end;gap:10px}
-.page-title{margin:0 0 7px;font-size:22px}.page-description{margin:0 0 22px;color:var(--muted);font-size:12px;line-height:1.7}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.field{display:grid;gap:8px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;font-weight:700}
+.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid #e7dede;border-radius:9px;background:white;outline:none;color:var(--text);font-size:12px}
+.field input:focus,.field textarea:focus{border-color:var(--gold)}
+.field input[readonly]{background:#f8f5f3;color:var(--muted)}
+.field textarea{min-height:90px;resize:vertical}
+.form-actions{margin-top:20px;display:flex;justify-content:flex-end;gap:10px}
+.page-title{margin:0 0 7px;font-size:22px}
+.page-description{margin:0 0 22px;color:var(--muted);font-size:12px;line-height:1.7}
 .settings-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--border)}
-.settings-row:last-child{border-bottom:0}.settings-row strong{font-size:13px}.settings-row p{margin:5px 0 0;font-size:11px;color:var(--muted);line-height:1.6}
+.settings-row:last-child{border-bottom:0}
+.settings-row strong{font-size:13px}
+.settings-row p{margin:5px 0 0;font-size:11px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
 .mobile-overlay{display:none;position:fixed;inset:0;background:#140a0e73;z-index:15}
 @media(max-width:1000px){.main{padding:24px 22px}.profile-layout{grid-template-columns:230px minmax(0,1fr)}}
-@media(max-width:760px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.mobile-overlay.show{display:block}.main{margin-left:0;padding:20px 15px 35px}.menu-btn{display:inline-block}.topbar{align-items:flex-start}.topbar h1{font-size:21px}.top-right{gap:8px}.user-summary{display:none}.stats{grid-template-columns:1fr;gap:11px}.two-col,.profile-layout{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.welcome{padding:23px 20px}.welcome h2{font-size:22px}}
+@media(max-width:760px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.mobile-overlay.show{display:block}.main{margin-left:0;padding:20px 15px 35px}.menu-btn{display:inline-block}.topbar{align-items:flex-start}.topbar h1{font-size:21px}.top-right{gap:8px}.user-summary{display:none}.stats{grid-template-columns:1fr;gap:11px}.two-col,.profile-layout{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.welcome{padding:23px 20px}.welcome h2{font-size:22px}.settings-row{align-items:flex-start;flex-wrap:wrap}}
 </style>
 </head>
-
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar">
@@ -112,7 +148,8 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 </section>
 
 <section class="page" id="page-profile">
-  <h2 class="page-title">My Profile</h2><p class="page-description">View and update your member information and profile photo.</p>
+  <h2 class="page-title">My Profile</h2>
+  <p class="page-description">View and update your member information and profile photo.</p>
   <div class="profile-layout">
     <div class="card profile-card">
       <div class="avatar profile-big" id="profileAvatar"><span>M</span></div>
@@ -125,8 +162,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
         <div class="form-grid">
           <div class="field full"><label for="fullName">Full Name</label><input id="fullName" maxlength="120" required></div>
           <div class="field full"><label for="email">Email Address</label><input id="email" type="email" readonly></div>
-          <div class="field"><label for="phone">Phone Number</label><input id="phone" type="tel" maxlength="30" placeholder="Your phone number"></div>
-          <div class="field"><label for="mobile">Mobile Number</label><input id="mobile" type="tel" maxlength="30" placeholder="Your mobile number"></div>
+          <div class="field full"><label for="mobile">Mobile Number</label><input id="mobile" type="tel" maxlength="30" placeholder="Your mobile number"></div>
           <div class="field full"><label for="address">Address</label><textarea id="address" maxlength="500" placeholder="Your address"></textarea></div>
         </div>
         <div class="form-actions"><button class="btn btn-primary" id="saveProfileBtn" type="submit">Save Changes</button></div>
@@ -145,7 +181,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
   <div class="card">
     <div class="settings-row"><div><strong>Account email</strong><p id="settingsEmail">Loading...</p></div></div>
     <div class="settings-row"><div><strong>Membership status</strong><p id="settingsStatus">Loading...</p></div></div>
-    <div class="settings-row"><div><strong>Profile information</strong><p>Keep your name, phone number and address up to date.</p></div><button class="btn btn-light" data-go="profile">Edit Profile</button></div>
+    <div class="settings-row"><div><strong>Profile information</strong><p>Keep your name, mobile number and address up to date.</p></div><button class="btn btn-light" data-go="profile">Edit Profile</button></div>
     <div class="settings-row"><div><strong>Sign out</strong><p>Sign out of your current member account.</p></div><button class="btn btn-danger" id="settingsSignOutBtn">Sign Out</button></div>
   </div>
 </section>
@@ -168,7 +204,7 @@ if (!window.supabase?.createClient) {
 }
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  auth: {persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
 });
 
 let currentUser = null;
@@ -177,30 +213,30 @@ let noticeTimer = null;
 let signingOut = false;
 
 const PAGE_TITLES = {
-  dashboard:'Dashboard', profile:'My Profile', activities:'Activities',
-  messages:'Messages', documents:'Documents', events:'Club Events', settings:'Settings'
+  dashboard:'Dashboard',profile:'My Profile',activities:'Activities',
+  messages:'Messages',documents:'Documents',events:'Club Events',settings:'Settings'
 };
 
-function showNotice(message, type='info') {
+function showNotice(message,type='info') {
   const box = $('notice');
   box.textContent = message;
   box.className = 'notice show ' + type;
   if (noticeTimer) clearTimeout(noticeTimer);
-  noticeTimer = setTimeout(() => { box.className = 'notice'; }, 8000);
+  noticeTimer = setTimeout(() => {box.className='notice';},8000);
 }
 
 function escapeHTML(value) {
-  return String(value ?? '').replace(/[&<>"']/g, c => ({
-    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  return String(value ?? '').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   })[c]);
 }
 
 function initials(name) {
-  return String(name || 'Member').trim().split(/\s+/).filter(Boolean)
-    .slice(0,2).map(w => w[0]).join('').toUpperCase() || 'M';
+  return String(name||'Member').trim().split(/\s+/).filter(Boolean)
+    .slice(0,2).map(w=>w[0]).join('').toUpperCase()||'M';
 }
 
-function setAvatar(elementId, name, url) {
+function setAvatar(elementId,name,url) {
   const element = $(elementId);
   element.replaceChildren();
 
@@ -226,81 +262,103 @@ function setAvatar(elementId, name, url) {
   }
 }
 
-function updateAvatar(name, url) {
-  setAvatar('topAvatar', name, url);
-  setAvatar('profileAvatar', name, url);
+function updateAvatar(name,url) {
+  setAvatar('topAvatar',name,url);
+  setAvatar('profileAvatar',name,url);
+}
+
+/* Read the old path from the database, or extract it from this bucket's public URL. */
+function getStoredPhotoPath(profile) {
+  if (profile?.profile_photo_path) return profile.profile_photo_path;
+
+  const url = profile?.avatar_url;
+  if (!url) return null;
+
+  const marker = '/storage/v1/object/public/' + PHOTO_BUCKET + '/';
+  const index = url.indexOf(marker);
+  if (index === -1) return null;
+
+  try {
+    return decodeURIComponent(url.slice(index + marker.length).split('?')[0]);
+  } catch {
+    return null;
+  }
 }
 
 function showPage(pageName) {
-  if (!PAGE_TITLES[pageName]) pageName = 'dashboard';
+  if (!PAGE_TITLES[pageName]) pageName='dashboard';
+
   document.querySelectorAll('.page').forEach(p =>
-    p.classList.toggle('active', p.id === 'page-' + pageName)
+    p.classList.toggle('active',p.id==='page-'+pageName)
   );
   document.querySelectorAll('[data-page]').forEach(b =>
-    b.classList.toggle('active', b.dataset.page === pageName)
+    b.classList.toggle('active',b.dataset.page===pageName)
   );
-  $('pageHeading').textContent = PAGE_TITLES[pageName];
+
+  $('pageHeading').textContent=PAGE_TITLES[pageName];
   $('sidebar').classList.remove('open');
   $('mobileOverlay').classList.remove('show');
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
 document.querySelectorAll('[data-page]').forEach(b =>
-  b.addEventListener('click', () => showPage(b.dataset.page))
+  b.addEventListener('click',()=>showPage(b.dataset.page))
 );
 document.querySelectorAll('[data-go]').forEach(b =>
-  b.addEventListener('click', () => showPage(b.dataset.go))
+  b.addEventListener('click',()=>showPage(b.dataset.go))
 );
 
-$('menuBtn').addEventListener('click', () => {
+$('menuBtn').addEventListener('click',()=>{
   $('sidebar').classList.toggle('open');
   $('mobileOverlay').classList.toggle('show');
 });
-$('mobileOverlay').addEventListener('click', () => {
+$('mobileOverlay').addEventListener('click',()=>{
   $('sidebar').classList.remove('open');
   $('mobileOverlay').classList.remove('show');
 });
 
-function renderEmpty(id, message) {
-  $(id).innerHTML = '<div class="empty">' + escapeHTML(message) + '</div>';
+function renderEmpty(id,message) {
+  $(id).innerHTML='<div class="empty">'+escapeHTML(message)+'</div>';
 }
 
 function formatDate(value) {
   if (!value) return '';
-  const d = new Date(value);
+  const d=new Date(value);
   if (Number.isNaN(d.getTime())) return String(value);
   return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
 }
 
 function announcementMarkup(row) {
-  const title = row.title || row.heading || row.name || 'Announcement';
-  const body = row.content || row.message || row.description || '';
-  const date = row.created_at || row.published_at || '';
+  const title=row.title||row.heading||row.name||'Announcement';
+  const body=row.content||row.message||row.description||'';
+  const date=row.created_at||row.published_at||'';
+
   return `<article class="list-item"><strong>${escapeHTML(title)}</strong>
-  <p>${escapeHTML(body || 'No additional details.')}</p>
-  ${date ? `<time>${escapeHTML(formatDate(date))}</time>` : ''}</article>`;
+  <p>${escapeHTML(body||'No additional details.')}</p>
+  ${date?`<time>${escapeHTML(formatDate(date))}</time>`:''}</article>`;
 }
 
 function eventMarkup(row) {
-  const title = row.title || row.name || 'Club event';
-  const description = row.description || row.content || '';
-  const date = row.event_date || row.date || row.start_date || '';
+  const title=row.title||row.name||'Club event';
+  const description=row.description||row.content||'';
+  const date=row.event_date||row.date||row.start_date||'';
+
   return `<article class="list-item"><strong>${escapeHTML(title)}</strong>
-  <p>${escapeHTML(description || 'No additional details.')}</p>
-  ${date ? `<time>${escapeHTML(formatDate(date))}</time>` : ''}</article>`;
+  <p>${escapeHTML(description||'No additional details.')}</p>
+  ${date?`<time>${escapeHTML(formatDate(date))}</time>`:''}</article>`;
 }
 
 async function loadProfile() {
   if (!currentUser) return;
 
-  const {data, error} = await db.from('member_profiles')
-    .select('id,full_name,email,mobile,phone,address,status,post,profile_photo_path,avatar_url,created_at')
-    .eq('id', currentUser.id)
+  const {data,error}=await db.from('member_profiles')
+    .select('id,full_name,email,mobile,address,status,post,profile_photo_path,avatar_url,created_at')
+    .eq('id',currentUser.id)
     .maybeSingle();
 
   if (error) {
-    console.error('Profile load error:', error);
-    showNotice('Could not load member profile. Check member_profiles SELECT policy. Details: ' + error.message,'error');
+    console.error('Profile load error:',error);
+    showNotice('Could not load member profile. Check member_profiles SELECT policy. Details: '+error.message,'error');
     return;
   }
 
@@ -309,242 +367,251 @@ async function loadProfile() {
     return;
   }
 
-  memberProfile = data;
-  const name = data.full_name || currentUser.user_metadata?.full_name || 'Member';
-  const email = data.email || currentUser.email || '';
-  const status = data.status || 'Member';
+  memberProfile=data;
 
-  $('welcomeName').textContent = name.trim().split(/\s+/)[0] || 'Member';
-  $('topName').textContent = name;
-  $('topEmail').textContent = email;
-  $('profileName').textContent = name;
-  $('profileEmail').textContent = email;
-  $('profileStatus').textContent = status;
-  $('statStatus').textContent = status;
-  $('settingsEmail').textContent = email;
-  $('settingsStatus').textContent = status;
-  $('fullName').value = data.full_name || '';
-  $('email').value = email;
-  $('phone').value = data.phone || '';
-  $('mobile').value = data.mobile || '';
-  $('address').value = data.address || '';
+  const name=data.full_name||currentUser.user_metadata?.full_name||'Member';
+  const email=data.email||currentUser.email||'';
+  const status=data.status||'Member';
 
-  updateAvatar(name, data.avatar_url || '');
+  $('welcomeName').textContent=name.trim().split(/\s+/)[0]||'Member';
+  $('topName').textContent=name;
+  $('topEmail').textContent=email;
+  $('profileName').textContent=name;
+  $('profileEmail').textContent=email;
+  $('profileStatus').textContent=status;
+  $('statStatus').textContent=status;
+  $('settingsEmail').textContent=email;
+  $('settingsStatus').textContent=status;
+  $('fullName').value=data.full_name||'';
+  $('email').value=email;
+  $('mobile').value=data.mobile||'';
+  $('address').value=data.address||'';
 
-  if (String(status).toLowerCase() !== 'active' && String(status).toLowerCase() !== 'approved') {
-    $('profileStatus').style.background = '#fff1d6';
-    $('profileStatus').style.color = '#895c0a';
+  updateAvatar(name,data.avatar_url||'');
+
+  if (String(status).toLowerCase()!=='active'&&String(status).toLowerCase()!=='approved') {
+    $('profileStatus').style.background='#fff1d6';
+    $('profileStatus').style.color='#895c0a';
   }
 }
 
 async function loadAnnouncements() {
-  const ids = ['announcementList','allAnnouncements'];
-  const {data,error} = await db.from('club_announcements')
+  const ids=['announcementList','allAnnouncements'];
+
+  const {data,error}=await db.from('club_announcements')
     .select('*').order('created_at',{ascending:false}).limit(30);
 
   if (error) {
     console.error('Announcements error:',error);
-    ids.forEach(id => renderEmpty(id,'Could not load announcements. Check table SELECT permissions.'));
+    ids.forEach(id=>renderEmpty(id,'Could not load announcements. Check table SELECT permissions.'));
     return;
   }
 
-  const rows = data || [];
-  $('announcementCount').textContent = rows.length;
+  const rows=data||[];
+  $('announcementCount').textContent=rows.length;
 
   if (!rows.length) {
-    ids.forEach(id => renderEmpty(id,'No announcements have been published yet.'));
+    ids.forEach(id=>renderEmpty(id,'No announcements have been published yet.'));
     return;
   }
 
-  $('announcementList').innerHTML = rows.slice(0,5).map(announcementMarkup).join('');
-  $('allAnnouncements').innerHTML = rows.map(announcementMarkup).join('');
+  $('announcementList').innerHTML=rows.slice(0,5).map(announcementMarkup).join('');
+  $('allAnnouncements').innerHTML=rows.map(announcementMarkup).join('');
 }
 
 async function loadEvents() {
-  const {data,error} = await db.from('club_events')
+  const {data,error}=await db.from('club_events')
     .select('*').order('event_date',{ascending:true}).limit(50);
 
   if (error) {
     console.error('Events error:',error);
-    $('eventCount').textContent = '—';
+    $('eventCount').textContent='—';
     renderEmpty('eventPreview','Could not load events. Check SELECT policy and event_date column.');
     renderEmpty('allEvents','Could not load events. Check SELECT policy and event_date column.');
     return;
   }
 
-  const now = new Date();
-  const rows = (data || []).filter(row => {
-    const value = row.event_date || row.date || row.start_date;
+  const now=new Date();
+  const rows=(data||[]).filter(row=>{
+    const value=row.event_date||row.date||row.start_date;
     if (!value) return true;
-    const d = new Date(value);
-    return Number.isNaN(d.getTime()) || d >= now;
+    const d=new Date(value);
+    return Number.isNaN(d.getTime())||d>=now;
   });
 
-  $('eventCount').textContent = rows.length;
+  $('eventCount').textContent=rows.length;
+
   if (!rows.length) {
     renderEmpty('eventPreview','There are no upcoming events.');
     renderEmpty('allEvents','There are no upcoming events.');
     return;
   }
 
-  $('eventPreview').innerHTML = rows.slice(0,5).map(eventMarkup).join('');
-  $('allEvents').innerHTML = rows.map(eventMarkup).join('');
+  $('eventPreview').innerHTML=rows.slice(0,5).map(eventMarkup).join('');
+  $('allEvents').innerHTML=rows.map(eventMarkup).join('');
 }
 
-// SAVE PROFILE
-$('profileForm').addEventListener('submit', async event => {
+/* SAVE PROFILE: only mobile is updated; the old phone column is not used. */
+$('profileForm').addEventListener('submit',async event=>{
   event.preventDefault();
-  if (!currentUser || !memberProfile) {
+
+  if (!currentUser||!memberProfile) {
     showNotice('Profile is not loaded. Refresh and try again.','error');
     return;
   }
 
-  const button = $('saveProfileBtn');
-  button.disabled = true;
-  button.textContent = 'Saving...';
+  const button=$('saveProfileBtn');
+  button.disabled=true;
+  button.textContent='Saving...';
 
   try {
-    const fullName = $('fullName').value.trim();
+    const fullName=$('fullName').value.trim();
     if (!fullName) throw new Error('Please enter your full name.');
 
-    const updates = {
-      full_name: fullName,
-      phone: $('phone').value.trim() || null,
-      mobile: $('mobile').value.trim() || null,
-      address: $('address').value.trim() || null
+    const updates={
+      full_name:fullName,
+      mobile:$('mobile').value.trim()||null,
+      address:$('address').value.trim()||null
     };
 
-    const {data,error} = await db.from('member_profiles')
-      .update(updates).eq('id',currentUser.id)
-      .select('id,full_name,email,phone,mobile,address,status,avatar_url,profile_photo_path');
+    const {data,error}=await db.from('member_profiles')
+      .update(updates)
+      .eq('id',currentUser.id)
+      .select('id,full_name,email,mobile,address,status,avatar_url,profile_photo_path');
 
-    if (error) throw new Error('Profile update failed: ' + error.message);
-    if (!data || !data.length) {
+    if (error) throw new Error('Profile update failed: '+error.message);
+    if (!data||!data.length) {
       throw new Error('No profile row updated. Check member_profiles UPDATE and SELECT policies.');
     }
 
-    memberProfile = {...memberProfile,...data[0]};
+    memberProfile={...memberProfile,...data[0]};
     await loadProfile();
     showNotice('Profile updated successfully.','success');
   } catch (error) {
     console.error('Profile update error:',error);
-    showNotice(error.message || 'Could not update profile.','error');
+    showNotice(error.message||'Could not update profile.','error');
   } finally {
-    button.disabled = false;
-    button.textContent = 'Save Changes';
+    button.disabled=false;
+    button.textContent='Save Changes';
   }
 });
 
-// REPLACE PHOTO: SAVE NEW PHOTO FIRST, THEN DELETE OLD PHOTO.
-$('photoInput').addEventListener('change', async event => {
-  const file = event.target.files?.[0];
+/* PHOTO REPLACEMENT: upload new, update database, then delete old. */
+$('photoInput').addEventListener('change',async event=>{
+  const input=event.target;
+  const file=input.files?.[0];
   if (!file) return;
 
-  let newPath = null;
-  let profileSaved = false;
+  let newPath=null;
+  let profileSaved=false;
 
   try {
-    if (!currentUser || !memberProfile) {
+    if (!currentUser||!memberProfile) {
       throw new Error('Profile is not loaded. Refresh and try again.');
     }
     if (!file.type.startsWith('image/')) {
       throw new Error('Please choose an image file.');
     }
-    if (file.size > 5 * 1024 * 1024) {
+    if (file.size>5*1024*1024) {
       throw new Error('Image must be smaller than 5 MB.');
     }
 
     showNotice('Uploading new profile photo...','info');
 
-    const oldPath = memberProfile.profile_photo_path || null;
-    const extension = (file.name.split('.').pop() || 'jpg')
-      .replace(/[^a-z0-9]/gi,'').toLowerCase() || 'jpg';
+    const oldPath=getStoredPhotoPath(memberProfile);
+    const extension=(file.name.split('.').pop()||'jpg')
+      .replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg';
 
-    newPath = `${currentUser.id}/avatar-${Date.now()}.${extension}`;
+    newPath=`${currentUser.id}/avatar-${Date.now()}.${extension}`;
 
-    const {error:uploadError} = await db.storage.from(PHOTO_BUCKET)
+    const {error:uploadError}=await db.storage.from(PHOTO_BUCKET)
       .upload(newPath,file,{upsert:false,contentType:file.type});
 
-    if (uploadError) throw new Error('Photo upload failed: ' + uploadError.message);
+    if (uploadError) throw new Error('Photo upload failed: '+uploadError.message);
 
-    const {data:publicData} = db.storage.from(PHOTO_BUCKET).getPublicUrl(newPath);
-    const newUrl = publicData?.publicUrl;
+    const {data:publicData}=db.storage.from(PHOTO_BUCKET).getPublicUrl(newPath);
+    const newUrl=publicData?.publicUrl;
+
     if (!newUrl) throw new Error('Could not get the new photo URL.');
 
-    const {data,error:updateError} = await db.from('member_profiles')
+    const {data,error:updateError}=await db.from('member_profiles')
       .update({avatar_url:newUrl,profile_photo_path:newPath})
       .eq('id',currentUser.id)
       .select('id,full_name,avatar_url,profile_photo_path');
 
-    if (updateError) throw new Error('Profile update failed: ' + updateError.message);
-    if (!data || !data.length) {
+    if (updateError) throw new Error('Profile update failed: '+updateError.message);
+    if (!data||!data.length) {
       throw new Error('No profile row updated. Check member_profiles UPDATE and SELECT policies.');
     }
 
-    profileSaved = true;
-    memberProfile = {...memberProfile,...data[0]};
-    updateAvatar(memberProfile.full_name || $('fullName').value || 'Member',newUrl);
+    profileSaved=true;
+    memberProfile={...memberProfile,...data[0]};
+    updateAvatar(memberProfile.full_name||$('fullName').value||'Member',newUrl);
 
-    if (oldPath && oldPath !== newPath) {
-      const {error:deleteError} = await db.storage.from(PHOTO_BUCKET).remove([oldPath]);
+    if (oldPath&&oldPath!==newPath) {
+      const {data:removed,error:deleteError}=await db.storage
+        .from(PHOTO_BUCKET).remove([oldPath]);
 
       if (deleteError) {
         console.error('Old photo deletion failed:',deleteError);
-        showNotice('New photo saved, but old photo could not be deleted. Check Storage DELETE policy.','error');
+        showNotice('New photo saved, but the old photo could not be deleted. Check Storage DELETE policy for the profile-photos bucket.','error');
         return;
       }
+
+      console.log('Old profile photo deletion result:',removed);
     }
 
     showNotice('Profile photo replaced successfully.','success');
   } catch (error) {
     console.error('Photo replacement error:',error);
 
-    if (newPath && !profileSaved) {
-      const {error:cleanupError} = await db.storage.from(PHOTO_BUCKET).remove([newPath]);
+    if (newPath&&!profileSaved) {
+      const {error:cleanupError}=await db.storage.from(PHOTO_BUCKET).remove([newPath]);
       if (cleanupError) console.error('New photo cleanup failed:',cleanupError);
     }
 
-    showNotice(error.message || 'Could not replace profile photo.','error');
+    showNotice(error.message||'Could not replace profile photo.','error');
   } finally {
-    event.target.value = '';
+    input.value='';
   }
 });
 
-// SIGN OUT — BOTH BUTTONS USE THIS FUNCTION.
+/* SIGN OUT: redirect to the actual member login page. */
 async function signOut() {
   if (signingOut) return;
-  signingOut = true;
+  signingOut=true;
 
-  const buttons = [$('signOutBtn'),$('settingsSignOutBtn')];
-  buttons.forEach(button => {
-    button.disabled = true;
-    button.textContent = 'Signing out...';
+  const sidebarButton=$('signOutBtn');
+  const settingsButton=$('settingsSignOutBtn');
+
+  [sidebarButton,settingsButton].forEach(button=>{
+    button.disabled=true;
+    button.textContent='Signing out...';
   });
 
   try {
-    const {error} = await db.auth.signOut();
+    const {error}=await db.auth.signOut();
 
     if (error) {
       console.error('Sign out error:',error);
-      showNotice('Sign out failed: ' + error.message,'error');
-      signingOut = false;
-      buttons[0].disabled = false;
-      buttons[0].innerHTML = '<span class="nav-icon">⇥</span>Sign Out';
-      buttons[1].disabled = false;
-      buttons[1].textContent = 'Sign Out';
+      showNotice('Sign out failed: '+error.message,'error');
+      signingOut=false;
+      sidebarButton.disabled=false;
+      sidebarButton.innerHTML='<span class="nav-icon">⇥</span>Sign Out';
+      settingsButton.disabled=false;
+      settingsButton.textContent='Sign Out';
       return;
     }
 
-    // Replace dashboard history entry and return to the correct login file.
     window.location.replace(LOGIN_PATH);
   } catch (error) {
     console.error('Sign out error:',error);
     showNotice('Could not sign out. Please try again.','error');
-    signingOut = false;
-    buttons[0].disabled = false;
-    buttons[0].innerHTML = '<span class="nav-icon">⇥</span>Sign Out';
-    buttons[1].disabled = false;
-    buttons[1].textContent = 'Sign Out';
+    signingOut=false;
+    sidebarButton.disabled=false;
+    sidebarButton.innerHTML='<span class="nav-icon">⇥</span>Sign Out';
+    settingsButton.disabled=false;
+    settingsButton.textContent='Sign Out';
   }
 }
 
@@ -553,7 +620,7 @@ $('settingsSignOutBtn').addEventListener('click',signOut);
 
 async function init() {
   try {
-    const {data,error} = await db.auth.getSession();
+    const {data,error}=await db.auth.getSession();
     if (error) throw error;
 
     if (!data?.session) {
@@ -561,7 +628,7 @@ async function init() {
       return;
     }
 
-    currentUser = data.session.user;
+    currentUser=data.session.user;
 
     await Promise.allSettled([
       loadProfile(),
@@ -570,7 +637,7 @@ async function init() {
     ]);
   } catch (error) {
     console.error('Dashboard initialization error:',error);
-    showNotice('Dashboard could not initialize: ' + (error.message || 'Unknown error'),'error');
+    showNotice('Dashboard could not initialize: '+(error.message||'Unknown error'),'error');
   }
 }
 
