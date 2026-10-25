@@ -252,25 +252,81 @@ async function loadMembers() {
   members=data||[];
   renderMembers();
 }
-async function memberAction(id,action) {
+
+/* APPROVE / REJECT MEMBERS */
+async function memberAction(id, action) {
   if (busy) return;
-  if (action==="reject") {
-    showMessage("Reject requires your secured reject-member Edge Function. This action has not been performed.");
+
+  if (action === "reject") {
+    if (!confirm("Reject this request and delete the member account? They can register again later.")) {
+      return;
+    }
+
+    busy = true;
+    const buttons = document.querySelectorAll('[data-action]');
+    buttons.forEach(button => button.disabled = true);
+
+    try {
+      const { data, error } = await db.functions.invoke("reject-member", {
+        body: { user_id: id }
+      });
+
+      if (error) {
+        let message = error.message || "Edge Function request failed.";
+
+        // Try to read the server's more specific error response.
+        try {
+          const response = error.context;
+          if (response && typeof response.json === "function") {
+            const details = await response.json();
+            if (details?.error) message = details.error;
+          }
+        } catch (_) {}
+
+        throw new Error(message);
+      }
+
+      if (!data?.success) {
+        throw new Error(data?.error || "The server did not confirm the rejection.");
+      }
+
+      showMessage(data.message || "Member account and profile deleted successfully.");
+      await loadMembers();
+
+    } catch (e) {
+      console.error("Reject member failed:", e);
+      showMessage("Could not reject member: " + (e.message || "Unknown error"));
+    } finally {
+      busy = false;
+      document.querySelectorAll('[data-action]').forEach(button => button.disabled = false);
+    }
+
     return;
   }
+
+  if (action !== "approve") return;
   if (!confirm("Approve this membership request?")) return;
-  busy=true;
+
+  busy = true;
+  document.querySelectorAll('[data-action]').forEach(button => button.disabled = true);
+
   try {
     const {data,error}=await db.from("member_profiles").update({status:"approved"})
       .eq("id",id).eq("status","pending").select("id");
+
     if (error) throw error;
     if (!data?.length) throw new Error("No row updated. Check member_profiles UPDATE RLS policy.");
+
     showMessage("Membership approved.");
     await loadMembers();
   } catch(e) {
     showMessage("Could not approve member: "+e.message);
-  } finally { busy=false; }
+  } finally {
+    busy = false;
+    document.querySelectorAll('[data-action]').forEach(button => button.disabled = false);
+  }
 }
+
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-action]");
   if (b) memberAction(b.dataset.id,b.dataset.action);
