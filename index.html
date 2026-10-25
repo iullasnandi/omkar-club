@@ -45,7 +45,7 @@
       margin-inline: auto;
     }
 
-    /* HERO AND SMOOTHER BACKGROUND VIDEO */
+    /* HERO AND BACKGROUND VIDEO */
     .hero {
       min-height: 690px;
       position: relative;
@@ -272,12 +272,7 @@
       font: 15px/1.9 "Playfair Display", Georgia, serif;
     }
 
-    .hero-actions {
-      margin-top: 27px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .hero-actions { margin-top: 27px; }
 
     .primary-btn {
       display: inline-flex;
@@ -568,7 +563,7 @@
       .hero-copy { margin: auto; }
       .hero h1 { font-size: clamp(36px,9vw,53px); }
       .hero-copy p { margin: auto; font-size: 14px; }
-      .hero-actions { justify-content: center; margin-top: 20px; }
+      .hero-actions { margin-top: 20px; }
       .hero-art { margin-top: 12px; }
       .deity-frame { width: 270px; height: 230px; }
       .om-symbol { top: -10px; font-size: 44px; }
@@ -666,8 +661,7 @@
           If you're a new member, create your account now!
         </p>
         <div class="hero-actions">
-          <a class="primary-btn" href="#about">KNOW MORE ↗</a>
-          <a class="primary-btn" href="member-login.html">CREATE ACCOUNT ↗</a>
+          <a class="primary-btn" href="#about">KNOW MORE &nbsp; ↗</a>
         </div>
       </div>
 
@@ -918,10 +912,6 @@
       const grid = document.getElementById("eventGrid");
 
       try {
-        /*
-          Avoid ordering by a potentially incorrect column name.
-          We sort the returned published events in JavaScript instead.
-        */
         const { data, error } = await db
           .from("club_events")
           .select("*")
