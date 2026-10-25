@@ -93,19 +93,23 @@
       gap: 12px;
       text-decoration: none;
       flex-shrink: 0;
+      color: var(--ink);
     }
 
+    .brand:hover {
+      color: var(--ink);
+    }
+
+    /* UPDATED HEADER LOGO */
     .brand-mark {
       width: 44px;
       height: 44px;
-      display: grid;
-      place-items: center;
+      display: block;
+      flex-shrink: 0;
+      object-fit: contain;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--orange), var(--yellow));
-      color: var(--green);
-      font-size: 25px;
-      font-weight: 800;
-      box-shadow: 0 5px 15px rgba(255, 133, 0, .20);
+      background: #fff;
+      border: 1px solid rgba(23, 20, 14, .10);
     }
 
     .brand-text {
@@ -472,7 +476,7 @@
       font-size: 30px;
     }
 
-    /* Original green community section */
+    /* Join section */
     .join-strip {
       padding: 44px 6%;
       background: linear-gradient(120deg, #17442a, #2c6139);
@@ -722,8 +726,15 @@
 
   <header class="site-header">
     <nav class="navbar" aria-label="Main navigation">
+
+      <!-- UPDATED HEADER LOGO -->
       <a class="brand" href="index.html" aria-label="Omkar Club Home">
-        <span class="brand-mark" aria-hidden="true">ॐ</span>
+        <img
+          class="brand-mark"
+          src="omkar-logo.jpg"
+          alt="Omkar Club logo"
+        >
+
         <span class="brand-text">
           <span class="brand-name">OMKAR CLUB</span>
           <span class="brand-tagline">UNITY · CULTURE · COMMUNITY</span>
@@ -823,13 +834,16 @@
       SUPABASE_KEY
     );
 
+    /* MOBILE NAVIGATION */
     menuToggle.addEventListener("click", () => {
       const isOpen = navLinks.classList.toggle("open");
+
       menuToggle.setAttribute("aria-expanded", String(isOpen));
       menuToggle.setAttribute(
         "aria-label",
         isOpen ? "Close navigation menu" : "Open navigation menu"
       );
+
       menuToggle.textContent = isOpen ? "×" : "☰";
     });
 
