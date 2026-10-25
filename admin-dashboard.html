@@ -3,76 +3,54 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Omkar Club | Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:#172033}
 .layout{display:flex;min-height:100vh}
-aside{width:235px;background:#172554;color:white;padding:25px 16px;flex-shrink:0}
-.brand{font-size:22px;font-weight:bold;margin:0 8px 30px}
-.nav{width:100%;border:0;color:#dbeafe;background:transparent;padding:13px 12px;margin:4px 0;text-align:left;border-radius:8px;cursor:pointer;font-size:14px}
+aside{width:235px;background:#172554;color:#fff;padding:22px 15px;flex-shrink:0}
+.brand{font-size:22px;font-weight:bold;margin:0 8px 25px}
+.nav{display:block;width:100%;border:0;color:#dbeafe;background:transparent;padding:12px;margin:4px 0;text-align:left;border-radius:8px;cursor:pointer;font-size:14px}
 .nav:hover,.nav.active{background:#2563eb;color:white}
-main{flex:1;padding:28px;min-width:0}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:25px}
+main{flex:1;padding:25px;min-width:0}
+header,.section-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
 h1{font-size:27px;margin:0 0 6px}
+h2{font-size:19px;margin:0 0 16px}
 .muted{color:#64748b;font-size:13px;line-height:1.6}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:16px;margin-bottom:24px}
-.card,.panel{background:white;border-radius:13px;padding:21px;box-shadow:0 3px 15px #0f172a0a}
-.card strong{display:block;font-size:30px;margin-top:12px}
-.panel{margin-bottom:20px;overflow-x:auto}
-.panel h2{font-size:19px;margin:0 0 17px}
-table{border-collapse:collapse;width:100%;min-width:850px}
-th,td{padding:13px 10px;text-align:left;border-bottom:1px solid #e8edf5;font-size:13px;overflow-wrap:anywhere}
-th{color:#64748b;font-weight:600;white-space:nowrap}
-.btn{padding:9px 13px;border:0;border-radius:7px;cursor:pointer;font-weight:600;margin:2px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:14px;margin-bottom:20px}
+.card,.panel{background:white;border-radius:12px;padding:20px;box-shadow:0 3px 15px #0f172a0a;margin-bottom:18px;min-width:0}
+.card strong{display:block;font-size:29px;margin-top:12px}
+.btn{padding:10px 13px;border:0;border-radius:7px;cursor:pointer;font-weight:600;margin:2px}
 .btn:disabled{opacity:.55;cursor:wait}
+.primary{background:#2563eb;color:#fff}
 .approve{background:#dcfce7;color:#166534}
 .reject{background:#fee2e2;color:#991b1b}
-.primary{background:#2563eb;color:white}
 .hidden{display:none!important}
-input,textarea{display:block;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin:8px 0 16px;width:100%;font:inherit;color:#172033;background:white}
-textarea{resize:vertical;min-height:120px;line-height:1.6}
+input,textarea{display:block;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin:8px 0 16px;width:100%;font:inherit;color:#172033;background:#fff}
+textarea{resize:vertical;min-height:100px;line-height:1.6}
 label{display:block;font-size:14px;font-weight:600;margin-top:8px}
 #message{white-space:pre-wrap;padding:12px;border-radius:8px;margin-bottom:15px;display:none;background:#eff6ff;color:#1e40af;overflow-wrap:anywhere;line-height:1.6}
-#loading{padding:35px;text-align:center}
-.notice-item,.event-item{border:1px solid #e2e8f0;border-radius:10px;padding:17px;margin:14px 0;overflow-wrap:anywhere}
-.notice-item h3,.event-item h3{margin:0 0 12px;font-size:17px}
-.notice-body{white-space:pre-wrap;line-height:1.7;margin:12px 0;overflow-wrap:anywhere}
-.notice-status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:12px;font-weight:600;background:#dcfce7;color:#166534}
-.notice-status.draft{background:#fef3c7;color:#92400e}
+table{border-collapse:collapse;width:100%;min-width:750px}
+th,td{padding:12px 9px;text-align:left;border-bottom:1px solid #e8edf5;font-size:13px;overflow-wrap:anywhere}
+th{color:#64748b;font-weight:600;white-space:nowrap}
+.table-wrap{overflow-x:auto}
 .empty{color:#64748b;padding:12px 0;line-height:1.6}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.event-meta{color:#64748b;font-size:13px;line-height:1.9}
-.section-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
-.member-identity{display:flex;align-items:center;gap:10px;min-width:180px}
-.member-photo-link{display:inline-flex;flex-shrink:0;text-decoration:none}
-.member-photo{width:44px;height:44px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:#e0e7ff;color:#1d4ed8;font-size:13px;font-weight:700;border:2px solid #dbeafe;overflow:hidden}
-.member-name{font-weight:700;color:#172033;overflow-wrap:anywhere}
-.photo-missing{background:#e0e7ff;color:#1d4ed8}
+.notice-item,.event-item{border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
 .notice-preview{display:block;width:100%;max-width:650px;max-height:600px;object-fit:contain;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc}
-@media(max-width:850px){
- .cards{grid-template-columns:repeat(2,minmax(120px,1fr))}
- aside{width:190px}
- main{padding:18px}
-}
-@media(max-width:560px){
- .layout{display:block}
- aside{width:100%;padding:15px}
- .brand{margin-bottom:12px}
- .nav{width:auto;display:inline-block;padding:10px}
- main{padding:15px}
- h1{font-size:23px}
- .card,.panel{padding:16px}
- .form-grid{grid-template-columns:1fr}
-}
+.notice-body{white-space:pre-wrap;line-height:1.7;margin:12px 0}
+.status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:12px;font-weight:600;background:#dcfce7;color:#166534}
+.status.draft{background:#fef3c7;color:#92400e}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.member-identity{display:flex;align-items:center;gap:10px;min-width:150px}
+.member-photo{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#e0e7ff;display:block}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(110px,1fr))}aside{width:190px}main{padding:16px}}
+@media(max-width:560px){.layout{display:block}aside{width:100%;padding:12px}.brand{margin-bottom:12px}.nav{width:auto;display:inline-block;padding:9px}main{padding:12px}h1{font-size:23px}.card,.panel{padding:14px}.form-grid{grid-template-columns:1fr}}
 </style>
 </head>
-
 <body>
-<div id="loading">Checking administrator access...</div>
+<div id="loading" style="padding:30px">Checking administrator access...</div>
 
 <div id="app" class="layout hidden">
 <aside>
@@ -81,7 +59,7 @@ label{display:block;font-size:14px;font-weight:600;margin-top:8px}
   <button class="nav" data-page="pending">Pending Requests</button>
   <button class="nav" data-page="active">Active Members</button>
   <button class="nav" data-page="rejected">Rejected Users</button>
-  <button class="nav" data-page="notices">Notice Center</button>
+  <button class="nav" data-page="notices">📢 Notice Center</button>
   <button class="nav" data-page="events">📅 Event Center</button>
   <button class="nav" data-page="settings">Settings</button>
   <button class="nav" id="logout">Logout</button>
@@ -91,11 +69,10 @@ label{display:block;font-size:14px;font-weight:600;margin-top:8px}
 <header>
   <div>
     <h1 id="pageTitle">Dashboard</h1>
-    <div class="muted" id="welcome">Omkar Club membership management</div>
+    <div class="muted" id="welcome">Membership management</div>
   </div>
   <button class="btn primary" id="refresh">Refresh Data</button>
 </header>
-
 <div id="message" role="status" aria-live="polite"></div>
 
 <section id="dashboard" class="page">
@@ -105,112 +82,75 @@ label{display:block;font-size:14px;font-weight:600;margin-top:8px}
     <div class="card">Active Members<strong id="activeCount">0</strong></div>
     <div class="card">Rejected Users<strong id="rejectedCount">0</strong></div>
   </div>
-  <div class="panel">
-    <h2>Recent Membership Requests</h2>
-    <div id="recent"></div>
-  </div>
+  <div class="panel"><h2>Recent Membership Requests</h2><div id="recent"></div></div>
 </section>
 
 <section id="pending" class="page hidden">
-  <div class="panel">
-    <h2>Pending Requests</h2>
-    <div id="pendingTable"></div>
-  </div>
+  <div class="panel"><h2>Pending Requests</h2><div id="pendingTable"></div></div>
 </section>
 
 <section id="active" class="page hidden">
-  <div class="panel">
-    <h2>Active Members</h2>
-    <p class="muted">Members' profile pictures appear beside their names.</p>
-    <div id="activeTable"></div>
-  </div>
+  <div class="panel"><h2>Active Members</h2><div id="activeTable"></div></div>
 </section>
 
 <section id="rejected" class="page hidden">
-  <div class="panel">
-    <h2>Rejected Users</h2>
-    <p class="muted">Rejected accounts are permanently deleted and will not appear here.</p>
-    <div id="rejectedTable"></div>
-  </div>
+  <div class="panel"><h2>Rejected Users</h2><p class="muted">Accounts deleted after rejection will not appear here.</p><div id="rejectedTable"></div></div>
 </section>
 
 <section id="notices" class="page hidden">
   <div class="panel">
     <h2>📢 Weekly Notice Center</h2>
-    <p class="muted">Upload this week's JPG notice. The current notice will be updated when you publish a new one.</p>
-
+    <p class="muted">Choose a JPG/JPEG up to 10 MB. A successful upload is followed by a database publish operation.</p>
     <form id="noticeForm">
       <label for="noticeTitle">Notice Title *</label>
-      <input id="noticeTitle" type="text" maxlength="150"
-        placeholder="e.g. Weekly Club Notice" required>
-
-      <label for="noticeBody">Short Description (optional)</label>
-      <textarea id="noticeBody" maxlength="10000"
-        placeholder="Optional description for members..."></textarea>
-
+      <input id="noticeTitle" maxlength="150" required placeholder="Weekly Club Notice">
+      <label for="noticeBody">Description (optional)</label>
+      <textarea id="noticeBody" maxlength="10000" placeholder="Write a short description"></textarea>
       <label for="noticeImage">Notice Image (JPG/JPEG) *</label>
       <input id="noticeImage" type="file" accept=".jpg,.jpeg,image/jpeg" required>
-
       <div id="noticePreviewWrap" class="hidden">
         <p class="muted">Image preview</p>
         <img id="noticePreview" class="notice-preview" alt="Notice preview">
       </div>
-
-      <button type="submit" class="btn primary" id="publishNoticeBtn">
-        Upload &amp; Publish Notice
-      </button>
+      <button class="btn primary" type="submit" id="publishNoticeBtn">Upload &amp; Publish Notice</button>
     </form>
   </div>
-
   <div class="panel">
     <div class="section-top">
       <h2 style="margin:0">Current Notice</h2>
-      <button type="button" class="btn primary" id="refreshNotices">Refresh Notice</button>
+      <button class="btn primary" id="refreshNotices" type="button">Refresh Notice</button>
     </div>
-    <div id="noticeList">Open Notice Center to load the current notice.</div>
+    <div id="noticeList">Open Notice Center to load notices.</div>
   </div>
 </section>
 
 <section id="events" class="page hidden">
   <div class="panel">
     <h2>📅 Publish Upcoming Event</h2>
-    <p class="muted">Create an event here to show it on the Member Dashboard.</p>
     <form id="eventForm">
       <label for="eventTitle">Event Title *</label>
-      <input id="eventTitle" type="text" maxlength="150" placeholder="e.g. Annual Cultural Program" required>
-      <label for="eventDescription">Event Description</label>
-      <textarea id="eventDescription" maxlength="5000" placeholder="Write event details..."></textarea>
+      <input id="eventTitle" maxlength="150" required>
+      <label for="eventDescription">Description</label>
+      <textarea id="eventDescription" maxlength="5000"></textarea>
       <div class="form-grid">
-        <div>
-          <label for="eventDate">Event Date *</label>
-          <input id="eventDate" type="date" required>
-        </div>
-        <div>
-          <label for="eventTime">Event Time</label>
-          <input id="eventTime" type="text" maxlength="80" placeholder="e.g. 5:00 PM">
-        </div>
+        <div><label for="eventDate">Event Date *</label><input id="eventDate" type="date" required></div>
+        <div><label for="eventTime">Event Time</label><input id="eventTime" maxlength="80" placeholder="5:00 PM"></div>
       </div>
-      <label for="eventLocation">Event Location</label>
-      <input id="eventLocation" type="text" maxlength="250" placeholder="Enter venue">
-      <button type="submit" class="btn primary" id="publishEventBtn">Publish Event</button>
-      <button type="reset" class="btn" style="background:#e2e8f0">Clear Form</button>
+      <label for="eventLocation">Location</label>
+      <input id="eventLocation" maxlength="250">
+      <button class="btn primary" id="publishEventBtn" type="submit">Publish Event</button>
     </form>
   </div>
   <div class="panel">
-    <div class="section-top">
-      <h2 style="margin:0">Manage Upcoming Events</h2>
-      <button type="button" class="btn primary" id="refreshEvents">Refresh Events</button>
-    </div>
-    <div id="adminEventList">Open Event Center to load events.</div>
+    <div class="section-top"><h2 style="margin:0">Manage Events</h2><button class="btn primary" id="refreshEvents" type="button">Refresh Events</button></div>
+    <div id="adminEventList"></div>
   </div>
 </section>
 
 <section id="settings" class="page hidden">
   <div class="panel">
     <h2>Settings</h2>
-    <p>Signed-in administrator:</p>
-    <p id="adminEmail"></p>
-    <p class="muted">Member passwords are managed by Supabase Auth and are not displayed here.</p>
+    <p>Signed-in administrator:</p><p id="adminEmail"></p>
     <button class="btn primary" id="settingsRefresh">Reload membership data</button>
   </div>
 </section>
@@ -228,13 +168,8 @@ const NOTICE_BUCKET = "notices";
 const NOTICE_FILE_PATH = "current-notice.jpg";
 
 const $ = id => document.getElementById(id);
-let db;
-let members = [];
-let currentUser = null;
-let busy = false;
-let noticeBusy = false;
-let eventBusy = false;
-let noticePreviewURL = null;
+let db, currentUser = null, members = [];
+let busy = false, noticeBusy = false, eventBusy = false, previewURL = null;
 
 function showMessage(text) {
   $("message").textContent = text;
@@ -245,605 +180,362 @@ function clearMessage() {
   $("message").style.display = "none";
 }
 function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-  })[char]);
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
 }
 function formatDate(value) {
   if (!value) return "—";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" :
-    date.toLocaleDateString("en-GB", {
-      day:"2-digit", month:"short", year:"numeric"
-    });
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
 }
 function initials(name) {
-  return String(name || "Member").trim().split(/\s+/)
-    .filter(Boolean).slice(0,2).map(part => part[0]).join("").toUpperCase() || "M";
+  return String(name || "Member").trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase() || "M";
 }
-function getPhotoURL(path) {
+function photoURL(path) {
   if (!path) return "";
   if (/^https?:\/\//i.test(path)) return path;
-  const cleanPath = String(path).replace(/^\/+/, "");
-  const {data} = db.storage.from(PHOTO_BUCKET).getPublicUrl(cleanPath);
-  return data?.publicUrl || "";
-}
-function memberIdentityHTML(member) {
-  const name = member.full_name || "Unnamed Member";
-  const photoURL = getPhotoURL(member.profile_photo_path);
-  const fallback = initials(name);
-  const image = photoURL
-    ? `<a class="member-photo-link" href="${escapeHTML(photoURL)}" target="_blank" rel="noopener noreferrer" title="Open profile photo">
-         <img class="member-photo" src="${escapeHTML(photoURL)}" alt="${escapeHTML(name)} profile photo" loading="lazy">
-       </a>`
-    : `<span class="member-photo photo-missing">${escapeHTML(fallback)}</span>`;
-  return `<div class="member-identity">${image}<span class="member-name">${escapeHTML(name)}</span></div>`;
+  return db.storage.from(PHOTO_BUCKET).getPublicUrl(String(path).replace(/^\/+/,"")).data.publicUrl;
 }
 
-/* ADMIN AUTHENTICATION */
-async function checkAdmin() {
-  const {data:{user},error:userError} = await db.auth.getUser();
-
-  if (userError || !user) {
-    $("loading").textContent = "Please sign in first. Redirecting...";
+async function requireAdmin() {
+  const {data,error} = await db.auth.getUser();
+  if (error || !data.user) {
     window.location.replace("admin-login.html");
     return false;
   }
-
-  currentUser = user;
-  const {data:role,error} = await db.from("club_roles")
-    .select("role").eq("user_id",user.id).maybeSingle();
-
-  if (error) {
-    console.error(error);
-    $("loading").textContent = "Could not verify admin role. Check the club_roles SELECT policy.";
-    return false;
-  }
-  if (!role || role.role !== "admin") {
-    $("loading").textContent = "Admin access required. This account is not an administrator.";
-    return false;
-  }
+  currentUser = data.user;
+  const result = await db.from("club_roles").select("role").eq("user_id",currentUser.id).maybeSingle();
+  if (result.error) throw new Error("Could not read club_roles: " + result.error.message);
+  if (result.data?.role !== "admin") throw new Error("This signed-in account does not have the admin role.");
   return true;
 }
 
 /* MEMBERS */
-function tableHTML(rows,allowActions,showPhotos=false) {
-  if (!rows.length) return "<p class='empty'>No members found in this section.</p>";
-
-  return `<table>
-    <thead><tr>
-      <th>${showPhotos ? "Member" : "Name"}</th>
-      <th>Email</th><th>Mobile</th><th>Post / Designation</th>
-      <th>Status</th><th>Created</th><th>Action</th>
-    </tr></thead>
-    <tbody>${rows.map(m => {
-      let actions = escapeHTML(m.status || "unknown");
-      if (allowActions && m.status === "pending") {
-        actions = `
-          <button type="button" class="btn approve" data-action="approve" data-id="${escapeHTML(m.id)}">Approve</button>
-          <button type="button" class="btn reject" data-action="reject" data-id="${escapeHTML(m.id)}">Reject</button>`;
-      }
-      const nameCell = showPhotos ? memberIdentityHTML(m) : escapeHTML(m.full_name || "—");
-      return `<tr>
-        <td>${nameCell}</td>
-        <td>${escapeHTML(m.email || "—")}</td>
-        <td>${escapeHTML(m.mobile || "—")}</td>
-        <td>${escapeHTML(m.post || "—")}</td>
-        <td>${escapeHTML(m.status || "unknown")}</td>
-        <td>${formatDate(m.created_at)}</td>
-        <td>${actions}</td>
-      </tr>`;
-    }).join("")}</tbody></table>`;
+function identityHTML(m) {
+  const url = photoURL(m.profile_photo_path);
+  const name = m.full_name || "Unnamed Member";
+  return `<div class="member-identity">${url ? `<img class="member-photo" src="${escapeHTML(url)}" alt="">` : `<span class="member-photo" style="display:grid;place-items:center">${escapeHTML(initials(name))}</span>`}<strong>${escapeHTML(name)}</strong></div>`;
 }
-
+function memberTable(rows, actions=false, photos=false) {
+  if (!rows.length) return "<p class='empty'>No members found.</p>";
+  return `<div class="table-wrap"><table><thead><tr>
+    <th>Name</th><th>Email</th><th>Mobile</th><th>Post</th><th>Status</th><th>Created</th><th>Action</th>
+  </tr></thead><tbody>${rows.map(m => `<tr>
+    <td>${photos ? identityHTML(m) : escapeHTML(m.full_name || "—")}</td>
+    <td>${escapeHTML(m.email || "—")}</td><td>${escapeHTML(m.mobile || "—")}</td>
+    <td>${escapeHTML(m.post || "—")}</td><td>${escapeHTML(m.status || "unknown")}</td>
+    <td>${formatDate(m.created_at)}</td><td>${actions && m.status === "pending" ? `<button class="btn approve" data-action="approve" data-id="${escapeHTML(m.id)}">Approve</button><button class="btn reject" data-action="reject" data-id="${escapeHTML(m.id)}">Reject</button>` : "—"}</td>
+  </tr>`).join("")}</tbody></table></div>`;
+}
 function renderMembers() {
-  const pending = members.filter(m => m.status === "pending");
-  const active = members.filter(m => m.status === "approved");
-  const rejected = members.filter(m => m.status === "rejected");
-
-  $("total").textContent = members.length;
-  $("pendingCount").textContent = pending.length;
-  $("activeCount").textContent = active.length;
-  $("rejectedCount").textContent = rejected.length;
-  $("pendingTable").innerHTML = tableHTML(pending,true);
-  $("activeTable").innerHTML = tableHTML(active,false,true);
-  $("rejectedTable").innerHTML = tableHTML(rejected,false);
-  $("recent").innerHTML = tableHTML(members.slice(0,5),true);
+  const pending = members.filter(m=>m.status==="pending");
+  const active = members.filter(m=>m.status==="approved");
+  const rejected = members.filter(m=>m.status==="rejected");
+  $("total").textContent=members.length;
+  $("pendingCount").textContent=pending.length;
+  $("activeCount").textContent=active.length;
+  $("rejectedCount").textContent=rejected.length;
+  $("pendingTable").innerHTML=memberTable(pending,true);
+  $("activeTable").innerHTML=memberTable(active,false,true);
+  $("rejectedTable").innerHTML=memberTable(rejected);
+  $("recent").innerHTML=memberTable(members.slice(0,5),true);
 }
-
 async function loadMembers() {
-  clearMessage();
-  const {data,error} = await db.from("member_profiles")
+  const {data,error}=await db.from("member_profiles")
     .select("id,full_name,email,mobile,post,status,created_at,profile_photo_path")
     .order("created_at",{ascending:false});
-
   if (error) {
-    console.error(error);
-    showMessage("Could not load members: " + error.message +
-      "\nCheck the member_profiles table and administrator SELECT policy.");
+    showMessage("Could not load members: "+error.message);
     return;
   }
-  members = data || [];
+  members=data||[];
   renderMembers();
 }
-
-async function changeStatus(id,action) {
-  if (busy || !["approve","reject"].includes(action)) return;
-
-  const isReject = action === "reject";
-  if (!confirm(isReject
-    ? "Reject this request and permanently delete the member's Auth account and profile? They will need to register again."
-    : "Approve this membership request?")) return;
-
-  busy = true;
-  document.querySelectorAll("[data-action]").forEach(b => b.disabled = true);
-  clearMessage();
-
+async function memberAction(id,action) {
+  if (busy) return;
+  if (action==="reject") {
+    showMessage("Reject requires your secured reject-member Edge Function. This action has not been performed.");
+    return;
+  }
+  if (!confirm("Approve this membership request?")) return;
+  busy=true;
   try {
-    if (isReject) {
-      showMessage("Rejecting request and deleting member account...");
-      const {data,error} = await db.functions.invoke("reject-member", {
-        body:{user_id:id}
-      });
-
-      if (error) {
-        let details = error.message || "Unknown function error.";
-        if (error.context && typeof error.context.json === "function") {
-          try {
-            const responseBody = await error.context.json();
-            if (responseBody.error) details = responseBody.error;
-          } catch (_) {}
-        }
-        showMessage("Could not reject this member:\n" + details +
-          "\nCheck that reject-member is deployed and configured.");
-        return;
-      }
-      if (!data || data.success !== true) {
-        showMessage("The server did not confirm account deletion. " +
-          (data?.error || "Check the Supabase Function logs."));
-        return;
-      }
-      showMessage("Member rejected. Their Auth account and profile were deleted.");
-      await loadMembers();
-      return;
-    }
-
-    const {data,error} = await db.from("member_profiles")
-      .update({status:"approved"})
+    const {data,error}=await db.from("member_profiles").update({status:"approved"})
       .eq("id",id).eq("status","pending").select("id");
-
-    if (error) {
-      showMessage("Could not approve membership:\n" + error.message);
-      return;
-    }
-    if (!data || !data.length) {
-      showMessage("No row was updated. Check the administrator UPDATE policy.");
-      return;
-    }
-    showMessage("Membership approved successfully.");
+    if (error) throw error;
+    if (!data?.length) throw new Error("No row updated. Check member_profiles UPDATE RLS policy.");
+    showMessage("Membership approved.");
     await loadMembers();
-  } catch (error) {
-    console.error(error);
-    showMessage("An unexpected error occurred: " + (error.message || "Please try again."));
-  } finally {
-    busy = false;
-    document.querySelectorAll("[data-action]").forEach(b => b.disabled = false);
-  }
+  } catch(e) {
+    showMessage("Could not approve member: "+e.message);
+  } finally { busy=false; }
 }
-
-document.addEventListener("click",event => {
-  const button = event.target.closest("button[data-action]");
-  if (!button) return;
-  if (button.dataset.id && ["approve","reject"].includes(button.dataset.action)) {
-    changeStatus(button.dataset.id,button.dataset.action);
-  }
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-action]");
+  if (b) memberAction(b.dataset.id,b.dataset.action);
 });
 
 /* NOTICE IMAGE PREVIEW */
-function showNoticePreview(file) {
-  if (noticePreviewURL) {
-    URL.revokeObjectURL(noticePreviewURL);
-    noticePreviewURL = null;
-  }
+function setPreview(file) {
+  if (previewURL) URL.revokeObjectURL(previewURL);
+  previewURL=null;
   if (!file) {
     $("noticePreviewWrap").classList.add("hidden");
     $("noticePreview").removeAttribute("src");
     return;
   }
-  noticePreviewURL = URL.createObjectURL(file);
-  $("noticePreview").src = noticePreviewURL;
+  previewURL=URL.createObjectURL(file);
+  $("noticePreview").src=previewURL;
   $("noticePreviewWrap").classList.remove("hidden");
 }
-
-$("noticeImage").addEventListener("change", () => {
-  const file = $("noticeImage").files[0];
-  if (!file) {
-    showNoticePreview(null);
-    return;
+$("noticeImage").addEventListener("change",()=>{
+  const file=$("noticeImage").files[0];
+  if (!file) return setPreview(null);
+  if (file.type!=="image/jpeg" || !/\.(jpg|jpeg)$/i.test(file.name)) {
+    $("noticeImage").value="";
+    setPreview(null);
+    return showMessage("Select a JPG/JPEG image.");
   }
-  if (file.type !== "image/jpeg" || !/\.(jpg|jpeg)$/i.test(file.name)) {
-    $("noticeImage").value = "";
-    showNoticePreview(null);
-    showMessage("Please select a JPG/JPEG image.");
-    return;
-  }
-  if (file.size > 10 * 1024 * 1024) {
-    $("noticeImage").value = "";
-    showNoticePreview(null);
-    showMessage("Maximum image size is 10 MB.");
-    return;
+  if (file.size>10*1024*1024) {
+    $("noticeImage").value="";
+    setPreview(null);
+    return showMessage("Maximum image size is 10 MB.");
   }
   clearMessage();
-  showNoticePreview(file);
+  setPreview(file);
 });
-
-function getNoticePublicURL() {
-  const {data} = db.storage.from(NOTICE_BUCKET).getPublicUrl(NOTICE_FILE_PATH);
-  return data?.publicUrl || "";
+function noticePublicURL() {
+  return db.storage.from(NOTICE_BUCKET).getPublicUrl(NOTICE_FILE_PATH).data.publicUrl;
 }
 
-/* LOAD CURRENT NOTICE */
+/* CURRENT NOTICE */
 async function loadNotices() {
-  const list = $("noticeList");
-  list.textContent = "Loading current notice...";
-
-  const {data,error} = await db.from("club_announcements")
+  const list=$("noticeList");
+  list.textContent="Loading notice...";
+  const {data,error}=await db.from("club_announcements")
     .select("id,title,body,published,created_at,image_url")
-    .eq("published",true)
-    .order("created_at",{ascending:false})
-    .limit(1);
-
+    .eq("published",true).order("created_at",{ascending:false}).limit(1);
   if (error) {
-    console.error(error);
-    list.textContent = "Could not load notice: " + error.message;
+    list.textContent="Could not load notice: "+error.message;
     return;
   }
-
-  const notice = data?.[0];
-  if (!notice) {
-    list.innerHTML = "<p class='empty'>No published notice yet. Upload your first notice above.</p>";
+  const n=data?.[0];
+  if (!n) {
+    list.innerHTML="<p class='empty'>No published notice yet.</p>";
     return;
   }
-
-  const imageURL = notice.image_url || "";
-  list.innerHTML = `
-    <article class="notice-item">
-      <h3>${escapeHTML(notice.title || "Weekly Notice")}</h3>
-      ${imageURL ? `
-        <a href="${escapeHTML(imageURL)}" target="_blank" rel="noopener noreferrer">
-          <img class="notice-preview" src="${escapeHTML(imageURL)}" alt="${escapeHTML(notice.title || "Club notice")}" loading="lazy">
-        </a>` : `<p class="empty">No image URL is saved for this notice.</p>`}
-      ${notice.body ? `<div class="notice-body">${escapeHTML(notice.body)}</div>` : ""}
-      <p class="muted"><span class="notice-status">Published</span>
-        &nbsp; Updated: ${formatDate(notice.created_at)}</p>
-    </article>`;
+  list.innerHTML=`<article class="notice-item">
+    <h3>${escapeHTML(n.title||"Weekly Notice")}</h3>
+    ${n.image_url ? `<a href="${escapeHTML(n.image_url)}" target="_blank" rel="noopener"><img class="notice-preview" src="${escapeHTML(n.image_url)}" alt="Notice"></a>` : "<p class='empty'>No image URL stored.</p>"}
+    ${n.body ? `<div class="notice-body">${escapeHTML(n.body)}</div>` : ""}
+    <p class="muted"><span class="status">Published</span> Updated: ${formatDate(n.created_at)}</p>
+  </article>`;
 }
 
-/* UPLOAD AND PUBLISH WEEKLY NOTICE */
-$("noticeForm").addEventListener("submit",async event => {
-  event.preventDefault();
+/* UPLOAD AND PUBLISH NOTICE */
+$("noticeForm").addEventListener("submit",async e=>{
+  e.preventDefault();
   if (noticeBusy) return;
+  clearMessage();
 
-  const title = $("noticeTitle").value.trim();
-  const body = $("noticeBody").value.trim();
-  const file = $("noticeImage").files[0];
+  const title=$("noticeTitle").value.trim();
+  const body=$("noticeBody").value.trim();
+  const file=$("noticeImage").files[0];
 
-  if (!title || !file) {
-    showMessage("Enter a title and select a JPG/JPEG notice image.");
-    return;
-  }
-  if (file.type !== "image/jpeg" ||
-      !/\.(jpg|jpeg)$/i.test(file.name) ||
-      file.size > 10 * 1024 * 1024) {
-    showMessage("Choose a JPG/JPEG image up to 10 MB.");
-    return;
+  if (!title || !file) return showMessage("Enter a title and select a JPG image.");
+  if (file.type!=="image/jpeg" || !/\.(jpg|jpeg)$/i.test(file.name) || file.size>10*1024*1024) {
+    return showMessage("Choose a valid JPG/JPEG image up to 10 MB.");
   }
 
-  noticeBusy = true;
-  const button = $("publishNoticeBtn");
-  button.disabled = true;
-  button.textContent = "Uploading...";
+  noticeBusy=true;
+  const button=$("publishNoticeBtn");
+  button.disabled=true;
+  button.textContent="Uploading...";
+  let step="checking administrator";
 
   try {
-    const {data:{user},error:authError} = await db.auth.getUser();
-    if (authError || !user) throw new Error("Please sign in again.");
+    const {data:authData,error:authError}=await db.auth.getUser();
+    if (authError || !authData.user) throw new Error("Please sign in again.");
+    const user=authData.user;
 
-    const {data:role,error:roleError} = await db.from("club_roles")
+    step="verifying administrator role";
+    const {data:role,error:roleError}=await db.from("club_roles")
       .select("role").eq("user_id",user.id).maybeSingle();
+    if (roleError) throw new Error("Role check failed: "+roleError.message);
+    if (role?.role!=="admin") throw new Error("Only administrators can publish notices.");
 
-    if (roleError || role?.role !== "admin") {
-      throw new Error("Only administrators can publish notices.");
-    }
-
-    /*
-      The same Storage object is reused each week.
-      Upsert replaces the old image with the new one.
-    */
-    const {error:uploadError} = await db.storage.from(NOTICE_BUCKET)
-      .upload(NOTICE_FILE_PATH,file,{
-        upsert:true,
-        contentType:"image/jpeg",
-        cacheControl:"0"
-      });
-
+    step="uploading JPG to Storage bucket notices";
+    const {error:uploadError}=await db.storage.from(NOTICE_BUCKET).upload(
+      NOTICE_FILE_PATH,file,
+      {upsert:true,contentType:"image/jpeg",cacheControl:"0"}
+    );
     if (uploadError) throw uploadError;
 
-    const imageURL = getNoticePublicURL() + "?v=" + Date.now();
+    const imageURL=noticePublicURL()+"?v="+Date.now();
 
-    const {data:existing,error:readError} = await db.from("club_announcements")
-      .select("id")
-      .eq("published",true)
-      .order("created_at",{ascending:false})
-      .limit(1);
-
+    step="reading current published notice";
+    const {data:existing,error:readError}=await db.from("club_announcements")
+      .select("id").eq("published",true)
+      .order("created_at",{ascending:false}).limit(1);
     if (readError) throw readError;
 
-    const noticeData = {
-      title,
-      body:body || null,
-      image_url:imageURL,
-      published:true
-    };
+    const noticeData={title,body:body||null,image_url:imageURL,published:true};
 
-    if (existing && existing.length) {
-      const {data:updated,error:updateError} = await db.from("club_announcements")
-        .update(noticeData)
-        .eq("id",existing[0].id)
-        .select("id");
-
+    if (existing?.length) {
+      step="updating existing notice row";
+      const {data:updated,error:updateError}=await db.from("club_announcements")
+        .update(noticeData).eq("id",existing[0].id).select("id");
       if (updateError) throw updateError;
-      if (!updated || !updated.length) {
-        throw new Error("Image uploaded but notice row was not updated. Check club_announcements UPDATE policy.");
-      }
-
-      /*
-        Hide older published rows so only the latest notice remains published.
-        This requires the administrator to have UPDATE permission on those rows.
-      */
-      const {error:archiveError} = await db.from("club_announcements")
-        .update({published:false})
-        .eq("published",true)
-        .neq("id",existing[0].id);
-
-      if (archiveError) {
-        console.warn("Could not unpublish older notices:",archiveError.message);
-      }
+      if (!updated?.length) throw new Error("No row updated. Check UPDATE RLS policy.");
     } else {
-      const {error:insertError} = await db.from("club_announcements")
-        .insert({
-          ...noticeData,
-          created_by:user.id
-        });
+      step="inserting new notice row";
+      const {error:insertError}=await db.from("club_announcements")
+        .insert({...noticeData,created_by:user.id});
       if (insertError) throw insertError;
     }
 
     $("noticeForm").reset();
-    showNoticePreview(null);
-    showMessage("Weekly notice published successfully.");
+    setPreview(null);
+    showMessage("Notice published successfully.");
     await loadNotices();
-
-  } catch (error) {
-    console.error(error);
-    showMessage("Could not publish notice: " + (error.message || "Unknown error") +
-      "\nCheck the notices Storage policies and club_announcements table permissions.");
+  } catch(err) {
+    console.error("Notice publish failure:",{step,error:err});
+    showMessage("Notice failed at: "+step+"\nReason: "+(err.message||"Unknown error")+
+      "\nIf this is an RLS error, the matching Supabase policy must be corrected.");
   } finally {
-    noticeBusy = false;
-    button.disabled = false;
-    button.textContent = "Upload & Publish Notice";
+    noticeBusy=false;
+    button.disabled=false;
+    button.textContent="Upload & Publish Notice";
   }
 });
 
 /* EVENTS */
 async function loadAdminEvents() {
-  const container = $("adminEventList");
-  container.textContent = "Loading events...";
-
-  const {data,error} = await db.from("club_events")
+  const box=$("adminEventList");
+  box.textContent="Loading events...";
+  const {data,error}=await db.from("club_events")
     .select("id,title,description,event_date,event_time,location,published,created_at")
     .order("event_date",{ascending:true});
-
   if (error) {
-    console.error(error);
-    container.textContent = "Could not load events: " + error.message;
+    box.textContent="Could not load events: "+error.message;
     return;
   }
-  if (!data || !data.length) {
-    container.innerHTML = "<p class='empty'>No events created yet. Publish your first event above.</p>";
+  if (!data?.length) {
+    box.innerHTML="<p class='empty'>No events created yet.</p>";
     return;
   }
-
-  container.innerHTML = data.map(e => `
-    <article class="event-item">
-      <h3>📅 ${escapeHTML(e.title)}</h3>
-      <div class="notice-body">${escapeHTML(e.description || "No description provided.")}</div>
-      <div class="event-meta">
-        <strong>Date:</strong> ${escapeHTML(e.event_date)}<br>
-        <strong>Time:</strong> ${escapeHTML(e.event_time || "Not specified")}<br>
-        <strong>Location:</strong> ${escapeHTML(e.location || "Not specified")}<br>
-      </div>
-      <p style="margin:12px 0">
-        <span class="notice-status ${e.published ? "" : "draft"}">${e.published ? "Published" : "Draft"}</span>
-      </p>
-      <button type="button" class="btn reject" data-delete-event="${escapeHTML(e.id)}">Delete Event</button>
-    </article>`).join("");
+  box.innerHTML=data.map(ev=>`<article class="event-item">
+    <h3>${escapeHTML(ev.title)}</h3>
+    <div class="notice-body">${escapeHTML(ev.description||"No description")}</div>
+    <p class="muted">Date: ${escapeHTML(ev.event_date||"—")} · Time: ${escapeHTML(ev.event_time||"—")} · Location: ${escapeHTML(ev.location||"—")}</p>
+    <p><span class="status ${ev.published?"":"draft"}">${ev.published?"Published":"Draft"}</span></p>
+    <button class="btn reject" data-delete-event="${escapeHTML(ev.id)}">Delete Event</button>
+  </article>`).join("");
 }
-
-$("eventForm").addEventListener("submit",async event => {
-  event.preventDefault();
+$("eventForm").addEventListener("submit",async e=>{
+  e.preventDefault();
   if (eventBusy) return;
-  clearMessage();
-
-  const title = $("eventTitle").value.trim();
-  const description = $("eventDescription").value.trim();
-  const event_date = $("eventDate").value;
-  const event_time = $("eventTime").value.trim();
-  const location = $("eventLocation").value.trim();
-
-  if (!title || !event_date) {
-    showMessage("Event title and date are required.");
-    return;
-  }
-
-  const now = new Date();
-  const today = [
-    now.getFullYear(),
-    String(now.getMonth()+1).padStart(2,"0"),
-    String(now.getDate()).padStart(2,"0")
-  ].join("-");
-
-  if (event_date < today) {
-    showMessage("Please select today or a future date.");
-    return;
-  }
-
-  eventBusy = true;
-  const button = $("publishEventBtn");
-  button.disabled = true;
-  button.textContent = "Publishing...";
-
+  const title=$("eventTitle").value.trim();
+  const event_date=$("eventDate").value;
+  if (!title||!event_date) return showMessage("Event title and date are required.");
+  eventBusy=true;
+  const btn=$("publishEventBtn");
+  btn.disabled=true;
   try {
-    const {data:{user},error:authError} = await db.auth.getUser();
-    if (authError || !user) throw new Error("Please log in again.");
+    const {data:authData,error:authError}=await db.auth.getUser();
+    if (authError||!authData.user) throw new Error("Please sign in again.");
+    const {data:role,error:roleError}=await db.from("club_roles")
+      .select("role").eq("user_id",authData.user.id).maybeSingle();
+    if (roleError||role?.role!=="admin") throw new Error("Only administrators can publish events.");
 
-    const {data:role,error:roleError} = await db.from("club_roles")
-      .select("role").eq("user_id",user.id).maybeSingle();
-
-    if (roleError || role?.role !== "admin") {
-      throw new Error("Only administrators can publish events.");
-    }
-
-    const {error} = await db.from("club_events").insert({
+    const {error}=await db.from("club_events").insert({
       title,
-      description:description || null,
+      description:$("eventDescription").value.trim()||null,
       event_date,
-      event_time:event_time || null,
-      location:location || null,
+      event_time:$("eventTime").value.trim()||null,
+      location:$("eventLocation").value.trim()||null,
       published:true,
-      created_by:user.id
+      created_by:authData.user.id
     });
     if (error) throw error;
-
     $("eventForm").reset();
-    showMessage("Event published successfully!");
+    showMessage("Event published successfully.");
     await loadAdminEvents();
-  } catch (error) {
-    console.error(error);
-    showMessage("Could not publish event: " + (error.message || "Unknown error"));
+  } catch(err) {
+    showMessage("Could not publish event: "+err.message);
   } finally {
-    eventBusy = false;
-    button.disabled = false;
-    button.textContent = "Publish Event";
+    eventBusy=false;
+    btn.disabled=false;
   }
 });
-
-$("refreshEvents").addEventListener("click",loadAdminEvents);
-
-$("adminEventList").addEventListener("click",async event => {
-  const button = event.target.closest("[data-delete-event]");
-  if (!button || eventBusy) return;
-  if (!confirm("Permanently delete this event?")) return;
-
-  eventBusy = true;
-  button.disabled = true;
-
+$("adminEventList").addEventListener("click",async e=>{
+  const btn=e.target.closest("[data-delete-event]");
+  if (!btn||eventBusy||!confirm("Delete this event?")) return;
+  eventBusy=true;
   try {
-    const {data:{user},error:authError} = await db.auth.getUser();
-    if (authError || !user) throw new Error("Please log in again.");
-
-    const {data:role,error:roleError} = await db.from("club_roles")
-      .select("role").eq("user_id",user.id).maybeSingle();
-
-    if (roleError || role?.role !== "admin") {
-      throw new Error("Only administrators can delete events.");
-    }
-
-    const {data,error} = await db.from("club_events")
-      .delete().eq("id",button.dataset.deleteEvent).select("id");
-
+    const {data:authData,error:authError}=await db.auth.getUser();
+    if (authError||!authData.user) throw new Error("Please sign in again.");
+    const {data:role,error:roleError}=await db.from("club_roles")
+      .select("role").eq("user_id",authData.user.id).maybeSingle();
+    if (roleError||role?.role!=="admin") throw new Error("Only administrators can delete events.");
+    const {data,error}=await db.from("club_events").delete().eq("id",btn.dataset.deleteEvent).select("id");
     if (error) throw error;
-    if (!data || !data.length) throw new Error("Event was not deleted. Check the database policy.");
-
-    showMessage("Event deleted successfully.");
+    if (!data?.length) throw new Error("No event deleted. Check DELETE RLS policy.");
+    showMessage("Event deleted.");
     await loadAdminEvents();
-  } catch (error) {
-    console.error(error);
-    showMessage("Could not delete event: " + (error.message || "Unknown error"));
-  } finally {
-    eventBusy = false;
-  }
+  } catch(err) {
+    showMessage("Could not delete event: "+err.message);
+  } finally {eventBusy=false;}
 });
 
 /* NAVIGATION */
 function openPage(page) {
-  document.querySelectorAll(".page").forEach(section => {
-    section.classList.toggle("hidden",section.id !== page);
-  });
-  document.querySelectorAll(".nav[data-page]").forEach(button => {
-    button.classList.toggle("active",button.dataset.page === page);
-  });
-
-  const titles = {
-    dashboard:"Dashboard",
-    pending:"Pending Requests",
-    active:"Active Members",
-    rejected:"Rejected Users",
-    notices:"Notice Center",
-    events:"Event Center",
-    settings:"Settings"
-  };
-
-  $("pageTitle").textContent = titles[page] || "Dashboard";
+  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("hidden",s.id!==page));
+  document.querySelectorAll(".nav[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  const titles={dashboard:"Dashboard",pending:"Pending Requests",active:"Active Members",rejected:"Rejected Users",notices:"Notice Center",events:"Event Center",settings:"Settings"};
+  $("pageTitle").textContent=titles[page]||"Dashboard";
   clearMessage();
-
-  if (page === "notices") loadNotices();
-  if (page === "events") loadAdminEvents();
+  if (page==="notices") loadNotices();
+  if (page==="events") loadAdminEvents();
 }
-
-document.querySelectorAll(".nav[data-page]").forEach(button => {
-  button.addEventListener("click",() => openPage(button.dataset.page));
-});
-
+document.querySelectorAll(".nav[data-page]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.page)));
 $("refresh").addEventListener("click",loadMembers);
 $("settingsRefresh").addEventListener("click",loadMembers);
 $("refreshNotices").addEventListener("click",loadNotices);
+$("refreshEvents").addEventListener("click",loadAdminEvents);
 
-$("logout").addEventListener("click",async () => {
-  $("logout").disabled = true;
-  const {error} = await db.auth.signOut();
-
+$("logout").addEventListener("click",async()=>{
+  $("logout").disabled=true;
+  const {error}=await db.auth.signOut();
   if (error) {
-    console.error(error);
-    $("logout").disabled = false;
-    showMessage("Logout failed: " + error.message);
-    return;
+    $("logout").disabled=false;
+    return showMessage("Logout failed: "+error.message);
   }
   window.location.replace("admin-login.html");
 });
 
-/* START DASHBOARD */
+/* START */
 async function init() {
   if (!window.supabase) {
-    $("loading").textContent = "Supabase library failed to load. Check your internet connection and reload.";
+    $("loading").textContent="Supabase library failed to load. Check your internet connection.";
     return;
   }
-
-  db = window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-
-  const allowed = await checkAdmin();
-  if (!allowed) return;
-
-  $("loading").classList.add("hidden");
-  $("app").classList.remove("hidden");
-  $("adminEmail").textContent = currentUser.email || "Signed-in administrator";
-  $("welcome").textContent = "Signed in as " + (currentUser.email || "administrator");
-
-  await loadMembers();
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  try {
+    const allowed=await requireAdmin();
+    if (!allowed) return;
+    $("loading").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("adminEmail").textContent=currentUser.email||"Signed-in administrator";
+    $("welcome").textContent="Signed in as "+(currentUser.email||"administrator");
+    await loadMembers();
+  } catch(err) {
+    console.error(err);
+    $("loading").textContent="Dashboard error: "+err.message;
+  }
 }
-
-init().catch(error => {
-  console.error("Dashboard initialization error:",error);
-  $("loading").textContent = "Dashboard error: " + (error.message || "Unknown error");
-});
+init();
 })();
 </script>
 </body>
