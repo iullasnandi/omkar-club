@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -47,7 +46,7 @@
       margin: auto;
     }
 
-    /* HERO AND VIDEO */
+    /* HERO */
 
     .hero {
       min-height: 700px;
@@ -91,7 +90,7 @@
     .mandala.left { left: -55px; top: 190px; }
     .mandala.right { right: -55px; top: 180px; }
 
-    /* GREEN LEAF BORDER */
+    /* DECORATIVE LEAF BORDER */
 
     .leaf-border {
       position: absolute;
@@ -229,7 +228,8 @@
       white-space: nowrap;
     }
 
-    .nav-button:hover { background: #990024; }
+    .nav-button:hover,
+    .primary-btn:hover { background: #990024; }
 
     .menu-btn {
       display: none;
@@ -298,10 +298,6 @@
       border: 0;
     }
 
-    .primary-btn:hover { background: #990024; }
-
-    /* IMAGE: NO EMPTY RECTANGLE WHEN IMAGE FAILS */
-
     .hero-art {
       display: flex;
       justify-content: center;
@@ -334,9 +330,7 @@
       filter: drop-shadow(0 12px 13px #773b1840);
     }
 
-    .deity-frame.image-missing {
-      display: none;
-    }
+    .deity-frame.image-missing { display: none; }
 
     .om-symbol {
       position: absolute;
@@ -348,7 +342,7 @@
       font-family: serif;
     }
 
-    /* THREE WHITE FEATURE CARDS */
+    /* FEATURE CARDS */
 
     .features {
       position: relative;
@@ -360,8 +354,10 @@
 
     .feature-grid {
       display: grid;
-      grid-template-columns: repeat(3,minmax(0,1fr));
+      grid-template-columns: repeat(2,minmax(0,1fr));
       gap: 25px;
+      max-width: 750px;
+      margin: 0 auto;
     }
 
     .feature-card {
@@ -422,7 +418,8 @@
       margin: 0 auto 35px;
     }
 
-    .section-heading .eyebrow {
+    .section-heading .eyebrow,
+    .join-section .eyebrow {
       color: var(--red);
       font-size: 12px;
       font-weight: 800;
@@ -438,47 +435,7 @@
     .section-heading p {
       color: #686052;
       font-size: 14px;
-    }
-
-    .activity-grid {
-      display: grid;
-      grid-template-columns: repeat(3,minmax(0,1fr));
-      gap: 23px;
-    }
-
-    .activity-card {
-      border: 1px solid #eee5d7;
-      border-radius: 10px;
-      overflow: hidden;
-      background: white;
-      transition: .25s;
-    }
-
-    .activity-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 12px 30px #42290012;
-    }
-
-    .activity-card img {
-      width: 100%;
-      height: 220px;
-      object-fit: cover;
-      background: #ffe4a5;
-    }
-
-    .activity-body { padding: 22px; }
-
-    .activity-body h3 {
-      font: 700 21px "Playfair Display",serif;
-      margin: 0 0 8px;
-    }
-
-    .activity-body p { color: #686052; font-size: 13px; }
-
-    .activity-body a {
-      color: var(--red);
-      font-size: 12px;
-      font-weight: 800;
+      line-height: 1.8;
     }
 
     .data-grid {
@@ -493,6 +450,7 @@
       border-radius: 10px;
       padding: 24px;
       overflow-wrap: anywhere;
+      box-shadow: 0 5px 18px #42290008;
     }
 
     .data-card small {
@@ -507,7 +465,11 @@
       margin: 10px 0;
     }
 
-    .data-card p { font-size: 13px; color: #686052; }
+    .data-card p {
+      font-size: 13px;
+      line-height: 1.7;
+      color: #686052;
+    }
 
     .empty-state {
       grid-column: 1/-1;
@@ -517,6 +479,8 @@
       border-radius: 8px;
       color: #6b6252;
     }
+
+    /* JOIN */
 
     .join-section {
       padding: 58px 0;
@@ -528,7 +492,10 @@
       font: 700 clamp(27px,4vw,40px) "Playfair Display",serif;
     }
 
-    .join-section p { color: #65513a; }
+    .join-section p {
+      color: #65513a;
+      line-height: 1.8;
+    }
 
     /* FOOTER */
 
@@ -549,12 +516,18 @@
       font: 700 20px "Playfair Display",serif;
     }
 
-    .footer-grid p, .footer-grid a {
+    .footer-grid p,
+    .footer-grid a {
       color: #dfd2bd;
       font-size: 13px;
+      line-height: 1.8;
     }
 
-    .footer-grid a { display: block; margin: 8px 0; }
+    .footer-grid a {
+      display: block;
+      margin: 8px 0;
+    }
+
     .footer-grid a:hover { color: #ffc95e; }
 
     .footer-bottom {
@@ -625,10 +598,13 @@
       .om-symbol { font-size: 44px; top: -10px; }
 
       .features { margin-top: -30px; }
-      .feature-grid { grid-template-columns: 1fr; gap: 42px; }
+      .feature-grid {
+        grid-template-columns: 1fr;
+        gap: 42px;
+      }
       .feature-card { min-height: 155px; }
 
-      .activity-grid, .data-grid { grid-template-columns: 1fr; }
+      .data-grid { grid-template-columns: 1fr; }
       .section { padding: 55px 0; }
       .footer-grid { grid-template-columns: 1fr; gap: 20px; }
       .mandala { font-size: 130px; }
@@ -660,7 +636,7 @@
       <span></span><span></span><span></span><span></span><span></span>
       <span></span><span></span><span></span><span></span><span></span>
       <span></span><span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
     </div>
 
     <div class="topbar">
@@ -692,7 +668,6 @@
         <div class="nav-links" id="navLinks">
           <a href="index.html" style="color:#c90032">Home</a>
           <a href="#about">About Us</a>
-          <a href="#activities">Activities</a>
           <a href="#events">Events</a>
           <a href="members.html">Members</a>
           <a href="member-login.html" class="nav-button">Member Login</a>
@@ -707,7 +682,7 @@
         <p>
           Welcome to Omkar Club — a place where traditions bring us together,
           festivals create beautiful memories and community makes us stronger.
-          Discover our activities, members and upcoming celebrations.
+          Discover our members and upcoming celebrations.
         </p>
         <div class="hero-actions">
           <a class="primary-btn" href="#about">KNOW MORE &nbsp; ↗</a>
@@ -726,16 +701,9 @@
     </div>
   </section>
 
-  <!-- THREE FEATURE CARDS -->
+  <!-- FEATURE CARDS -->
   <section class="features">
     <div class="container feature-grid">
-      <article class="feature-card">
-        <div class="feature-icon">▣</div>
-        <h3>Club Activities</h3>
-        <p>Explore our cultural programmes and community activities.</p>
-        <a href="#activities">EXPLORE NOW</a>
-      </article>
-
       <article class="feature-card">
         <div class="feature-icon">♧</div>
         <h3>Upcoming Events</h3>
@@ -764,53 +732,7 @@
     </div>
   </section>
 
-  <!-- ACTIVITIES -->
-  <section class="section" id="activities">
-    <div class="container">
-      <div class="section-heading">
-        <div class="eyebrow">Discover our world</div>
-        <h2>Our Club Activities</h2>
-        <p>Celebrate together, share traditions and create memories.</p>
-      </div>
-
-      <div class="activity-grid">
-        <article class="activity-card">
-          <img loading="lazy"
-            src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80"
-            alt="Community celebration">
-          <div class="activity-body">
-            <h3>Festivals & Celebrations</h3>
-            <p>Come together to celebrate special days and traditions.</p>
-            <a href="members.html">DISCOVER MORE ↗</a>
-          </div>
-        </article>
-
-        <article class="activity-card">
-          <img loading="lazy"
-            src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=900&q=80"
-            alt="Cultural performance">
-          <div class="activity-body">
-            <h3>Cultural Programmes</h3>
-            <p>Discover creative performances and cultural gatherings.</p>
-            <a href="#events">EXPLORE EVENTS ↗</a>
-          </div>
-        </article>
-
-        <article class="activity-card">
-          <img loading="lazy"
-            src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80"
-            alt="People connecting in a community">
-          <div class="activity-body">
-            <h3>Community Togetherness</h3>
-            <p>Build friendships and make our community stronger.</p>
-            <a href="members.html">MEET OUR MEMBERS ↗</a>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- SUPABASE ANNOUNCEMENTS -->
+  <!-- ANNOUNCEMENTS -->
   <section class="section alt" id="announcements">
     <div class="container">
       <div class="section-heading">
@@ -818,13 +740,14 @@
         <h2>Latest Announcements</h2>
         <p>Read the latest club notices and updates.</p>
       </div>
+
       <div class="data-grid" id="announcementGrid">
         <div class="empty-state">Loading announcements...</div>
       </div>
     </div>
   </section>
 
-  <!-- SUPABASE EVENTS -->
+  <!-- EVENTS -->
   <section class="section" id="events">
     <div class="container">
       <div class="section-heading">
@@ -832,6 +755,7 @@
         <h2>Upcoming Club Events</h2>
         <p>Check the latest events published by the club.</p>
       </div>
+
       <div class="data-grid" id="eventGrid">
         <div class="empty-state">Loading events...</div>
       </div>
@@ -863,7 +787,6 @@
         <h3>Quick Links</h3>
         <a href="index.html">Home</a>
         <a href="#about">About Us</a>
-        <a href="#activities">Activities</a>
         <a href="members.html">Members</a>
       </div>
 
@@ -904,7 +827,7 @@
       });
     });
 
-    /* HIDE THE IMAGE AREA IF THE HERO IMAGE FAILS */
+    /* HIDE HERO IMAGE AREA IF IMAGE FAILS */
     const heroImage = document.getElementById("heroImage");
     const deityFrame = document.getElementById("deityFrame");
     const heroArt = document.getElementById("heroArt");
@@ -956,7 +879,8 @@
       }
 
       const desc = document.createElement("p");
-      desc.textContent = description || "More information will be shared soon.";
+      desc.textContent =
+        description || "More information will be shared soon.";
       card.appendChild(desc);
 
       return card;
@@ -972,6 +896,7 @@
           return String(row[key]);
         }
       }
+
       return fallback;
     }
 
@@ -995,10 +920,12 @@
           "announcementGrid",
           "Announcements are temporarily unavailable."
         );
+
         emptyState(
           "eventGrid",
           "Events are temporarily unavailable."
         );
+
         return;
       }
 
@@ -1048,6 +975,7 @@
         }
       } catch (error) {
         console.error("Announcement loading error:", error);
+
         emptyState(
           "announcementGrid",
           "Announcements are temporarily unavailable."
@@ -1067,7 +995,10 @@
         grid.replaceChildren();
 
         if (!data || data.length === 0) {
-          emptyState("eventGrid", "No events published yet.");
+          emptyState(
+            "eventGrid",
+            "No events published yet."
+          );
         } else {
           data.forEach(row => {
             grid.appendChild(makeCard(
@@ -1092,6 +1023,7 @@
         }
       } catch (error) {
         console.error("Event loading error:", error);
+
         emptyState(
           "eventGrid",
           "Events are temporarily unavailable."
