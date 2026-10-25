@@ -9,6 +9,7 @@
   <title>Member Login | Omkar Club</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
@@ -101,18 +102,18 @@
 
     .brand:hover {
       color: var(--ink);
+      text-decoration: none;
     }
 
-    /* Updated logo */
+    /* HEADER LOGO */
     .brand-mark {
       width: 44px;
       height: 44px;
       display: block;
-      flex-shrink: 0;
       object-fit: contain;
       border-radius: 50%;
       background: #fff;
-      border: 1px solid rgba(23,20,14,.12);
+      flex-shrink: 0;
     }
 
     .brand-name {
@@ -201,8 +202,8 @@
       text-transform: uppercase;
     }
 
-    .eyebrow::before,
-    .eyebrow::after {
+    .eyebrow:before,
+    .eyebrow:after {
       content: "";
       width: 25px;
       height: 2px;
@@ -211,7 +212,7 @@
 
     .page-intro h1 {
       font-family: "Playfair Display", serif;
-      font-size: clamp(34px,5vw,49px);
+      font-size: clamp(34px, 5vw, 49px);
       line-height: 1.2;
     }
 
@@ -239,28 +240,32 @@
       box-shadow: var(--shadow);
     }
 
-    .login::before {
+    .login:before {
       content: "";
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
       height: 5px;
-      background: linear-gradient(90deg,var(--green),var(--yellow),var(--orange));
+      background: linear-gradient(
+        90deg,
+        var(--green),
+        var(--yellow),
+        var(--orange)
+      );
     }
 
+    /* LOGIN CARD LOGO */
     .brand-emblem {
-      width: 64px;
-      height: 64px;
-      display: grid;
-      place-items: center;
+      width: 76px;
+      height: 76px;
+      display: block;
+      object-fit: contain;
       margin: 0 auto 16px;
       border-radius: 50%;
-      background: linear-gradient(135deg,var(--orange),var(--yellow));
-      color: var(--green);
-      font-size: 34px;
-      font-weight: 800;
-      box-shadow: 0 7px 20px rgba(255,133,0,.19);
+      background: #fff;
+      border: 1px solid rgba(23,20,14,.08);
+      box-shadow: 0 7px 20px rgba(255,133,0,.12);
     }
 
     .login h2 {
@@ -329,7 +334,7 @@
 
     .primary-button {
       border: 0;
-      background: linear-gradient(110deg,var(--green),#39744a);
+      background: linear-gradient(110deg, var(--green), #39744a);
       color: var(--white);
       box-shadow: 0 5px 14px rgba(36,91,56,.14);
     }
@@ -417,7 +422,7 @@
       font-weight: 700;
     }
 
-    /* Account creation animation */
+    /* Account creation animation overlay */
     .account-overlay {
       position: fixed;
       inset: 0;
@@ -432,7 +437,7 @@
     }
 
     .account-box {
-      width: min(100%,360px);
+      width: min(100%, 360px);
       padding: 30px 26px 27px;
       border: 1px solid rgba(36,91,56,.14);
       border-radius: 20px;
@@ -464,7 +469,7 @@
     }
 
     .account-box h3 {
-      font: 700 23px/1.3 "Playfair Display",serif;
+      font: 700 23px/1.3 "Playfair Display", serif;
       color: var(--ink);
       margin-bottom: 9px;
     }
@@ -487,7 +492,7 @@
       height: 100%;
       width: 35%;
       border-radius: 20px;
-      background: linear-gradient(90deg,var(--green),var(--yellow),var(--orange));
+      background: linear-gradient(90deg, var(--green), var(--yellow), var(--orange));
       animation: progress 1.6s ease-in-out infinite;
     }
 
@@ -575,12 +580,12 @@
     }
 
     @keyframes shake {
-      0%,100% { transform: translateX(0); }
+      0%, 100% { transform: translateX(0); }
       25% { transform: translateX(-5px); }
       75% { transform: translateX(5px); }
     }
 
-    @media (max-width:800px) {
+    @media (max-width: 800px) {
       .navbar {
         padding-left: 5%;
         padding-right: 5%;
@@ -600,7 +605,7 @@
       }
     }
 
-    @media (max-width:700px) {
+    @media (max-width: 700px) {
       .navbar {
         min-height: 72px;
       }
@@ -649,7 +654,7 @@
       }
     }
 
-    @media (max-width:380px) {
+    @media (max-width: 380px) {
       .brand-name {
         font-size: 16px;
       }
@@ -669,7 +674,7 @@
       }
     }
 
-    @media (prefers-reduced-motion:reduce) {
+    @media (prefers-reduced-motion: reduce) {
       *,
       *::before,
       *::after {
@@ -688,13 +693,14 @@
   <header class="site-header">
     <nav class="navbar" aria-label="Main navigation">
 
-      <!-- Updated: Omkar Club logo -->
+      <!-- HEADER LOGO -->
       <a class="brand" href="index.html" aria-label="Omkar Club Home">
         <img
           class="brand-mark"
           src="omkar-logo.jpg"
-          alt="Omkar Club Logo"
+          alt="Omkar Club logo"
         >
+
         <span>
           <span class="brand-name">OMKAR CLUB</span>
           <span class="brand-tagline">UNITY · CULTURE · COMMUNITY</span>
@@ -715,28 +721,47 @@
         <a href="index.html#about">About Us</a>
         <a href="index.html#events">Events</a>
         <a href="members.html">Members</a>
-        <a href="member-login.html" class="nav-cta active" aria-current="page">Member Login ↗</a>
+        <a
+          href="member-login.html"
+          class="nav-cta active"
+          aria-current="page"
+        >Member Login ↗</a>
       </div>
     </nav>
   </header>
 
   <main class="page-main">
+
     <div class="page-intro">
       <div class="eyebrow">Welcome to Our Community</div>
-      <h1>Your Community,<br><span>Your Connection.</span></h1>
+
+      <h1>
+        Your Community,<br>
+        <span>Your Connection.</span>
+      </h1>
+
       <p>
-        Sign in to access your Omkar Club member dashboard, or create an
-        account to submit your membership request.
+        Sign in to access your Omkar Club member dashboard,
+        or create an account to submit your membership request.
       </p>
     </div>
 
     <section class="login" aria-labelledby="loginHeading">
-      <div class="brand-emblem" aria-hidden="true">ॐ</div>
+
+      <!-- LOGIN CARD LOGO -->
+      <img
+        class="brand-emblem"
+        src="omkar-logo.jpg"
+        alt="Omkar Club logo"
+      >
+
       <h2 id="loginHeading">OMKAR CLUB</h2>
       <p id="pageTitle">Member Login</p>
 
+      <!-- LOGIN FORM -->
       <form id="loginForm">
         <label class="field-label" for="email">Email address</label>
+
         <input
           id="email"
           type="email"
@@ -747,6 +772,7 @@
         >
 
         <label class="field-label" for="password">Password</label>
+
         <input
           id="password"
           type="password"
@@ -755,12 +781,16 @@
           required
         >
 
-        <button id="loginButton" class="primary-button" type="submit">
-          Sign In to Your Account
-        </button>
+        <button
+          id="loginButton"
+          class="primary-button"
+          type="submit"
+        >Sign In to Your Account</button>
       </form>
 
+      <!-- REGISTRATION FORM -->
       <form id="registerForm" class="hidden">
+
         <label class="field-label" for="fullName">Full name</label>
         <input
           id="fullName"
@@ -811,21 +841,27 @@
           required
         >
 
-        <button id="registerButton" class="primary-button" type="submit">
-          Submit Registration
-        </button>
+        <button
+          id="registerButton"
+          class="primary-button"
+          type="submit"
+        >Submit Registration</button>
       </form>
 
       <p id="message" role="status" aria-live="polite"></p>
 
-      <button id="toggleButton" class="secondary-button" type="button">
-        Create New Account
-      </button>
+      <button
+        id="toggleButton"
+        class="secondary-button"
+        type="button"
+      >Create New Account</button>
 
       <div class="login-links">
-        <a href="members.html">← Explore Our Members</a><br>
+        <a href="members.html">← Explore Our Members</a>
+        <br>
         <a href="index.html">Back to Home</a>
       </div>
+
     </section>
   </main>
 
@@ -837,7 +873,7 @@
 
   <div class="leaf-border"></div>
 
-  <!-- Animated registration status popup -->
+  <!-- ACCOUNT CREATION ANIMATION -->
   <div
     id="accountOverlay"
     class="account-overlay hidden"
@@ -846,11 +882,13 @@
     aria-labelledby="accountOverlayTitle"
   >
     <div id="accountBox" class="account-box">
+
       <div class="animation-icon" id="animationIcon">
         <span class="account-spinner" aria-hidden="true"></span>
       </div>
 
       <h3 id="accountOverlayTitle">Creating Your Account</h3>
+
       <p id="accountOverlayText">
         Please wait while we submit your membership request.
       </p>
@@ -862,428 +900,451 @@
       <button id="accountClose" class="account-close hidden" type="button">
         Continue
       </button>
+
     </div>
   </div>
 
   <script>
-    (() => {
-      'use strict';
+  (() => {
+    'use strict';
 
-      const SUPABASE_URL =
-        'https://ckxhvupdrifrzgolnqsw.supabase.co';
+    const SUPABASE_URL =
+      'https://ckxhvupdrifrzgolnqsw.supabase.co';
 
-      const SUPABASE_PUBLISHABLE_KEY =
-        'sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL';
+    const SUPABASE_PUBLISHABLE_KEY =
+      'sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL';
 
-      const DASHBOARD_PATH = 'member-dashboard.html';
+    const DASHBOARD_PATH = 'member-dashboard.html';
 
-      const $ = id => document.getElementById(id);
+    const $ = id => document.getElementById(id);
 
-      const menuToggle = $('menuToggle');
-      const navLinks = $('navLinks');
+    const menuToggle = $('menuToggle');
+    const navLinks = $('navLinks');
 
-      // Mobile navigation
-      menuToggle.addEventListener('click', () => {
-        const isOpen = navLinks.classList.toggle('open');
+    /* MOBILE NAVIGATION */
+    menuToggle.addEventListener('click', () => {
+      const isOpen = navLinks.classList.toggle('open');
 
-        menuToggle.setAttribute('aria-expanded', String(isOpen));
-        menuToggle.setAttribute(
-          'aria-label',
-          isOpen ? 'Close navigation menu' : 'Open navigation menu'
-        );
+      menuToggle.setAttribute(
+        'aria-expanded',
+        String(isOpen)
+      );
 
-        menuToggle.textContent = isOpen ? '×' : '☰';
+      menuToggle.setAttribute(
+        'aria-label',
+        isOpen ? 'Close navigation menu' : 'Open navigation menu'
+      );
+
+      menuToggle.textContent = isOpen ? '×' : '☰';
+    });
+
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.setAttribute('aria-label', 'Open navigation menu');
+
+        menuToggle.textContent = '☰';
       });
+    });
 
-      navLinks.querySelectorAll('a').forEach(link => {
-        link.addEventListener('click', () => {
-          navLinks.classList.remove('open');
-          menuToggle.setAttribute('aria-expanded', 'false');
-          menuToggle.setAttribute('aria-label', 'Open navigation menu');
-          menuToggle.textContent = '☰';
-        });
-      });
+    const overlay = $('accountOverlay');
+    const overlayBox = $('accountBox');
 
-      const overlay = $('accountOverlay');
-      const overlayBox = $('accountBox');
+    let overlayTimer = null;
 
-      function showMessage(message, isError = false) {
-        const box = $('message');
-        box.textContent = message || '';
-        box.classList.toggle('error', isError);
+    function showMessage(message, isError = false) {
+      const box = $('message');
+
+      box.textContent = message || '';
+      box.classList.toggle('error', isError);
+    }
+
+    function setBusy(button, busy, busyText, normalText) {
+      button.disabled = busy;
+      button.textContent = busy ? busyText : normalText;
+    }
+
+    function showLoginForm() {
+      $('loginForm').classList.remove('hidden');
+      $('registerForm').classList.add('hidden');
+
+      $('pageTitle').textContent = 'Member Login';
+      $('loginHeading').textContent = 'OMKAR CLUB';
+
+      $('toggleButton').textContent = 'Create New Account';
+    }
+
+    function hideOverlay() {
+      if (overlayTimer) {
+        clearTimeout(overlayTimer);
+        overlayTimer = null;
       }
 
-      function setBusy(button, busy, busyText, normalText) {
-        button.disabled = busy;
-        button.textContent = busy ? busyText : normalText;
+      overlay.classList.add('hidden');
+      $('accountClose').classList.add('hidden');
+    }
+
+    function showCreatingAnimation() {
+      overlayBox.className = 'account-box';
+
+      $('animationIcon').innerHTML =
+        '<span class="account-spinner" aria-hidden="true"></span>';
+
+      $('accountOverlayTitle').textContent = 'Creating Your Account';
+
+      $('accountOverlayText').textContent =
+        'Please wait while we submit your membership request.';
+
+      $('progressTrack').classList.remove('hidden');
+      $('accountClose').classList.add('hidden');
+
+      overlay.classList.remove('hidden');
+    }
+
+    function showResultAnimation(type, title, text) {
+      if (overlayTimer) {
+        clearTimeout(overlayTimer);
+        overlayTimer = null;
       }
 
-      function showLoginForm() {
-        $('loginForm').classList.remove('hidden');
-        $('registerForm').classList.add('hidden');
+      overlayBox.className =
+        'account-box ' + (type === 'success' ? 'success' : 'error-state');
 
-        $('pageTitle').textContent = 'Member Login';
-        $('loginHeading').textContent = 'OMKAR CLUB';
-        $('toggleButton').textContent = 'Create New Account';
-      }
+      $('progressTrack').classList.add('hidden');
 
-      function hideOverlay() {
-        overlay.classList.add('hidden');
-        $('accountClose').classList.add('hidden');
-      }
+      $('accountOverlayTitle').textContent = title;
+      $('accountOverlayText').textContent = text;
 
-      function showCreatingAnimation() {
-        overlayBox.className = 'account-box';
+      $('accountClose').classList.remove('hidden');
 
+      if (type === 'success') {
         $('animationIcon').innerHTML =
-          '<span class="account-spinner" aria-hidden="true"></span>';
-
-        $('accountOverlayTitle').textContent = 'Creating Your Account';
-
-        $('accountOverlayText').textContent =
-          'Please wait while we submit your membership request.';
-
-        $('progressTrack').classList.remove('hidden');
-        $('accountClose').classList.add('hidden');
-        overlay.classList.remove('hidden');
+          '<svg class="success-mark" viewBox="0 0 48 48" role="img" aria-label="Success">' +
+          '<path d="M9 25 L20 35 L40 13"></path>' +
+          '</svg>';
+      } else {
+        $('animationIcon').innerHTML =
+          '<span class="error-symbol" aria-hidden="true">!</span>';
       }
 
-      function showResultAnimation(type, title, message) {
-        overlayBox.className =
-          'account-box ' +
-          (type === 'success' ? 'success' : 'error-state');
+      overlay.classList.remove('hidden');
+      $('accountClose').focus();
+    }
 
-        $('progressTrack').classList.add('hidden');
-        $('accountOverlayTitle').textContent = title;
-        $('accountOverlayText').textContent = message;
-        $('accountClose').classList.remove('hidden');
+    $('accountClose').addEventListener('click', hideOverlay);
 
-        if (type === 'success') {
-          $('animationIcon').innerHTML = `
-            <svg
-              class="success-mark"
-              viewBox="0 0 48 48"
-              role="img"
-              aria-label="Success"
-            >
-              <path d="M9 25 L20 35 L40 13"></path>
-            </svg>
-          `;
-        } else {
-          $('animationIcon').innerHTML =
-            '<span class="error-symbol" aria-hidden="true">!</span>';
-        }
-
-        overlay.classList.remove('hidden');
-        $('accountClose').focus();
+    overlay.addEventListener('click', event => {
+      if (
+        event.target === overlay &&
+        !$('accountClose').classList.contains('hidden')
+      ) {
+        hideOverlay();
       }
+    });
 
-      $('accountClose').addEventListener('click', hideOverlay);
+    document.addEventListener('keydown', event => {
+      if (
+        event.key === 'Escape' &&
+        !$('accountClose').classList.contains('hidden')
+      ) {
+        hideOverlay();
+      }
+    });
 
-      overlay.addEventListener('click', event => {
-        if (
-          event.target === overlay &&
-          !$('accountClose').classList.contains('hidden')
-        ) {
-          hideOverlay();
+    /* CHECK SUPABASE LIBRARY */
+    if (!window.supabase || !window.supabase.createClient) {
+      showMessage(
+        'Supabase could not load. Check your internet connection and reload.',
+        true
+      );
+
+      $('toggleButton').disabled = true;
+      return;
+    }
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
         }
-      });
+      }
+    );
 
-      document.addEventListener('keydown', event => {
-        if (
-          event.key === 'Escape' &&
-          !$('accountClose').classList.contains('hidden')
-        ) {
-          hideOverlay();
+    let registering = false;
+    let loggingIn = false;
+    let checkingSession = true;
+
+    /* TOGGLE LOGIN AND REGISTRATION */
+    $('toggleButton').addEventListener('click', () => {
+      const showRegister =
+        $('registerForm').classList.contains('hidden');
+
+      $('loginForm').classList.toggle('hidden', showRegister);
+      $('registerForm').classList.toggle('hidden', !showRegister);
+
+      $('pageTitle').textContent =
+        showRegister ? 'Create New Account' : 'Member Login';
+
+      $('loginHeading').textContent =
+        showRegister ? 'Join Our Community' : 'OMKAR CLUB';
+
+      $('toggleButton').textContent =
+        showRegister
+          ? 'Already have an account? Sign In'
+          : 'Create New Account';
+
+      showMessage('');
+    });
+
+    /* CHECK EXISTING SESSION */
+    async function checkExistingSession() {
+      try {
+        const { data, error } = await db.auth.getSession();
+
+        if (error) throw error;
+
+        if (data.session) {
+          window.location.replace(DASHBOARD_PATH);
+          return;
         }
-      });
 
-      // Check Supabase library
-      if (!window.supabase || !window.supabase.createClient) {
+      } catch (error) {
+        console.error('Session check error:', error);
+
         showMessage(
-          'Supabase could not load. Check your internet connection and reload.',
+          'Could not check your session. Please try signing in.',
           true
         );
 
-        $('toggleButton').disabled = true;
-        return;
+      } finally {
+        checkingSession = false;
       }
+    }
 
-      // Supabase client
-      const db = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_PUBLISHABLE_KEY,
-        {
-          auth: {
-            persistSession: true,
-            autoRefreshToken: true,
-            detectSessionInUrl: true
-          }
-        }
+    /* REGISTRATION */
+    $('registerForm').addEventListener('submit', async event => {
+      event.preventDefault();
+
+      if (registering || checkingSession) return;
+
+      registering = true;
+
+      setBusy(
+        $('registerButton'),
+        true,
+        'Creating Account...',
+        'Submit Registration'
       );
 
-      let registering = false;
-      let loggingIn = false;
-      let checkingSession = true;
+      showMessage('');
+      showCreatingAnimation();
 
-      // Toggle between login and registration
-      $('toggleButton').addEventListener('click', () => {
-        const showRegister =
-          $('registerForm').classList.contains('hidden');
+      try {
+        const fullName = $('fullName').value.trim();
+        const post = $('post').value.trim();
+        const mobile = $('mobile').value.trim();
+        const email = $('regEmail').value.trim();
+        const password = $('regPassword').value;
 
-        $('loginForm').classList.toggle('hidden', showRegister);
-        $('registerForm').classList.toggle('hidden', !showRegister);
-
-        $('pageTitle').textContent =
-          showRegister ? 'Create New Account' : 'Member Login';
-
-        $('loginHeading').textContent =
-          showRegister ? 'Join Our Community' : 'OMKAR CLUB';
-
-        $('toggleButton').textContent =
-          showRegister
-            ? 'Already have an account? Sign In'
-            : 'Create New Account';
-
-        showMessage('');
-      });
-
-      // Check whether a session already exists
-      async function checkExistingSession() {
-        try {
-          const { data, error } = await db.auth.getSession();
-
-          if (error) throw error;
-
-          if (data.session) {
-            window.location.replace(DASHBOARD_PATH);
-            return;
-          }
-        } catch (error) {
-          console.error('Session check error:', error);
-
-          showMessage(
-            'Could not check your session. Please try signing in.',
-            true
-          );
-        } finally {
-          checkingSession = false;
+        if (!fullName || !post || !mobile || !email || !password) {
+          throw new Error('Please fill in all required fields.');
         }
-      }
 
-      // Registration
-      $('registerForm').addEventListener('submit', async event => {
-        event.preventDefault();
+        if (password.length < 8) {
+          throw new Error('Password must be at least 8 characters.');
+        }
 
-        if (registering || checkingSession) return;
+        const { data, error } = await db.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              full_name: fullName,
+              post,
+              mobile
+            }
+          }
+        });
 
-        registering = true;
+        if (error) throw error;
+
+        if (data.session) {
+          const { error: signOutError } = await db.auth.signOut();
+
+          if (signOutError) {
+            console.error(
+              'Post-registration sign-out error:',
+              signOutError
+            );
+          }
+        }
+
+        $('registerForm').reset();
+
+        showLoginForm();
+
+        showMessage(
+          'Registration submitted. Check your email if confirmation is required. Your membership may still need admin approval.'
+        );
+
+        showResultAnimation(
+          'success',
+          'Registration Submitted!',
+          'Your account request was sent successfully. If email confirmation is enabled, check your inbox. Membership access may require administrator approval.'
+        );
+
+      } catch (error) {
+        console.error('Registration error:', error);
+
+        showMessage(
+          error.message || 'Registration failed. Please try again.',
+          true
+        );
+
+        showResultAnimation(
+          'error',
+          'Registration Failed',
+          error.message ||
+            'Something went wrong. Please check your details and try again.'
+        );
+
+      } finally {
+        registering = false;
 
         setBusy(
           $('registerButton'),
-          true,
+          false,
           'Creating Account...',
           'Submit Registration'
         );
+      }
+    });
 
-        showMessage('');
-        showCreatingAnimation();
+    /* LOGIN */
+    $('loginForm').addEventListener('submit', async event => {
+      event.preventDefault();
 
-        try {
-          const fullName = $('fullName').value.trim();
-          const post = $('post').value.trim();
-          const mobile = $('mobile').value.trim();
-          const email = $('regEmail').value.trim();
-          const password = $('regPassword').value;
+      if (loggingIn || checkingSession) return;
 
-          if (!fullName || !post || !mobile || !email || !password) {
-            throw new Error('Please fill in all required fields.');
-          }
+      loggingIn = true;
 
-          if (password.length < 8) {
-            throw new Error('Password must be at least 8 characters.');
-          }
+      setBusy(
+        $('loginButton'),
+        true,
+        'Signing in...',
+        'Sign In to Your Account'
+      );
 
-          const { data, error } = await db.auth.signUp({
-            email,
-            password,
-            options: {
-              data: {
-                full_name: fullName,
-                post: post,
-                mobile: mobile
-              }
-            }
-          });
+      showMessage('Checking your account...');
 
-          if (error) throw error;
+      try {
+        const email = $('email').value.trim();
+        const password = $('password').value;
 
-          if (data.session) {
-            const { error: signOutError } = await db.auth.signOut();
+        const {
+          data: loginData,
+          error: loginError
+        } = await db.auth.signInWithPassword({
+          email,
+          password
+        });
 
-            if (signOutError) {
-              console.error(
-                'Post-registration sign-out error:',
-                signOutError
-              );
-            }
-          }
+        if (loginError) throw loginError;
 
-          $('registerForm').reset();
-          showLoginForm();
+        const user = loginData.user;
 
-          showMessage(
-            'Registration submitted. Check your email if confirmation is required. Your membership may still need admin approval.'
-          );
-
-          showResultAnimation(
-            'success',
-            'Registration Submitted!',
-            'Your account request was sent successfully. If email confirmation is enabled, check your inbox. Membership access may require administrator approval.'
-          );
-
-        } catch (error) {
-          console.error('Registration error:', error);
-
-          const errorMessage =
-            error.message || 'Registration failed. Please try again.';
-
-          showMessage(errorMessage, true);
-
-          showResultAnimation(
-            'error',
-            'Registration Failed',
-            errorMessage
-          );
-
-        } finally {
-          registering = false;
-
-          setBusy(
-            $('registerButton'),
-            false,
-            'Creating Account...',
-            'Submit Registration'
+        if (!user) {
+          throw new Error(
+            'Login could not be completed. Please try again.'
           );
         }
-      });
 
-      // Login and verify membership approval
-      $('loginForm').addEventListener('submit', async event => {
-        event.preventDefault();
+        /* VERIFY MEMBER PROFILE */
+        const {
+          data: profile,
+          error: profileError
+        } = await db
+          .from('member_profiles')
+          .select('id, status')
+          .eq('id', user.id)
+          .maybeSingle();
 
-        if (loggingIn || checkingSession) return;
+        if (profileError) {
+          console.error(
+            'Membership verification error:',
+            profileError
+          );
 
-        loggingIn = true;
+          await db.auth.signOut();
+
+          throw new Error(
+            'Could not verify your membership. Check the member_profiles SELECT policy or contact the club administrator.'
+          );
+        }
+
+        if (!profile) {
+          await db.auth.signOut();
+
+          throw new Error(
+            'Member profile not found for this account. Please contact the club administrator.'
+          );
+        }
+
+        const status = String(profile.status || '')
+          .trim()
+          .toLowerCase();
+
+        /* ONLY APPROVED OR ACTIVE MEMBERS CAN ENTER */
+        if (!['approved', 'active'].includes(status)) {
+          await db.auth.signOut();
+
+          if (status === 'pending') {
+            throw new Error(
+              'Your registration is awaiting administrator approval.'
+            );
+          }
+
+          throw new Error(
+            'Your membership is not approved yet. Please contact the club administrator.'
+          );
+        }
+
+        showMessage(
+          'Login successful. Opening your dashboard...'
+        );
+
+        window.location.replace(DASHBOARD_PATH);
+
+      } catch (error) {
+        console.error('Login error:', error);
+
+        showMessage(
+          error.message ||
+            'Login failed. Check your email and password.',
+          true
+        );
+
+      } finally {
+        loggingIn = false;
 
         setBusy(
           $('loginButton'),
-          true,
+          false,
           'Signing in...',
           'Sign In to Your Account'
         );
+      }
+    });
 
-        showMessage('Checking your account...');
+    checkExistingSession();
 
-        try {
-          const email = $('email').value.trim();
-          const password = $('password').value;
-
-          const {
-            data: loginData,
-            error: loginError
-          } = await db.auth.signInWithPassword({
-            email,
-            password
-          });
-
-          if (loginError) throw loginError;
-
-          const user = loginData.user;
-
-          if (!user) {
-            throw new Error(
-              'Login could not be completed. Please try again.'
-            );
-          }
-
-          const {
-            data: profile,
-            error: profileError
-          } = await db
-            .from('member_profiles')
-            .select('id, status')
-            .eq('id', user.id)
-            .maybeSingle();
-
-          if (profileError) {
-            console.error(
-              'Membership verification error:',
-              profileError
-            );
-
-            await db.auth.signOut();
-
-            throw new Error(
-              'Could not verify your membership. Check the member_profiles SELECT policy or contact the club administrator.'
-            );
-          }
-
-          if (!profile) {
-            await db.auth.signOut();
-
-            throw new Error(
-              'Member profile not found for this account. Please contact the club administrator.'
-            );
-          }
-
-          const status = String(profile.status || '')
-            .trim()
-            .toLowerCase();
-
-          if (!['approved', 'active'].includes(status)) {
-            await db.auth.signOut();
-
-            if (status === 'pending') {
-              throw new Error(
-                'Your registration is awaiting administrator approval.'
-              );
-            }
-
-            throw new Error(
-              'Your membership is not approved yet. Please contact the club administrator.'
-            );
-          }
-
-          showMessage('Login successful. Opening your dashboard...');
-
-          window.location.replace(DASHBOARD_PATH);
-
-        } catch (error) {
-          console.error('Login error:', error);
-
-          showMessage(
-            error.message ||
-              'Login failed. Check your email and password.',
-            true
-          );
-
-        } finally {
-          loggingIn = false;
-
-          setBusy(
-            $('loginButton'),
-            false,
-            'Signing in...',
-            'Sign In to Your Account'
-          );
-        }
-      });
-
-      // Initialize session check
-      checkExistingSession();
-
-    })();
+  })();
   </script>
 </body>
 </html>
