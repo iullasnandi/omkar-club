@@ -1,16 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ff8500">
-  <title>Omkar Club | Culture & Community</title>
+  <title>Omkar Club | Culture &amp; Community</title>
   <meta name="description" content="Omkar Club — celebrating culture, tradition and community.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
@@ -45,7 +45,7 @@
       margin-inline: auto;
     }
 
-    /* HERO */
+    /* HERO AND BACKGROUND VIDEO */
     .hero {
       min-height: 690px;
       position: relative;
@@ -61,18 +61,22 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      opacity: 1;
+      filter: brightness(1.12) saturate(1.12) contrast(1.04);
     }
 
+    /* Lighter tint makes the background video more visible */
     .video-tint {
       position: absolute;
       inset: 0;
       z-index: -2;
       background: linear-gradient(
         110deg,
-        rgba(255,139,0,.91),
-        rgba(255,190,0,.83),
-        rgba(255,130,0,.91)
+        rgba(255,139,0,.48),
+        rgba(255,190,0,.34),
+        rgba(255,130,0,.48)
       );
+      pointer-events: none;
     }
 
     .mandala {
@@ -163,7 +167,6 @@
       min-width: 0;
     }
 
-    /* UPDATED LOGO */
     .brand-icon {
       width: 56px;
       height: 56px;
@@ -171,7 +174,7 @@
       flex-shrink: 0;
       object-fit: contain;
       border-radius: 50%;
-      background: #ffffff;
+      background: #fff;
     }
 
     .brand-name {
@@ -377,7 +380,7 @@
       font-weight: 800;
     }
 
-    /* SECTIONS */
+    /* CONTENT SECTIONS */
     .section { padding: 75px 0; }
     .section.alt { background: #fff8eb; }
 
@@ -422,6 +425,12 @@
       border-radius: 10px;
       background: white;
       box-shadow: 0 5px 18px #42290008;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .data-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 26px #42290012;
     }
 
     .data-card small {
@@ -441,6 +450,7 @@
       font-size: 13px;
       line-height: 1.7;
       overflow-wrap: anywhere;
+      white-space: pre-line;
     }
 
     .empty-state {
@@ -451,6 +461,7 @@
       color: #6b6252;
       text-align: center;
       overflow-wrap: anywhere;
+      background: #fffdf8;
     }
 
     /* JOIN */
@@ -515,6 +526,9 @@
       .topbar-links { display: none; }
 
       .navbar { min-height: 75px; padding: 10px 14px; }
+      .brand-icon { width: 46px; height: 46px; }
+      .brand-name { font-size: 14px; }
+      .brand-name small { font-size: 8px; letter-spacing: 1px; }
       .menu-btn { display: block; }
 
       .nav-links {
@@ -559,11 +573,15 @@
       .footer-grid { grid-template-columns: 1fr; gap: 20px; }
       .mandala { font-size: 130px; }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .data-card { transition: none; }
+    }
   </style>
 </head>
 
 <body>
-
   <section class="hero" id="home">
     <video class="hero-video" autoplay muted loop playsinline>
       <source src="club-background.mp4" type="video/mp4">
@@ -598,12 +616,7 @@
     <div class="nav-wrap">
       <nav class="navbar">
         <a href="index.html" class="brand">
-          <!-- UPDATED LOGO IMAGE -->
-          <img
-            class="brand-icon"
-            src="omkar-logo.jpg"
-            alt="Omkar Club Logo"
-          >
+          <img class="brand-icon" src="omkar-logo.jpg" alt="Omkar Club Logo">
           <span class="brand-name">
             OMKAR CLUB
             <small>UNITY · CULTURE · COMMUNITY</small>
@@ -618,6 +631,7 @@
         <div class="nav-links" id="navLinks">
           <a href="index.html" style="color:#c90032">Home</a>
           <a href="#about">About Us</a>
+          <a href="#announcements">Announcements</a>
           <a href="#events">Events</a>
           <a href="members.html">Members</a>
           <a href="member-login.html" class="nav-button">Member Login</a>
@@ -688,7 +702,7 @@
         <p>Read the latest club notices and updates.</p>
       </div>
 
-      <div class="data-grid" id="announcementGrid">
+      <div class="data-grid" id="announcementGrid" aria-live="polite">
         <div class="empty-state">Loading announcements...</div>
       </div>
     </div>
@@ -702,7 +716,7 @@
         <p>Check the latest events published by the club.</p>
       </div>
 
-      <div class="data-grid" id="eventGrid">
+      <div class="data-grid" id="eventGrid" aria-live="polite">
         <div class="empty-state">Loading events...</div>
       </div>
     </div>
@@ -747,8 +761,7 @@
   <script>
     "use strict";
 
-    document.getElementById("year").textContent =
-      new Date().getFullYear();
+    document.getElementById("year").textContent = new Date().getFullYear();
 
     /* MOBILE MENU */
     const menuBtn = document.getElementById("menuBtn");
@@ -767,11 +780,8 @@
     });
 
     /* SUPABASE CONFIG */
-    const SUPABASE_URL =
-      "https://ckxhvupdrifrzgolnqsw.supabase.co";
-
-    const SUPABASE_KEY =
-      "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+    const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
 
     function emptyState(containerId, message) {
       const container = document.getElementById(containerId);
@@ -802,8 +812,7 @@
       }
 
       const descriptionElement = document.createElement("p");
-      descriptionElement.textContent =
-        description || "More details coming soon.";
+      descriptionElement.textContent = description || "More details coming soon.";
       card.appendChild(descriptionElement);
 
       return card;
@@ -825,7 +834,6 @@
       }
 
       const parsed = new Date(raw);
-
       if (Number.isNaN(parsed.getTime())) return raw;
 
       return parsed.toLocaleDateString("en-GB", {
@@ -835,19 +843,18 @@
       });
     }
 
-    async function loadPublicSections() {
-      if (!window.supabase) {
-        emptyState("announcementGrid", "Supabase could not be loaded.");
-        emptyState("eventGrid", "Supabase could not be loaded.");
-        return;
-      }
-
-      const db = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
+    function showLoadError(containerId, label, error) {
+      console.error(label, error);
+      emptyState(
+        containerId,
+        "Could not load " + label.toLowerCase() +
+        ". Check the browser console and Supabase SELECT permissions."
       );
+    }
 
-      /* LOAD ANNOUNCEMENTS */
+    async function loadAnnouncements(db) {
+      const grid = document.getElementById("announcementGrid");
+
       try {
         const { data, error } = await db
           .from("club_announcements")
@@ -858,63 +865,51 @@
 
         if (error) throw error;
 
-        const grid = document.getElementById("announcementGrid");
         grid.replaceChildren();
 
         if (!data || data.length === 0) {
-          emptyState(
-            "announcementGrid",
-            "No announcements published yet."
-          );
-        } else {
-          data.forEach(item => {
-            const title =
-              item.title || item.heading || "Club Announcement";
-
-            const description =
-              item.body || item.content || item.message ||
-              item.description || "";
-
-            const card = makeCard(
-              "Club Notice",
-              title,
-              description,
-              formatDate(item.created_at || item.date)
-            );
-
-            grid.appendChild(card);
-          });
+          emptyState("announcementGrid", "No announcements published yet.");
+          return;
         }
+
+        data.forEach(item => {
+          const title =
+            item.title || item.heading || "Club Announcement";
+
+          const description =
+            item.body || item.content || item.message ||
+            item.description || "";
+
+          const date = formatDate(
+            item.created_at || item.date || item.published_at
+          );
+
+          grid.appendChild(
+            makeCard("Club Notice", title, description, date)
+          );
+        });
       } catch (error) {
-        console.error("Announcement loading error:", error);
-
-        emptyState(
-          "announcementGrid",
-          "Could not load announcements. Check Supabase permissions."
-        );
+        showLoadError("announcementGrid", "Announcements", error);
       }
+    }
 
-      /* LOAD EVENTS */
+    async function loadEvents(db) {
+      const grid = document.getElementById("eventGrid");
+
       try {
         const { data, error } = await db
           .from("club_events")
           .select("*")
           .eq("published", true)
+          .order("event_date", { ascending: true })
           .limit(6);
-
-        console.log("Events data:", data);
-        console.log("Events error:", error);
 
         if (error) throw error;
 
-        const grid = document.getElementById("eventGrid");
         grid.replaceChildren();
 
         if (!data || data.length === 0) {
-          emptyState(
-            "eventGrid",
-            "No published events found. Check Supabase event rows and SELECT permissions."
-          );
+          emptyState("eventGrid", "No published events found yet.");
           return;
         }
 
@@ -927,17 +922,21 @@
           card.appendChild(label);
 
           const title = document.createElement("h3");
-          title.textContent = event.title || "Club Event";
+          title.textContent = event.title || event.name || "Club Event";
           card.appendChild(title);
 
+          const eventDate = formatDate(
+            event.event_date || event.date || event.start_date
+          );
+
           const date = document.createElement("p");
-          date.textContent = "Date: " +
-            (formatDate(event.event_date) || "To be announced");
+          date.textContent = "Date: " + (eventDate || "To be announced");
           card.appendChild(date);
 
-          if (event.event_time) {
+          const eventTime = event.event_time || event.time;
+          if (eventTime) {
             const time = document.createElement("p");
-            time.textContent = "Time: " + event.event_time;
+            time.textContent = "Time: " + eventTime;
             card.appendChild(time);
           }
 
@@ -949,18 +948,38 @@
 
           const description = document.createElement("p");
           description.textContent =
-            event.description || "More details coming soon.";
+            event.description || event.details || "More details coming soon.";
           card.appendChild(description);
 
           grid.appendChild(card);
         });
       } catch (error) {
-        console.error("Event loading error:", error);
+        showLoadError("eventGrid", "Events", error);
+      }
+    }
 
-        emptyState(
-          "eventGrid",
-          "Could not load events. Open F12 → Console to see the error."
+    async function loadPublicSections() {
+      if (!window.supabase) {
+        emptyState("announcementGrid", "Supabase could not be loaded. Check your internet connection.");
+        emptyState("eventGrid", "Supabase could not be loaded. Check your internet connection.");
+        return;
+      }
+
+      try {
+        const db = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_KEY
         );
+
+        /* Load both sections independently */
+        await Promise.all([
+          loadAnnouncements(db),
+          loadEvents(db)
+        ]);
+      } catch (error) {
+        console.error("Supabase initialization error:", error);
+        emptyState("announcementGrid", "Could not connect to the database.");
+        emptyState("eventGrid", "Could not connect to the database.");
       }
     }
 
