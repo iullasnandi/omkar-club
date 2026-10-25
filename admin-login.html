@@ -4,80 +4,789 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fffaf0">
+  <meta name="description" content="Secure administrator login for Omkar Club.">
   <title>Admin Login | Omkar Club</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --orange: #ff8500;
+      --yellow: #ffc400;
+      --red: #c90032;
+      --ink: #17140e;
+      --cream: #fffaf0;
+      --green: #245b38;
+      --green-light: #e8f0df;
+      --muted: #706b60;
+      --white: #ffffff;
+      --border: rgba(23, 20, 14, .12);
+      --shadow: 0 14px 40px rgba(54, 44, 20, .10);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
 
     body {
-      margin: 0;
       min-height: 100vh;
+      font-family: "DM Sans", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 5% 15%, rgba(255, 196, 0, .15), transparent 32%),
+        radial-gradient(ellipse at 95% 35%, rgba(255, 133, 0, .13), transparent 30%),
+        var(--cream);
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .leaf-border {
+      height: 7px;
+      flex-shrink: 0;
+      background: linear-gradient(
+        90deg,
+        var(--green),
+        #72954c,
+        var(--yellow),
+        var(--orange),
+        var(--red),
+        var(--orange),
+        var(--yellow),
+        var(--green)
+      );
+    }
+
+    /* Navigation */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, .96);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar {
+      max-width: 1440px;
+      min-height: 82px;
+      padding: 15px 6%;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
       display: grid;
       place-items: center;
-      padding: 20px;
-      font-family: Arial, sans-serif;
-      color: #f5e7bd;
-      background: #071b13;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--orange), var(--yellow));
+      color: var(--green);
+      font-size: 25px;
+      font-weight: 800;
+      box-shadow: 0 5px 15px rgba(255, 133, 0, .20);
     }
 
-    .login {
-      width: 100%;
-      max-width: 390px;
-      padding: 30px;
-      border: 1px solid #b99a52;
-      border-radius: 14px;
-      background: #10271d;
-      box-shadow: 0 12px 35px #0004;
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
 
-    h1, .subtitle, .center { text-align: center; }
-    h1 { margin-top: 0; }
-    .subtitle { color: #c9c9b8; }
-
-    input, button {
-      width: 100%;
-      padding: 13px;
-      margin-top: 14px;
-      border-radius: 7px;
-      font-size: 16px;
+    .brand-name {
+      font-size: 20px;
+      line-height: 1.1;
+      letter-spacing: 1.4px;
+      font-weight: 800;
     }
 
-    input {
-      border: 1px solid #66786a;
-      background: #071b13;
-      color: white;
+    .brand-tagline {
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
     }
 
-    button {
-      border: 0;
-      background: #c6a45b;
-      color: #102015;
-      font-weight: bold;
+    .nav-links {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 27px;
+    }
+
+    .nav-links a {
+      position: relative;
+      text-decoration: none;
+      color: #38352d;
+      font-size: 13px;
+      font-weight: 700;
+      transition: color .2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--red);
+    }
+
+    .nav-links a.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -9px;
+      height: 2px;
+      background: var(--orange);
+    }
+
+    .nav-links .nav-cta {
+      padding: 12px 17px;
+      color: var(--white);
+      background: var(--green);
+      border-radius: 6px;
+    }
+
+    .nav-links .nav-cta:hover {
+      background: #17442a;
+      color: var(--white);
+    }
+
+    .nav-links .nav-cta::after {
+      display: none;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 43px;
+      height: 43px;
+      border: 1px solid var(--border);
+      background: var(--cream);
+      color: var(--green);
+      border-radius: 8px;
+      font-size: 23px;
       cursor: pointer;
     }
 
-    button:disabled { opacity: .6; cursor: wait; }
-    #message { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
-    a { color: #e7cb80; }
+    /* Main login area */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .login-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 55px 6% 65px;
+      background:
+        radial-gradient(ellipse at 15% 5%, rgba(255, 196, 0, .23), transparent 36%),
+        radial-gradient(ellipse at 85% 90%, rgba(255, 133, 0, .19), transparent 38%);
+      border-bottom: 1px solid rgba(36, 91, 56, .12);
+    }
+
+    .hero-decoration {
+      position: absolute;
+      color: rgba(36, 91, 56, .12);
+      font-size: 120px;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .hero-decoration.left {
+      left: 3%;
+      bottom: 4px;
+      transform: rotate(-35deg);
+    }
+
+    .hero-decoration.right {
+      right: 3%;
+      top: 12px;
+      transform: rotate(35deg);
+    }
+
+    .login-layout {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1100px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr 430px;
+      align-items: center;
+      gap: 65px;
+    }
+
+    .login-intro {
+      padding: 20px 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 2px;
+      background: var(--orange);
+    }
+
+    .login-intro h1 {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(38px, 5vw, 61px);
+      font-weight: 800;
+      line-height: 1.13;
+      letter-spacing: -1px;
+      margin-bottom: 20px;
+    }
+
+    .login-intro h1 span {
+      color: var(--green);
+    }
+
+    .intro-description {
+      max-width: 480px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.9;
+    }
+
+    .security-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      max-width: 440px;
+      margin-top: 28px;
+      padding: 17px;
+      border: 1px solid rgba(36, 91, 56, .15);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .65);
+    }
+
+    .security-icon {
+      width: 39px;
+      height: 39px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--green-light);
+      color: var(--green);
+      font-size: 20px;
+    }
+
+    .security-note strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--green);
+      font-size: 13px;
+    }
+
+    .security-note p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    /* Login card */
+    .login-card {
+      width: 100%;
+      padding: 34px;
+      border: 1px solid rgba(23, 20, 14, .09);
+      border-radius: 17px;
+      background: rgba(255, 255, 255, .96);
+      box-shadow: var(--shadow);
+    }
+
+    .card-icon {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 17px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--yellow), var(--orange));
+      color: var(--green);
+      font-size: 28px;
+      box-shadow: 0 7px 18px rgba(255, 133, 0, .16);
+    }
+
+    .login-card h2 {
+      font-family: "Playfair Display", serif;
+      font-size: 28px;
+      text-align: center;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+
+    .card-subtitle {
+      margin-bottom: 26px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      color: #38352d;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 48px;
+      padding: 13px 14px;
+      border: 1px solid rgba(23, 20, 14, .17);
+      border-radius: 8px;
+      outline: none;
+      background: #fffdf8;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .field input::placeholder {
+      color: #a19a8b;
+    }
+
+    .field input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(36, 91, 56, .10);
+    }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .password-wrap input {
+      padding-right: 58px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 9px;
+      transform: translateY(-50%);
+      width: auto;
+      margin: 0;
+      padding: 7px 8px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--green);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .password-toggle:hover {
+      background: var(--green-light);
+    }
+
+    .sign-in-button {
+      width: 100%;
+      min-height: 49px;
+      margin-top: 5px;
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 8px;
+      background: linear-gradient(120deg, var(--green), #347448);
+      color: white;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease;
+    }
+
+    .sign-in-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 18px rgba(36, 91, 56, .20);
+    }
+
+    .sign-in-button:disabled {
+      opacity: .65;
+      cursor: wait;
+    }
+
+    #message {
+      min-height: 0;
+      margin-top: 15px;
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+
+    #message:empty {
+      display: none;
+    }
+
+    .back-home {
+      display: block;
+      margin-top: 22px;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .back-home:hover {
+      color: var(--red);
+      text-decoration: underline;
+    }
+
+    /* Footer */
+    footer {
+      padding: 25px 6%;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.9;
+    }
+
+    footer p + p {
+      margin-top: 3px;
+    }
+
+    footer a {
+      color: var(--green);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: var(--red);
+      text-decoration: underline;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .navbar {
+        padding-left: 5%;
+        padding-right: 5%;
+      }
+
+      .nav-links {
+        gap: 16px;
+      }
+
+      .nav-links a {
+        font-size: 12px;
+      }
+
+      .login-layout {
+        grid-template-columns: 1fr 390px;
+        gap: 35px;
+      }
+
+      .login-card {
+        padding: 28px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .navbar {
+        min-height: 72px;
+      }
+
+      .menu-toggle {
+        display: grid;
+        place-items: center;
+      }
+
+      .nav-links {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 10px 5% 18px;
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 15px 25px rgba(23, 20, 14, .08);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-links a {
+        padding: 14px 8px;
+        font-size: 13px;
+      }
+
+      .nav-links a.active::after {
+        display: none;
+      }
+
+      .nav-links .nav-cta {
+        margin-top: 5px;
+        text-align: center;
+      }
+
+      .login-hero {
+        padding: 45px 5% 55px;
+      }
+
+      .hero-decoration {
+        font-size: 75px;
+      }
+
+      .login-layout {
+        max-width: 480px;
+        grid-template-columns: 1fr;
+        gap: 25px;
+      }
+
+      .login-intro {
+        padding: 5px 0;
+        text-align: center;
+      }
+
+      .eyebrow {
+        justify-content: center;
+      }
+
+      .login-intro h1 {
+        font-size: clamp(36px, 9vw, 48px);
+      }
+
+      .intro-description {
+        margin: auto;
+        font-size: 14px;
+      }
+
+      .security-note {
+        margin: 22px auto 0;
+        text-align: left;
+      }
+
+      .login-card {
+        padding: 27px 23px;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .brand-name {
+        font-size: 17px;
+      }
+
+      .brand-tagline {
+        font-size: 8px;
+        letter-spacing: 1px;
+      }
+
+      .brand-mark {
+        width: 39px;
+        height: 39px;
+      }
+
+      .login-card {
+        padding: 24px 18px;
+      }
+
+      .login-card h2 {
+        font-size: 25px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
   </style>
 </head>
+
 <body>
-  <main class="login">
-    <h1>Omkar Club</h1>
-    <p class="subtitle">Administrator Login</p>
+  <div class="leaf-border"></div>
 
-    <form id="loginForm">
-      <input id="email" type="email" placeholder="Admin email"
-        autocomplete="username" required>
-      <input id="password" type="password" placeholder="Password"
-        autocomplete="current-password" required>
-      <button id="loginButton" type="submit">Sign In</button>
-    </form>
+  <header class="site-header">
+    <nav class="navbar" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="Omkar Club Home">
+        <span class="brand-mark" aria-hidden="true">ॐ</span>
+        <span class="brand-text">
+          <span class="brand-name">OMKAR CLUB</span>
+          <span class="brand-tagline">UNITY · CULTURE · COMMUNITY</span>
+        </span>
+      </a>
 
-    <p id="message" class="center" role="status" aria-live="polite"></p>
-    <p class="center"><a href="index.html">Back to Home</a></p>
+      <button
+        class="menu-toggle"
+        id="menuToggle"
+        type="button"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="navLinks"
+      >☰</button>
+
+      <div class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="index.html#about">About Us</a>
+        <a href="index.html#events">Events</a>
+        <a href="members.html">Members</a>
+        <a href="member-login.html" class="nav-cta">Member Login ↗</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="login-hero">
+      <span class="hero-decoration left" aria-hidden="true">❧</span>
+      <span class="hero-decoration right" aria-hidden="true">❧</span>
+
+      <div class="login-layout">
+        <div class="login-intro">
+          <div class="eyebrow">Restricted Access</div>
+
+          <h1>Welcome Back,<br><span>Administrator.</span></h1>
+
+          <p class="intro-description">
+            Manage the Omkar Club community from one secure place.
+            Sign in with your authorized administrator account to continue.
+          </p>
+
+          <div class="security-note">
+            <div class="security-icon" aria-hidden="true">♙</div>
+            <div>
+              <strong>Secure Admin Access</strong>
+              <p>
+                Only accounts with administrator permissions can access
+                the club administration dashboard.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <section class="login-card" aria-labelledby="loginTitle">
+          <div class="card-icon" aria-hidden="true">ॐ</div>
+
+          <h2 id="loginTitle">Admin Login</h2>
+          <p class="card-subtitle">
+            Enter your administrator credentials below.
+          </p>
+
+          <form id="loginForm">
+            <div class="field">
+              <label for="email">Admin Email</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="Enter your admin email"
+                autocomplete="username"
+                required
+              >
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <div class="password-wrap">
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  required
+                >
+                <button
+                  class="password-toggle"
+                  id="passwordToggle"
+                  type="button"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >Show</button>
+              </div>
+            </div>
+
+            <button
+              class="sign-in-button"
+              id="loginButton"
+              type="submit"
+            >Sign In to Dashboard ↗</button>
+          </form>
+
+          <p id="message" role="status" aria-live="polite"></p>
+
+          <a class="back-home" href="index.html">← Back to Home</a>
+        </section>
+      </div>
+    </section>
   </main>
 
+  <footer>
+    <p>© 2026 PothChobi Web Development Co. All Rights Reserved.</p>
+    <p>Made with care for the Omkar Club community.</p>
+
+    <div class="footer-links">
+      <a href="members.html">View Members</a>
+      <a href="member-login.html">Member Login ↗</a>
+    </div>
+  </footer>
+
+  <div class="leaf-border"></div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
     (() => {
       const SUPABASE_URL =
@@ -94,14 +803,54 @@
       const form = document.getElementById("loginForm");
       const message = document.getElementById("message");
       const button = document.getElementById("loginButton");
+      const passwordInput = document.getElementById("password");
+      const passwordToggle = document.getElementById("passwordToggle");
+      const menuToggle = document.getElementById("menuToggle");
+      const navLinks = document.getElementById("navLinks");
 
       function showMessage(text, error = false) {
         message.textContent = text;
-        message.style.color = error ? "#ff9999" : "#a7f3b5";
+        message.style.color = error ? "#b42318" : "#245b38";
       }
+
+      menuToggle.addEventListener("click", () => {
+        const isOpen = navLinks.classList.toggle("open");
+
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        menuToggle.setAttribute(
+          "aria-label",
+          isOpen ? "Close navigation menu" : "Open navigation menu"
+        );
+        menuToggle.textContent = isOpen ? "×" : "☰";
+      });
+
+      navLinks.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", () => {
+          navLinks.classList.remove("open");
+          menuToggle.setAttribute("aria-expanded", "false");
+          menuToggle.setAttribute("aria-label", "Open navigation menu");
+          menuToggle.textContent = "☰";
+        });
+      });
+
+      passwordToggle.addEventListener("click", () => {
+        const showPassword = passwordInput.type === "password";
+
+        passwordInput.type = showPassword ? "text" : "password";
+        passwordToggle.textContent = showPassword ? "Hide" : "Show";
+        passwordToggle.setAttribute(
+          "aria-label",
+          showPassword ? "Hide password" : "Show password"
+        );
+        passwordToggle.setAttribute(
+          "aria-pressed",
+          String(showPassword)
+        );
+      });
 
       form.addEventListener("submit", async event => {
         event.preventDefault();
+
         if (button.disabled) return;
 
         button.disabled = true;
@@ -110,9 +859,9 @@
 
         try {
           const email = document.getElementById("email").value.trim();
-          const password = document.getElementById("password").value;
+          const password = passwordInput.value;
 
-          // This performs LOGIN only; it does not create a new account.
+          // Sign in to an existing account only.
           const { data, error } = await db.auth.signInWithPassword({
             email,
             password
@@ -120,10 +869,7 @@
 
           if (error) {
             console.error("Supabase sign-in error:", error);
-            showMessage(
-              "Login failed: " + error.message,
-              true
-            );
+            showMessage("Login failed: " + error.message, true);
             return;
           }
 
@@ -132,6 +878,7 @@
             return;
           }
 
+          // Verify administrator role in Supabase.
           const { data: role, error: roleError } = await db
             .from("club_roles")
             .select("role")
@@ -141,6 +888,7 @@
           if (roleError) {
             console.error("Role check error:", roleError);
             await db.auth.signOut();
+
             showMessage(
               "Could not verify admin access: " + roleError.message,
               true
@@ -150,6 +898,7 @@
 
           if (role?.role !== "admin") {
             await db.auth.signOut();
+
             showMessage(
               "Access denied. This account is not an administrator.",
               true
@@ -162,13 +911,14 @@
 
         } catch (error) {
           console.error("Unexpected login error:", error);
+
           showMessage(
             error.message || "Unexpected error. Please try again.",
             true
           );
         } finally {
           button.disabled = false;
-          button.textContent = "Sign In";
+          button.textContent = "Sign In to Dashboard ↗";
         }
       });
     })();
