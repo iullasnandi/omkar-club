@@ -26,11 +26,17 @@
       color: #fff;
     }
 
-    /* HERO */
+    /* HOME: no scrolling */
+    body.home-view {
+      height: 100vh;
+      height: 100svh;
+      overflow: hidden;
+    }
+
     .hero {
       position: relative;
-      min-height: 100vh;
-      min-height: 100svh;
+      height: 100vh;
+      height: 100svh;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -107,12 +113,11 @@
     }
 
     main {
-      position: relative;
-      z-index: 2;
       flex: 1;
+      min-height: 0;
       display: flex;
       align-items: center;
-      padding: 70px 10%;
+      padding: 45px 10%;
     }
 
     .hero-content {
@@ -177,32 +182,24 @@
       transform: translateY(-3px);
     }
 
-    /* ABOUT AND NOTICE */
-    .content-section {
-      padding: 80px 8%;
-      background: #f6f4ed;
-      color: #20352a;
+    /* COPYRIGHT */
+    .site-footer {
+      position: relative;
+      z-index: 2;
+      padding: 16px 10px;
+      color: rgba(255,255,255,.75);
+      font-size: 12px;
       text-align: center;
+      border-top: 1px solid rgba(255,255,255,.15);
+      background: #101b16;
+      flex-shrink: 0;
     }
 
-    .content-section h2 {
-      font-size: 32px;
-      margin-bottom: 18px;
-    }
-
-    .content-section p {
-      line-height: 1.8;
-      max-width: 650px;
-      margin: 0 auto;
-      color: #536158;
-    }
-
-    /* MEMBERS: hidden unless the Members link is selected */
+    /* MEMBERS: hidden until clicked */
     #members {
       display: none;
-      scroll-margin-top: 20px;
       min-height: 100vh;
-      padding: 90px 6%;
+      padding: 70px 6%;
       background: #101b16;
       color: #fff;
     }
@@ -355,7 +352,7 @@
     .admin-bottom {
       background: #101b16;
       text-align: center;
-      padding: 22px 12px;
+      padding: 18px 12px;
       border-top: 1px solid rgba(255,255,255,.12);
     }
 
@@ -376,16 +373,6 @@
       color: #fff;
     }
 
-    /* COPYRIGHT: final content at the bottom */
-    .site-footer {
-      background: #101b16;
-      color: rgba(255,255,255,.75);
-      text-align: center;
-      padding: 20px 12px;
-      border-top: 1px solid rgba(255,255,255,.15);
-      font-size: 12px;
-    }
-
     @keyframes appear {
       from {
         opacity: 0;
@@ -400,7 +387,8 @@
     @media (max-width: 900px) {
       header {
         flex-direction: column;
-        padding: 22px 5%;
+        padding: 20px 5%;
+        gap: 12px;
       }
 
       nav {
@@ -412,7 +400,19 @@
       }
 
       main {
-        padding: 65px 7%;
+        padding: 35px 7%;
+      }
+
+      .eyebrow {
+        margin-bottom: 14px;
+      }
+
+      h1 {
+        margin-bottom: 14px;
+      }
+
+      .description {
+        margin-bottom: 20px;
       }
     }
 
@@ -423,24 +423,43 @@
 
       nav {
         gap: 3px;
-        justify-content: center;
       }
 
       nav a {
         font-size: 12px;
-        padding: 9px 7px;
+        padding: 8px 7px;
       }
 
       main {
-        padding: 55px 6%;
+        padding: 25px 6%;
+      }
+
+      .eyebrow {
+        font-size: 10px;
+        letter-spacing: 3px;
+      }
+
+      h1 {
+        font-size: clamp(38px, 12vw, 54px);
       }
 
       .description {
-        font-size: 15px;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .btn {
+        padding: 12px 14px;
+        font-size: 12px;
+      }
+
+      .site-footer {
+        font-size: 11px;
+        padding: 13px 8px;
       }
 
       #members {
-        padding: 65px 5%;
+        padding: 55px 5%;
       }
 
       .members-heading h2 {
@@ -478,7 +497,8 @@
   </style>
 </head>
 
-<body>
+<body class="home-view">
+
   <!-- HOME -->
   <section class="hero" id="home">
     <video
@@ -499,8 +519,6 @@
 
       <nav aria-label="Main navigation">
         <a href="#home">Home</a>
-        <a href="#about">About Us</a>
-        <a href="#notices">Notice Board</a>
         <a href="#members">Members</a>
         <a class="login" href="member-login.html">User/Member Login</a>
       </nav>
@@ -522,29 +540,18 @@
         </p>
 
         <div class="actions">
-          <a class="btn btn-primary" href="#about">DISCOVER OUR CLUB</a>
-          <a class="btn btn-secondary" href="#notices">LATEST NOTICES</a>
+          <a class="btn btn-primary" href="#members">MEET OUR MEMBERS</a>
+          <a class="btn btn-secondary" href="member-login.html">MEMBER LOGIN</a>
         </div>
       </div>
     </main>
+
+    <footer class="site-footer">
+      © 2026 PothChobi Web Development Co. All Rights Reserved.
+    </footer>
   </section>
 
-  <!-- ABOUT -->
-  <section class="content-section" id="about">
-    <h2>About Omkar Club</h2>
-    <p>
-      Welcome to Omkar Club. Our story, mission and community activities
-      will be published here.
-    </p>
-  </section>
-
-  <!-- NOTICE BOARD -->
-  <section class="content-section" id="notices">
-    <h2>Notice Board</h2>
-    <p>Club announcements and upcoming events will appear here.</p>
-  </section>
-
-  <!-- MEMBERS: shown when Members is clicked -->
+  <!-- MEMBERS -->
   <section id="members">
     <div class="members-heading">
       <h2>MEMBERS</h2>
@@ -554,17 +561,15 @@
     <div class="members-grid" id="membersGrid" aria-live="polite">
       <div class="members-message">Loading club members...</div>
     </div>
+
+    <div class="admin-bottom">
+      <a href="admin-login.html">Site Admin Login</a>
+    </div>
+
+    <footer class="site-footer">
+      © 2026 PothChobi Web Development Co. All Rights Reserved.
+    </footer>
   </section>
-
-  <!-- ADMIN LOGIN -->
-  <div class="admin-bottom">
-    <a href="admin-login.html">Site Admin Login</a>
-  </div>
-
-  <!-- COPYRIGHT IS THE LAST ELEMENT -->
-  <footer class="site-footer">
-    © 2026 PothChobi Web Development Co. All Rights Reserved.
-  </footer>
 
   <!-- Supabase client library -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -575,11 +580,30 @@
     const PHOTO_BUCKET = "profile-photos";
 
     const membersGrid = document.getElementById("membersGrid");
+    const membersSection = document.getElementById("members");
 
     const supabaseClient = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_KEY
     );
+
+    function updateView() {
+      const showingMembers = window.location.hash === "#members";
+
+      document.body.classList.toggle("home-view", !showingMembers);
+
+      if (showingMembers) {
+        requestAnimationFrame(() => {
+          membersSection.scrollIntoView({ behavior: "smooth" });
+        });
+      } else {
+        window.scrollTo(0, 0);
+      }
+    }
+
+    window.addEventListener("hashchange", updateView);
+    window.addEventListener("DOMContentLoaded", updateView);
+    updateView();
 
     function showMembersMessage(message, isError = false) {
       membersGrid.replaceChildren();
