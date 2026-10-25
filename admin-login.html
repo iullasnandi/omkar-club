@@ -69,7 +69,7 @@
       );
     }
 
-    /* Navigation */
+    /* Header */
     .site-header {
       position: sticky;
       top: 0;
@@ -98,16 +98,15 @@
       flex-shrink: 0;
     }
 
+    /* TOP LOGO */
     .brand-mark {
       width: 44px;
       height: 44px;
-      display: grid;
-      place-items: center;
+      display: block;
+      flex-shrink: 0;
+      object-fit: contain;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--orange), var(--yellow));
-      color: var(--green);
-      font-size: 25px;
-      font-weight: 800;
+      background: linear-gradient(135deg, var(--yellow), var(--orange));
       box-shadow: 0 5px 15px rgba(255, 133, 0, .20);
     }
 
@@ -190,7 +189,7 @@
       cursor: pointer;
     }
 
-    /* Main login area */
+    /* Main */
     main {
       flex: 1;
       display: flex;
@@ -330,16 +329,16 @@
       box-shadow: var(--shadow);
     }
 
+    /* LOGIN CARD LOGO */
     .card-icon {
-      width: 58px;
-      height: 58px;
-      display: grid;
-      place-items: center;
+      width: 76px;
+      height: 76px;
+      display: block;
+      object-fit: contain;
       margin: 0 auto 17px;
+      padding: 4px;
       border-radius: 16px;
       background: linear-gradient(135deg, var(--yellow), var(--orange));
-      color: var(--green);
-      font-size: 28px;
       box-shadow: 0 7px 18px rgba(255, 133, 0, .16);
     }
 
@@ -661,8 +660,15 @@
 
   <header class="site-header">
     <nav class="navbar" aria-label="Main navigation">
+
+      <!-- TOP LOGO -->
       <a class="brand" href="index.html" aria-label="Omkar Club Home">
-        <span class="brand-mark" aria-hidden="true">ॐ</span>
+        <img
+          class="brand-mark"
+          src="omkar-logo.jpg"
+          alt="Omkar Club logo"
+        >
+
         <span class="brand-text">
           <span class="brand-name">OMKAR CLUB</span>
           <span class="brand-tagline">UNITY · CULTURE · COMMUNITY</span>
@@ -717,7 +723,13 @@
         </div>
 
         <section class="login-card" aria-labelledby="loginTitle">
-          <div class="card-icon" aria-hidden="true">ॐ</div>
+
+          <!-- LOGIN CARD LOGO -->
+          <img
+            class="card-icon"
+            src="omkar-logo.jpg"
+            alt="Omkar Club logo"
+          >
 
           <h2 id="loginTitle">Admin Login</h2>
           <p class="card-subtitle">
@@ -748,6 +760,7 @@
                   autocomplete="current-password"
                   required
                 >
+
                 <button
                   class="password-toggle"
                   id="passwordToggle"
@@ -813,6 +826,7 @@
         message.style.color = error ? "#b42318" : "#245b38";
       }
 
+      /* Mobile navigation */
       menuToggle.addEventListener("click", () => {
         const isOpen = navLinks.classList.toggle("open");
 
@@ -833,6 +847,7 @@
         });
       });
 
+      /* Show / hide password */
       passwordToggle.addEventListener("click", () => {
         const showPassword = passwordInput.type === "password";
 
@@ -848,6 +863,7 @@
         );
       });
 
+      /* Admin login */
       form.addEventListener("submit", async event => {
         event.preventDefault();
 
@@ -861,7 +877,6 @@
           const email = document.getElementById("email").value.trim();
           const password = passwordInput.value;
 
-          // Sign in to an existing account only.
           const { data, error } = await db.auth.signInWithPassword({
             email,
             password
@@ -878,7 +893,7 @@
             return;
           }
 
-          // Verify administrator role in Supabase.
+          /* Verify administrator role */
           const { data: role, error: roleError } = await db
             .from("club_roles")
             .select("role")
