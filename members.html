@@ -160,22 +160,6 @@
       background: var(--orange);
     }
 
-    .nav-links .nav-cta {
-      padding: 12px 17px;
-      color: var(--white);
-      background: var(--green);
-      border-radius: 6px;
-    }
-
-    .nav-links .nav-cta:hover {
-      background: #17442a;
-      color: var(--white);
-    }
-
-    .nav-links .nav-cta::after {
-      display: none;
-    }
-
     .menu-toggle {
       display: none;
       width: 43px;
@@ -489,51 +473,6 @@
       font-size: 30px;
     }
 
-    /* Bottom CTA */
-    .join-strip {
-      padding: 44px 6%;
-      background: linear-gradient(120deg, #17442a, #2c6139);
-      color: white;
-    }
-
-    .join-inner {
-      max-width: 1100px;
-      margin: auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 25px;
-    }
-
-    .join-inner h2 {
-      margin-bottom: 8px;
-      font-family: "Playfair Display", serif;
-      font-size: clamp(24px, 4vw, 34px);
-    }
-
-    .join-inner p {
-      color: rgba(255, 255, 255, .8);
-      font-size: 13px;
-      line-height: 1.8;
-    }
-
-    .join-button {
-      display: inline-block;
-      flex-shrink: 0;
-      padding: 14px 21px;
-      border-radius: 7px;
-      background: linear-gradient(135deg, var(--yellow), var(--orange));
-      color: var(--ink);
-      font-size: 13px;
-      font-weight: 800;
-      text-decoration: none;
-      transition: transform .2s ease;
-    }
-
-    .join-button:hover {
-      transform: translateY(-2px);
-    }
-
     /* Footer */
     footer {
       padding: 25px 6%;
@@ -627,11 +566,6 @@
         display: none;
       }
 
-      .nav-links .nav-cta {
-        margin-top: 5px;
-        text-align: center;
-      }
-
       .members-hero {
         padding: 62px 6% 55px;
       }
@@ -682,11 +616,6 @@
 
       .member-phone {
         font-size: 12px;
-      }
-
-      .join-inner {
-        align-items: flex-start;
-        flex-direction: column;
       }
     }
 
@@ -766,7 +695,6 @@
         <a href="index.html#about">About Us</a>
         <a href="index.html#events">Events</a>
         <a href="members.html" class="active" aria-current="page">Members</a>
-        <a href="member-login.html" class="nav-cta">Member Login ↗</a>
       </div>
     </nav>
   </header>
@@ -807,16 +735,6 @@
             Loading club members...
           </div>
         </div>
-      </div>
-    </section>
-
-    <section class="join-strip">
-      <div class="join-inner">
-        <div>
-          <h2>Be Part of Our Community</h2>
-          <p>Connect with Omkar Club and become part of our growing community.</p>
-        </div>
-        <a class="join-button" href="member-login.html">Member Login ↗</a>
       </div>
     </section>
   </main>
