@@ -1,206 +1,675 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fffaf0">
+  <meta name="description" content="Member login and registration for Omkar Club.">
   <title>Member Login | Omkar Club</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 
   <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      font-family: Inter, Arial, sans-serif;
-      color: #f5e7bd;
-      background:
-        radial-gradient(circle at top, #183a2a 0, #071b13 60%);
+    :root {
+      --orange: #ff8500;
+      --yellow: #ffc400;
+      --red: #c90032;
+      --ink: #17140e;
+      --cream: #fffaf0;
+      --green: #245b38;
+      --green-light: #e8f0df;
+      --muted: #706b60;
+      --white: #fff;
+      --border: rgba(23, 20, 14, .12);
+      --shadow: 0 20px 60px rgba(54, 44, 20, .12);
     }
 
-    .login {
-      width: 100%;
-      max-width: 410px;
-      padding: 30px;
-      border: 1px solid #b99a52;
-      border-radius: 16px;
-      background: #10271d;
-      box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: "DM Sans", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 8% 15%, rgba(255,196,0,.19), transparent 34%),
+        radial-gradient(ellipse at 95% 65%, rgba(255,133,0,.15), transparent 32%),
+        var(--cream);
+    }
+
+    a {
+      color: var(--green);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--red);
+    }
+
+    .leaf-border {
+      height: 7px;
+      flex-shrink: 0;
+      background: linear-gradient(
+        90deg,
+        var(--green), #72954c, var(--yellow),
+        var(--orange), var(--red), var(--orange),
+        var(--yellow), var(--green)
+      );
+    }
+
+    /* Navigation */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,.96);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar {
+      max-width: 1440px;
+      min-height: 80px;
+      margin: auto;
+      padding: 14px 6%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
     }
 
     .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      flex-shrink: 0;
+      color: var(--ink);
+    }
+
+    .brand:hover {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
       display: grid;
       place-items: center;
-      width: 56px;
-      height: 56px;
-      margin: 0 auto 14px;
-      border-radius: 16px;
-      background: #c6a45b;
-      color: #102015;
-      font-size: 27px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--orange), var(--yellow));
+      color: var(--green);
+      font-size: 25px;
       font-weight: 800;
     }
 
-    h1, p { text-align: center; }
-    h1 { margin: 0; font-size: 25px; }
-    #pageTitle { margin: 9px 0 24px; color: #c9c9b8; }
+    .brand-name {
+      display: block;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+    }
 
-    input, button {
-      width: 100%;
-      padding: 13px;
-      margin-top: 14px;
+    .brand-tagline {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .nav-links a {
+      color: #38352d;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--red);
+    }
+
+    .nav-links .nav-cta {
+      padding: 12px 16px;
+      border-radius: 6px;
+      background: var(--green);
+      color: var(--white);
+    }
+
+    .nav-links .nav-cta:hover {
+      background: #17442a;
+      color: var(--white);
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--border);
       border-radius: 8px;
-      font: inherit;
+      background: var(--cream);
+      color: var(--green);
+      font-size: 23px;
+      cursor: pointer;
+    }
+
+    /* Main layout */
+    .page-main {
+      flex: 1;
+      width: 100%;
+      padding: 54px 6% 65px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-intro {
+      position: relative;
+      max-width: 650px;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before,
+    .eyebrow::after {
+      content: "";
+      width: 25px;
+      height: 2px;
+      background: var(--orange);
+    }
+
+    .page-intro h1 {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(34px, 5vw, 49px);
+      line-height: 1.2;
+    }
+
+    .page-intro h1 span {
+      color: var(--green);
+    }
+
+    .page-intro p {
+      max-width: 480px;
+      margin: 13px auto 0;
+      color: var(--muted);
       font-size: 14px;
+      line-height: 1.8;
+    }
+
+    /* Login card */
+    .login {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      padding: 34px;
+      overflow: hidden;
+      border: 1px solid rgba(36,91,56,.13);
+      border-radius: 18px;
+      background: rgba(255,255,255,.96);
+      box-shadow: var(--shadow);
+    }
+
+    .login::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--green), var(--yellow), var(--orange));
+    }
+
+    .brand-emblem {
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--orange), var(--yellow));
+      color: var(--green);
+      font-size: 34px;
+      font-weight: 800;
+      box-shadow: 0 7px 20px rgba(255,133,0,.19);
+    }
+
+    .login h2 {
+      text-align: center;
+      font-family: "Playfair Display", serif;
+      font-size: 27px;
+      line-height: 1.3;
+    }
+
+    #pageTitle {
+      margin: 8px 0 24px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .field-label {
+      display: block;
+      margin: 15px 0 7px;
+      color: #39382f;
+      font-size: 12px;
+      font-weight: 800;
     }
 
     input {
-      border: 1px solid #66786a;
-      background: #071b13;
-      color: white;
+      display: block;
+      width: 100%;
+      min-height: 47px;
+      padding: 13px 14px;
+      border: 1px solid #deded3;
+      border-radius: 8px;
       outline: none;
+      background: #fffefa;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    input::placeholder {
+      color: #98958b;
     }
 
     input:focus {
-      border-color: #c6a45b;
-      box-shadow: 0 0 0 2px rgba(198,164,91,.15);
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(36,91,56,.10);
     }
-
-    input::placeholder { color: #9eaa9f; }
 
     button {
-      border: 0;
-      background: #c6a45b;
-      color: #102015;
-      font-weight: 700;
-      cursor: pointer;
-      transition: .2s;
+      font-family: inherit;
     }
 
-    button:hover { filter: brightness(1.07); }
-    button:disabled { opacity: .6; cursor: wait; }
+    .primary-button,
+    .secondary-button {
+      width: 100%;
+      min-height: 47px;
+      margin-top: 18px;
+      padding: 13px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .2s, background .2s, opacity .2s;
+    }
 
-    button.secondary {
-      background: transparent;
-      border: 1px solid #c6a45b;
-      color: #f5e7bd;
+    .primary-button {
+      border: 0;
+      background: linear-gradient(110deg, var(--green), #39744a);
+      color: var(--white);
+      box-shadow: 0 5px 14px rgba(36,91,56,.14);
+    }
+
+    .primary-button:hover {
+      background: #17442a;
+      transform: translateY(-1px);
+    }
+
+    .secondary-button {
+      margin-top: 12px;
+      border: 1px solid rgba(36,91,56,.3);
+      background: var(--green-light);
+      color: var(--green);
+    }
+
+    .secondary-button:hover {
+      background: #dce9d1;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+      transform: none;
     }
 
     #message {
-      margin: 16px 0;
-      color: #f5e7bd;
-      font-size: 13px;
-      line-height: 1.7;
+      margin: 16px 0 0;
+      padding: 0;
+      color: var(--green);
+      font-size: 12px;
+      line-height: 1.8;
       overflow-wrap: anywhere;
+      text-align: center;
     }
 
-    #message:empty { display: none; }
+    #message:not(:empty) {
+      padding: 11px 12px;
+      border: 1px solid rgba(36,91,56,.12);
+      border-radius: 8px;
+      background: #f3f7ef;
+    }
 
-    a { color: #e7cb80; text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    #message.error {
+      border-color: rgba(201,0,50,.17);
+      background: #fff1f1;
+      color: #a52337;
+    }
 
-    .home-link { margin: 23px 0 0; font-size: 13px; }
-    .hidden { display: none !important; }
+    #message:empty {
+      display: none;
+    }
 
-    @media (max-width: 480px) {
-      .login { padding: 24px 20px; }
+    .login-links {
+      margin-top: 21px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.9;
+    }
+
+    .login-links a {
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .login-links a:hover {
+      color: var(--red);
+      text-decoration: underline;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Footer */
+    footer {
+      padding: 23px 6%;
+      border-top: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.9;
+    }
+
+    footer a {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    @media (max-width: 800px) {
+      .navbar {
+        padding-left: 5%;
+        padding-right: 5%;
+      }
+
+      .nav-links {
+        gap: 14px;
+      }
+
+      .nav-links a {
+        font-size: 12px;
+      }
+
+      .page-main {
+        padding-left: 5%;
+        padding-right: 5%;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .navbar {
+        min-height: 72px;
+      }
+
+      .menu-toggle {
+        display: grid;
+        place-items: center;
+      }
+
+      .nav-links {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 10px 5% 18px;
+        border-bottom: 1px solid var(--border);
+        background: #fff;
+        box-shadow: 0 15px 25px rgba(23,20,14,.08);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-links a {
+        padding: 14px 8px;
+        font-size: 13px;
+      }
+
+      .nav-links .nav-cta {
+        margin-top: 5px;
+        text-align: center;
+      }
+
+      .page-main {
+        padding-top: 40px;
+        padding-bottom: 45px;
+      }
+
+      .login {
+        padding: 30px 24px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .brand-name {
+        font-size: 16px;
+      }
+
+      .brand-tagline {
+        font-size: 8px;
+        letter-spacing: .7px;
+      }
+
+      .brand-mark {
+        width: 39px;
+        height: 39px;
+      }
+
+      .login {
+        padding: 28px 19px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: .01ms !important;
+      }
     }
   </style>
 </head>
 
 <body>
-  <main class="login">
-    <div class="brand">O</div>
-    <h1>OMKAR CLUB</h1>
-    <p id="pageTitle">Member Login</p>
+  <div class="leaf-border"></div>
 
-    <form id="loginForm">
-      <input
-        id="email"
-        type="email"
-        placeholder="Member email"
-        autocomplete="username"
-        maxlength="254"
-        required
-      >
+  <header class="site-header">
+    <nav class="navbar" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="Omkar Club Home">
+        <span class="brand-mark" aria-hidden="true">ॐ</span>
+        <span>
+          <span class="brand-name">OMKAR CLUB</span>
+          <span class="brand-tagline">UNITY · CULTURE · COMMUNITY</span>
+        </span>
+      </a>
 
-      <input
-        id="password"
-        type="password"
-        placeholder="Password"
-        autocomplete="current-password"
-        required
-      >
+      <button
+        class="menu-toggle"
+        id="menuToggle"
+        type="button"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="navLinks"
+      >☰</button>
 
-      <button id="loginButton" type="submit">Sign In</button>
-    </form>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="index.html#about">About Us</a>
+        <a href="index.html#events">Events</a>
+        <a href="members.html">Members</a>
+        <a href="member-login.html" class="nav-cta active" aria-current="page">Member Login ↗</a>
+      </div>
+    </nav>
+  </header>
 
-    <form id="registerForm" class="hidden">
-      <input
-        id="fullName"
-        type="text"
-        placeholder="Full name"
-        autocomplete="name"
-        maxlength="120"
-        required
-      >
+  <main class="page-main">
+    <div class="page-intro">
+      <div class="eyebrow">Welcome to Our Community</div>
+      <h1>Your Community,<br><span>Your Connection.</span></h1>
+      <p>
+        Sign in to access your Omkar Club member dashboard,
+        or create an account to submit your membership request.
+      </p>
+    </div>
 
-      <input
-        id="post"
-        type="text"
-        placeholder="Post / Designation"
-        autocomplete="organization-title"
-        maxlength="100"
-        required
-      >
+    <section class="login" aria-labelledby="loginHeading">
+      <div class="brand-emblem" aria-hidden="true">ॐ</div>
+      <h2 id="loginHeading">OMKAR CLUB</h2>
+      <p id="pageTitle">Member Login</p>
 
-      <input
-        id="mobile"
-        type="tel"
-        placeholder="Mobile number"
-        autocomplete="tel"
-        maxlength="30"
-        required
-      >
+      <form id="loginForm">
+        <label class="field-label" for="email">Email address</label>
+        <input
+          id="email"
+          type="email"
+          placeholder="Enter your member email"
+          autocomplete="username"
+          maxlength="254"
+          required
+        >
 
-      <input
-        id="regEmail"
-        type="email"
-        placeholder="Email address"
-        autocomplete="email"
-        maxlength="254"
-        required
-      >
+        <label class="field-label" for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        >
 
-      <input
-        id="regPassword"
-        type="password"
-        placeholder="Create password (minimum 8 characters)"
-        autocomplete="new-password"
-        minlength="8"
-        required
-      >
+        <button id="loginButton" class="primary-button" type="submit">
+          Sign In to Your Account
+        </button>
+      </form>
 
-      <button id="registerButton" type="submit">
-        Submit Registration
+      <form id="registerForm" class="hidden">
+        <label class="field-label" for="fullName">Full name</label>
+        <input
+          id="fullName"
+          type="text"
+          placeholder="Enter your full name"
+          autocomplete="name"
+          maxlength="120"
+          required
+        >
+
+        <label class="field-label" for="post">Post / Designation</label>
+        <input
+          id="post"
+          type="text"
+          placeholder="Your post or designation"
+          autocomplete="organization-title"
+          maxlength="100"
+          required
+        >
+
+        <label class="field-label" for="mobile">Mobile number</label>
+        <input
+          id="mobile"
+          type="tel"
+          placeholder="Enter your mobile number"
+          autocomplete="tel"
+          maxlength="30"
+          required
+        >
+
+        <label class="field-label" for="regEmail">Email address</label>
+        <input
+          id="regEmail"
+          type="email"
+          placeholder="Enter your email"
+          autocomplete="email"
+          maxlength="254"
+          required
+        >
+
+        <label class="field-label" for="regPassword">Create password</label>
+        <input
+          id="regPassword"
+          type="password"
+          placeholder="Minimum 8 characters"
+          autocomplete="new-password"
+          minlength="8"
+          required
+        >
+
+        <button id="registerButton" class="primary-button" type="submit">
+          Submit Registration
+        </button>
+      </form>
+
+      <p id="message" role="status" aria-live="polite"></p>
+
+      <button id="toggleButton" class="secondary-button" type="button">
+        Create New Account
       </button>
-    </form>
 
-    <p id="message" role="status" aria-live="polite"></p>
-
-    <button id="toggleButton" class="secondary" type="button">
-      Create New Account
-    </button>
-
-    <p class="home-link"><a href="index.html">Back to Home</a></p>
+      <div class="login-links">
+        <a href="members.html">← Explore Our Members</a>
+        <br>
+        <a href="index.html">Back to Home</a>
+      </div>
+    </section>
   </main>
+
+  <footer>
+    <p>© 2026 PothChobi Web Development Co. All Rights Reserved.</p>
+    <p>Made with care for the Omkar Club community.</p>
+    <a href="admin-login.html">Site Admin Login ↗</a>
+  </footer>
+
+  <div class="leaf-border"></div>
 
   <script>
   (() => {
@@ -213,10 +682,32 @@
       'sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL';
 
     const DASHBOARD_PATH = 'member-dashboard.html';
-
     const $ = id => document.getElementById(id);
 
+    const menuToggle = $('menuToggle');
+    const navLinks = $('navLinks');
+
+    menuToggle.addEventListener('click', () => {
+      const isOpen = navLinks.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+      menuToggle.setAttribute(
+        'aria-label',
+        isOpen ? 'Close navigation menu' : 'Open navigation menu'
+      );
+      menuToggle.textContent = isOpen ? '×' : '☰';
+    });
+
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.setAttribute('aria-label', 'Open navigation menu');
+        menuToggle.textContent = '☰';
+      });
+    });
+
     if (!window.supabase || !window.supabase.createClient) {
+      $('message').classList.add('error');
       $('message').textContent =
         'Supabase could not load. Check your internet connection and reload.';
       $('toggleButton').disabled = true;
@@ -239,8 +730,10 @@
     let loggingIn = false;
     let checkingSession = true;
 
-    function showMessage(message) {
-      $('message').textContent = message || '';
+    function showMessage(message, isError = false) {
+      const box = $('message');
+      box.textContent = message || '';
+      box.classList.toggle('error', isError);
     }
 
     function setBusy(button, busy, busyText, normalText) {
@@ -252,6 +745,7 @@
       $('loginForm').classList.remove('hidden');
       $('registerForm').classList.add('hidden');
       $('pageTitle').textContent = 'Member Login';
+      $('loginHeading').textContent = 'OMKAR CLUB';
       $('toggleButton').textContent = 'Create New Account';
       showMessage('');
     }
@@ -266,6 +760,10 @@
         ? 'Create New Account'
         : 'Member Login';
 
+      $('loginHeading').textContent = showRegister
+        ? 'Join Our Community'
+        : 'OMKAR CLUB';
+
       $('toggleButton').textContent = showRegister
         ? 'Already have an account? Sign In'
         : 'Create New Account';
@@ -273,7 +771,7 @@
       showMessage('');
     });
 
-    // If a valid session already exists, go to the dashboard.
+    // Redirect an already signed-in user to the dashboard.
     async function checkExistingSession() {
       try {
         const { data, error } = await db.auth.getSession();
@@ -286,7 +784,10 @@
         }
       } catch (error) {
         console.error('Session check error:', error);
-        showMessage('Could not check your session. Please try signing in.');
+        showMessage(
+          'Could not check your session. Please try signing in.',
+          true
+        );
       } finally {
         checkingSession = false;
       }
@@ -337,12 +838,15 @@
 
         if (error) throw error;
 
-        // If email confirmation is disabled and a session is created,
-        // sign out so a newly registered account is not treated as approved.
+        // A newly registered account must not be treated as approved.
         if (data.session) {
           const { error: signOutError } = await db.auth.signOut();
+
           if (signOutError) {
-            console.error('Post-registration sign-out error:', signOutError);
+            console.error(
+              'Post-registration sign-out error:',
+              signOutError
+            );
           }
         }
 
@@ -351,12 +855,15 @@
 
         showMessage(
           'Registration request submitted. Please wait for admin approval. ' +
-          'If your approval is delayed, please contact Ullas Nandi for assistance.'
+          'If your approval is delayed, please contact the club administrator.'
         );
 
       } catch (error) {
         console.error('Registration error:', error);
-        showMessage(error.message || 'Registration failed. Please try again.');
+        showMessage(
+          error.message || 'Registration failed. Please try again.',
+          true
+        );
       } finally {
         registering = false;
         setBusy(
@@ -375,7 +882,12 @@
       if (loggingIn || checkingSession) return;
 
       loggingIn = true;
-      setBusy($('loginButton'), true, 'Signing in...', 'Sign In');
+      setBusy(
+        $('loginButton'),
+        true,
+        'Signing in...',
+        'Sign In to Your Account'
+      );
       showMessage('Checking your account...');
 
       try {
@@ -390,7 +902,9 @@
         const user = loginData.user;
 
         if (!user) {
-          throw new Error('Login could not be completed. Please try again.');
+          throw new Error(
+            'Login could not be completed. Please try again.'
+          );
         }
 
         const { data: profile, error: profileError } = await db
@@ -413,7 +927,8 @@
           await db.auth.signOut();
 
           throw new Error(
-            'Member profile not found for this account. Please contact the club administrator.'
+            'Member profile not found for this account. ' +
+            'Please contact the club administrator.'
           );
         }
 
@@ -421,8 +936,6 @@
           .trim()
           .toLowerCase();
 
-        // Accept the active approval statuses used by the membership table.
-        // All other statuses remain blocked.
         const approvedStatuses = ['approved', 'active'];
 
         if (!approvedStatuses.includes(status)) {
@@ -435,23 +948,28 @@
           }
 
           throw new Error(
-            'Your membership is not approved yet. Please contact the club administrator.'
+            'Your membership is not approved yet. ' +
+            'Please contact the club administrator.'
           );
         }
 
         showMessage('Login successful. Opening your dashboard...');
-
-        // Relative path works when both HTML files are in the same folder.
         window.location.replace(DASHBOARD_PATH);
 
       } catch (error) {
         console.error('Login error:', error);
         showMessage(
-          error.message || 'Login failed. Check your email and password.'
+          error.message || 'Login failed. Check your email and password.',
+          true
         );
       } finally {
         loggingIn = false;
-        setBusy($('loginButton'), false, 'Signing in...', 'Sign In');
+        setBusy(
+          $('loginButton'),
+          false,
+          'Signing in...',
+          'Sign In to Your Account'
+        );
       }
     });
 
