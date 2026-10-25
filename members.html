@@ -51,7 +51,6 @@
       color: inherit;
     }
 
-    /* Decorative leaf border */
     .leaf-border {
       height: 7px;
       background: linear-gradient(
@@ -172,7 +171,7 @@
       cursor: pointer;
     }
 
-    /* Hero heading */
+    /* Hero */
     .members-hero {
       position: relative;
       overflow: hidden;
@@ -473,6 +472,51 @@
       font-size: 30px;
     }
 
+    /* Original green community section */
+    .join-strip {
+      padding: 44px 6%;
+      background: linear-gradient(120deg, #17442a, #2c6139);
+      color: white;
+    }
+
+    .join-inner {
+      max-width: 1100px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 25px;
+    }
+
+    .join-inner h2 {
+      margin-bottom: 8px;
+      font-family: "Playfair Display", serif;
+      font-size: clamp(24px, 4vw, 34px);
+    }
+
+    .join-inner p {
+      color: rgba(255, 255, 255, .8);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .join-button {
+      display: inline-block;
+      flex-shrink: 0;
+      padding: 14px 21px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, var(--yellow), var(--orange));
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .2s ease;
+    }
+
+    .join-button:hover {
+      transform: translateY(-2px);
+    }
+
     /* Footer */
     footer {
       padding: 25px 6%;
@@ -617,6 +661,11 @@
       .member-phone {
         font-size: 12px;
       }
+
+      .join-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
     }
 
     @media (max-width: 390px) {
@@ -735,6 +784,16 @@
             Loading club members...
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="join-strip">
+      <div class="join-inner">
+        <div>
+          <h2>Be Part of Our Community</h2>
+          <p>Connect with Omkar Club and become part of our growing community.</p>
+        </div>
+        <a class="join-button" href="admin-login.html">Admin Login ↗</a>
       </div>
     </section>
   </main>
