@@ -4,65 +4,449 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fffaf0">
+<meta name="description" content="Omkar Club administrator dashboard">
 <title>Omkar Club | Admin Dashboard</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:#172033}
-.layout{display:flex;min-height:100vh}
-aside{width:235px;background:#172554;color:#fff;padding:22px 15px;flex-shrink:0}
-.brand{font-size:22px;font-weight:bold;margin:0 8px 25px}
-.nav{display:block;width:100%;border:0;color:#dbeafe;background:transparent;padding:12px;margin:4px 0;text-align:left;border-radius:8px;cursor:pointer;font-size:14px}
-.nav:hover,.nav.active{background:#2563eb;color:white}
-main{flex:1;padding:25px;min-width:0}
-header,.section-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
-h1{font-size:27px;margin:0 0 6px}
-h2{font-size:19px;margin:0 0 16px}
-.muted{color:#64748b;font-size:13px;line-height:1.6}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:14px;margin-bottom:20px}
-.card,.panel{background:white;border-radius:12px;padding:20px;box-shadow:0 3px 15px #0f172a0a;margin-bottom:18px;min-width:0}
-.card strong{display:block;font-size:29px;margin-top:12px}
-.btn{padding:10px 13px;border:0;border-radius:7px;cursor:pointer;font-weight:600;margin:2px}
+
+:root{
+  --orange:#ff8500;
+  --yellow:#ffc400;
+  --red:#c90032;
+  --ink:#17140e;
+  --cream:#fffaf0;
+  --green:#245b38;
+  --green-dark:#17442a;
+  --green-light:#e8f0df;
+  --muted:#706b60;
+  --white:#fff;
+  --border:rgba(23,20,14,.12);
+  --shadow:0 10px 30px rgba(54,44,20,.08);
+}
+
+html{min-height:100%;scroll-behavior:smooth}
+
+body{
+  margin:0;
+  font-family:"DM Sans",Arial,sans-serif;
+  background:
+    radial-gradient(ellipse at 5% 15%,rgba(255,196,0,.13),transparent 32%),
+    radial-gradient(ellipse at 95% 35%,rgba(255,133,0,.11),transparent 30%),
+    var(--cream);
+  color:var(--ink);
+}
+
+.leaf-border{
+  height:7px;
+  background:linear-gradient(
+    90deg,var(--green),#72954c,var(--yellow),
+    var(--orange),var(--red),var(--orange),
+    var(--yellow),var(--green)
+  );
+}
+
+#loading{
+  padding:35px 20px;
+  color:var(--green);
+  font-weight:700;
+  text-align:center;
+}
+
+.layout{
+  display:flex;
+  min-height:calc(100vh - 14px);
+}
+
+aside{
+  width:255px;
+  flex-shrink:0;
+  padding:25px 16px;
+  background:linear-gradient(180deg,#17442a,#245b38);
+  color:white;
+  box-shadow:5px 0 24px rgba(23,20,14,.07);
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-family:"Playfair Display",Georgia,serif;
+  font-size:22px;
+  font-weight:800;
+  padding:8px 9px 22px;
+  margin-bottom:17px;
+  border-bottom:1px solid rgba(255,255,255,.18);
+}
+
+.brand-mark{
+  width:39px;
+  height:39px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--orange),var(--yellow));
+  color:var(--green);
+  font-family:Arial,sans-serif;
+  font-size:24px;
+}
+
+.nav{
+  display:block;
+  width:100%;
+  border:0;
+  color:rgba(255,255,255,.85);
+  background:transparent;
+  padding:13px 14px;
+  margin:5px 0;
+  text-align:left;
+  border-radius:8px;
+  cursor:pointer;
+  font:700 13px "DM Sans",Arial,sans-serif;
+  transition:background .2s,color .2s;
+}
+
+.nav:hover,.nav.active{
+  background:linear-gradient(120deg,var(--orange),var(--yellow));
+  color:var(--ink);
+}
+
+.nav:focus-visible,.btn:focus-visible{
+  outline:3px solid var(--yellow);
+  outline-offset:2px;
+}
+
+main{
+  flex:1;
+  padding:30px;
+  min-width:0;
+}
+
+header,.section-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:24px;
+}
+
+h1{
+  font:800 clamp(26px,3vw,38px)/1.2 "Playfair Display",Georgia,serif;
+  margin:0 0 8px;
+}
+
+h2{
+  font:700 21px/1.35 "Playfair Display",Georgia,serif;
+  margin:0 0 17px;
+}
+
+h3{font-family:"Playfair Display",Georgia,serif}
+
+.muted{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+}
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(120px,1fr));
+  gap:16px;
+  margin-bottom:24px;
+}
+
+.card,.panel{
+  background:rgba(255,255,255,.95);
+  border:1px solid rgba(23,20,14,.07);
+  border-radius:14px;
+  padding:22px;
+  box-shadow:var(--shadow);
+  margin-bottom:20px;
+  min-width:0;
+}
+
+.card{
+  border-top:4px solid var(--orange);
+  color:var(--muted);
+  font-size:13px;
+  font-weight:700;
+}
+
+.card:nth-child(2){border-top-color:var(--yellow)}
+.card:nth-child(3){border-top-color:var(--green)}
+.card:nth-child(4){border-top-color:var(--red)}
+
+.card strong{
+  display:block;
+  font:800 34px "Playfair Display",Georgia,serif;
+  color:var(--ink);
+  margin-top:14px;
+}
+
+.btn{
+  padding:11px 15px;
+  border:0;
+  border-radius:7px;
+  cursor:pointer;
+  font:700 13px "DM Sans",Arial,sans-serif;
+  margin:3px;
+  transition:transform .2s,opacity .2s;
+}
+
+.btn:hover{transform:translateY(-1px)}
 .btn:disabled{opacity:.55;cursor:wait}
-.primary{background:#2563eb;color:#fff}
-.approve{background:#dcfce7;color:#166534}
-.reject{background:#fee2e2;color:#991b1b}
+
+.primary{background:var(--green);color:white}
+.primary:hover{background:var(--green-dark)}
+
+.approve{
+  background:#e5f2df;
+  color:#245b38;
+  border:1px solid #c8dfbc;
+}
+
+.reject{
+  background:#fff0e9;
+  color:#a52a2a;
+  border:1px solid #f2c8b9;
+}
+
 .hidden{display:none!important}
-input,textarea{display:block;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin:8px 0 16px;width:100%;font:inherit;color:#172033;background:#fff}
-textarea{resize:vertical;min-height:100px;line-height:1.6}
-label{display:block;font-size:14px;font-weight:600;margin-top:8px}
-#message{white-space:pre-wrap;padding:12px;border-radius:8px;margin-bottom:15px;display:none;background:#eff6ff;color:#1e40af;overflow-wrap:anywhere;line-height:1.6}
-table{border-collapse:collapse;width:100%;min-width:750px}
-th,td{padding:12px 9px;text-align:left;border-bottom:1px solid #e8edf5;font-size:13px;overflow-wrap:anywhere}
-th{color:#64748b;font-weight:600;white-space:nowrap}
-.table-wrap{overflow-x:auto}
-.empty{color:#64748b;padding:12px 0;line-height:1.6}
-.notice-item,.event-item{border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
-.notice-preview{display:block;width:100%;max-width:650px;max-height:600px;object-fit:contain;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc}
-.notice-body{white-space:pre-wrap;line-height:1.7;margin:12px 0}
-.status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:12px;font-weight:600;background:#dcfce7;color:#166534}
-.status.draft{background:#fef3c7;color:#92400e}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.member-identity{display:flex;align-items:center;gap:10px;min-width:150px}
-.member-photo{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#e0e7ff;display:block}
-@media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(110px,1fr))}aside{width:190px}main{padding:16px}}
-@media(max-width:560px){.layout{display:block}aside{width:100%;padding:12px}.brand{margin-bottom:12px}.nav{width:auto;display:inline-block;padding:9px}main{padding:12px}h1{font-size:23px}.card,.panel{padding:14px}.form-grid{grid-template-columns:1fr}}
+
+input,textarea{
+  display:block;
+  padding:13px 14px;
+  border:1px solid #ded8c9;
+  border-radius:8px;
+  margin:8px 0 16px;
+  width:100%;
+  font:14px "DM Sans",Arial,sans-serif;
+  color:var(--ink);
+  background:#fffefa;
+}
+
+input:focus,textarea:focus{
+  outline:2px solid rgba(255,133,0,.25);
+  border-color:var(--orange);
+}
+
+input[type="file"]{padding:10px}
+input[type="date"]{min-height:44px}
+
+textarea{
+  resize:vertical;
+  min-height:100px;
+  line-height:1.7;
+}
+
+label{
+  display:block;
+  font-size:13px;
+  font-weight:800;
+  margin-top:10px;
+  color:#39352b;
+}
+
+#message{
+  white-space:pre-wrap;
+  padding:14px;
+  border-radius:9px;
+  margin-bottom:18px;
+  display:none;
+  background:#fff3d2;
+  color:#72531a;
+  border:1px solid #f2d58c;
+  overflow-wrap:anywhere;
+  line-height:1.7;
+}
+
+table{
+  border-collapse:collapse;
+  width:100%;
+  min-width:750px;
+}
+
+th,td{
+  padding:14px 11px;
+  text-align:left;
+  border-bottom:1px solid #eee8dc;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+
+th{
+  color:var(--green);
+  font-weight:800;
+  white-space:nowrap;
+  background:#f8f5eb;
+}
+
+tbody tr:hover{background:#fffaf0}
+
+.table-wrap{
+  overflow-x:auto;
+  border:1px solid #eee8dc;
+  border-radius:9px;
+}
+
+.empty{
+  color:var(--muted);
+  padding:15px 0;
+  line-height:1.7;
+}
+
+.notice-item,.event-item{
+  border:1px solid #eee5d4;
+  border-radius:12px;
+  padding:18px;
+  margin:14px 0;
+  background:#fffefa;
+  overflow-wrap:anywhere;
+}
+
+.notice-preview{
+  display:block;
+  width:100%;
+  max-width:650px;
+  max-height:600px;
+  object-fit:contain;
+  border:1px solid #eee5d4;
+  border-radius:10px;
+  background:#fffaf0;
+}
+
+.notice-body{
+  white-space:pre-wrap;
+  line-height:1.8;
+  margin:12px 0;
+}
+
+.status{
+  display:inline-block;
+  border-radius:30px;
+  padding:6px 11px;
+  font-size:12px;
+  font-weight:800;
+  background:#e5f2df;
+  color:#245b38;
+}
+
+.status.draft{
+  background:#fff3d2;
+  color:#72531a;
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.member-identity{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:150px;
+}
+
+.member-photo{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  object-fit:cover;
+  background:var(--green-light);
+  display:block;
+}
+
+a{color:var(--green)}
+
+footer{
+  padding:22px 15px;
+  background:white;
+  border-top:1px solid var(--border);
+  color:var(--muted);
+  text-align:center;
+  font-size:11px;
+  line-height:1.8;
+}
+
+@media(max-width:1050px){
+  .cards{grid-template-columns:repeat(2,minmax(120px,1fr))}
+  aside{width:220px}
+  main{padding:22px}
+}
+
+@media(max-width:700px){
+  .layout{display:block}
+
+  aside{
+    width:100%;
+    padding:13px;
+  }
+
+  .brand{
+    font-size:21px;
+    padding:5px 7px 14px;
+    margin-bottom:10px;
+  }
+
+  .nav{
+    display:inline-block;
+    width:auto;
+    padding:10px 12px;
+    margin:3px 1px;
+  }
+
+  main{padding:18px 12px}
+  h1{font-size:27px}
+
+  .card,.panel{padding:16px}
+  .form-grid{grid-template-columns:1fr}
+  .cards{gap:10px}
+  .card strong{font-size:29px}
+}
+
+@media(max-width:390px){
+  .cards{grid-template-columns:1fr}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    transition-duration:.01ms!important;
+  }
+}
 </style>
 </head>
+
 <body>
-<div id="loading" style="padding:30px">Checking administrator access...</div>
+<div class="leaf-border"></div>
+
+<div id="loading">Checking administrator access...</div>
 
 <div id="app" class="layout hidden">
 <aside>
-  <div class="brand">❀ Omkar Club</div>
-  <button class="nav active" data-page="dashboard">Dashboard</button>
-  <button class="nav" data-page="pending">Pending Requests</button>
-  <button class="nav" data-page="active">Active Members</button>
-  <button class="nav" data-page="rejected">Rejected Users</button>
-  <button class="nav" data-page="notices">📢 Notice Center</button>
-  <button class="nav" data-page="events">📅 Event Center</button>
-  <button class="nav" data-page="settings">Settings</button>
-  <button class="nav" id="logout">Logout</button>
+  <div class="brand">
+    <span class="brand-mark">ॐ</span>
+    <span>OMKAR CLUB</span>
+  </div>
+
+  <button class="nav active" data-page="dashboard">⌂ &nbsp; Dashboard</button>
+  <button class="nav" data-page="pending">◷ &nbsp; Pending Requests</button>
+  <button class="nav" data-page="active">✓ &nbsp; Active Members</button>
+  <button class="nav" data-page="rejected">× &nbsp; Rejected Users</button>
+  <button class="nav" data-page="notices">📢 &nbsp; Notice Center</button>
+  <button class="nav" data-page="events">📅 &nbsp; Event Center</button>
+  <button class="nav" data-page="settings">⚙ &nbsp; Settings</button>
+  <button class="nav" id="logout">↪ &nbsp; Logout</button>
 </aside>
 
 <main>
@@ -71,8 +455,9 @@ th{color:#64748b;font-weight:600;white-space:nowrap}
     <h1 id="pageTitle">Dashboard</h1>
     <div class="muted" id="welcome">Membership management</div>
   </div>
-  <button class="btn primary" id="refresh">Refresh Data</button>
+  <button class="btn primary" id="refresh" type="button">↻ Refresh Data</button>
 </header>
+
 <div id="message" role="status" aria-live="polite"></div>
 
 <section id="dashboard" class="page">
@@ -82,39 +467,58 @@ th{color:#64748b;font-weight:600;white-space:nowrap}
     <div class="card">Active Members<strong id="activeCount">0</strong></div>
     <div class="card">Rejected Users<strong id="rejectedCount">0</strong></div>
   </div>
-  <div class="panel"><h2>Recent Membership Requests</h2><div id="recent"></div></div>
+  <div class="panel">
+    <h2>Recent Membership Requests</h2>
+    <div id="recent"></div>
+  </div>
 </section>
 
 <section id="pending" class="page hidden">
-  <div class="panel"><h2>Pending Requests</h2><div id="pendingTable"></div></div>
+  <div class="panel">
+    <h2>Pending Requests</h2>
+    <div id="pendingTable"></div>
+  </div>
 </section>
 
 <section id="active" class="page hidden">
-  <div class="panel"><h2>Active Members</h2><div id="activeTable"></div></div>
+  <div class="panel">
+    <h2>Active Members</h2>
+    <div id="activeTable"></div>
+  </div>
 </section>
 
 <section id="rejected" class="page hidden">
-  <div class="panel"><h2>Rejected Users</h2><p class="muted">Accounts deleted after rejection will not appear here.</p><div id="rejectedTable"></div></div>
+  <div class="panel">
+    <h2>Rejected Users</h2>
+    <p class="muted">Accounts deleted after rejection will not appear here.</p>
+    <div id="rejectedTable"></div>
+  </div>
 </section>
 
 <section id="notices" class="page hidden">
   <div class="panel">
     <h2>📢 Weekly Notice Center</h2>
     <p class="muted">Choose a JPG/JPEG up to 10 MB. A successful upload is followed by a database publish operation.</p>
+
     <form id="noticeForm">
       <label for="noticeTitle">Notice Title *</label>
       <input id="noticeTitle" maxlength="150" required placeholder="Weekly Club Notice">
+
       <label for="noticeBody">Description (optional)</label>
       <textarea id="noticeBody" maxlength="10000" placeholder="Write a short description"></textarea>
+
       <label for="noticeImage">Notice Image (JPG/JPEG) *</label>
       <input id="noticeImage" type="file" accept=".jpg,.jpeg,image/jpeg" required>
+
       <div id="noticePreviewWrap" class="hidden">
         <p class="muted">Image preview</p>
         <img id="noticePreview" class="notice-preview" alt="Notice preview">
       </div>
+
       <button class="btn primary" type="submit" id="publishNoticeBtn">Upload &amp; Publish Notice</button>
     </form>
   </div>
+
   <div class="panel">
     <div class="section-top">
       <h2 style="margin:0">Current Notice</h2>
@@ -127,22 +531,37 @@ th{color:#64748b;font-weight:600;white-space:nowrap}
 <section id="events" class="page hidden">
   <div class="panel">
     <h2>📅 Publish Upcoming Event</h2>
+
     <form id="eventForm">
       <label for="eventTitle">Event Title *</label>
       <input id="eventTitle" maxlength="150" required>
+
       <label for="eventDescription">Description</label>
       <textarea id="eventDescription" maxlength="5000"></textarea>
+
       <div class="form-grid">
-        <div><label for="eventDate">Event Date *</label><input id="eventDate" type="date" required></div>
-        <div><label for="eventTime">Event Time</label><input id="eventTime" maxlength="80" placeholder="5:00 PM"></div>
+        <div>
+          <label for="eventDate">Event Date *</label>
+          <input id="eventDate" type="date" required>
+        </div>
+        <div>
+          <label for="eventTime">Event Time</label>
+          <input id="eventTime" maxlength="80" placeholder="5:00 PM">
+        </div>
       </div>
+
       <label for="eventLocation">Location</label>
       <input id="eventLocation" maxlength="250">
+
       <button class="btn primary" id="publishEventBtn" type="submit">Publish Event</button>
     </form>
   </div>
+
   <div class="panel">
-    <div class="section-top"><h2 style="margin:0">Manage Events</h2><button class="btn primary" id="refreshEvents" type="button">Refresh Events</button></div>
+    <div class="section-top">
+      <h2 style="margin:0">Manage Events</h2>
+      <button class="btn primary" id="refreshEvents" type="button">Refresh Events</button>
+    </div>
     <div id="adminEventList"></div>
   </div>
 </section>
@@ -150,12 +569,21 @@ th{color:#64748b;font-weight:600;white-space:nowrap}
 <section id="settings" class="page hidden">
   <div class="panel">
     <h2>Settings</h2>
-    <p>Signed-in administrator:</p><p id="adminEmail"></p>
-    <button class="btn primary" id="settingsRefresh">Reload membership data</button>
+    <p class="muted">Signed-in administrator:</p>
+    <p id="adminEmail"></p>
+    <button class="btn primary" id="settingsRefresh" type="button">Reload Membership Data</button>
   </div>
 </section>
 </main>
 </div>
+
+<footer>
+  <p>© 2026 PothChobi Web Development Co. All Rights Reserved.</p>
+  <p>Made with care for the Omkar Club community.</p>
+  <a href="index.html">Back to Home ↗</a>
+</footer>
+
+<div class="leaf-border"></div>
 
 <script>
 (() => {
@@ -168,6 +596,7 @@ const NOTICE_BUCKET = "notices";
 const NOTICE_FILE_PATH = "current-notice.jpg";
 
 const $ = id => document.getElementById(id);
+
 let db, currentUser = null, members = [];
 let busy = false, noticeBusy = false, eventBusy = false, previewURL = null;
 
@@ -175,85 +604,148 @@ function showMessage(text) {
   $("message").textContent = text;
   $("message").style.display = "block";
 }
+
 function clearMessage() {
   $("message").textContent = "";
   $("message").style.display = "none";
 }
+
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[c]);
 }
+
 function formatDate(value) {
   if (!value) return "—";
   const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+  return Number.isNaN(d.getTime())
+    ? "—"
+    : d.toLocaleDateString("en-GB", {
+        day:"2-digit",month:"short",year:"numeric"
+      });
 }
+
 function initials(name) {
-  return String(name || "Member").trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase() || "M";
+  return String(name || "Member")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0,2)
+    .map(x => x[0])
+    .join("")
+    .toUpperCase() || "M";
 }
+
 function photoURL(path) {
   if (!path) return "";
   if (/^https?:\/\//i.test(path)) return path;
-  return db.storage.from(PHOTO_BUCKET).getPublicUrl(String(path).replace(/^\/+/,"")).data.publicUrl;
+
+  return db.storage
+    .from(PHOTO_BUCKET)
+    .getPublicUrl(String(path).replace(/^\/+/,""))
+    .data.publicUrl;
 }
 
 async function requireAdmin() {
   const {data,error} = await db.auth.getUser();
+
   if (error || !data.user) {
     window.location.replace("admin-login.html");
     return false;
   }
+
   currentUser = data.user;
-  const result = await db.from("club_roles").select("role").eq("user_id",currentUser.id).maybeSingle();
-  if (result.error) throw new Error("Could not read club_roles: " + result.error.message);
-  if (result.data?.role !== "admin") throw new Error("This signed-in account does not have the admin role.");
+
+  const result = await db.from("club_roles")
+    .select("role")
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+
+  if (result.error) {
+    throw new Error("Could not read club_roles: " + result.error.message);
+  }
+
+  if (result.data?.role !== "admin") {
+    await db.auth.signOut();
+    window.location.replace("admin-login.html");
+    return false;
+  }
+
   return true;
 }
 
 /* MEMBERS */
+
 function identityHTML(m) {
   const url = photoURL(m.profile_photo_path);
   const name = m.full_name || "Unnamed Member";
-  return `<div class="member-identity">${url ? `<img class="member-photo" src="${escapeHTML(url)}" alt="">` : `<span class="member-photo" style="display:grid;place-items:center">${escapeHTML(initials(name))}</span>`}<strong>${escapeHTML(name)}</strong></div>`;
+
+  return `<div class="member-identity">
+    ${url
+      ? `<img class="member-photo" src="${escapeHTML(url)}" alt="">`
+      : `<span class="member-photo" style="display:grid;place-items:center">${escapeHTML(initials(name))}</span>`
+    }
+    <strong>${escapeHTML(name)}</strong>
+  </div>`;
 }
+
 function memberTable(rows, actions=false, photos=false) {
   if (!rows.length) return "<p class='empty'>No members found.</p>";
-  return `<div class="table-wrap"><table><thead><tr>
-    <th>Name</th><th>Email</th><th>Mobile</th><th>Post</th><th>Status</th><th>Created</th><th>Action</th>
-  </tr></thead><tbody>${rows.map(m => `<tr>
-    <td>${photos ? identityHTML(m) : escapeHTML(m.full_name || "—")}</td>
-    <td>${escapeHTML(m.email || "—")}</td><td>${escapeHTML(m.mobile || "—")}</td>
-    <td>${escapeHTML(m.post || "—")}</td><td>${escapeHTML(m.status || "unknown")}</td>
-    <td>${formatDate(m.created_at)}</td><td>${actions && m.status === "pending" ? `<button class="btn approve" data-action="approve" data-id="${escapeHTML(m.id)}">Approve</button><button class="btn reject" data-action="reject" data-id="${escapeHTML(m.id)}">Reject</button>` : "—"}</td>
-  </tr>`).join("")}</tbody></table></div>`;
+
+  return `<div class="table-wrap"><table>
+    <thead><tr>
+      <th>Name</th><th>Email</th><th>Mobile</th><th>Post</th>
+      <th>Status</th><th>Created</th><th>Action</th>
+    </tr></thead>
+    <tbody>${rows.map(m => `<tr>
+      <td>${photos ? identityHTML(m) : escapeHTML(m.full_name || "—")}</td>
+      <td>${escapeHTML(m.email || "—")}</td>
+      <td>${escapeHTML(m.mobile || "—")}</td>
+      <td>${escapeHTML(m.post || "—")}</td>
+      <td>${escapeHTML(m.status || "unknown")}</td>
+      <td>${formatDate(m.created_at)}</td>
+      <td>${actions && m.status === "pending"
+        ? `<button class="btn approve" data-action="approve" data-id="${escapeHTML(m.id)}">Approve</button>
+           <button class="btn reject" data-action="reject" data-id="${escapeHTML(m.id)}">Reject</button>`
+        : "—"}
+      </td>
+    </tr>`).join("")}</tbody>
+  </table></div>`;
 }
+
 function renderMembers() {
-  const pending = members.filter(m=>m.status==="pending");
-  const active = members.filter(m=>m.status==="approved");
-  const rejected = members.filter(m=>m.status==="rejected");
-  $("total").textContent=members.length;
-  $("pendingCount").textContent=pending.length;
-  $("activeCount").textContent=active.length;
-  $("rejectedCount").textContent=rejected.length;
-  $("pendingTable").innerHTML=memberTable(pending,true);
-  $("activeTable").innerHTML=memberTable(active,false,true);
-  $("rejectedTable").innerHTML=memberTable(rejected);
-  $("recent").innerHTML=memberTable(members.slice(0,5),true);
+  const pending = members.filter(m => m.status === "pending");
+  const active = members.filter(m => m.status === "approved");
+  const rejected = members.filter(m => m.status === "rejected");
+
+  $("total").textContent = members.length;
+  $("pendingCount").textContent = pending.length;
+  $("activeCount").textContent = active.length;
+  $("rejectedCount").textContent = rejected.length;
+
+  $("pendingTable").innerHTML = memberTable(pending,true);
+  $("activeTable").innerHTML = memberTable(active,false,true);
+  $("rejectedTable").innerHTML = memberTable(rejected);
+  $("recent").innerHTML = memberTable(members.slice(0,5),true);
 }
+
 async function loadMembers() {
-  const {data,error}=await db.from("member_profiles")
+  const {data,error} = await db.from("member_profiles")
     .select("id,full_name,email,mobile,post,status,created_at,profile_photo_path")
     .order("created_at",{ascending:false});
+
   if (error) {
-    showMessage("Could not load members: "+error.message);
+    showMessage("Could not load members: " + error.message);
     return;
   }
-  members=data||[];
+
+  members = data || [];
   renderMembers();
 }
 
 /* APPROVE / REJECT MEMBERS */
+
 async function memberAction(id, action) {
   if (busy) return;
 
@@ -263,18 +755,17 @@ async function memberAction(id, action) {
     }
 
     busy = true;
-    const buttons = document.querySelectorAll('[data-action]');
-    buttons.forEach(button => button.disabled = true);
+    document.querySelectorAll("[data-action]")
+      .forEach(button => button.disabled = true);
 
     try {
-      const { data, error } = await db.functions.invoke("reject-member", {
-        body: { user_id: id }
+      const {data,error} = await db.functions.invoke("reject-member", {
+        body:{user_id:id}
       });
 
       if (error) {
         let message = error.message || "Edge Function request failed.";
 
-        // Try to read the server's more specific error response.
         try {
           const response = error.context;
           if (response && typeof response.json === "function") {
@@ -294,11 +785,12 @@ async function memberAction(id, action) {
       await loadMembers();
 
     } catch (e) {
-      console.error("Reject member failed:", e);
+      console.error("Reject member failed:",e);
       showMessage("Could not reject member: " + (e.message || "Unknown error"));
     } finally {
       busy = false;
-      document.querySelectorAll('[data-action]').forEach(button => button.disabled = false);
+      document.querySelectorAll("[data-action]")
+        .forEach(button => button.disabled = false);
     }
 
     return;
@@ -308,146 +800,210 @@ async function memberAction(id, action) {
   if (!confirm("Approve this membership request?")) return;
 
   busy = true;
-  document.querySelectorAll('[data-action]').forEach(button => button.disabled = true);
+  document.querySelectorAll("[data-action]")
+    .forEach(button => button.disabled = true);
 
   try {
-    const {data,error}=await db.from("member_profiles").update({status:"approved"})
-      .eq("id",id).eq("status","pending").select("id");
+    const {data,error} = await db.from("member_profiles")
+      .update({status:"approved"})
+      .eq("id",id)
+      .eq("status","pending")
+      .select("id");
 
     if (error) throw error;
-    if (!data?.length) throw new Error("No row updated. Check member_profiles UPDATE RLS policy.");
+
+    if (!data?.length) {
+      throw new Error("No row updated. Check member_profiles UPDATE RLS policy.");
+    }
 
     showMessage("Membership approved.");
     await loadMembers();
-  } catch(e) {
-    showMessage("Could not approve member: "+e.message);
+
+  } catch (e) {
+    showMessage("Could not approve member: " + e.message);
   } finally {
     busy = false;
-    document.querySelectorAll('[data-action]').forEach(button => button.disabled = false);
+    document.querySelectorAll("[data-action]")
+      .forEach(button => button.disabled = false);
   }
 }
 
-document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-action]");
+document.addEventListener("click",e => {
+  const b = e.target.closest("[data-action]");
   if (b) memberAction(b.dataset.id,b.dataset.action);
 });
 
 /* NOTICE IMAGE PREVIEW */
+
 function setPreview(file) {
   if (previewURL) URL.revokeObjectURL(previewURL);
-  previewURL=null;
+  previewURL = null;
+
   if (!file) {
     $("noticePreviewWrap").classList.add("hidden");
     $("noticePreview").removeAttribute("src");
     return;
   }
-  previewURL=URL.createObjectURL(file);
-  $("noticePreview").src=previewURL;
+
+  previewURL = URL.createObjectURL(file);
+  $("noticePreview").src = previewURL;
   $("noticePreviewWrap").classList.remove("hidden");
 }
-$("noticeImage").addEventListener("change",()=>{
-  const file=$("noticeImage").files[0];
+
+$("noticeImage").addEventListener("change",() => {
+  const file = $("noticeImage").files[0];
+
   if (!file) return setPreview(null);
-  if (file.type!=="image/jpeg" || !/\.(jpg|jpeg)$/i.test(file.name)) {
-    $("noticeImage").value="";
+
+  if (file.type !== "image/jpeg" || !/\.(jpg|jpeg)$/i.test(file.name)) {
+    $("noticeImage").value = "";
     setPreview(null);
     return showMessage("Select a JPG/JPEG image.");
   }
-  if (file.size>10*1024*1024) {
-    $("noticeImage").value="";
+
+  if (file.size > 10 * 1024 * 1024) {
+    $("noticeImage").value = "";
     setPreview(null);
     return showMessage("Maximum image size is 10 MB.");
   }
+
   clearMessage();
   setPreview(file);
 });
+
 function noticePublicURL() {
-  return db.storage.from(NOTICE_BUCKET).getPublicUrl(NOTICE_FILE_PATH).data.publicUrl;
+  return db.storage.from(NOTICE_BUCKET)
+    .getPublicUrl(NOTICE_FILE_PATH).data.publicUrl;
 }
 
 /* CURRENT NOTICE */
+
 async function loadNotices() {
-  const list=$("noticeList");
-  list.textContent="Loading notice...";
-  const {data,error}=await db.from("club_announcements")
+  const list = $("noticeList");
+  list.textContent = "Loading notice...";
+
+  const {data,error} = await db.from("club_announcements")
     .select("id,title,body,published,created_at,image_url")
-    .eq("published",true).order("created_at",{ascending:false}).limit(1);
+    .eq("published",true)
+    .order("created_at",{ascending:false})
+    .limit(1);
+
   if (error) {
-    list.textContent="Could not load notice: "+error.message;
+    list.textContent = "Could not load notice: " + error.message;
     return;
   }
-  const n=data?.[0];
+
+  const n = data?.[0];
+
   if (!n) {
-    list.innerHTML="<p class='empty'>No published notice yet.</p>";
+    list.innerHTML = "<p class='empty'>No published notice yet.</p>";
     return;
   }
-  list.innerHTML=`<article class="notice-item">
-    <h3>${escapeHTML(n.title||"Weekly Notice")}</h3>
-    ${n.image_url ? `<a href="${escapeHTML(n.image_url)}" target="_blank" rel="noopener"><img class="notice-preview" src="${escapeHTML(n.image_url)}" alt="Notice"></a>` : "<p class='empty'>No image URL stored.</p>"}
+
+  list.innerHTML = `<article class="notice-item">
+    <h3>${escapeHTML(n.title || "Weekly Notice")}</h3>
+    ${n.image_url
+      ? `<a href="${escapeHTML(n.image_url)}" target="_blank" rel="noopener">
+           <img class="notice-preview" src="${escapeHTML(n.image_url)}" alt="Notice">
+         </a>`
+      : "<p class='empty'>No image URL stored.</p>"
+    }
     ${n.body ? `<div class="notice-body">${escapeHTML(n.body)}</div>` : ""}
     <p class="muted"><span class="status">Published</span> Updated: ${formatDate(n.created_at)}</p>
   </article>`;
 }
 
 /* UPLOAD AND PUBLISH NOTICE */
-$("noticeForm").addEventListener("submit",async e=>{
+
+$("noticeForm").addEventListener("submit",async e => {
   e.preventDefault();
   if (noticeBusy) return;
   clearMessage();
 
-  const title=$("noticeTitle").value.trim();
-  const body=$("noticeBody").value.trim();
-  const file=$("noticeImage").files[0];
+  const title = $("noticeTitle").value.trim();
+  const body = $("noticeBody").value.trim();
+  const file = $("noticeImage").files[0];
 
-  if (!title || !file) return showMessage("Enter a title and select a JPG image.");
-  if (file.type!=="image/jpeg" || !/\.(jpg|jpeg)$/i.test(file.name) || file.size>10*1024*1024) {
+  if (!title || !file) {
+    return showMessage("Enter a title and select a JPG image.");
+  }
+
+  if (file.type !== "image/jpeg" ||
+      !/\.(jpg|jpeg)$/i.test(file.name) ||
+      file.size > 10 * 1024 * 1024) {
     return showMessage("Choose a valid JPG/JPEG image up to 10 MB.");
   }
 
-  noticeBusy=true;
-  const button=$("publishNoticeBtn");
-  button.disabled=true;
-  button.textContent="Uploading...";
-  let step="checking administrator";
+  noticeBusy = true;
+  const button = $("publishNoticeBtn");
+  button.disabled = true;
+  button.textContent = "Uploading...";
+
+  let step = "checking administrator";
 
   try {
-    const {data:authData,error:authError}=await db.auth.getUser();
+    const {data:authData,error:authError} = await db.auth.getUser();
     if (authError || !authData.user) throw new Error("Please sign in again.");
-    const user=authData.user;
 
-    step="verifying administrator role";
-    const {data:role,error:roleError}=await db.from("club_roles")
-      .select("role").eq("user_id",user.id).maybeSingle();
-    if (roleError) throw new Error("Role check failed: "+roleError.message);
-    if (role?.role!=="admin") throw new Error("Only administrators can publish notices.");
+    const user = authData.user;
 
-    step="uploading JPG to Storage bucket notices";
-    const {error:uploadError}=await db.storage.from(NOTICE_BUCKET).upload(
-      NOTICE_FILE_PATH,file,
-      {upsert:true,contentType:"image/jpeg",cacheControl:"0"}
-    );
+    step = "verifying administrator role";
+
+    const {data:role,error:roleError} = await db.from("club_roles")
+      .select("role")
+      .eq("user_id",user.id)
+      .maybeSingle();
+
+    if (roleError) throw new Error("Role check failed: " + roleError.message);
+    if (role?.role !== "admin") throw new Error("Only administrators can publish notices.");
+
+    step = "uploading JPG to Storage bucket notices";
+
+    const {error:uploadError} = await db.storage.from(NOTICE_BUCKET)
+      .upload(NOTICE_FILE_PATH,file,{
+        upsert:true,
+        contentType:"image/jpeg",
+        cacheControl:"0"
+      });
+
     if (uploadError) throw uploadError;
 
-    const imageURL=noticePublicURL()+"?v="+Date.now();
+    const imageURL = noticePublicURL() + "?v=" + Date.now();
 
-    step="reading current published notice";
-    const {data:existing,error:readError}=await db.from("club_announcements")
-      .select("id").eq("published",true)
-      .order("created_at",{ascending:false}).limit(1);
+    step = "reading current published notice";
+
+    const {data:existing,error:readError} = await db.from("club_announcements")
+      .select("id")
+      .eq("published",true)
+      .order("created_at",{ascending:false})
+      .limit(1);
+
     if (readError) throw readError;
 
-    const noticeData={title,body:body||null,image_url:imageURL,published:true};
+    const noticeData = {
+      title,
+      body:body || null,
+      image_url:imageURL,
+      published:true
+    };
 
     if (existing?.length) {
-      step="updating existing notice row";
-      const {data:updated,error:updateError}=await db.from("club_announcements")
-        .update(noticeData).eq("id",existing[0].id).select("id");
+      step = "updating existing notice row";
+
+      const {data:updated,error:updateError} = await db.from("club_announcements")
+        .update(noticeData)
+        .eq("id",existing[0].id)
+        .select("id");
+
       if (updateError) throw updateError;
       if (!updated?.length) throw new Error("No row updated. Check UPDATE RLS policy.");
+
     } else {
-      step="inserting new notice row";
-      const {error:insertError}=await db.from("club_announcements")
+      step = "inserting new notice row";
+
+      const {error:insertError} = await db.from("club_announcements")
         .insert({...noticeData,created_by:user.id});
+
       if (insertError) throw insertError;
     }
 
@@ -455,142 +1011,237 @@ $("noticeForm").addEventListener("submit",async e=>{
     setPreview(null);
     showMessage("Notice published successfully.");
     await loadNotices();
-  } catch(err) {
+
+  } catch (err) {
     console.error("Notice publish failure:",{step,error:err});
-    showMessage("Notice failed at: "+step+"\nReason: "+(err.message||"Unknown error")+
-      "\nIf this is an RLS error, the matching Supabase policy must be corrected.");
+
+    showMessage(
+      "Notice failed at: " + step +
+      "\nReason: " + (err.message || "Unknown error") +
+      "\nIf this is an RLS error, the matching Supabase policy must be corrected."
+    );
+
   } finally {
-    noticeBusy=false;
-    button.disabled=false;
-    button.textContent="Upload & Publish Notice";
+    noticeBusy = false;
+    button.disabled = false;
+    button.textContent = "Upload & Publish Notice";
   }
 });
 
 /* EVENTS */
+
 async function loadAdminEvents() {
-  const box=$("adminEventList");
-  box.textContent="Loading events...";
-  const {data,error}=await db.from("club_events")
+  const box = $("adminEventList");
+  box.textContent = "Loading events...";
+
+  const {data,error} = await db.from("club_events")
     .select("id,title,description,event_date,event_time,location,published,created_at")
     .order("event_date",{ascending:true});
+
   if (error) {
-    box.textContent="Could not load events: "+error.message;
+    box.textContent = "Could not load events: " + error.message;
     return;
   }
+
   if (!data?.length) {
-    box.innerHTML="<p class='empty'>No events created yet.</p>";
+    box.innerHTML = "<p class='empty'>No events created yet.</p>";
     return;
   }
-  box.innerHTML=data.map(ev=>`<article class="event-item">
+
+  box.innerHTML = data.map(ev => `<article class="event-item">
     <h3>${escapeHTML(ev.title)}</h3>
-    <div class="notice-body">${escapeHTML(ev.description||"No description")}</div>
-    <p class="muted">Date: ${escapeHTML(ev.event_date||"—")} · Time: ${escapeHTML(ev.event_time||"—")} · Location: ${escapeHTML(ev.location||"—")}</p>
-    <p><span class="status ${ev.published?"":"draft"}">${ev.published?"Published":"Draft"}</span></p>
+    <div class="notice-body">${escapeHTML(ev.description || "No description")}</div>
+    <p class="muted">Date: ${escapeHTML(ev.event_date || "—")} · Time: ${escapeHTML(ev.event_time || "—")} · Location: ${escapeHTML(ev.location || "—")}</p>
+    <p><span class="status ${ev.published ? "" : "draft"}">${ev.published ? "Published" : "Draft"}</span></p>
     <button class="btn reject" data-delete-event="${escapeHTML(ev.id)}">Delete Event</button>
   </article>`).join("");
 }
-$("eventForm").addEventListener("submit",async e=>{
+
+$("eventForm").addEventListener("submit",async e => {
   e.preventDefault();
   if (eventBusy) return;
-  const title=$("eventTitle").value.trim();
-  const event_date=$("eventDate").value;
-  if (!title||!event_date) return showMessage("Event title and date are required.");
-  eventBusy=true;
-  const btn=$("publishEventBtn");
-  btn.disabled=true;
-  try {
-    const {data:authData,error:authError}=await db.auth.getUser();
-    if (authError||!authData.user) throw new Error("Please sign in again.");
-    const {data:role,error:roleError}=await db.from("club_roles")
-      .select("role").eq("user_id",authData.user.id).maybeSingle();
-    if (roleError||role?.role!=="admin") throw new Error("Only administrators can publish events.");
 
-    const {error}=await db.from("club_events").insert({
+  const title = $("eventTitle").value.trim();
+  const event_date = $("eventDate").value;
+
+  if (!title || !event_date) {
+    return showMessage("Event title and date are required.");
+  }
+
+  eventBusy = true;
+  const btn = $("publishEventBtn");
+  btn.disabled = true;
+
+  try {
+    const {data:authData,error:authError} = await db.auth.getUser();
+
+    if (authError || !authData.user) {
+      throw new Error("Please sign in again.");
+    }
+
+    const {data:role,error:roleError} = await db.from("club_roles")
+      .select("role")
+      .eq("user_id",authData.user.id)
+      .maybeSingle();
+
+    if (roleError || role?.role !== "admin") {
+      throw new Error("Only administrators can publish events.");
+    }
+
+    const {error} = await db.from("club_events").insert({
       title,
-      description:$("eventDescription").value.trim()||null,
+      description:$("eventDescription").value.trim() || null,
       event_date,
-      event_time:$("eventTime").value.trim()||null,
-      location:$("eventLocation").value.trim()||null,
+      event_time:$("eventTime").value.trim() || null,
+      location:$("eventLocation").value.trim() || null,
       published:true,
       created_by:authData.user.id
     });
+
     if (error) throw error;
+
     $("eventForm").reset();
     showMessage("Event published successfully.");
     await loadAdminEvents();
-  } catch(err) {
-    showMessage("Could not publish event: "+err.message);
+
+  } catch (err) {
+    showMessage("Could not publish event: " + err.message);
+
   } finally {
-    eventBusy=false;
-    btn.disabled=false;
+    eventBusy = false;
+    btn.disabled = false;
   }
 });
-$("adminEventList").addEventListener("click",async e=>{
-  const btn=e.target.closest("[data-delete-event]");
-  if (!btn||eventBusy||!confirm("Delete this event?")) return;
-  eventBusy=true;
+
+$("adminEventList").addEventListener("click",async e => {
+  const btn = e.target.closest("[data-delete-event]");
+
+  if (!btn || eventBusy || !confirm("Delete this event?")) return;
+
+  eventBusy = true;
+  btn.disabled = true;
+
   try {
-    const {data:authData,error:authError}=await db.auth.getUser();
-    if (authError||!authData.user) throw new Error("Please sign in again.");
-    const {data:role,error:roleError}=await db.from("club_roles")
-      .select("role").eq("user_id",authData.user.id).maybeSingle();
-    if (roleError||role?.role!=="admin") throw new Error("Only administrators can delete events.");
-    const {data,error}=await db.from("club_events").delete().eq("id",btn.dataset.deleteEvent).select("id");
+    const {data:authData,error:authError} = await db.auth.getUser();
+
+    if (authError || !authData.user) {
+      throw new Error("Please sign in again.");
+    }
+
+    const {data:role,error:roleError} = await db.from("club_roles")
+      .select("role")
+      .eq("user_id",authData.user.id)
+      .maybeSingle();
+
+    if (roleError || role?.role !== "admin") {
+      throw new Error("Only administrators can delete events.");
+    }
+
+    const {data,error} = await db.from("club_events")
+      .delete()
+      .eq("id",btn.dataset.deleteEvent)
+      .select("id");
+
     if (error) throw error;
     if (!data?.length) throw new Error("No event deleted. Check DELETE RLS policy.");
+
     showMessage("Event deleted.");
     await loadAdminEvents();
-  } catch(err) {
-    showMessage("Could not delete event: "+err.message);
-  } finally {eventBusy=false;}
+
+  } catch (err) {
+    showMessage("Could not delete event: " + err.message);
+
+  } finally {
+    eventBusy = false;
+  }
 });
 
 /* NAVIGATION */
+
 function openPage(page) {
-  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("hidden",s.id!==page));
-  document.querySelectorAll(".nav[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-  const titles={dashboard:"Dashboard",pending:"Pending Requests",active:"Active Members",rejected:"Rejected Users",notices:"Notice Center",events:"Event Center",settings:"Settings"};
-  $("pageTitle").textContent=titles[page]||"Dashboard";
+  document.querySelectorAll(".page").forEach(section => {
+    section.classList.toggle("hidden",section.id !== page);
+  });
+
+  document.querySelectorAll(".nav[data-page]").forEach(button => {
+    button.classList.toggle("active",button.dataset.page === page);
+  });
+
+  const titles = {
+    dashboard:"Dashboard",
+    pending:"Pending Requests",
+    active:"Active Members",
+    rejected:"Rejected Users",
+    notices:"Notice Center",
+    events:"Event Center",
+    settings:"Settings"
+  };
+
+  $("pageTitle").textContent = titles[page] || "Dashboard";
   clearMessage();
-  if (page==="notices") loadNotices();
-  if (page==="events") loadAdminEvents();
+
+  if (page === "notices") loadNotices();
+  if (page === "events") loadAdminEvents();
 }
-document.querySelectorAll(".nav[data-page]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.page)));
+
+document.querySelectorAll(".nav[data-page]").forEach(button => {
+  button.addEventListener("click",() => openPage(button.dataset.page));
+});
+
 $("refresh").addEventListener("click",loadMembers);
 $("settingsRefresh").addEventListener("click",loadMembers);
 $("refreshNotices").addEventListener("click",loadNotices);
 $("refreshEvents").addEventListener("click",loadAdminEvents);
 
-$("logout").addEventListener("click",async()=>{
-  $("logout").disabled=true;
-  const {error}=await db.auth.signOut();
+$("logout").addEventListener("click",async () => {
+  const button = $("logout");
+  button.disabled = true;
+
+  const {error} = await db.auth.signOut();
+
   if (error) {
-    $("logout").disabled=false;
-    return showMessage("Logout failed: "+error.message);
+    button.disabled = false;
+    return showMessage("Logout failed: " + error.message);
   }
+
   window.location.replace("admin-login.html");
 });
 
 /* START */
+
 async function init() {
   if (!window.supabase) {
-    $("loading").textContent="Supabase library failed to load. Check your internet connection.";
+    $("loading").textContent =
+      "Supabase library failed to load. Check your internet connection.";
     return;
   }
-  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+
+  db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
   try {
-    const allowed=await requireAdmin();
+    const allowed = await requireAdmin();
     if (!allowed) return;
+
     $("loading").classList.add("hidden");
     $("app").classList.remove("hidden");
-    $("adminEmail").textContent=currentUser.email||"Signed-in administrator";
-    $("welcome").textContent="Signed in as "+(currentUser.email||"administrator");
+
+    $("adminEmail").textContent =
+      currentUser.email || "Signed-in administrator";
+
+    $("welcome").textContent =
+      "Signed in as " + (currentUser.email || "administrator");
+
     await loadMembers();
-  } catch(err) {
+
+  } catch (err) {
     console.error(err);
-    $("loading").textContent="Dashboard error: "+err.message;
+    $("loading").textContent = "Dashboard error: " + err.message;
   }
 }
+
 init();
 })();
 </script>
