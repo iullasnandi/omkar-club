@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -53,11 +54,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   border-bottom:1px solid var(--border);box-shadow:0 3px 15px #8c5b0010;
 }
 .site-brand{display:flex;align-items:center;gap:11px;min-width:0}
+
+/* UPDATED LOGO */
 .brand-logo{
-  width:45px;height:45px;display:grid;place-items:center;flex-shrink:0;
-  background:var(--gold);color:var(--red-dark);border-radius:50%;
-  font-weight:800;font-size:23px;border:2px solid #fff0bd;
+  width:45px;
+  height:45px;
+  display:block;
+  flex-shrink:0;
+  object-fit:contain;
+  border-radius:50%;
+  background:#fff;
+  border:2px solid #fff0bd;
 }
+
 .brand-name{font-weight:800;color:var(--red-dark);font-size:15px;letter-spacing:.5px}
 .brand-subtitle{font-size:10px;color:var(--muted);margin-top:4px}
 .nav-right{display:flex;align-items:center;gap:10px}
@@ -245,7 +254,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 
 <header class="site-nav">
   <div class="site-brand">
-    <div class="brand-logo">ॐ</div>
+    <!-- UPDATED LOGO -->
+    <img
+      class="brand-logo"
+      src="omkar-logo.jpg"
+      alt="Omkar Club Logo"
+    >
     <div>
       <div class="brand-name">OMKAR CLUB</div>
       <div class="brand-subtitle">Member Portal</div>
