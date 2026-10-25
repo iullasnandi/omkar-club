@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -102,16 +103,16 @@
       color: var(--ink);
     }
 
+    /* Updated logo */
     .brand-mark {
       width: 44px;
       height: 44px;
-      display: grid;
-      place-items: center;
+      display: block;
+      flex-shrink: 0;
+      object-fit: contain;
       border-radius: 50%;
-      background: linear-gradient(135deg,var(--orange),var(--yellow));
-      color: var(--green);
-      font-size: 25px;
-      font-weight: 800;
+      background: #fff;
+      border: 1px solid rgba(23,20,14,.12);
     }
 
     .brand-name {
@@ -417,7 +418,6 @@
     }
 
     /* Account creation animation */
-
     .account-overlay {
       position: fixed;
       inset: 0;
@@ -687,8 +687,14 @@
 
   <header class="site-header">
     <nav class="navbar" aria-label="Main navigation">
+
+      <!-- Updated: Omkar Club logo -->
       <a class="brand" href="index.html" aria-label="Omkar Club Home">
-        <span class="brand-mark" aria-hidden="true">ॐ</span>
+        <img
+          class="brand-mark"
+          src="omkar-logo.jpg"
+          alt="Omkar Club Logo"
+        >
         <span>
           <span class="brand-name">OMKAR CLUB</span>
           <span class="brand-tagline">UNITY · CULTURE · COMMUNITY</span>
@@ -903,7 +909,6 @@
 
       function showMessage(message, isError = false) {
         const box = $('message');
-
         box.textContent = message || '';
         box.classList.toggle('error', isError);
       }
@@ -1066,7 +1071,7 @@
         }
       }
 
-      // Registration with loading, success and error animation
+      // Registration
       $('registerForm').addEventListener('submit', async event => {
         event.preventDefault();
 
@@ -1113,8 +1118,6 @@
 
           if (error) throw error;
 
-          // Avoid keeping a newly registered user signed in
-          // before membership approval.
           if (data.session) {
             const { error: signOutError } = await db.auth.signOut();
 
