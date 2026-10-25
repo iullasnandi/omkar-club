@@ -3,10 +3,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#ffad00">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ff8500">
   <title>Omkar Club | Culture & Community</title>
-  <meta name="description" content="Welcome to Omkar Club — celebrating culture, tradition and community.">
+  <meta name="description" content="Omkar Club — celebrating culture, tradition and community.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,50 +21,46 @@
       --red: #c90032;
       --ink: #17140e;
       --cream: #fffaf0;
+      --green: #245b38;
     }
 
     * { box-sizing: border-box; }
 
     html {
       scroll-behavior: smooth;
-      scroll-padding-top: 25px;
+      scroll-padding-top: 20px;
     }
 
     body {
       margin: 0;
       font-family: "DM Sans", sans-serif;
       color: var(--ink);
-      background: white;
+      background: #fff;
     }
 
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
+    a { color: inherit; text-decoration: none; }
     button { font: inherit; cursor: pointer; }
 
     .container {
       width: min(1120px, 92%);
-      margin: auto;
+      margin-inline: auto;
     }
 
     /* HERO */
-
     .hero {
-      min-height: 700px;
+      min-height: 690px;
       position: relative;
       isolation: isolate;
       overflow: hidden;
-      background: linear-gradient(115deg, #ff8000, #ffc400 56%, #ff8a00);
+      background: linear-gradient(115deg, #ff8500, #ffc400 55%, #ff8a00);
     }
 
     .hero-video {
       position: absolute;
       inset: 0;
       z-index: -3;
-      height: 100%;
       width: 100%;
+      height: 100%;
       object-fit: cover;
     }
 
@@ -75,7 +71,7 @@
       background: linear-gradient(
         110deg,
         rgba(255,139,0,.91),
-        rgba(255,190,0,.83) 56%,
+        rgba(255,190,0,.83),
         rgba(255,130,0,.91)
       );
     }
@@ -83,17 +79,14 @@
     .mandala {
       position: absolute;
       z-index: -1;
-      font-size: 230px;
+      font-size: 220px;
       color: #f35b00;
-      opacity: .30;
-      line-height: 1;
+      opacity: .25;
       pointer-events: none;
     }
 
     .mandala.left { left: -55px; top: 190px; }
     .mandala.right { right: -55px; top: 180px; }
-
-    /* DECORATIVE LEAF BORDER */
 
     .leaf-border {
       position: absolute;
@@ -101,14 +94,13 @@
       top: -18px;
       left: 0;
       width: 100%;
-      height: 83px;
+      height: 78px;
       display: flex;
       overflow: hidden;
       pointer-events: none;
     }
 
     .leaf-border span {
-      display: block;
       flex: 0 0 25px;
       height: 76px;
       background: linear-gradient(90deg,#248e16,#78c92a,#318c19);
@@ -123,11 +115,10 @@
     }
 
     /* TOP BAR */
-
     .topbar {
       position: relative;
       z-index: 8;
-      padding: 91px 0 15px;
+      padding: 88px 0 15px;
       color: white;
       font-size: 12px;
       font-weight: 700;
@@ -135,37 +126,33 @@
 
     .topbar-inner {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 15px;
     }
 
     .topbar-links {
       display: flex;
-      gap: 22px;
       align-items: center;
+      gap: 22px;
     }
 
     .topbar a:hover { color: #8c0022; }
 
     /* NAVIGATION */
-
-    .nav-wrap {
-      position: relative;
-      z-index: 10;
-    }
+    .nav-wrap { position: relative; z-index: 10; }
 
     .navbar {
       width: min(1120px, 92%);
-      min-height: 90px;
-      margin: 0 auto;
-      padding: 12px 23px;
-      background: #fff;
-      border-radius: 12px;
+      min-height: 88px;
+      margin: auto;
+      padding: 12px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 20px;
+      background: #fff;
+      border-radius: 12px;
       box-shadow: 0 8px 30px #7d3e0010;
     }
 
@@ -177,11 +164,11 @@
     }
 
     .brand-icon {
-      width: 57px;
-      height: 57px;
-      border-radius: 50%;
+      width: 56px;
+      height: 56px;
       display: grid;
       place-items: center;
+      border-radius: 50%;
       background: #fff1d5;
       border: 2px solid #f5bd4c;
       font-size: 30px;
@@ -191,23 +178,23 @@
       font-family: "Playfair Display", serif;
       font-size: 17px;
       font-weight: 800;
-      color: #9f092b;
       line-height: 1.2;
+      color: #9f092b;
     }
 
     .brand-name small {
       display: block;
+      margin-top: 4px;
+      color: #6d5a3c;
       font: 9px "DM Sans", sans-serif;
       letter-spacing: 2px;
-      color: #6d5a3c;
-      margin-top: 4px;
     }
 
     .nav-links {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 24px;
+      gap: 22px;
     }
 
     .nav-links > a:not(.nav-button) {
@@ -221,7 +208,7 @@
     .nav-links > a:hover { color: var(--red); }
 
     .nav-button {
-      padding: 12px 18px;
+      padding: 12px 16px;
       background: var(--red);
       color: white;
       font-size: 11px;
@@ -236,20 +223,19 @@
 
     .menu-btn {
       display: none;
+      border: 0;
+      border-radius: 5px;
+      padding: 9px 13px;
       background: var(--red);
       color: white;
-      border: 0;
-      padding: 9px 13px;
-      border-radius: 5px;
     }
 
     /* HERO CONTENT */
-
     .hero-content {
       width: min(1060px, 90%);
       min-height: 450px;
-      margin: 0 auto;
-      padding: 65px 0 105px;
+      margin: auto;
+      padding: 60px 0 100px;
       display: grid;
       grid-template-columns: 1.15fr .85fr;
       align-items: center;
@@ -262,28 +248,22 @@
 
     .hero-kicker {
       color: #a80a26;
-      font-family: "Playfair Display", serif;
-      font-size: 18px;
-      font-weight: 800;
+      font: 800 18px "Playfair Display", serif;
       text-transform: uppercase;
     }
 
     .hero h1 {
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: clamp(38px, 4.2vw, 57px);
-      line-height: .99;
-      letter-spacing: -.8px;
-      text-transform: uppercase;
       margin: 17px 0 12px;
       color: #080800;
+      font: 800 clamp(38px,4.2vw,57px)/.99 "Playfair Display", Georgia, serif;
+      letter-spacing: -.8px;
+      text-transform: uppercase;
     }
 
     .hero-copy p {
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: 15px;
-      line-height: 1.9;
       max-width: 590px;
       color: #56360f;
+      font: 15px/1.9 "Playfair Display", Georgia, serif;
     }
 
     .hero-actions { margin-top: 27px; }
@@ -291,14 +271,12 @@
     .primary-btn {
       display: inline-flex;
       justify-content: center;
-      padding: 15px 31px;
-      background: var(--red);
-      color: white;
-      border-radius: 3px;
-      font-family: "Playfair Display", serif;
-      font-size: 13px;
-      font-weight: 700;
+      padding: 15px 28px;
       border: 0;
+      border-radius: 3px;
+      background: var(--red);
+      color: #fff;
+      font: 700 13px "Playfair Display", serif;
     }
 
     .hero-art {
@@ -310,43 +288,33 @@
 
     .deity-frame {
       position: relative;
-      width: min(100%, 390px);
-      height: 370px;
+      width: min(100%,390px);
+      height: 360px;
       display: flex;
-      align-items: center;
       justify-content: center;
-      background: transparent;
-      border: 0;
-      overflow: visible;
+      align-items: center;
     }
 
     .deity-frame img {
-      position: relative;
-      z-index: 2;
       display: block;
-      max-width: 100%;
-      max-height: 100%;
       width: 100%;
       height: 100%;
+      max-width: 100%;
+      max-height: 100%;
       object-fit: contain;
-      background: transparent;
       filter: drop-shadow(0 12px 13px #773b1840);
     }
-
-    .deity-frame.image-missing { display: none; }
 
     .om-symbol {
       position: absolute;
       top: -35px;
       left: 4px;
-      font-size: 70px;
       color: #c90032;
       opacity: .8;
-      font-family: serif;
+      font: 70px serif;
     }
 
     /* FEATURE CARDS */
-
     .features {
       position: relative;
       z-index: 4;
@@ -360,18 +328,18 @@
       grid-template-columns: repeat(2,minmax(0,1fr));
       gap: 25px;
       max-width: 750px;
-      margin: 0 auto;
+      margin: auto;
     }
 
     .feature-card {
       position: relative;
-      text-align: center;
+      min-height: 190px;
       padding: 52px 24px 27px;
+      text-align: center;
+      border: 1px solid #f2eee8;
       border-radius: 11px;
       background: white;
       box-shadow: 0 8px 35px #34210c12;
-      border: 1px solid #f2eee8;
-      min-height: 190px;
     }
 
     .feature-icon {
@@ -390,16 +358,15 @@
     }
 
     .feature-card h3 {
-      font-family: "Playfair Display", serif;
-      font-size: 18px;
       margin: 0 0 10px;
+      font: 700 18px "Playfair Display", serif;
     }
 
     .feature-card p {
+      margin: 0 0 8px;
+      color: #555;
       font-size: 13px;
       line-height: 1.7;
-      color: #555;
-      margin: 0 0 8px;
     }
 
     .feature-card a {
@@ -410,19 +377,17 @@
       font-weight: 800;
     }
 
-    /* CONTENT SECTIONS */
-
+    /* SECTIONS */
     .section { padding: 75px 0; }
     .section.alt { background: #fff8eb; }
 
     .section-heading {
-      text-align: center;
       max-width: 680px;
       margin: 0 auto 35px;
+      text-align: center;
     }
 
-    .section-heading .eyebrow,
-    .join-section .eyebrow {
+    .eyebrow {
       color: var(--red);
       font-size: 12px;
       font-weight: 800;
@@ -430,12 +395,14 @@
       text-transform: uppercase;
     }
 
-    .section-heading h2 {
-      font: 700 clamp(29px,4vw,42px) "Playfair Display",serif;
+    .section-heading h2,
+    .join-section h2 {
       margin: 10px 0;
+      font: 700 clamp(29px,4vw,42px) "Playfair Display", serif;
     }
 
-    .section-heading p {
+    .section-heading p,
+    .join-section p {
       color: #686052;
       font-size: 14px;
       line-height: 1.8;
@@ -448,65 +415,56 @@
     }
 
     .data-card {
-      background: white;
-      border: 1px solid #eee3d1;
-      border-radius: 10px;
+      min-width: 0;
       padding: 24px;
       overflow-wrap: anywhere;
+      border: 1px solid #eee3d1;
+      border-radius: 10px;
+      background: white;
       box-shadow: 0 5px 18px #42290008;
     }
 
     .data-card small {
       color: var(--red);
-      text-transform: uppercase;
       font-weight: 800;
       letter-spacing: 1px;
+      text-transform: uppercase;
     }
 
     .data-card h3 {
-      font: 700 20px "Playfair Display",serif;
       margin: 10px 0;
+      font: 700 20px "Playfair Display", serif;
     }
 
     .data-card p {
+      color: #686052;
       font-size: 13px;
       line-height: 1.7;
-      color: #686052;
+      overflow-wrap: anywhere;
     }
 
     .empty-state {
       grid-column: 1/-1;
-      text-align: center;
       padding: 24px;
       border: 1px dashed #ddcba9;
       border-radius: 8px;
       color: #6b6252;
+      text-align: center;
       overflow-wrap: anywhere;
     }
 
     /* JOIN */
-
     .join-section {
       padding: 58px 0;
       background: #fff0d1;
       text-align: center;
     }
 
-    .join-section h2 {
-      font: 700 clamp(27px,4vw,40px) "Playfair Display",serif;
-    }
-
-    .join-section p {
-      color: #65513a;
-      line-height: 1.8;
-    }
-
     /* FOOTER */
-
     footer {
+      padding: 45px 0 0;
       background: #2b1d15;
       color: #fff8e9;
-      padding: 45px 0 0;
     }
 
     .footer-grid {
@@ -517,7 +475,7 @@
     }
 
     .footer-grid h3 {
-      font: 700 20px "Playfair Display",serif;
+      font: 700 20px "Playfair Display", serif;
     }
 
     .footer-grid p,
@@ -535,36 +493,28 @@
     .footer-grid a:hover { color: #ffc95e; }
 
     .footer-bottom {
-      text-align: center;
-      border-top: 1px solid #ffffff20;
       padding: 16px 10px;
-      font-size: 11px;
+      border-top: 1px solid #ffffff20;
       color: #d8c6ae;
+      font-size: 11px;
+      text-align: center;
     }
 
-    /* RESPONSIVE */
-
-    @media (max-width: 1000px) {
+    @media (max-width:1000px) {
       .nav-links { gap: 12px; }
       .nav-links > a:not(.nav-button) { font-size: 10px; }
       .nav-button { padding: 10px 11px; }
       .brand-name { font-size: 14px; }
-      .hero-content { gap: 15px; }
       .deity-frame { height: 320px; }
     }
 
-    @media (max-width: 760px) {
+    @media (max-width:760px) {
       .hero { min-height: 760px; }
-
-      .topbar { padding-top: 87px; }
+      .topbar { padding-top: 85px; }
       .topbar-inner { justify-content: center; }
       .topbar-links { display: none; }
 
-      .navbar {
-        min-height: 75px;
-        padding: 10px 14px;
-      }
-
+      .navbar { min-height: 75px; padding: 10px 14px; }
       .menu-btn { display: block; }
 
       .nav-links {
@@ -574,8 +524,8 @@
         left: 4%;
         right: 4%;
         padding: 20px;
-        background: white;
         border-radius: 9px;
+        background: white;
         box-shadow: 0 10px 25px #42200020;
         align-items: stretch;
         flex-direction: column;
@@ -588,9 +538,9 @@
 
       .hero-content {
         grid-template-columns: 1fr;
-        text-align: center;
-        padding: 48px 0 80px;
         gap: 10px;
+        padding: 48px 0 80px;
+        text-align: center;
       }
 
       .hero-copy { margin: auto; }
@@ -598,16 +548,12 @@
       .hero-copy p { margin: auto; font-size: 14px; }
       .hero-actions { margin-top: 20px; }
       .hero-art { margin-top: 12px; }
-      .deity-frame { height: 230px; width: 270px; }
-      .om-symbol { font-size: 44px; top: -10px; }
+      .deity-frame { width: 270px; height: 230px; }
+      .om-symbol { top: -10px; font-size: 44px; }
 
       .features { margin-top: -30px; }
-      .feature-grid {
-        grid-template-columns: 1fr;
-        gap: 42px;
-      }
+      .feature-grid { grid-template-columns: 1fr; gap: 42px; }
       .feature-card { min-height: 155px; }
-
       .data-grid { grid-template-columns: 1fr; }
       .section { padding: 55px 0; }
       .footer-grid { grid-template-columns: 1fr; gap: 20px; }
@@ -618,7 +564,6 @@
 
 <body>
 
-  <!-- HERO -->
   <section class="hero" id="home">
     <video class="hero-video" autoplay muted loop playsinline>
       <source src="club-background.mp4" type="video/mp4">
@@ -628,7 +573,6 @@
     <div class="mandala left" aria-hidden="true">❋</div>
     <div class="mandala right" aria-hidden="true">❋</div>
 
-    <!-- Decorative leaves -->
     <div class="leaf-border" aria-hidden="true">
       <span></span><span></span><span></span><span></span><span></span>
       <span></span><span></span><span></span><span></span><span></span>
@@ -638,9 +582,6 @@
       <span></span><span></span><span></span><span></span><span></span>
       <span></span><span></span><span></span><span></span><span></span>
       <span></span><span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span>
     </div>
 
     <div class="topbar">
@@ -693,19 +634,18 @@
         </div>
       </div>
 
-      <div class="hero-art" id="heroArt">
-        <div class="deity-frame" id="deityFrame">
+      <div class="hero-art">
+        <div class="deity-frame">
           <div class="om-symbol" aria-hidden="true">ॐ</div>
           <img
-            id="heroImage"
             src="https://images.unsplash.com/photo-1604608672516-8f0e3f7a9b3b?auto=format&fit=crop&w=700&q=85"
-            alt="Cultural celebration">
+            alt="Cultural celebration"
+            onerror="this.closest('.hero-art').style.display='none'">
         </div>
       </div>
     </div>
   </section>
 
-  <!-- FEATURE CARDS -->
   <section class="features">
     <div class="container feature-grid">
       <article class="feature-card">
@@ -724,7 +664,6 @@
     </div>
   </section>
 
-  <!-- ABOUT -->
   <section class="section alt" id="about">
     <div class="container section-heading">
       <div class="eyebrow">Welcome to our community</div>
@@ -736,7 +675,6 @@
     </div>
   </section>
 
-  <!-- ANNOUNCEMENTS -->
   <section class="section alt" id="announcements">
     <div class="container">
       <div class="section-heading">
@@ -751,7 +689,6 @@
     </div>
   </section>
 
-  <!-- EVENTS -->
   <section class="section" id="events">
     <div class="container">
       <div class="section-heading">
@@ -766,7 +703,6 @@
     </div>
   </section>
 
-  <!-- JOIN -->
   <section class="join-section">
     <div class="container">
       <div class="eyebrow">Be part of our journey</div>
@@ -776,15 +712,11 @@
     </div>
   </section>
 
-  <!-- FOOTER -->
   <footer>
     <div class="container footer-grid">
       <div>
         <h3>OMKAR CLUB</h3>
-        <p>
-          Celebrating our culture, preserving traditions and building
-          a stronger community.
-        </p>
+        <p>Celebrating our culture, preserving traditions and building a stronger community.</p>
       </div>
 
       <div>
@@ -796,7 +728,7 @@
 
       <div>
         <h3>Member Area</h3>
-        <a href="member-login.html">User/Member Login</a>
+        <a href="member-login.html">Member Login</a>
         <a href="#announcements">Announcements</a>
         <a href="#events">Events</a>
       </div>
@@ -818,8 +750,8 @@
     const navLinks = document.getElementById("navLinks");
 
     menuBtn.addEventListener("click", () => {
-      const open = navLinks.classList.toggle("open");
-      menuBtn.setAttribute("aria-expanded", String(open));
+      const isOpen = navLinks.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", String(isOpen));
     });
 
     navLinks.querySelectorAll("a").forEach(link => {
@@ -829,119 +761,79 @@
       });
     });
 
-    /* HIDE HERO IMAGE AREA IF IMAGE FAILS */
-    const heroImage = document.getElementById("heroImage");
-    const deityFrame = document.getElementById("deityFrame");
-    const heroArt = document.getElementById("heroArt");
-
-    function hideBrokenHeroImage() {
-      deityFrame.classList.add("image-missing");
-      heroArt.style.display = "none";
-    }
-
-    heroImage.addEventListener("error", hideBrokenHeroImage);
-
-    if (heroImage.complete && heroImage.naturalWidth === 0) {
-      hideBrokenHeroImage();
-    }
-
-    /* SUPABASE CONFIGURATION */
+    /* SUPABASE CONFIG */
     const SUPABASE_URL =
       "https://ckxhvupdrifrzgolnqsw.supabase.co";
 
     const SUPABASE_KEY =
       "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
 
-    function emptyState(id, message) {
-      const grid = document.getElementById(id);
-      grid.replaceChildren();
+    function emptyState(containerId, message) {
+      const container = document.getElementById(containerId);
+      container.replaceChildren();
 
       const box = document.createElement("div");
       box.className = "empty-state";
       box.textContent = message;
-      grid.appendChild(box);
-    }
-
-    function valueFrom(row, keys, fallback = "") {
-      for (const key of keys) {
-        if (
-          row[key] !== undefined &&
-          row[key] !== null &&
-          row[key] !== ""
-        ) {
-          return String(row[key]);
-        }
-      }
-
-      return fallback;
-    }
-
-    function dateText(value) {
-      if (!value) return "";
-
-      // Keep YYYY-MM-DD dates stable rather than shifting them by timezone.
-      const raw = String(value);
-
-      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
-        const [year, month, day] = raw.split("-").map(Number);
-        const date = new Date(year, month - 1, day);
-
-        return date.toLocaleDateString("en-GB", {
-          day: "numeric",
-          month: "short",
-          year: "numeric"
-        });
-      }
-
-      const date = new Date(value);
-
-      return Number.isNaN(date.getTime())
-        ? raw
-        : date.toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "short",
-            year: "numeric"
-          });
+      container.appendChild(box);
     }
 
     function makeCard(label, title, description, date) {
       const card = document.createElement("article");
       card.className = "data-card";
 
-      const tag = document.createElement("small");
-      tag.textContent = label;
-      card.appendChild(tag);
+      const labelElement = document.createElement("small");
+      labelElement.textContent = label;
+      card.appendChild(labelElement);
 
       const heading = document.createElement("h3");
-      heading.textContent = title;
+      heading.textContent = title || "Club Update";
       card.appendChild(heading);
 
       if (date) {
-        const dateEl = document.createElement("p");
-        dateEl.textContent = date;
-        card.appendChild(dateEl);
+        const dateElement = document.createElement("p");
+        dateElement.textContent = date;
+        card.appendChild(dateElement);
       }
 
-      const desc = document.createElement("p");
-      desc.textContent =
-        description || "More information will be shared soon.";
-      card.appendChild(desc);
+      const descriptionElement = document.createElement("p");
+      descriptionElement.textContent =
+        description || "More details coming soon.";
+      card.appendChild(descriptionElement);
 
       return card;
     }
 
+    function formatDate(value) {
+      if (!value) return "";
+
+      const raw = String(value);
+
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+        const parts = raw.split("-").map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2])
+          .toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+          });
+      }
+
+      const parsed = new Date(raw);
+
+      if (Number.isNaN(parsed.getTime())) return raw;
+
+      return parsed.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
     async function loadPublicSections() {
       if (!window.supabase) {
-        emptyState(
-          "announcementGrid",
-          "Announcements are temporarily unavailable."
-        );
-
-        emptyState(
-          "eventGrid",
-          "Events are temporarily unavailable."
-        );
-
+        emptyState("announcementGrid", "Supabase could not be loaded.");
+        emptyState("eventGrid", "Supabase could not be loaded.");
         return;
       }
 
@@ -950,11 +842,11 @@
         SUPABASE_KEY
       );
 
-      /* ANNOUNCEMENTS */
+      /* LOAD ANNOUNCEMENTS */
       try {
         const { data, error } = await db
           .from("club_announcements")
-          .select("id,title,body,published,created_at,image_url")
+          .select("*")
           .eq("published", true)
           .order("created_at", { ascending: false })
           .limit(6);
@@ -970,41 +862,20 @@
             "No announcements published yet."
           );
         } else {
-          data.forEach(row => {
-            const title = valueFrom(
-              row,
-              ["title", "heading", "name"],
-              "Club Announcement"
-            );
+          data.forEach(item => {
+            const title =
+              item.title || item.heading || "Club Announcement";
 
-            const description = valueFrom(
-              row,
-              ["body", "content", "message", "description"],
-              ""
-            );
+            const description =
+              item.body || item.content || item.message ||
+              item.description || "";
 
             const card = makeCard(
               "Club Notice",
               title,
               description,
-              dateText(valueFrom(
-                row,
-                ["created_at", "published_at", "date"],
-                ""
-              ))
+              formatDate(item.created_at || item.date)
             );
-
-            if (row.image_url) {
-              const image = document.createElement("img");
-              image.src = row.image_url;
-              image.alt = title;
-              image.loading = "lazy";
-              image.style.cssText =
-                "display:block;width:100%;max-height:260px;object-fit:contain;margin-top:12px;border-radius:8px;";
-
-              image.addEventListener("error", () => image.remove());
-              card.appendChild(image);
-            }
 
             grid.appendChild(card);
           });
@@ -1018,21 +889,20 @@
         );
       }
 
-      /* UPCOMING CLUB EVENTS */
+      /*
+       * EVENTS
+       * No date filter here: all published events are loaded for testing.
+       * This helps identify whether the previous date filter hid the event.
+       */
       try {
-        const today = new Date();
-        const localToday =
-          today.getFullYear() + "-" +
-          String(today.getMonth() + 1).padStart(2, "0") + "-" +
-          String(today.getDate()).padStart(2, "0");
-
         const { data, error } = await db
           .from("club_events")
-          .select("id,title,description,event_date,event_time,location,published,created_at")
+          .select("*")
           .eq("published", true)
-          .gte("event_date", localToday)
-          .order("event_date", { ascending: true })
           .limit(6);
+
+        console.log("Events data:", data);
+        console.log("Events error:", error);
 
         if (error) throw error;
 
@@ -1042,7 +912,7 @@
         if (!data || data.length === 0) {
           emptyState(
             "eventGrid",
-            "No upcoming events published yet."
+            "No published events found. Check Supabase event rows and SELECT permissions."
           );
           return;
         }
@@ -1052,7 +922,7 @@
           card.className = "data-card";
 
           const label = document.createElement("small");
-          label.textContent = "UPCOMING EVENT";
+          label.textContent = "CLUB EVENT";
           card.appendChild(label);
 
           const title = document.createElement("h3");
@@ -1060,9 +930,8 @@
           card.appendChild(title);
 
           const date = document.createElement("p");
-          date.textContent = event.event_date
-            ? "Date: " + dateText(event.event_date)
-            : "Date to be announced";
+          date.textContent = "Date: " +
+            (formatDate(event.event_date) || "To be announced");
           card.appendChild(date);
 
           if (event.event_time) {
@@ -1084,13 +953,12 @@
 
           grid.appendChild(card);
         });
-
       } catch (error) {
         console.error("Event loading error:", error);
 
         emptyState(
           "eventGrid",
-          "Could not load events. Check Supabase permissions and browser console."
+          "Could not load events. Open F12 → Console to see the error."
         );
       }
     }
