@@ -502,7 +502,7 @@ async function loadProfile() {
   if (error) throw error;
 
   memberProfile = data || {};
-  const name = memberProfile.full_name ||
+  const name = memberProfile.name ||
     currentUser.user_metadata?.full_name ||
     currentUser.email?.split('@')[0] || 'Member';
 
