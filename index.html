@@ -26,7 +26,7 @@
       color: #fff;
     }
 
-    /* Hero and video background */
+    /* HERO */
     .hero {
       position: relative;
       min-height: 100vh;
@@ -107,6 +107,8 @@
     }
 
     main {
+      position: relative;
+      z-index: 2;
       flex: 1;
       display: flex;
       align-items: center;
@@ -175,15 +177,7 @@
       transform: translateY(-3px);
     }
 
-    footer {
-      padding: 20px 6%;
-      color: rgba(255,255,255,.75);
-      font-size: 12px;
-      text-align: center;
-      border-top: 1px solid rgba(255,255,255,.15);
-    }
-
-    /* General content sections */
+    /* ABOUT AND NOTICE */
     .content-section {
       padding: 80px 8%;
       background: #f6f4ed;
@@ -203,13 +197,18 @@
       color: #536158;
     }
 
-    /* MEMBERS section */
+    /* MEMBERS: hidden unless the Members link is selected */
     #members {
+      display: none;
       scroll-margin-top: 20px;
       min-height: 100vh;
       padding: 90px 6%;
-      background: #f6f4ed;
-      color: #20352a;
+      background: #101b16;
+      color: #fff;
+    }
+
+    #members:target {
+      display: block;
     }
 
     .members-heading {
@@ -224,13 +223,13 @@
       line-height: 1.15;
       text-transform: uppercase;
       margin-bottom: 22px;
-      color: #203c2b;
+      color: #e8d2a0;
     }
 
     .members-heading p {
       font-size: 18px;
       line-height: 1.7;
-      color: #647067;
+      color: #d0d8d1;
     }
 
     .members-grid {
@@ -244,17 +243,18 @@
 
     .member-card {
       background: #fff;
+      color: #20352a;
       border: 1px solid #e8e3d7;
       border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 8px 25px rgba(25, 45, 32, .09);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, .2);
       text-align: center;
       transition: transform .25s, box-shadow .25s;
     }
 
     .member-card:hover {
       transform: translateY(-6px);
-      box-shadow: 0 15px 35px rgba(25, 45, 32, .16);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, .3);
     }
 
     .member-card-top {
@@ -351,7 +351,7 @@
       color: #a52a2a;
     }
 
-    /* Admin login at the bottom of the whole page */
+    /* ADMIN LOGIN */
     .admin-bottom {
       background: #101b16;
       text-align: center;
@@ -374,6 +374,16 @@
     .admin-bottom a:hover {
       background: rgba(255,255,255,.12);
       color: #fff;
+    }
+
+    /* COPYRIGHT: final content at the bottom */
+    .site-footer {
+      background: #101b16;
+      color: rgba(255,255,255,.75);
+      text-align: center;
+      padding: 20px 12px;
+      border-top: 1px solid rgba(255,255,255,.15);
+      font-size: 12px;
     }
 
     @keyframes appear {
@@ -517,10 +527,6 @@
         </div>
       </div>
     </main>
-
-    <footer>
-      © <span id="year"></span> © 2026 PothChobi Web Development Co. All Rights Reserved.
-    </footer>
   </section>
 
   <!-- ABOUT -->
@@ -538,7 +544,7 @@
     <p>Club announcements and upcoming events will appear here.</p>
   </section>
 
-  <!-- MEMBERS -->
+  <!-- MEMBERS: shown when Members is clicked -->
   <section id="members">
     <div class="members-heading">
       <h2>MEMBERS</h2>
@@ -550,22 +556,20 @@
     </div>
   </section>
 
-  <!-- ADMIN LOGIN AT THE BOTTOM -->
+  <!-- ADMIN LOGIN -->
   <div class="admin-bottom">
     <a href="admin-login.html">Site Admin Login</a>
   </div>
+
+  <!-- COPYRIGHT IS THE LAST ELEMENT -->
+  <footer class="site-footer">
+    © 2026 PothChobi Web Development Co. All Rights Reserved.
+  </footer>
 
   <!-- Supabase client library -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
-    document.getElementById("year").textContent =
-      new Date().getFullYear();
-
-    /*
-      Existing Omkar Club Supabase project.
-      Do not use a service_role key in public website code.
-    */
     const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
     const SUPABASE_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
     const PHOTO_BUCKET = "profile-photos";
