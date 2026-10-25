@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,7 +23,10 @@ body{margin:0;font-family:"DM Sans",Arial,sans-serif;background:radial-gradient(
 .layout{display:flex;min-height:calc(100vh - 14px)}
 aside{width:255px;flex-shrink:0;padding:25px 16px;background:linear-gradient(180deg,var(--dark),var(--green));color:white;box-shadow:5px 0 24px rgba(23,20,14,.07)}
 .brand{display:flex;align-items:center;gap:10px;font:800 22px "Playfair Display",Georgia,serif;padding:8px 9px 22px;margin-bottom:17px;border-bottom:1px solid #ffffff2e}
-.brand-mark{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--yellow));color:var(--green);font:24px Arial}
+
+/* Omkar Club image logo */
+.brand-mark{width:39px;height:39px;display:block;flex-shrink:0;object-fit:contain;border-radius:50%;background:#fff;padding:2px;border:1px solid rgba(255,255,255,.35)}
+
 .nav{display:block;width:100%;border:0;color:#fffd;background:transparent;padding:13px 14px;margin:5px 0;text-align:left;border-radius:8px;cursor:pointer;font:700 13px "DM Sans",Arial;transition:.2s}
 .nav:hover,.nav.active{background:linear-gradient(120deg,var(--orange),var(--yellow));color:var(--ink)}
 main{flex:1;padding:30px;min-width:0}
@@ -112,7 +116,10 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
 
 <div id="app" class="layout hidden">
   <aside>
-    <div class="brand"><span class="brand-mark">ॐ</span><span>OMKAR CLUB</span></div>
+    <div class="brand">
+      <img class="brand-mark" src="omkar-logo.jpg" alt="Omkar Club logo">
+      <span>OMKAR CLUB</span>
+    </div>
     <button class="nav active" data-page="dashboard">⌂ &nbsp; Dashboard</button>
     <button class="nav" data-page="pending">◷ &nbsp; Pending Requests</button>
     <button class="nav" data-page="active">✓ &nbsp; Active Members</button>
