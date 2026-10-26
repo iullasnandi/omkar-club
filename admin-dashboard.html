@@ -514,7 +514,7 @@ function memberTable(rows,actions=false,photos=false,canEditPost=false){
  ${actions&&m.status==="pending"
   ?`<button class="btn approve" data-action="approve" data-id="${escapeHTML(m.id)}">Approve</button>
     <button class="btn reject" data-action="reject" data-id="${escapeHTML(m.id)}">Reject</button>`
-  :canEditPost&&m.status==="approved"
+  :canEditPost&&m.status==="Approved"
    ?`<button class="btn edit-post" data-edit-post="${escapeHTML(m.id)}">Edit Post</button>`
    :"—"}
  </td>
@@ -523,9 +523,9 @@ function memberTable(rows,actions=false,photos=false,canEditPost=false){
 }
 
 function renderMembers(){
- const p=members.filter(m=>m.status==="pending");
- const a=members.filter(m=>m.status==="approved");
- const r=members.filter(m=>m.status==="rejected");
+ const p=members.filter(m=>m.status==="Pending");
+ const a=members.filter(m=>m.status==="Approved");
+ const r=members.filter(m=>m.status==="Rejected");
 
  $("total").textContent=members.length;
  $("pendingCount").textContent=p.length;
@@ -682,14 +682,14 @@ async function memberAction(id,action,clicked){
 
   }else{
    const {data,error}=await db.from("member_profiles")
-    .update({status:"approved"})
+    .update({status:"Approved"})
     .eq("id",id)
     .eq("status","pending")
     .select("id");
 
    if(error)throw error;
    if(!data?.length)throw Error("No row updated. Check member_profiles UPDATE RLS policy.");
-   showMessage("Membership approved.");
+   showMessage("Membership Approved.");
   }
 
   await loadMembers();
