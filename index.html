@@ -624,6 +624,23 @@
       html { scroll-behavior: auto; }
       .data-card { transition: none; }
     }
+    
+/* Hero heading slide-in animation */
+.hero-title {
+  animation: slideFromLeft 1.5s ease-out both;
+}
+
+@keyframes slideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-100px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
   </style>
 </head>
 
