@@ -304,13 +304,58 @@ async function checkMemberDashboardAccess(){
 
   if(!data||data.setting_value?.enabled!==true){
    document.body.innerHTML=`
-    <div style="max-width:600px;margin:60px auto;padding:25px;font-family:Arial,sans-serif;text-align:center;color:#30251b">
-     <div style="font-size:34px;color:#287b43">ॐ</div>
-     <h2 style="color:#920022">Member Dashboard Temporarily Unavailable</h2>
-     <p>The club has temporarily disabled the member dashboard.</p>
-     <p>Please contact the club administrator for further information.</p>
-     <button id="dashboardSignOut" style="padding:11px 18px;background:#c90032;color:white;border:0;border-radius:6px;cursor:pointer">Sign Out</button>
-    </div>`;
+    <style>
+     .unavailable-page{min-height:100vh;display:grid;place-items:center;padding:28px 16px;background:#fffaf0;font-family:Inter,Arial,sans-serif;overflow:hidden;position:relative}
+     .unavailable-page:before,.unavailable-page:after{content:"";position:fixed;width:240px;height:240px;border-radius:50%;pointer-events:none;filter:blur(2px);opacity:.28;animation:softFloat 8s ease-in-out infinite alternate}
+     .unavailable-page:before{background:#d8edcf;top:-95px;left:-90px}
+     .unavailable-page:after{background:#ffe3a0;right:-100px;bottom:-100px;animation-delay:1.5s}
+     .unavailable-card{position:relative;z-index:1;width:min(100%,620px);padding:clamp(25px,5vw,46px);text-align:center;background:#ffffffed;border:1px solid #f0dfc2;border-radius:22px;box-shadow:0 20px 60px #392b1618;animation:cardEnter .8s cubic-bezier(.2,.8,.2,1) both}
+     .unavailable-logo{display:block;width:clamp(86px,18vw,125px);height:auto;max-height:125px;object-fit:contain;margin:0 auto 16px;animation:logoFloat 3s ease-in-out infinite;filter:drop-shadow(0 7px 12px #245b3820)}
+     .kite-scene{height:180px;position:relative;margin:0 auto 20px;max-width:420px;background:linear-gradient(#e8f5ff,#fffaf0);border-radius:15px;overflow:hidden;animation:sceneEnter .9s .12s both}
+     .kite-sun{position:absolute;top:20px;right:28px;width:35px;height:35px;border-radius:50%;background:#ffd76b;box-shadow:0 0 0 9px #ffd76b33}
+     .kite-cloud{position:absolute;width:64px;height:17px;background:#fff;border-radius:30px;top:39px;left:24px;opacity:.85}
+     .kite-cloud:before,.kite-cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
+     .kite-cloud:before{width:23px;height:23px;left:10px;top:-10px}
+     .kite-cloud:after{width:30px;height:28px;right:9px;top:-13px}
+     .kite{position:absolute;left:50%;top:40px;width:45px;height:45px;background:linear-gradient(135deg,#ffbd1b 0 49%,#c90032 50%);transform:translateX(-50%) rotate(45deg);border:2px solid #fff;box-shadow:0 4px 10px #8b4c2530;animation:kiteFly 3.5s ease-in-out infinite alternate}
+     .kite:after{content:"";position:absolute;width:2px;height:80px;background:#a37b50;left:20px;top:43px;transform:rotate(-45deg);transform-origin:top;opacity:.85}
+     .kite-tail{position:absolute;left:calc(50% + 18px);top:105px;width:25px;height:37px;border-left:2px solid #b58d60;border-radius:50%;transform:rotate(28deg);animation:tailSway 1.4s ease-in-out infinite alternate}
+     .kite-tail:before,.kite-tail:after{content:"";position:absolute;width:9px;height:9px;background:#287b43;transform:rotate(45deg);left:-5px}
+     .kite-tail:before{top:8px}.kite-tail:after{top:23px;background:#ff9700}
+     .kite-hill{position:absolute;bottom:-36px;width:65%;height:85px;background:#d8ebce;border-radius:50%}
+     .kite-hill.one{left:-12%}.kite-hill.two{right:-14%;background:#b9d9ae;bottom:-47px}
+     .unavailable-om{font-size:30px;color:#287b43;line-height:1;margin:0 0 12px;animation:omPulse 2.4s ease-in-out infinite}
+     .unavailable-card h2{color:#920022;font-size:clamp(21px,4vw,28px);line-height:1.3;margin:0 0 14px;animation:textEnter .7s .2s both}
+     .unavailable-card p{font-size:14px;line-height:1.8;margin:8px 0;color:#30251b;animation:textEnter .7s .32s both}
+     .unavailable-card .unavailable-sub{color:#7e7164;font-size:13px}
+     .unavailable-signout{margin-top:12px;padding:12px 20px;background:#c90032;color:#fff;border:0;border-radius:7px;font-weight:700;box-shadow:0 5px 14px #c9003225;transition:transform .2s,background .2s,box-shadow .2s;animation:textEnter .7s .42s both}
+     .unavailable-signout:hover{background:#920022;transform:translateY(-2px);box-shadow:0 8px 18px #c9003230}
+     @keyframes cardEnter{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+     @keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+     @keyframes sceneEnter{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+     @keyframes kiteFly{0%{margin-left:-12px;translate:0 8px;rotate:-7deg}100%{margin-left:20px;translate:0 -10px;rotate:8deg}}
+     @keyframes tailSway{from{rotate:-12deg}to{rotate:15deg}}
+     @keyframes softFloat{from{transform:translateY(-5px) scale(.95)}to{transform:translateY(18px) scale(1.08)}}
+     @keyframes omPulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.08);opacity:1}}
+     @keyframes textEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+     @media(max-width:480px){.kite-scene{height:155px}.unavailable-card{padding:24px 18px}.unavailable-card p{font-size:13px}}
+     @media(prefers-reduced-motion:reduce){.unavailable-page *,.unavailable-page:before,.unavailable-page:after{animation:none!important;transition:none!important}}
+    </style>
+    <main class="unavailable-page">
+     <section class="unavailable-card">
+      <img class="unavailable-logo" src="omkar-logo.jpg" alt="Omkar Club Logo" onerror="this.style.display='none'">
+      <div class="kite-scene" aria-hidden="true">
+       <div class="kite-sun"></div><div class="kite-cloud"></div>
+       <div class="kite"></div><div class="kite-tail"></div>
+       <div class="kite-hill one"></div><div class="kite-hill two"></div>
+      </div>
+      <div class="unavailable-om">ॐ</div>
+      <h2>Member Dashboard Temporarily Unavailable</h2>
+      <p>The club has temporarily disabled the member dashboard.</p>
+      <p class="unavailable-sub">Please contact the club administrator for further information.</p>
+      <button id="dashboardSignOut" class="unavailable-signout">Sign Out</button>
+     </section>
+    </main>`;
    document.getElementById('dashboardSignOut').addEventListener('click',async()=>{
     await db.auth.signOut();location.replace(LOGIN_PATH);
    });
