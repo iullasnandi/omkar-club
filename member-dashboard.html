@@ -244,7 +244,16 @@ let noticeTimer=null;
 let signingOut=false;
 let accessCheckInProgress=false;
 
-const PAGE_TITLES={dashboard:'Dashboard',profile:'My Profile',activities:'Activities',messages:'Messages',documents:'Documents',events:'Club Events',settings:'Settings'};
+const PAGE_TITLES={
+  dashboard:'Dashboard',
+  profile:'My Profile',
+  activities:'Activities',
+  messages:'Messages',
+  documents:'Documents',
+  events:'Club Events',
+  election:'Election (Upcoming)',
+  settings:'Settings'
+};
 
 function showNotice(message,type='info'){
  const box=$('notice');box.textContent=message;box.className='notice show '+type;
