@@ -272,6 +272,50 @@
     }
 
     .hero-actions { margin-top: 27px; }
+    .hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 27px;
+}
+
+.hero-actions .primary-btn {
+  min-height: 58px;
+}
+
+/* Members Login button beside Members */
+.hero-login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  padding: 15px 28px;
+  border: 2px solid #c90032;
+  border-radius: 5px;
+  background: #fffaf0;
+  color: #c90032;
+  font: 700 13px "Playfair Display", serif;
+  transition: background .2s, color .2s;
+}
+
+.hero-login-btn:hover {
+  background: #c90032;
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .hero-actions {
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .hero-actions .primary-btn,
+  .hero-login-btn {
+    padding: 14px 18px;
+    min-height: 50px;
+  }
+}
 
     .primary-btn {
       display: inline-flex;
@@ -660,8 +704,14 @@
           If you're a new member, create your account now!
         </p>
         <div class="hero-actions">
-          <a href="members.html" class="primary-btn">MEMBERS ↗</a>
-        </div>
+  <a href="members.html" class="primary-btn">
+    MEMBERS ↗
+  </a>
+
+  <a href="member-login.html" class="hero-login-btn">
+    MEMBERS LOGIN →
+  </a>
+</div>
       </div>
 
       <div class="hero-art">
