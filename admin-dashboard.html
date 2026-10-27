@@ -44,9 +44,11 @@ h3{font-family:"Playfair Display",Georgia,serif}
 .approve{background:#e5f2df;color:#245b38;border:1px solid #c8dfbc}
 .reject{background:#fff0e9;color:#a52a2a;border:1px solid #f2c8b9}
 .edit-post{background:#fff3d2;color:#72531a;border:1px solid #f2d58c}
+.select-candidate{background:#e6edff;color:#2347a5;border:1px solid #c7d5ff}
+.remove-candidate{background:#fff0e9;color:#a52a2a;border:1px solid #f2c8b9}
 .hidden{display:none!important}
-input,textarea{display:block;padding:13px 14px;border:1px solid #ded8c9;border-radius:8px;margin:8px 0 16px;width:100%;font:14px "DM Sans",Arial;color:var(--ink);background:#fffefa}
-input:focus,textarea:focus{outline:2px solid #ff850040;border-color:var(--orange)}
+input,textarea,select{display:block;padding:13px 14px;border:1px solid #ded8c9;border-radius:8px;margin:8px 0 16px;width:100%;font:14px "DM Sans",Arial;color:var(--ink);background:#fffefa}
+input:focus,textarea:focus,select:focus{outline:2px solid #ff850040;border-color:var(--orange)}
 input[type=date]{min-height:44px}
 textarea{resize:vertical;min-height:100px;line-height:1.7}
 label{display:block;font-size:13px;font-weight:800;margin-top:10px;color:#39352b}
@@ -77,6 +79,9 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
 .post-modal-card{width:min(100%,440px);background:var(--cream);border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 20px 60px #0003}
 .post-modal-card h2{margin-bottom:8px}
 .post-modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
+.candidate-card{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:17px;margin:12px 0;border:1px solid #e4e9d9;background:#fffefa;border-radius:12px}
+.candidate-name{font-weight:800;color:var(--dark)}
+.vote-count{font-size:13px;font-weight:800;color:var(--green);background:#e5f2df;border-radius:20px;padding:7px 11px}
 @media(max-width:1050px){.cards{grid-template-columns:repeat(2,minmax(120px,1fr))}aside{width:220px}main{padding:22px}}
 @media(max-width:700px){.layout{display:block}aside{width:100%;padding:13px}.brand{font-size:21px;padding:5px 7px 14px;margin-bottom:10px}.nav{display:inline-block;width:auto;padding:10px 12px;margin:3px 1px}main{padding:18px 12px}h1{font-size:27px}.card,.panel{padding:16px}.form-grid{grid-template-columns:1fr}.cards{gap:10px}.card strong{font-size:29px}}
 @media(max-width:390px){.cards{grid-template-columns:1fr}}
@@ -117,10 +122,10 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
       <span class="brand-mark">ॐ</span>
       <span>OMKAR CLUB</span>
     </div>
-
     <button class="nav active" data-page="dashboard">⌂ &nbsp; Dashboard</button>
     <button class="nav" data-page="pending">◷ &nbsp; Pending Requests</button>
     <button class="nav" data-page="active">✓ &nbsp; Active Members</button>
+    <button class="nav" data-page="election">🗳️ &nbsp; Election</button>
     <button class="nav" data-page="rejected">× &nbsp; Rejected Users</button>
     <button class="nav" data-page="notices">📢 &nbsp; Notice Center</button>
     <button class="nav" data-page="events">📅 &nbsp; Event Center</button>
@@ -146,7 +151,6 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
         <div class="card">Active Members<strong id="activeCount">0</strong></div>
         <div class="card">Rejected Users<strong id="rejectedCount">0</strong></div>
       </div>
-
       <div class="panel">
         <h2>Recent Membership Requests</h2>
         <div id="recent"></div>
@@ -163,8 +167,16 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
     <section id="active" class="page hidden">
       <div class="panel">
         <h2>Active Members</h2>
-        
         <div id="activeTable"></div>
+      </div>
+    </section>
+
+    <section id="election" class="page hidden">
+      <div class="panel">
+        <h2>Executive President Election</h2>
+        <p class="muted">নির্বাচিত প্রার্থী ও ভোটের সংখ্যা এখানে দেখা যাবে। ভোটের সংখ্যা শুধু Admin দেখতে পারবেন।</p>
+        <button class="btn primary" id="refreshElection" type="button">↻ Refresh Election</button>
+        <div id="electionCandidates" style="margin-top:18px">Election data loading...</div>
       </div>
     </section>
 
@@ -180,18 +192,14 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
       <div class="panel">
         <h2>📢 Notice Center</h2>
         <p class="muted">এখান থেকে ক্লাবের গুরুত্বপূর্ণ ঘোষণা লিখে প্রকাশ করতে পারবে।</p>
-
         <form id="noticeForm">
           <label for="noticeTitle">Notice Title *</label>
           <input id="noticeTitle" maxlength="150" required placeholder="Omkar Club’s New Website Is Live!">
-
           <label for="noticeBody">Notice Description *</label>
           <textarea id="noticeBody" maxlength="10000" required placeholder="Write your club announcement here..."></textarea>
-
           <button class="btn primary" type="submit" id="publishNoticeBtn">Publish Notice</button>
         </form>
       </div>
-
       <div class="panel">
         <div class="section-top">
           <h2 style="margin:0">Published Notices</h2>
@@ -204,33 +212,20 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
     <section id="events" class="page hidden">
       <div class="panel">
         <h2>📅 Publish Upcoming Event</h2>
-
         <form id="eventForm">
           <label for="eventTitle">Event Title *</label>
           <input id="eventTitle" maxlength="150" required>
-
           <label for="eventDescription">Description</label>
           <textarea id="eventDescription" maxlength="5000"></textarea>
-
           <div class="form-grid">
-            <div>
-              <label for="eventDate">Event Date *</label>
-              <input id="eventDate" type="date" required>
-            </div>
-
-            <div>
-              <label for="eventTime">Event Time</label>
-              <input id="eventTime" maxlength="80" placeholder="5:00 PM">
-            </div>
+            <div><label for="eventDate">Event Date *</label><input id="eventDate" type="date" required></div>
+            <div><label for="eventTime">Event Time</label><input id="eventTime" maxlength="80" placeholder="5:00 PM"></div>
           </div>
-
           <label for="eventLocation">Location</label>
           <input id="eventLocation" maxlength="250">
-
           <button class="btn primary" id="publishEventBtn" type="submit">Publish Event</button>
         </form>
       </div>
-
       <div class="panel">
         <div class="section-top">
           <h2 style="margin:0">Manage Events</h2>
@@ -245,25 +240,14 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
         <h2>Settings</h2>
         <p class="muted">Signed-in administrator:</p>
         <p id="adminEmail"></p>
-
         <hr style="border:0;border-top:1px solid #eee8dc;margin:20px 0">
-
         <h2>Member Dashboard Control</h2>
         <p class="muted">Turn OFF to show members a temporary notice page after login. Turn ON to restore access.</p>
-
         <p id="dashboardControlStatus" class="status">Loading dashboard status…</p>
-
-        <button class="btn primary" id="dashboardToggle" type="button" disabled>
-          Loading…
-        </button>
-
+        <button class="btn primary" id="dashboardToggle" type="button" disabled>Loading…</button>
         <p id="dashboardControlMessage" class="muted" role="status" aria-live="polite"></p>
-
         <hr style="border:0;border-top:1px solid #eee8dc;margin:20px 0">
-
-        <button class="btn primary" id="settingsRefresh" type="button">
-          Reload Membership Data
-        </button>
+        <button class="btn primary" id="settingsRefresh" type="button">Reload Membership Data</button>
       </div>
     </section>
   </main>
@@ -274,11 +258,9 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
   <p>Made with care for the Omkar Club community.</p>
   <a href="index.html">Back to Home ↗</a>
 </footer>
-
 <div class="leaf-border"></div>
-
 <script>
-  (()=>{
+(()=>{
 "use strict";
 
 const SUPABASE_URL="https://ckxhvupdrifrzgolnqsw.supabase.co";
@@ -286,7 +268,8 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
 const PHOTO_BUCKET="profile-photos";
 const $=id=>document.getElementById(id);
 
-let db,currentUser=null,members=[],busy=false,noticeBusy=false,eventBusy=false,postBusy=false;
+let db,currentUser=null,members=[],busy=false,noticeBusy=false,eventBusy=false,postBusy=false,electionBusy=false;
+let electionMemberIds=new Set();
 let memberDashboardEnabled=true;
 
 function showMessage(t){
@@ -515,7 +498,10 @@ function memberTable(rows,actions=false,photos=false,canEditPost=false){
   ?`<button class="btn approve" data-action="approve" data-id="${escapeHTML(m.id)}">Approve</button>
     <button class="btn reject" data-action="reject" data-id="${escapeHTML(m.id)}">Reject</button>`
   :canEditPost&&m.status==="approved"
-   ?`<button class="btn edit-post" data-edit-post="${escapeHTML(m.id)}">Edit Post</button>`
+   ?`${electionMemberIds.has(String(m.id))
+      ?`<span class="status">E.C Candidate</span>`
+      :`<button class="btn select-candidate" data-select-candidate="${escapeHTML(m.id)}">Select to E.C</button>`}
+     <button class="btn edit-post" data-edit-post="${escapeHTML(m.id)}">Edit Post</button>`
    :"—"}
  </td>
  </tr>`).join("")}
@@ -549,7 +535,18 @@ async function loadMembers(){
  }
 
  members=data||[];
+ await loadElectionMemberIds();
  renderMembers();
+}
+
+async function loadElectionMemberIds(){
+ const {data,error}=await db.from("election_candidates").select("member_id");
+ if(error){
+  console.warn("Could not load election candidate IDs:",error.message);
+  electionMemberIds=new Set();
+  return;
+ }
+ electionMemberIds=new Set((data||[]).map(row=>String(row.member_id)));
 }
 
 /* EDIT MEMBER POST */
@@ -574,10 +571,56 @@ function closePostEditor(){
  $("postEditForm").reset();
 }
 
-$("activeTable").addEventListener("click",e=>{
- const b=e.target.closest("[data-edit-post]");
- if(b)openPostEditor(b.dataset.editPost);
+$("activeTable").addEventListener("click",async e=>{
+ const editButton=e.target.closest("[data-edit-post]");
+ if(editButton){openPostEditor(editButton.dataset.editPost);return;}
+
+ const btn=e.target.closest("[data-select-candidate]");
+ if(!btn||electionBusy)return;
+
+ const id=btn.dataset.selectCandidate;
+ const member=members.find(m=>String(m.id)===String(id));
+
+ if(!member||member.status!=="approved"){
+  showMessage("Only approved members can be candidates.");
+  return;
+ }
+ if(!confirm("Select "+(member.full_name||member.email)+" as an Executive President candidate?"))return;
+
+ electionBusy=true;
+ setButtonLoading(btn,true,"Adding...");
+ showLoading("Adding election candidate...");
+
+ try{
+  const {data:auth,error:authError}=await db.auth.getUser();
+  if(authError||!auth.user)throw Error("Please sign in again.");
+
+  const {data:role,error:roleError}=await db.from("club_roles")
+   .select("role").eq("user_id",auth.user.id).maybeSingle();
+
+  if(roleError)throw Error("Admin role check failed: "+roleError.message);
+  if(role?.role!=="admin")throw Error("Only administrators can select candidates.");
+
+  const {error}=await db.from("election_candidates").insert({member_id:id});
+  if(error){
+   if(error.code==="23505")throw Error("This member is already a candidate.");
+   throw error;
+  }
+
+  electionMemberIds.add(String(id));
+  renderMembers();
+  showMessage("Candidate selected successfully.");
+  if(!$("election").classList.contains("hidden"))await loadElection();
+
+ }catch(err){
+  console.error(err);
+  showMessage("Could not select candidate: "+(err.message||"Unknown error"));
+ }finally{
+  hideLoading();
+  electionBusy=false;
+ }
 });
+
 $("cancelPostEdit").addEventListener("click",closePostEditor);
 $("postModal").addEventListener("click",e=>{
  if(e.target===$("postModal")&&!postBusy)closePostEditor();
@@ -600,7 +643,6 @@ $("postEditForm").addEventListener("submit",async e=>{
  }
 
  const member=members.find(m=>String(m.id)===String(id));
-
  if(!member){
   showMessage("Member not found. Refresh data and try again.");
   return;
@@ -651,7 +693,6 @@ $("postEditForm").addEventListener("submit",async e=>{
 /* APPROVE OR REJECT MEMBERS */
 async function memberAction(id,action,clicked){
  if(busy)return;
-
  if(action==="reject"&&!confirm("Reject this request and delete the member account?"))return;
 
  busy=true;
@@ -660,11 +701,17 @@ async function memberAction(id,action,clicked){
  showLoading(action==="approve"?"Approving membership...":"Rejecting membership...");
 
  try{
-  if(action==="reject"){
-   const {data,error}=await db.functions.invoke("reject-member",{
-    body:{user_id:id}
-   });
+  const {data:auth,error:authErr}=await db.auth.getUser();
+  if(authErr||!auth.user)throw Error("Please sign in again.");
 
+  const {data:role,error:roleErr}=await db.from("club_roles")
+   .select("role").eq("user_id",auth.user.id).maybeSingle();
+
+  if(roleErr)throw Error("Role check failed: "+roleErr.message);
+  if(role?.role!=="admin")throw Error("Only administrators can manage membership requests.");
+
+  if(action==="reject"){
+   const {data,error}=await db.functions.invoke("reject-member",{body:{user_id:id}});
    if(error){
     let msg=error.message||"Edge Function request failed.";
     try{
@@ -676,15 +723,12 @@ async function memberAction(id,action,clicked){
     }catch(_){}
     throw Error(msg);
    }
-
    if(!data?.success)throw Error(data?.error||"The server did not confirm the rejection.");
    showMessage(data.message||"Member account and profile deleted successfully.");
-
   }else{
    const {data,error}=await db.from("member_profiles")
     .update({status:"approved"})
-    .eq("id",id)
-    .eq("status","pending")
+    .eq("id",id).eq("status","pending")
     .select("id");
 
    if(error)throw error;
@@ -725,7 +769,6 @@ async function loadNotices(){
   list.textContent="Could not load notices: "+error.message;
   return;
  }
-
  if(!data?.length){
   list.innerHTML="<p class='empty'>No published notices yet.</p>";
   return;
@@ -772,7 +815,6 @@ $("noticeForm").addEventListener("submit",async e=>{
   const {error}=await db.from("club_announcements").insert({
    title,body,published:true,created_by:user.id
   });
-
   if(error)throw error;
 
   $("noticeForm").reset();
@@ -838,7 +880,6 @@ async function loadAdminEvents(){
   box.textContent="Could not load events: "+error.message;
   return;
  }
-
  if(!data?.length){
   box.innerHTML="<p class='empty'>No events created yet.</p>";
   return;
@@ -859,10 +900,13 @@ $("eventForm").addEventListener("submit",async e=>{
  if(eventBusy)return;
 
  const title=$("eventTitle").value.trim();
+ const description=$("eventDescription").value.trim();
  const event_date=$("eventDate").value;
+ const event_time=$("eventTime").value.trim();
+ const location=$("eventLocation").value.trim();
 
  if(!title||!event_date){
-  showMessage("Event title and date are required.");
+  showMessage("Please enter the event title and date.");
   return;
  }
 
@@ -882,13 +926,8 @@ $("eventForm").addEventListener("submit",async e=>{
   if(role?.role!=="admin")throw Error("Only administrators can publish events.");
 
   const {error}=await db.from("club_events").insert({
-   title,
-   description:$("eventDescription").value.trim()||null,
-   event_date,
-   event_time:$("eventTime").value.trim()||null,
-   location:$("eventLocation").value.trim()||null,
-   published:true,
-   created_by:auth.user.id
+   title,description,event_date,event_time,location,
+   published:true,created_by:auth.user.id
   });
 
   if(error)throw error;
@@ -898,6 +937,7 @@ $("eventForm").addEventListener("submit",async e=>{
   await loadAdminEvents();
 
  }catch(err){
+  console.error("Event publish failed:",err);
   showMessage("Could not publish event: "+(err.message||"Unknown error"));
  }finally{
   hideLoading();
@@ -940,107 +980,232 @@ $("adminEventList").addEventListener("click",async e=>{
   eventBusy=false;
  }
 });
+  /* EXECUTIVE PRESIDENT ELECTION */
+async function loadElection(){
+  const box=$("electionCandidates");
+  box.textContent="Loading election candidates and results...";
+
+  try{
+    const {data,error}=await db.from("election_candidates")
+      .select("id,member_id,member_profiles(full_name,email,post),election_votes(id)");
+
+    if(error)throw error;
+
+    if(!data?.length){
+      box.innerHTML="<p class='empty'>No candidates selected yet. Open Active Members and choose Select to E.C.</p>";
+      return;
+    }
+
+    box.innerHTML=`<div class="table-wrap"><table>
+      <thead>
+        <tr>
+          <th>Candidate</th>
+          <th>Email</th>
+          <th>Current Post</th>
+          <th>Total Votes</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+      ${data.map(c=>{
+        const profile=Array.isArray(c.member_profiles)
+          ?c.member_profiles[0]
+          :c.member_profiles;
+        const votes=Array.isArray(c.election_votes)
+          ?c.election_votes.length
+          :0;
+
+        return `<tr>
+          <td>${escapeHTML(profile?.full_name||"Unknown member")}</td>
+          <td>${escapeHTML(profile?.email||"—")}</td>
+          <td>${escapeHTML(profile?.post||"—")}</td>
+          <td><strong>${votes}</strong></td>
+          <td>
+            <button class="btn reject" type="button"
+              data-remove-candidate="${escapeHTML(c.id)}">Remove</button>
+          </td>
+        </tr>`;
+      }).join("")}
+      </tbody>
+    </table></div>`;
+
+  }catch(err){
+    console.error("Election loading failed:",err);
+    box.textContent="Could not load election data: "+(err.message||"Unknown error");
+  }
+}
+
+$("refreshElection").addEventListener("click",async()=>{
+  const btn=$("refreshElection");
+  setButtonLoading(btn,true,"Refreshing...");
+
+  try{
+    await loadElection();
+    await loadElectionMemberIds();
+    renderMembers();
+  }finally{
+    setButtonLoading(btn,false);
+  }
+});
+
+$("electionCandidates").addEventListener("click",async e=>{
+  const btn=e.target.closest("[data-remove-candidate]");
+  if(!btn||electionBusy)return;
+
+  if(!confirm("Remove this candidate? Votes recorded for this candidate will also be deleted."))return;
+
+  electionBusy=true;
+  setButtonLoading(btn,true,"Removing...");
+  showLoading("Removing election candidate...");
+
+  try{
+    const {data:auth,error:authError}=await db.auth.getUser();
+
+    if(authError||!auth.user){
+      throw Error("Please sign in again.");
+    }
+
+    const {data:role,error:roleError}=await db.from("club_roles")
+      .select("role")
+      .eq("user_id",auth.user.id)
+      .maybeSingle();
+
+    if(roleError){
+      throw Error("Admin role check failed: "+roleError.message);
+    }
+
+    if(role?.role!=="admin"){
+      throw Error("Only administrators can remove candidates.");
+    }
+
+    const {error}=await db.from("election_candidates")
+      .delete()
+      .eq("id",btn.dataset.removeCandidate);
+
+    if(error)throw error;
+
+    await loadElectionMemberIds();
+    renderMembers();
+    await loadElection();
+
+    showMessage("Candidate removed. Their recorded votes were also deleted.");
+
+  }catch(err){
+    console.error("Candidate removal failed:",err);
+    showMessage("Could not remove candidate: "+(err.message||"Unknown error"));
+  }finally{
+    hideLoading();
+    electionBusy=false;
+  }
+});
 
 /* NAVIGATION */
 function openPage(page){
- document.querySelectorAll(".page").forEach(s=>{
-  s.classList.toggle("hidden",s.id!==page);
- });
- document.querySelectorAll(".nav[data-page]").forEach(b=>{
-  b.classList.toggle("active",b.dataset.page===page);
- });
+  document.querySelectorAll(".page").forEach(s=>{
+    s.classList.toggle("hidden",s.id!==page);
+  });
 
- const titles={
-  dashboard:"Dashboard",
-  pending:"Pending Requests",
-  active:"Active Members",
-  rejected:"Rejected Users",
-  notices:"Notice Center",
-  events:"Event Center",
-  settings:"Settings"
- };
+  document.querySelectorAll(".nav[data-page]").forEach(b=>{
+    b.classList.toggle("active",b.dataset.page===page);
+  });
 
- $("pageTitle").textContent=titles[page]||"Dashboard";
- clearMessage();
+  const titles={
+    dashboard:"Dashboard",
+    pending:"Pending Requests",
+    active:"Active Members",
+    election:"Executive President Election",
+    rejected:"Rejected Users",
+    notices:"Notice Center",
+    events:"Event Center",
+    settings:"Settings"
+  };
 
- if(page==="notices")loadNotices();
- if(page==="events")loadAdminEvents();
- if(page==="settings")loadDashboardSetting();
+  $("pageTitle").textContent=titles[page]||"Dashboard";
+  clearMessage();
+
+  if(page==="notices")loadNotices();
+  if(page==="events")loadAdminEvents();
+  if(page==="election")loadElection();
+  if(page==="settings")loadDashboardSetting();
 }
 
 document.querySelectorAll(".nav[data-page]").forEach(b=>{
- b.addEventListener("click",()=>openPage(b.dataset.page));
+  b.addEventListener("click",()=>openPage(b.dataset.page));
 });
 
 async function buttonTask(id,label,text,task){
- const b=$(id);
- setButtonLoading(b,true,label);
- showLoading(text);
- try{
-  await task();
- }finally{
-  hideLoading();
-  setButtonLoading(b,false);
- }
+  const b=$(id);
+  setButtonLoading(b,true,label);
+  showLoading(text);
+
+  try{
+    await task();
+  }finally{
+    hideLoading();
+    setButtonLoading(b,false);
+  }
 }
 
 $("refresh").addEventListener("click",()=>{
- buttonTask("refresh","Refreshing...","Refreshing members...",loadMembers);
+  buttonTask("refresh","Refreshing...","Refreshing members...",loadMembers);
 });
 
 $("settingsRefresh").addEventListener("click",()=>{
- buttonTask("settingsRefresh","Reloading...","Reloading members...",loadMembers);
+  buttonTask("settingsRefresh","Reloading...","Reloading members...",loadMembers);
 });
 
 $("refreshNotices").addEventListener("click",()=>{
- buttonTask("refreshNotices","Refreshing...","Refreshing notices...",loadNotices);
+  buttonTask("refreshNotices","Refreshing...","Refreshing notices...",loadNotices);
 });
 
 $("refreshEvents").addEventListener("click",()=>{
- buttonTask("refreshEvents","Refreshing...","Refreshing events...",loadAdminEvents);
+  buttonTask("refreshEvents","Refreshing...","Refreshing events...",loadAdminEvents);
 });
 
 $("logout").addEventListener("click",async()=>{
- const b=$("logout");
- setButtonLoading(b,true,"Logging out...");
- showLoading("Signing out...");
+  const b=$("logout");
+  setButtonLoading(b,true,"Logging out...");
+  showLoading("Signing out...");
 
- try{
-  const {error}=await db.auth.signOut();
-  if(error)throw error;
-  window.location.replace("admin-login.html");
- }catch(err){
-  hideLoading();
-  setButtonLoading(b,false);
-  showMessage("Logout failed: "+err.message);
- }
+  try{
+    const {error}=await db.auth.signOut();
+    if(error)throw error;
+    window.location.replace("admin-login.html");
+  }catch(err){
+    hideLoading();
+    setButtonLoading(b,false);
+    showMessage("Logout failed: "+err.message);
+  }
 });
 
 /* INITIALIZATION */
 async function init(){
- if(!window.supabase){
-  $("loading").textContent="Supabase library failed to load. Check your internet connection.";
-  return;
- }
+  if(!window.supabase){
+    $("loading").textContent="Supabase library failed to load. Check your internet connection.";
+    return;
+  }
 
- db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  db=window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
 
- try{
-  const allowed=await requireAdmin();
-  if(!allowed)return;
+  try{
+    const allowed=await requireAdmin();
+    if(!allowed)return;
 
-  $("loading").classList.add("hidden");
-  $("app").classList.remove("hidden");
-  $("adminEmail").textContent=currentUser.email||"Signed-in administrator";
-  $("welcome").textContent="Signed in as "+(currentUser.email||"administrator");
+    $("loading").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("adminEmail").textContent=currentUser.email||"Signed-in administrator";
+    $("welcome").textContent="Signed in as "+(currentUser.email||"administrator");
 
-  await loadMembers();
-  await loadDashboardSetting();
+    await loadMembers();
+    await loadDashboardSetting();
 
- }catch(err){
-  console.error(err);
-  $("loading").textContent="Dashboard error: "+err.message;
- }
+  }catch(err){
+    console.error(err);
+    $("loading").textContent="Dashboard error: "+err.message;
+  }
 }
 
 init();
