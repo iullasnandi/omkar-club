@@ -684,6 +684,143 @@
         scroll-behavior: auto !important;
       }
     }
+
+    
+/* OMKAR CLUB — Cream Botanical Login Theme */
+:root {
+  --cream: #fffaf0;
+  --green: #185333;
+  --green-light: #edf2e4;
+  --yellow: #d9a52c;
+  --orange: #d9a52c;
+  --red: #185333;
+  --ink: #17140e;
+  --muted: #596b60;
+  --border: rgba(43, 69, 43, 0.16);
+  --shadow: 0 18px 48px rgba(66, 56, 30, 0.12);
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
+  background:
+    radial-gradient(
+      ellipse at 50% 42%,
+      rgba(255,255,255,.95),
+      transparent 65%
+    ),
+    #fffaf0;
+}
+
+.page-main {
+  position: relative;
+  z-index: 1;
+}
+
+/* Decorative botanical corners */
+body::before,
+body::after {
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  color: #d5ae50;
+  opacity: .42;
+  font-family: Georgia, serif;
+  font-size: clamp(100px, 17vw, 220px);
+  line-height: 1;
+}
+
+body::before {
+  content: "❧";
+  top: 100px;
+  left: -48px;
+  transform: rotate(-38deg);
+}
+
+body::after {
+  content: "❧";
+  right: -48px;
+  bottom: 20px;
+  transform: rotate(145deg);
+}
+
+/* Elegant login card */
+.login {
+  border-color: rgba(190, 157, 75, .28);
+  border-radius: 17px;
+  background: rgba(255, 254, 249, .96);
+  box-shadow: 0 22px 55px rgba(64, 53, 25, .13);
+}
+
+.login:before {
+  background: linear-gradient(
+    90deg,
+    #185333,
+    #b99436,
+    #f0cf70,
+    #b99436
+  );
+}
+
+.brand-emblem {
+  border: 1px solid rgba(205, 163, 57, .24);
+}
+
+.login h2 {
+  color: #185333;
+}
+
+.page-intro h1 span {
+  color: #b88b24;
+}
+
+.primary-button {
+  background: linear-gradient(110deg, #15502f, #276940);
+  box-shadow: 0 7px 18px rgba(24, 83, 51, .15);
+}
+
+.primary-button:hover {
+  background: #103f26;
+}
+
+.secondary-button {
+  border-color: #7a9d70;
+  background: #f0f3e6;
+  color: #185333;
+}
+
+.secondary-button:hover {
+  background: #e5ecd9;
+}
+
+/* Keep mobile layout clean */
+@media (max-width: 600px) {
+  body::before {
+    top: 95px;
+    left: -55px;
+    font-size: 120px;
+  }
+
+  body::after {
+    right: -55px;
+    bottom: 12px;
+    font-size: 120px;
+  }
+
+  .page-main {
+    padding-top: 30px;
+    padding-bottom: 35px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    scroll-behavior: auto;
+  }
+}
+
   </style>
 </head>
 
