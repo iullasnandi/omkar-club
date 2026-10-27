@@ -983,7 +983,7 @@
           .from("member_profiles")
           .select("id, full_name, mobile, post, profile_photo_path")
           .eq("status", "approved")
-          .order("full_name", { ascending: true });
+          .order("created_at", { ascending: true });
 
         if (error) throw error;
 
