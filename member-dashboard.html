@@ -122,6 +122,149 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
  .settings-row{align-items:flex-start;flex-wrap:wrap}.footer{margin-top:25px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Ballot paper voting animation */
+.ballot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  place-items: center;
+  padding: 20px;
+  background: rgba(35, 24, 12, .72);
+  backdrop-filter: blur(5px);
+}
+
+.ballot-overlay.show {
+  display: grid;
+}
+
+.ballot-scene {
+  width: min(100%, 360px);
+  padding: 28px 20px;
+  text-align: center;
+  background: #fffaf0;
+  border: 1px solid #f0dfc2;
+  border-radius: 18px;
+  box-shadow: 0 20px 70px #0003;
+}
+
+.ballot-scene h2 {
+  margin: 0 0 8px;
+  color: #920022;
+  font-size: 20px;
+}
+
+.ballot-scene p {
+  margin: 0;
+  color: #7e7164;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.ballot-stage {
+  height: 190px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+.ballot-box {
+  position: absolute;
+  bottom: 18px;
+  width: 140px;
+  height: 95px;
+  background: linear-gradient(135deg, #c90032, #920022);
+  border: 3px solid #78001c;
+  border-radius: 8px 8px 15px 15px;
+  box-shadow: 0 12px 20px #92002230;
+}
+
+.ballot-box::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: -9px;
+  width: 152px;
+  height: 17px;
+  background: #ffb900;
+  border: 3px solid #a96c00;
+  border-radius: 7px;
+}
+
+.ballot-slot {
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  width: 55px;
+  height: 5px;
+  background: #57200d;
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.ballot-paper {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: calc(50% - 22px);
+  width: 44px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  background: white;
+  border: 2px solid #e6d8c4;
+  border-radius: 3px;
+  color: #287b43;
+  font-size: 25px;
+  box-shadow: 0 5px 12px #0002;
+  transform-origin: center;
+}
+
+.ballot-overlay.show .ballot-paper {
+  animation: ballotDrop 1.15s .15s cubic-bezier(.55, 0, .85, .35) forwards;
+}
+
+@keyframes ballotDrop {
+  0% {
+    transform: translateY(0) rotate(-8deg) scale(1);
+    opacity: 1;
+  }
+  35% {
+    transform: translateY(28px) rotate(9deg) scale(1.05);
+  }
+  65% {
+    transform: translateY(75px) rotate(-5deg) scale(.85);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(115px) rotate(3deg) scale(.35);
+    opacity: 0;
+  }
+}
+
+.ballot-check {
+  display: none;
+  margin-top: 12px;
+  color: #287b43;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.ballot-overlay.done .ballot-check {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ballot-overlay.show .ballot-paper {
+    animation-duration: .1s;
+  }
+}
+
+  
 </style>
 </head>
 <body>
@@ -139,6 +282,27 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 </header>
 
 <div class="mobile-overlay" id="mobileOverlay"></div>
+
+<div class="ballot-overlay" id="ballotOverlay"
+     role="dialog" aria-modal="true"
+     aria-labelledby="ballotTitle">
+  <div class="ballot-scene">
+    <h2 id="ballotTitle">Casting Your Vote</h2>
+    <p id="ballotMessage">Your ballot is on its way!</p>
+
+    <div class="ballot-stage" aria-hidden="true">
+      <div class="ballot-paper">✓</div>
+      <div class="ballot-box">
+        <div class="ballot-slot"></div>
+      </div>
+    </div>
+
+    <div class="ballot-check" id="ballotCheck">
+      ✓ Vote submitted successfully!
+    </div>
+  </div>
+</div>
+  
 <div class="app-layout">
 <aside class="sidebar" id="sidebar">
  <div class="sidebar-label">MEMBER WORKSPACE</div>
@@ -541,23 +705,89 @@ async function loadElection(){
   statusBox.textContent='Could not load election candidates: '+(error.message||'Unknown error')+'. Check election_candidates SELECT permissions and the member_profiles relationship.';
  }
 }
-async function castElectionVote(candidateId,button){
- if(!currentUser||!memberProfile){showNotice('Your member profile is not loaded. Refresh and try again.','error');return;}
- if(!['approved','active'].includes(String(memberProfile.status||'').toLowerCase())){showNotice('Only approved members can vote.','error');return;}
- if(!confirm('Submit your vote for this candidate? You cannot change it later.'))return;
- button.disabled=true;button.textContent='Submitting...';
- try{
-  const result=await db.from('election_votes').insert({voter_id:currentUser.id,candidate_id:candidateId});
-  if(result.error)throw result.error;
-  showNotice('Your vote has been submitted successfully.','success');
-  await loadElection();
- }catch(error){
-  console.error('Election vote error:',error);
-  const message=String(error.message||'');
-  if(message.toLowerCase().includes('duplicate')||message.toLowerCase().includes('unique'))showNotice('A vote has already been recorded for your account.','error');
-  else showNotice('Could not submit vote: '+message+'. Check election_votes INSERT policy.','error');
-  button.disabled=false;button.textContent='Vote for candidate';
- }
+
+async function castElectionVote(candidateId, button) {
+  if (!currentUser || !memberProfile) {
+    showNotice('Your member profile is not loaded. Refresh and try again.', 'error');
+    return;
+  }
+
+  if (!['approved', 'active'].includes(
+    String(memberProfile.status || '').toLowerCase()
+  )) {
+    showNotice('Only approved members can vote.', 'error');
+    return;
+  }
+
+  if (!confirm('Submit your vote for this candidate? You cannot change it later.')) {
+    return;
+  }
+
+  const overlay = $('ballotOverlay');
+  const message = $('ballotMessage');
+  const check = $('ballotCheck');
+
+  button.disabled = true;
+  button.textContent = 'Submitting...';
+
+  overlay.classList.remove('done');
+  overlay.classList.add('show');
+  message.textContent = 'Your ballot is on its way!';
+  check.textContent = '';
+  $('ballotTitle').textContent = 'Casting Your Vote';
+
+  // Restart the paper animation
+  const paper = overlay.querySelector('.ballot-paper');
+  paper.style.animation = 'none';
+  void paper.offsetWidth;
+  paper.style.animation = '';
+
+  try {
+    const result = await db.from('election_votes').insert({
+      voter_id: currentUser.id,
+      candidate_id: candidateId
+    });
+
+    if (result.error) throw result.error;
+
+    // Only show success after Supabase confirms the insert.
+    await new Promise(resolve => setTimeout(resolve, 1250));
+
+    overlay.classList.add('done');
+    $('ballotTitle').textContent = 'Vote Submitted!';
+    message.textContent = 'Your vote has been recorded successfully.';
+    check.textContent = '✓ Vote submitted successfully!';
+
+    showNotice('Your vote has been submitted successfully.', 'success');
+
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    overlay.classList.remove('show', 'done');
+
+    await loadElection();
+
+  } catch (error) {
+    console.error('Election vote error:', error);
+
+    overlay.classList.remove('show', 'done');
+
+    const errorMessage = String(error.message || '');
+    if (
+      errorMessage.toLowerCase().includes('duplicate') ||
+      errorMessage.toLowerCase().includes('unique')
+    ) {
+      showNotice('A vote has already been recorded for your account.', 'error');
+    } else {
+      showNotice(
+        'Could not submit vote: ' + errorMessage +
+        '. Check election_votes INSERT policy.',
+        'error'
+      );
+    }
+
+    button.disabled = false;
+    button.textContent = 'Vote for candidate';
+
+  }
 }
 $('refreshElectionBtn').addEventListener('click',loadElection);
 
