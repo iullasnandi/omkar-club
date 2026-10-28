@@ -109,6 +109,35 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
     </form>
   </div>
 </div>
+  <div id="candidateModal" class="post-modal hidden"
+     role="dialog" aria-modal="true"
+     aria-labelledby="candidateModalTitle">
+  <div class="post-modal-card">
+    <h2 id="candidateModalTitle">Select E.C. Candidate</h2>
+    <p id="candidateMemberName" class="muted"></p>
+
+    <form id="candidateForm">
+      <input type="hidden" id="candidateMemberId">
+
+      <label for="candidatePosition">Election Position *</label>
+      <input
+        id="candidatePosition"
+        maxlength="100"
+        required
+        placeholder="e.g. Publicity Secretary"
+      >
+
+      <div class="post-modal-actions">
+        <button type="button" class="btn reject" id="cancelCandidate">
+          Cancel
+        </button>
+        <button type="submit" class="btn primary" id="confirmCandidate">
+          Confirm Candidate
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <div id="loading">Checking administrator access...</div>
 
@@ -596,26 +625,147 @@ function closePostEditor(){
  $("postEditForm").reset();
 }
 
-$("activeTable").addEventListener("click",async e=>{
- const editButton=e.target.closest("[data-edit-post]");
- if(editButton){openPostEditor(editButton.dataset.editPost);return;}
- const btn=e.target.closest("[data-select-candidate]");
- if(!btn||electionBusy)return;
- const id=btn.dataset.selectCandidate;
- const member=members.find(m=>String(m.id)===String(id));
- if(!member||member.status!=="approved"){showMessage("Only approved members can be candidates.");return;}
- if(!confirm("Select "+(member.full_name||member.email)+" as an Executive President candidate?"))return;
- electionBusy=true;setButtonLoading(btn,true,"Adding...");showLoading("Adding election candidate...");
- try{
-  const {data:auth,error:authError}=await db.auth.getUser();if(authError||!auth.user)throw Error("Please sign in again.");
-  const {data:role,error:roleError}=await db.from("club_roles").select("role").eq("user_id",auth.user.id).maybeSingle();
-  if(roleError)throw Error("Admin role check failed: "+roleError.message);if(role?.role!=="admin")throw Error("Only administrators can select candidates.");
-  const {error}=await db.from("election_candidates").insert({member_id:id});
-  if(error){if(error.code==="23505")throw Error("This member is already a candidate.");throw error;}
-  electionMemberIds.add(String(id));renderMembers();showMessage("Candidate selected successfully.");
-  if(!$("election").classList.contains("hidden"))await loadElection();
- }catch(err){console.error(err);showMessage("Could not select candidate: "+(err.message||"Unknown error"));}
- finally{hideLoading();electionBusy=false;}
+/* SELECT E.C. CANDIDATE WITH POSITION POPUP */
+
+function openCandidateModal(id){
+  const member = members.find(m => String(m.id) === String(id));
+
+  if(!member || member.status !== "approved"){
+    showMessage("Only approved members can be candidates.");
+    return;
+  }
+
+  if(electionMemberIds.has(String(id))){
+    showMessage("This member is already an E.C. candidate.");
+    return;
+  }
+
+  $("candidateMemberId").value = member.id;
+  $("candidateMemberName").textContent =
+    (member.full_name || member.email || "Member") +
+    " — Enter the election position.";
+
+  $("candidatePosition").value = "";
+  $("candidateModal").classList.remove("hidden");
+  setTimeout(() => $("candidatePosition").focus(), 0);
+}
+
+function closeCandidateModal(){
+  $("candidateModal").classList.add("hidden");
+  $("candidateForm").reset();
+}
+
+$("activeTable").addEventListener("click", async e => {
+  const editButton = e.target.closest("[data-edit-post]");
+
+  if(editButton){
+    openPostEditor(editButton.dataset.editPost);
+    return;
+  }
+
+  const btn = e.target.closest("[data-select-candidate]");
+  if(!btn || electionBusy) return;
+
+  openCandidateModal(btn.dataset.selectCandidate);
+});
+
+$("cancelCandidate").addEventListener("click", closeCandidateModal);
+
+$("candidateModal").addEventListener("click", e => {
+  if(e.target === $("candidateModal") && !electionBusy){
+    closeCandidateModal();
+  }
+});
+
+$("candidateForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  if(electionBusy) return;
+
+  const id = $("candidateMemberId").value;
+  const position = $("candidatePosition").value.trim();
+  const member = members.find(m => String(m.id) === String(id));
+
+  if(!member || member.status !== "approved"){
+    showMessage("Only approved members can be candidates.");
+    return;
+  }
+
+  if(!position){
+    showMessage("Please enter the election position.");
+    $("candidatePosition").focus();
+    return;
+  }
+
+  if(electionMemberIds.has(String(id))){
+    showMessage("This member is already a candidate.");
+    closeCandidateModal();
+    return;
+  }
+
+  electionBusy = true;
+  const btn = $("confirmCandidate");
+
+  setButtonLoading(btn, true, "Saving...");
+  showLoading("Saving election candidate...");
+
+  try{
+    const {data:auth, error:authError} = await db.auth.getUser();
+
+    if(authError || !auth.user){
+      throw Error("Please sign in again.");
+    }
+
+    const {data:role, error:roleError} = await db
+      .from("club_roles")
+      .select("role")
+      .eq("user_id", auth.user.id)
+      .maybeSingle();
+
+    if(roleError){
+      throw Error("Admin role check failed: " + roleError.message);
+    }
+
+    if(role?.role !== "admin"){
+      throw Error("Only administrators can select candidates.");
+    }
+
+    const {error} = await db
+      .from("election_candidates")
+      .insert({
+        member_id: id,
+        position: position
+      });
+
+    if(error){
+      if(error.code === "23505"){
+        throw Error("This member is already a candidate.");
+      }
+      throw error;
+    }
+
+    electionMemberIds.add(String(id));
+    closeCandidateModal();
+    renderMembers();
+
+    showMessage(
+      (member.full_name || member.email || "Member") +
+      " selected as " + position + "."
+    );
+
+    await loadElection();
+
+  }catch(err){
+    console.error("Candidate selection failed:", err);
+    showMessage(
+      "Could not select candidate: " +
+      (err.message || "Unknown error")
+    );
+  }finally{
+    hideLoading();
+    electionBusy = false;
+    setButtonLoading(btn, false);
+  }
 });
 $("cancelPostEdit").addEventListener("click",closePostEditor);
 $("postModal").addEventListener("click",e=>{
@@ -986,14 +1136,14 @@ async function loadElection(){
   box.textContent="Loading election candidates and results...";
   try{
     const {data,error}=await db.from("election_candidates")
-      .select("id,member_id,member_profiles(id,full_name,email,post,profile_photo_path),election_votes(id)");
+      .select("id,member_id,position,member_profiles(id,full_name,email,post,profile_photo_path),election_votes(id)");
     if(error)throw error;
     if(!data?.length){
       box.innerHTML="<p class='empty'>No candidates selected yet. Open Active Members and choose Select to E.C.</p>";
       return;
     }
     box.innerHTML=`<div class="table-wrap"><table>
-      <thead><tr><th>Candidate</th><th>Email</th><th>Current Post</th><th>Total Votes</th><th>Action</th></tr></thead>
+      <thead><tr><th>Candidate</th><th>Email</th><th>Current Post</th><th>Election Position</th><th>Total Votes</th><th>Action</th></tr></thead>
       <tbody>${data.map(c=>{
         const profile=Array.isArray(c.member_profiles)?c.member_profiles[0]:c.member_profiles;
         const votes=Array.isArray(c.election_votes)?c.election_votes.length:0;
@@ -1001,6 +1151,7 @@ async function loadElection(){
           <td>${identityHTML(profile||{full_name:"Unknown member"})}</td>
           <td>${escapeHTML(profile?.email||"—")}</td>
           <td>${escapeHTML(profile?.post||"—")}</td>
+          <td>${escapeHTML(c.position||"—")}</td>
           <td><strong>${votes}</strong></td>
           <td><button class="btn reject" type="button" data-remove-candidate="${escapeHTML(c.id)}">Remove</button></td>
         </tr>`;
