@@ -121,205 +121,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
  .field.full{grid-column:auto}.card{padding:16px}
  .settings-row{align-items:flex-start;flex-wrap:wrap}.footer{margin-top:25px}
 }
+/* Election candidate cards */
+.candidate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,270px));justify-content:center;gap:24px;padding:20px 0}
+.candidate-card{background:#fff;border:1px solid #e5d9b7;border-radius:18px;padding:24px 18px;text-align:center;box-shadow:0 5px 18px rgba(0,0,0,.07);transition:transform .2s,box-shadow .2s;min-width:0}
+.candidate-card:hover{transform:translateY(-4px);box-shadow:0 10px 26px rgba(0,0,0,.12)}
+.candidate-card .candidate-avatar{width:140px;height:140px;border-radius:50%;object-fit:cover;border:4px solid #e8d39a;background:#f7f0df;margin:0 auto 16px;display:grid;place-items:center;color:#920022;font-size:25px;font-weight:800;overflow:hidden}
+.candidate-card .candidate-name{font-size:19px;font-weight:700;color:#17452f;margin:0 0 12px;overflow-wrap:anywhere;line-height:1.5}
+.candidate-card .candidate-position{display:inline-block;background:#f7edcf;color:#785719;padding:9px 14px;border-radius:9px;font-size:14px;font-weight:700;margin:0 0 18px;max-width:100%;overflow-wrap:anywhere}
+.candidate-card .vote-btn{display:block;width:100%;border:none;border-radius:10px;padding:12px 16px;background:#175a3d;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.candidate-card .vote-btn:hover{background:#10452e}
+.candidate-card .vote-btn:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:480px){.candidate-grid{grid-template-columns:minmax(0,270px)}.candidate-card .candidate-avatar{width:125px;height:125px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
-
-
-/* Ballot paper voting animation */
-.ballot-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: none;
-  place-items: center;
-  padding: 20px;
-  background: rgba(35, 24, 12, .72);
-  backdrop-filter: blur(5px);
-}
-
-.ballot-overlay.show {
-  display: grid;
-}
-
-.ballot-scene {
-  width: min(100%, 360px);
-  padding: 28px 20px;
-  text-align: center;
-  background: #fffaf0;
-  border: 1px solid #f0dfc2;
-  border-radius: 18px;
-  box-shadow: 0 20px 70px #0003;
-}
-
-.ballot-scene h2 {
-  margin: 0 0 8px;
-  color: #920022;
-  font-size: 20px;
-}
-
-.ballot-scene p {
-  margin: 0;
-  color: #7e7164;
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.ballot-stage {
-  height: 190px;
-  position: relative;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  margin: 15px 0;
-}
-
-.ballot-box {
-  position: absolute;
-  bottom: 18px;
-  width: 140px;
-  height: 95px;
-  background: linear-gradient(135deg, #c90032, #920022);
-  border: 3px solid #78001c;
-  border-radius: 8px 8px 15px 15px;
-  box-shadow: 0 12px 20px #92002230;
-}
-
-.ballot-box::before {
-  content: "";
-  position: absolute;
-  top: -5px;
-  left: -9px;
-  width: 152px;
-  height: 17px;
-  background: #ffb900;
-  border: 3px solid #a96c00;
-  border-radius: 7px;
-}
-
-.ballot-slot {
-  position: absolute;
-  top: 1px;
-  left: 50%;
-  width: 55px;
-  height: 5px;
-  background: #57200d;
-  border-radius: 50%;
-  transform: translateX(-50%);
-}
-
-.ballot-paper {
-  position: absolute;
-  z-index: 2;
-  top: 12px;
-  left: calc(50% - 22px);
-  width: 44px;
-  height: 58px;
-  display: grid;
-  place-items: center;
-  background: white;
-  border: 2px solid #e6d8c4;
-  border-radius: 3px;
-  color: #287b43;
-  font-size: 25px;
-  box-shadow: 0 5px 12px #0002;
-  transform-origin: center;
-}
-
-.ballot-overlay.show .ballot-paper {
-  animation: ballotDrop 1.15s .15s cubic-bezier(.55, 0, .85, .35) forwards;
-}
-
-@keyframes ballotDrop {
-  0% {
-    transform: translateY(0) rotate(-8deg) scale(1);
-    opacity: 1;
-  }
-  35% {
-    transform: translateY(28px) rotate(9deg) scale(1.05);
-  }
-  65% {
-    transform: translateY(75px) rotate(-5deg) scale(.85);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(115px) rotate(3deg) scale(.35);
-    opacity: 0;
-  }
-}
-
-.ballot-check {
-  display: none;
-  margin-top: 12px;
-  color: #287b43;
-  font-weight: 800;
-  font-size: 13px;
-}
-
-.ballot-overlay.done .ballot-check {
-  display: block;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ballot-overlay.show .ballot-paper {
-    animation-duration: .1s;
-  }
-}
-
-
-/* Election candidate profile */
-.candidate-info {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  flex: 1;
-  min-width: 200px;
-}
-
-.candidate-avatar {
-  width: 58px;
-  height: 58px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #ffc21c;
-  background: #fff0c5;
-  box-shadow: 0 2px 8px #92002215;
-}
-
-.candidate-details {
-  min-width: 0;
-}
-
-.candidate-details strong {
-  display: block;
-  font-size: 13px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.candidate-details p {
-  margin: 4px 0 0;
-  color: #7e7164;
-  font-size: 10px;
-  line-height: 1.6;
-}
-
-@media (max-width: 480px) {
-  .candidate-avatar {
-    width: 50px;
-    height: 50px;
-  }
-
-  .candidate-info {
-    min-width: 0;
-  }
-}
-.candidate-position {
-  margin: 4px 0 0;
-  color: #946200;
-  font-size: 12px;
-  font-weight: 700;
-}
-  
 </style>
 </head>
 <body>
@@ -337,27 +150,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 </header>
 
 <div class="mobile-overlay" id="mobileOverlay"></div>
-
-<div class="ballot-overlay" id="ballotOverlay"
-     role="dialog" aria-modal="true"
-     aria-labelledby="ballotTitle">
-  <div class="ballot-scene">
-    <h2 id="ballotTitle">Casting Your Vote</h2>
-    <p id="ballotMessage">Your ballot is on its way!</p>
-
-    <div class="ballot-stage" aria-hidden="true">
-      <div class="ballot-paper">✓</div>
-      <div class="ballot-box">
-        <div class="ballot-slot"></div>
-      </div>
-    </div>
-
-    <div class="ballot-check" id="ballotCheck">
-      ✓ Vote submitted successfully!
-    </div>
-  </div>
-</div>
-  
 <div class="app-layout">
 <aside class="sidebar" id="sidebar">
  <div class="sidebar-label">MEMBER WORKSPACE</div>
@@ -425,12 +217,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
  <section class="page" id="page-documents"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="empty">No documents are available here yet.</div></div></section>
  <section class="page" id="page-events"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Events</h2></div><div class="list" id="allEvents"><div class="empty">Loading events...</div></div></div></section>
  <section class="page" id="page-election">
-   
-  
+   <h2 class="page-title">Club Election</h2>
+   <p class="page-description">View the approved Executive Committee candidates and cast your vote.</p>
    <div class="card">
-    <div class="section-heading"><h2>Committee Election Candidates</h2><button type="button" id="refreshElectionBtn">↻ Refresh</button></div>
+    <div class="section-heading"><h2>Executive Committee Candidates</h2><button type="button" id="refreshElectionBtn">↻ Refresh</button></div>
     <div id="electionStatus" class="empty">Loading election candidates...</div>
-    <div id="electionCandidates" class="list"></div>
+    <div id="electionCandidates" class="candidate-grid"></div>
    </div>
   </section>
  <section class="page" id="page-settings"><h2 class="page-title">Settings</h2><p class="page-description">Account information and session controls.</p><div class="card">
@@ -717,240 +509,75 @@ async function loadEvents(){
  $('allEvents').innerHTML=rows.map(eventMarkup).join('');
 }
 
-/* Election: candidates and member voting */
+/* Election: candidate cards and member voting */
+async function loadElection(){
+ const statusBox=$('electionStatus');
+ const list=$('electionCandidates');
+ statusBox.style.display='block';
+ statusBox.textContent='Loading election candidates...';
+ list.innerHTML='';
+ try{
+  const candidateResult=await db.from('election_candidates')
+   .select('id,member_id,position,created_at,member_profiles(full_name,avatar_url,profile_photo_path)')
+   .order('created_at',{ascending:true});
+  if(candidateResult.error)throw candidateResult.error;
+  const candidates=candidateResult.data||[];
+  if(!candidates.length){statusBox.textContent='No E.C candidates have been selected by the administrator yet.';return;}
 
-async function loadElection() {
-  const statusBox = $('electionStatus');
-  const list = $('electionCandidates');
+  const voteResult=await db.from('election_votes').select('id,candidate_id')
+   .eq('voter_id',currentUser.id).maybeSingle();
+  if(voteResult.error)console.warn('Could not check current member vote:',voteResult.error);
+  const myVote=voteResult.error?null:voteResult.data;
+  const approved=['approved','active'].includes(String(memberProfile?.status||'').toLowerCase());
+  statusBox.style.display='none';
 
-  statusBox.style.display = 'block';
-  statusBox.textContent = 'Loading election candidates...';
-  list.innerHTML = '';
+  list.innerHTML=candidates.map(candidate=>{
+   const profile=Array.isArray(candidate.member_profiles)?candidate.member_profiles[0]:candidate.member_profiles;
+   const name=profile?.full_name||'Club member';
+   let photoURL=profile?.avatar_url||'';
+   if(!photoURL&&profile?.profile_photo_path){
+    photoURL=db.storage.from(PHOTO_BUCKET).getPublicUrl(profile.profile_photo_path).data?.publicUrl||'';
+   }
+   const alreadyVoted=!!myVote;
+   const selected=!!myVote&&String(myVote.candidate_id)===String(candidate.id);
+   const buttonText=selected?'Your vote':alreadyVoted?'Vote submitted':'Vote for candidate';
+   const avatarHTML=photoURL
+    ? `<img class="candidate-avatar" src="${escapeHTML(photoURL)}" alt="${escapeHTML(name)}'s profile photo" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='grid'"> <div class="candidate-avatar" style="display:none">${escapeHTML(initials(name))}</div>`
+    : `<div class="candidate-avatar">${escapeHTML(initials(name))}</div>`;
+   return `<article class="candidate-card">
+    ${avatarHTML}
+    <h3 class="candidate-name">${escapeHTML(name)}</h3>
+    <p class="candidate-position">${escapeHTML(candidate.position||'E.C. Candidate')}</p>
+    <button type="button" class="vote-btn" data-vote-candidate="${escapeHTML(candidate.id)}" ${alreadyVoted||!approved?'disabled':''}>${buttonText}</button>
+   </article>`;
+  }).join('');
 
-  try {
-    const candidateResult = await db
-      .from('election_candidates')
-      .select(`
-  id,
-  member_id,
-  position,
-  created_at,
-  member_profiles(
-    full_name,
-    avatar_url,
-    profile_photo_path
-  )
-`)
-      .order('created_at', { ascending: true });
-
-    if (candidateResult.error) throw candidateResult.error;
-
-    const candidates = candidateResult.data || [];
-
-    if (!candidates.length) {
-      statusBox.textContent =
-        'No E.C candidates have been selected by the administrator yet.';
-      return;
-    }
-
-    const voteResult = await db
-      .from('election_votes')
-      .select('id,candidate_id')
-      .eq('voter_id', currentUser.id)
-      .maybeSingle();
-
-    if (voteResult.error) {
-      console.warn('Could not check current member vote:', voteResult.error);
-    }
-
-    const myVote = voteResult.error ? null : voteResult.data;
-    const approved = ['approved', 'active'].includes(
-      String(memberProfile?.status || '').toLowerCase()
-    );
-
-    statusBox.style.display = 'none';
-
-    list.innerHTML = candidates.map(candidate => {
-      const profile = Array.isArray(candidate.member_profiles)
-        ? candidate.member_profiles[0]
-        : candidate.member_profiles;
-
-      const name = profile?.full_name || 'Club member';
-
-      // Use the same photo saved in My Profile.
-      let photoURL = profile?.avatar_url || '';
-
-      // If the public URL is missing, try the stored Storage path.
-      if (!photoURL && profile?.profile_photo_path) {
-        const photoPath = profile.profile_photo_path;
-
-        photoURL = db.storage
-          .from(PHOTO_BUCKET)
-          .getPublicUrl(photoPath).data?.publicUrl || '';
-      }
-
-      const alreadyVoted = !!myVote;
-      const selected = myVote &&
-        String(myVote.candidate_id) === String(candidate.id);
-
-      const buttonText = selected
-        ? 'Your vote'
-        : alreadyVoted
-          ? 'Vote submitted'
-          : 'Vote for candidate';
-
-      const avatarHTML = photoURL
-        ? `<img
-             class="candidate-avatar"
-             src="${escapeHTML(photoURL)}"
-             alt="${escapeHTML(name)}'s profile photo"
-             loading="lazy"
-             onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='grid';"
-           >
-           <div class="candidate-avatar"
-                style="display:none;place-items:center;color:#920022;font-weight:800">
-             ${escapeHTML(initials(name))}
-           </div>`
-        : `<div class="candidate-avatar"
-                style="display:grid;place-items:center;color:#920022;font-weight:800">
-             ${escapeHTML(initials(name))}
-           </div>`;
-
-      return `
-        <article class="list-item"
-          style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
-
-          <div class="candidate-info">
-            ${avatarHTML}
-
-            <div class="candidate-details">
-  <strong>${escapeHTML(name)}</strong>
-
-  <p class="candidate-position">
-    ${escapeHTML(candidate.position || "E.C. Candidate")}
-  </p>
-</div>
-          </div>
-
-          <button
-            type="button"
-            class="btn ${selected ? 'btn-light' : 'btn-primary'}"
-            data-vote-candidate="${escapeHTML(candidate.id)}"
-            ${alreadyVoted || !approved ? 'disabled' : ''}>
-            ${buttonText}
-          </button>
-        </article>
-      `;
-    }).join('');
-
-    if (myVote) {
-      statusBox.style.display = 'block';
-      statusBox.textContent =
-        'Your vote has been recorded. Only one vote is allowed per member.';
-    } else if (!approved) {
-      statusBox.style.display = 'block';
-      statusBox.textContent = 'Only approved members can vote.';
-    }
-
-    list.querySelectorAll('[data-vote-candidate]').forEach(button => {
-      button.addEventListener('click', () => {
-        castElectionVote(button.dataset.voteCandidate, button);
-      });
-    });
-
-  } catch (error) {
-    console.error('Election load error:', error);
-    statusBox.style.display = 'block';
-    statusBox.textContent =
-      'Could not load election candidates: ' +
-      (error.message || 'Unknown error') +
-      '. Check election_candidates SELECT permissions and the member_profiles relationship.';
-  }
+  if(myVote){statusBox.style.display='block';statusBox.textContent='Your vote has been recorded. Only one vote is allowed per member.';}
+  else if(!approved){statusBox.style.display='block';statusBox.textContent='Only approved members can vote.';}
+  list.querySelectorAll('[data-vote-candidate]').forEach(button=>button.addEventListener('click',()=>castElectionVote(button.dataset.voteCandidate,button)));
+ }catch(error){
+  console.error('Election load error:',error);
+  statusBox.style.display='block';
+  statusBox.textContent='Could not load election candidates: '+(error.message||'Unknown error')+'. Check election_candidates SELECT permissions and the member_profiles relationship.';
+ }
 }
-
-
-async function castElectionVote(candidateId, button) {
-  if (!currentUser || !memberProfile) {
-    showNotice('Your member profile is not loaded. Refresh and try again.', 'error');
-    return;
-  }
-
-  if (!['approved', 'active'].includes(
-    String(memberProfile.status || '').toLowerCase()
-  )) {
-    showNotice('Only approved members can vote.', 'error');
-    return;
-  }
-
-  if (!confirm('Submit your vote for this candidate? You cannot change it later.')) {
-    return;
-  }
-
-  const overlay = $('ballotOverlay');
-  const message = $('ballotMessage');
-  const check = $('ballotCheck');
-
-  button.disabled = true;
-  button.textContent = 'Submitting...';
-
-  overlay.classList.remove('done');
-  overlay.classList.add('show');
-  message.textContent = 'Your ballot is on its way!';
-  check.textContent = '';
-  $('ballotTitle').textContent = 'Casting Your Vote';
-
-  // Restart the paper animation
-  const paper = overlay.querySelector('.ballot-paper');
-  paper.style.animation = 'none';
-  void paper.offsetWidth;
-  paper.style.animation = '';
-
-  try {
-    const result = await db.from('election_votes').insert({
-      voter_id: currentUser.id,
-      candidate_id: candidateId
-    });
-
-    if (result.error) throw result.error;
-
-    // Only show success after Supabase confirms the insert.
-    await new Promise(resolve => setTimeout(resolve, 1250));
-
-    overlay.classList.add('done');
-    $('ballotTitle').textContent = 'Vote Submitted!';
-    message.textContent = 'Your vote has been recorded successfully.';
-    check.textContent = '✓ Vote submitted successfully!';
-
-    showNotice('Your vote has been submitted successfully.', 'success');
-
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    overlay.classList.remove('show', 'done');
-
-    await loadElection();
-
-  } catch (error) {
-    console.error('Election vote error:', error);
-
-    overlay.classList.remove('show', 'done');
-
-    const errorMessage = String(error.message || '');
-    if (
-      errorMessage.toLowerCase().includes('duplicate') ||
-      errorMessage.toLowerCase().includes('unique')
-    ) {
-      showNotice('A vote has already been recorded for your account.', 'error');
-    } else {
-      showNotice(
-        'Could not submit vote: ' + errorMessage +
-        '. Check election_votes INSERT policy.',
-        'error'
-      );
-    }
-
-    button.disabled = false;
-    button.textContent = 'Vote for candidate';
-
-  }
+async function castElectionVote(candidateId,button){
+ if(!currentUser||!memberProfile){showNotice('Your member profile is not loaded. Refresh and try again.','error');return;}
+ if(!['approved','active'].includes(String(memberProfile.status||'').toLowerCase())){showNotice('Only approved members can vote.','error');return;}
+ if(!confirm('Submit your vote for this candidate? You cannot change it later.'))return;
+ button.disabled=true;button.textContent='Submitting...';
+ try{
+  const result=await db.from('election_votes').insert({voter_id:currentUser.id,candidate_id:candidateId});
+  if(result.error)throw result.error;
+  showNotice('Your vote has been submitted successfully.','success');
+  await loadElection();
+ }catch(error){
+  console.error('Election vote error:',error);
+  const message=String(error.message||'');
+  if(message.toLowerCase().includes('duplicate')||message.toLowerCase().includes('unique'))showNotice('A vote has already been recorded for your account.','error');
+  else showNotice('Could not submit vote: '+message+'. Check election_votes INSERT policy.','error');
+  button.disabled=false;button.textContent='Vote for candidate';
+ }
 }
 $('refreshElectionBtn').addEventListener('click',loadElection);
 
