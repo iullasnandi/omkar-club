@@ -264,6 +264,56 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   }
 }
 
+
+/* Election candidate profile */
+.candidate-info {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.candidate-avatar {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffc21c;
+  background: #fff0c5;
+  box-shadow: 0 2px 8px #92002215;
+}
+
+.candidate-details {
+  min-width: 0;
+}
+
+.candidate-details strong {
+  display: block;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.candidate-details p {
+  margin: 4px 0 0;
+  color: #7e7164;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  .candidate-avatar {
+    width: 50px;
+    height: 50px;
+  }
+
+  .candidate-info {
+    min-width: 0;
+  }
+}
+
   
 </style>
 </head>
@@ -663,48 +713,158 @@ async function loadEvents(){
 }
 
 /* Election: candidates and member voting */
-async function loadElection(){
- const statusBox=$('electionStatus');
- const list=$('electionCandidates');
- statusBox.style.display='block';
- statusBox.textContent='Loading election candidates...';
- list.innerHTML='';
- try{
-  const candidateResult=await db.from('election_candidates')
-   .select('id,member_id,created_at,member_profiles(full_name)')
-   .order('created_at',{ascending:true});
-  if(candidateResult.error)throw candidateResult.error;
-  const candidates=candidateResult.data||[];
-  if(!candidates.length){
-   statusBox.textContent='No E.C candidates have been selected by the administrator yet.';
-   return;
+
+async function loadElection() {
+  const statusBox = $('electionStatus');
+  const list = $('electionCandidates');
+
+  statusBox.style.display = 'block';
+  statusBox.textContent = 'Loading election candidates...';
+  list.innerHTML = '';
+
+  try {
+    const candidateResult = await db
+      .from('election_candidates')
+      .select(`
+        id,
+        member_id,
+        created_at,
+        member_profiles(
+          full_name,
+          avatar_url,
+          profile_photo_path
+        )
+      `)
+      .order('created_at', { ascending: true });
+
+    if (candidateResult.error) throw candidateResult.error;
+
+    const candidates = candidateResult.data || [];
+
+    if (!candidates.length) {
+      statusBox.textContent =
+        'No E.C candidates have been selected by the administrator yet.';
+      return;
+    }
+
+    const voteResult = await db
+      .from('election_votes')
+      .select('id,candidate_id')
+      .eq('voter_id', currentUser.id)
+      .maybeSingle();
+
+    if (voteResult.error) {
+      console.warn('Could not check current member vote:', voteResult.error);
+    }
+
+    const myVote = voteResult.error ? null : voteResult.data;
+    const approved = ['approved', 'active'].includes(
+      String(memberProfile?.status || '').toLowerCase()
+    );
+
+    statusBox.style.display = 'none';
+
+    list.innerHTML = candidates.map(candidate => {
+      const profile = Array.isArray(candidate.member_profiles)
+        ? candidate.member_profiles[0]
+        : candidate.member_profiles;
+
+      const name = profile?.full_name || 'Club member';
+
+      // Use the same photo saved in My Profile.
+      let photoURL = profile?.avatar_url || '';
+
+      // If the public URL is missing, try the stored Storage path.
+      if (!photoURL && profile?.profile_photo_path) {
+        const photoPath = profile.profile_photo_path;
+
+        photoURL = db.storage
+          .from(PHOTO_BUCKET)
+          .getPublicUrl(photoPath).data?.publicUrl || '';
+      }
+
+      const alreadyVoted = !!myVote;
+      const selected = myVote &&
+        String(myVote.candidate_id) === String(candidate.id);
+
+      const buttonText = selected
+        ? 'Your vote'
+        : alreadyVoted
+          ? 'Vote submitted'
+          : 'Vote for candidate';
+
+      const avatarHTML = photoURL
+        ? `<img
+             class="candidate-avatar"
+             src="${escapeHTML(photoURL)}"
+             alt="${escapeHTML(name)}'s profile photo"
+             loading="lazy"
+             onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='grid';"
+           >
+           <div class="candidate-avatar"
+                style="display:none;place-items:center;color:#920022;font-weight:800">
+             ${escapeHTML(initials(name))}
+           </div>`
+        : `<div class="candidate-avatar"
+                style="display:grid;place-items:center;color:#920022;font-weight:800">
+             ${escapeHTML(initials(name))}
+           </div>`;
+
+      return `
+        <article class="list-item"
+          style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+
+          <div class="candidate-info">
+            ${avatarHTML}
+
+            <div class="candidate-details">
+              <strong>${escapeHTML(name)}</strong>
+              <p>
+                ${selected
+                  ? 'You voted for this candidate.'
+                  : alreadyVoted
+                    ? 'You have already voted.'
+                    : 'Executive Committee candidate'}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="btn ${selected ? 'btn-light' : 'btn-primary'}"
+            data-vote-candidate="${escapeHTML(candidate.id)}"
+            ${alreadyVoted || !approved ? 'disabled' : ''}>
+            ${buttonText}
+          </button>
+        </article>
+      `;
+    }).join('');
+
+    if (myVote) {
+      statusBox.style.display = 'block';
+      statusBox.textContent =
+        'Your vote has been recorded. Only one vote is allowed per member.';
+    } else if (!approved) {
+      statusBox.style.display = 'block';
+      statusBox.textContent = 'Only approved members can vote.';
+    }
+
+    list.querySelectorAll('[data-vote-candidate]').forEach(button => {
+      button.addEventListener('click', () => {
+        castElectionVote(button.dataset.voteCandidate, button);
+      });
+    });
+
+  } catch (error) {
+    console.error('Election load error:', error);
+    statusBox.style.display = 'block';
+    statusBox.textContent =
+      'Could not load election candidates: ' +
+      (error.message || 'Unknown error') +
+      '. Check election_candidates SELECT permissions and the member_profiles relationship.';
   }
-  const voteResult=await db.from('election_votes').select('id,candidate_id')
-   .eq('voter_id',currentUser.id).maybeSingle();
-  const myVote=voteResult.error?null:voteResult.data;
-  if(voteResult.error)console.warn('Could not check current member vote:',voteResult.error);
-  statusBox.style.display='none';
-  list.innerHTML=candidates.map(candidate=>{
-   const profile=Array.isArray(candidate.member_profiles)?candidate.member_profiles[0]:candidate.member_profiles;
-   const name=profile?.full_name||'Club member';
-   const alreadyVoted=!!myVote;
-   const selected=myVote&&myVote.candidate_id===candidate.id;
-   const buttonText=selected?'Your vote':alreadyVoted?'Vote submitted':'Vote for candidate';
-   const approved=['approved','active'].includes(String(memberProfile?.status||'').toLowerCase());
-   return `<article class="list-item" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
-    <div style="min-width:0;flex:1"><strong>${escapeHTML(name)}</strong><p>${selected?'You voted for this candidate.':alreadyVoted?'You have already voted.':'Executive Committee candidate'}</p></div>
-    <button type="button" class="btn ${selected?'btn-light':'btn-primary'}" data-vote-candidate="${escapeHTML(candidate.id)}" ${alreadyVoted||!approved?'disabled':''}>${buttonText}</button>
-   </article>`;
-  }).join('');
-  if(myVote){statusBox.style.display='block';statusBox.textContent='Your vote has been recorded. Only one vote is allowed per member.';}
-  else if(!['approved','active'].includes(String(memberProfile?.status||'').toLowerCase())){statusBox.style.display='block';statusBox.textContent='Only approved members can vote.';}
-  list.querySelectorAll('[data-vote-candidate]').forEach(button=>button.addEventListener('click',()=>castElectionVote(button.dataset.voteCandidate,button)));
- }catch(error){
-  console.error('Election load error:',error);
-  statusBox.style.display='block';
-  statusBox.textContent='Could not load election candidates: '+(error.message||'Unknown error')+'. Check election_candidates SELECT permissions and the member_profiles relationship.';
- }
 }
+
 
 async function castElectionVote(candidateId, button) {
   if (!currentUser || !memberProfile) {
