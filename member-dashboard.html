@@ -188,8 +188,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 @media(prefers-reduced-motion:reduce){.vote-again-overlay,.vote-again-overlay *{animation-duration:.01ms!important;animation-delay:0ms!important;transition:none!important}.vote-again-overlay.show .vote-again-badge{opacity:1;transform:scale(1)}}
 
 </style>
-
-  <link rel="icon" type="image/jpeg" href="/omkar-favicon.png">
 </head>
 <body>
 
@@ -255,7 +253,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <h2 class="page-title"></h2><p class="page-description"></p>
   <div class="profile-layout">
    <div class="card profile-card"><div class="avatar profile-big" id="profileAvatar"><span>M</span></div><h2 id="profileName">Member</h2><p id="profileEmail">Loading email...</p><span class="pill" id="profileStatus">Member</span>
-    <div class="profile-upload"><label class="btn btn-light" for="photoInput">Upload photo</label><input id="photoInput" type="file" accept="image/*" hidden><p style="font-size:10px;line-height:1.7">Image files only, maximum 5 MB.</p></div>
+    <div class="profile-upload"><label class="btn btn-light" for="photoInput">Upload photo</label><input id="photoInput" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.dng,.raw,.cr2,.cr3,.nef,.arw,.orf,.rw2,.raf,.pef,.srw" hidden><p style="font-size:10px;line-height:1.7">JPG, PNG, WEBP, GIF, BMP, AVIF, HEIC/HEIF, TIFF and camera RAW formats. Maximum 5 MB.</p></div>
    </div>
    <div class="card"><div class="section-heading"><h2>Personal Information</h2></div>
     <form id="profileForm"><div class="form-grid">
@@ -273,10 +271,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
  <section class="page" id="page-documents"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="empty">No documents are available here yet.</div></div></section>
  <section class="page" id="page-events"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Events</h2></div><div class="list" id="allEvents"><div class="empty">Loading events...</div></div></div></section>
  <section class="page" id="page-election">
-   
-   
+   <h2 class="page-title">Club Election</h2>
+   <p class="page-description">View the approved Executive Committee candidates and cast your vote.</p>
    <div class="card">
-    <div class="section-heading"><h2>Authorized Candidate's List</h2><button type="button" id="refreshElectionBtn">↻ Refresh</button></div>
+    <div class="section-heading"><h2>Executive Committee Candidates</h2><button type="button" id="refreshElectionBtn">↻ Refresh</button></div>
     <div id="electionStatus" class="empty">Loading election candidates...</div>
     <div id="electionCandidates" class="candidate-grid"></div>
    </div>
@@ -321,6 +319,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
  </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <script>
 (function(){
 'use strict';
@@ -734,13 +733,30 @@ $('photoInput').addEventListener('change',async function(event){
  let uploadedPath=null;let profileUpdated=false;
  try{
   if(!currentUser||!memberProfile)throw new Error('Profile is not loaded.');
-  if(!file.type.startsWith('image/'))throw new Error('Please choose an image file.');
+  const originalName=(file.name||'photo').toLowerCase();
+  const originalExt=(originalName.split('.').pop()||'').replace(/[^a-z0-9]/g,'');
+  const heicFile=['heic','heif'].includes(originalExt)||/image\/(heic|heif)/i.test(file.type||'');
+  const knownPhotoExt=['jpg','jpeg','png','gif','webp','bmp','avif','heic','heif','tif','tiff','dng','raw','cr2','cr3','nef','arw','orf','rw2','raf','pef','srw'];
+  if(!(file.type||'').startsWith('image/')&&!knownPhotoExt.includes(originalExt))throw new Error('Please choose a photo file (JPG, PNG, WEBP, GIF, BMP, AVIF, HEIC or HEIF).');
   if(file.size>5*1024*1024)throw new Error('Image must be smaller than 5 MB.');
-  showNotice('Uploading profile photo...','info');
+  showNotice(heicFile?'Converting HEIC photo...':'Uploading profile photo...','info');
   const oldPath=getStoredPhotoPath(memberProfile);
-  const extension=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg';
+  let uploadFile=file;
+  let extension=originalExt||'jpg';
+  let contentType=file.type||'';
+  if(heicFile){
+   if(typeof window.heic2any!=='function')throw new Error('HEIC converter could not load. Refresh the page and try again, or convert the photo to JPG.');
+   const converted=await window.heic2any({blob:file,toType:'image/jpeg',quality:0.88});
+   uploadFile=Array.isArray(converted)?converted[0]:converted;
+   extension='jpg';contentType='image/jpeg';
+  }else if(!contentType.startsWith('image/')){
+   const mimeByExt={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',avif:'image/avif',heic:'image/heic',heif:'image/heif',tif:'image/tiff',tiff:'image/tiff',dng:'image/x-adobe-dng',raw:'application/octet-stream',cr2:'image/x-canon-cr2',cr3:'image/x-canon-cr3',nef:'image/x-nikon-nef',arw:'image/x-sony-arw',orf:'image/x-olympus-orf',rw2:'image/x-panasonic-rw2',raf:'image/x-fuji-raf',pef:'image/x-pentax-pef',srw:'image/x-samsung-srw'};
+   contentType=mimeByExt[extension]||'application/octet-stream';
+  }
+  if(uploadFile.size>5*1024*1024)throw new Error('The converted photo is larger than 5 MB. Please choose a smaller photo.');
+  showNotice('Uploading profile photo...','info');
   uploadedPath=currentUser.id+'/avatar-'+Date.now()+'.'+extension;
-  const upload=await db.storage.from(PHOTO_BUCKET).upload(uploadedPath,file,{upsert:false,contentType:file.type});
+  const upload=await db.storage.from(PHOTO_BUCKET).upload(uploadedPath,uploadFile,{upsert:false,contentType:contentType||'image/jpeg'});
   if(upload.error)throw new Error('Upload failed: '+upload.error.message);
   const publicURL=db.storage.from(PHOTO_BUCKET).getPublicUrl(uploadedPath).data?.publicUrl;
   if(!publicURL)throw new Error('Could not get the uploaded photo URL.');
