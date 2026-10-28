@@ -575,9 +575,9 @@ async function loadElection(){
   if(!candidates.length){statusBox.textContent='No E.C candidates have been selected by the administrator yet.';return;}
 
   const voteResult=await db.from('election_votes').select('id,candidate_id')
-   .eq('voter_id',currentUser.id).maybeSingle();
-  if(voteResult.error)console.warn('Could not check current member vote:',voteResult.error);
-  const myVote=voteResult.error?null:voteResult.data;
+   .eq('voter_id',currentUser.id).limit(1);
+  if(voteResult.error)console.warn('Could not check current member vote. Check election_votes SELECT policy:',voteResult.error);
+  const myVote=voteResult.error?null:(voteResult.data||[])[0]||null;
   const approved=['approved','active'].includes(String(memberProfile?.status||'').toLowerCase());
   statusBox.style.display='none';
 
@@ -634,6 +634,11 @@ async function castElectionVote(candidateId,button){
  try{
   const result=await db.from('election_votes').insert({voter_id:currentUser.id,candidate_id:candidateId});
   if(result.error)throw result.error;
+  // Hide every candidate vote button immediately after the database confirms success.
+  document.querySelectorAll('#electionCandidates [data-vote-candidate]').forEach(voteButton=>voteButton.remove());
+  const statusBox=$('electionStatus');
+  statusBox.style.display='block';
+  statusBox.textContent='Your valuable vote has been successfully submitted. Thank you for participating!';
   showVoteSuccessAnimation();
   await loadElection();
  }catch(error){
