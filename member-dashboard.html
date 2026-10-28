@@ -598,7 +598,7 @@ async function loadElection(){
     ${avatarHTML}
     <h3 class="candidate-name">${escapeHTML(name)}</h3>
     <p class="candidate-position">${escapeHTML(candidate.position||'E.C. Candidate')}</p>
-    <button type="button" class="vote-btn" data-vote-candidate="${escapeHTML(candidate.id)}" ${alreadyVoted||!approved?'disabled':''}>${buttonText}</button>
+    ${alreadyVoted ? '' : `<button type="button" class="vote-btn" data-vote-candidate="${escapeHTML(candidate.id)}" ${!approved?'disabled':''}>${buttonText}</button>`}
    </article>`;
   }).join('');
 
