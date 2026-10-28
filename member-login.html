@@ -1,907 +1,150 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="icon" type="image/jpeg" href="/omkar-favicon.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#fffaf0">
   <meta name="description" content="Member login and registration for Omkar Club.">
   <title>Member Login | Omkar Club</title>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-
   <style>
-    :root {
-      --orange: #ff8500;
-      --yellow: #ffc400;
-      --red: #c90032;
-      --ink: #17140e;
-      --cream: #fffaf0;
-      --green: #245b38;
-      --green-light: #e8f0df;
-      --muted: #706b60;
-      --white: #fff;
-      --border: rgba(23,20,14,.12);
-      --shadow: 0 20px 60px rgba(54,44,20,.12);
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      font-family: "DM Sans", sans-serif;
-      color: var(--ink);
-      background:
-        radial-gradient(ellipse at 8% 15%, rgba(255,196,0,.19), transparent 34%),
-        radial-gradient(ellipse at 95% 65%, rgba(255,133,0,.15), transparent 32%),
-        var(--cream);
-    }
-
-    a {
-      color: var(--green);
-      text-decoration: none;
-    }
-
-    a:hover {
-      color: var(--red);
-    }
-
-    .leaf-border {
-      height: 7px;
-      flex-shrink: 0;
-      background: linear-gradient(
-        90deg,
-        var(--green),
-        #72954c,
-        var(--yellow),
-        var(--orange),
-        var(--red),
-        var(--orange),
-        var(--yellow),
-        var(--green)
-      );
-    }
-
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(255,255,255,.96);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .navbar {
-      max-width: 1440px;
-      min-height: 80px;
-      margin: auto;
-      padding: 14px 6%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 11px;
-      flex-shrink: 0;
-      color: var(--ink);
-    }
-
-    .brand:hover {
-      color: var(--ink);
-      text-decoration: none;
-    }
-
-    /* HEADER LOGO */
-    .brand-mark {
-      width: 44px;
-      height: 44px;
-      display: block;
-      object-fit: contain;
-      border-radius: 50%;
-      background: #fff;
-      flex-shrink: 0;
-    }
-
-    .brand-name {
-      display: block;
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: 1.3px;
-    }
-
-    .brand-tagline {
-      display: block;
-      margin-top: 3px;
-      color: var(--muted);
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 1.1px;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 25px;
-    }
-
-    .nav-links a {
-      color: #38352d;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .nav-links a:hover,
-    .nav-links a.active {
-      color: var(--red);
-    }
-
-    .nav-links .nav-cta {
-      padding: 12px 16px;
-      border-radius: 6px;
-      background: var(--green);
-      color: var(--white);
-    }
-
-    .nav-links .nav-cta:hover {
-      background: #17442a;
-      color: var(--white);
-    }
-
-    .menu-toggle {
-      display: none;
-      width: 42px;
-      height: 42px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--cream);
-      color: var(--green);
-      font-size: 23px;
-      cursor: pointer;
-    }
-
-    .page-main {
-      flex: 1;
-      width: 100%;
-      padding: 54px 6% 65px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .page-intro {
-      position: relative;
-      max-width: 650px;
-      margin-bottom: 30px;
-      text-align: center;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      color: var(--green);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 2.5px;
-      text-transform: uppercase;
-    }
-
-    .eyebrow:before,
-    .eyebrow:after {
-      content: "";
-      width: 25px;
-      height: 2px;
-      background: var(--orange);
-    }
-
-    .page-intro h1 {
-      font-family: "Playfair Display", serif;
-      font-size: clamp(34px, 5vw, 49px);
-      line-height: 1.2;
-    }
-
-    .page-intro h1 span {
-      color: var(--green);
-    }
-
-    .page-intro p {
-      max-width: 480px;
-      margin: 13px auto 0;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.8;
-    }
-
-    .login {
-      position: relative;
-      width: 100%;
-      max-width: 460px;
-      padding: 34px;
-      overflow: hidden;
-      border: 1px solid rgba(36,91,56,.13);
-      border-radius: 18px;
-      background: rgba(255,255,255,.96);
-      box-shadow: var(--shadow);
-    }
-
-    .login:before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 5px;
-      background: linear-gradient(
-        90deg,
-        var(--green),
-        var(--yellow),
-        var(--orange)
-      );
-    }
-
-    /* LOGIN CARD LOGO */
-    .brand-emblem {
-      width: 76px;
-      height: 76px;
-      display: block;
-      object-fit: contain;
-      margin: 0 auto 16px;
-      border-radius: 50%;
-      background: #fff;
-      border: 1px solid rgba(23,20,14,.08);
-      box-shadow: 0 7px 20px rgba(255,133,0,.12);
-    }
-
-    .login h2 {
-      text-align: center;
-      font-family: "Playfair Display", serif;
-      font-size: 27px;
-      line-height: 1.3;
-    }
-
-    #pageTitle {
-      margin: 8px 0 24px;
-      color: var(--muted);
-      text-align: center;
-      font-size: 13px;
-      line-height: 1.7;
-    }
-
-    .field-label {
-      display: block;
-      margin: 15px 0 7px;
-      color: #39382f;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    input {
-      display: block;
-      width: 100%;
-      min-height: 47px;
-      padding: 13px 14px;
-      border: 1px solid #deded3;
-      border-radius: 8px;
-      outline: none;
-      background: #fffefa;
-      color: var(--ink);
-      font: inherit;
-      font-size: 14px;
-      transition: border-color .2s, box-shadow .2s;
-    }
-
-    input::placeholder {
-      color: #98958b;
-    }
-
-    input:focus {
-      border-color: var(--green);
-      box-shadow: 0 0 0 3px rgba(36,91,56,.10);
-    }
-
-    button {
-      font-family: inherit;
-    }
-
-    .primary-button,
-    .secondary-button {
-      width: 100%;
-      min-height: 47px;
-      margin-top: 18px;
-      padding: 13px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform .2s, background .2s, opacity .2s;
-    }
-
-    .primary-button {
-      border: 0;
-      background: linear-gradient(110deg, var(--green), #39744a);
-      color: var(--white);
-      box-shadow: 0 5px 14px rgba(36,91,56,.14);
-    }
-
-    .primary-button:hover {
-      background: #17442a;
-      transform: translateY(-1px);
-    }
-
-    .secondary-button {
-      margin-top: 12px;
-      border: 1px solid rgba(36,91,56,.3);
-      background: var(--green-light);
-      color: var(--green);
-    }
-
-    .secondary-button:hover {
-      background: #dce9d1;
-    }
-
-    button:disabled {
-      opacity: .65;
-      cursor: wait;
-      transform: none;
-    }
-
-    #message {
-      margin: 16px 0 0;
-      padding: 0;
-      color: var(--green);
-      font-size: 12px;
-      line-height: 1.8;
-      overflow-wrap: anywhere;
-      text-align: center;
-    }
-
-    #message:not(:empty) {
-      padding: 11px 12px;
-      border: 1px solid rgba(36,91,56,.12);
-      border-radius: 8px;
-      background: #f3f7ef;
-    }
-
-    #message.error {
-      border-color: rgba(201,0,50,.17);
-      background: #fff1f1;
-      color: #a52337;
-    }
-
-    .login-links {
-      margin-top: 21px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
-      text-align: center;
-      font-size: 12px;
-      line-height: 1.9;
-    }
-
-    .login-links a {
-      color: var(--green);
-      font-weight: 800;
-    }
-
-    .login-links a:hover {
-      color: var(--red);
-      text-decoration: underline;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    footer {
-      padding: 23px 6%;
-      border-top: 1px solid var(--border);
-      background: #fff;
-      color: var(--muted);
-      text-align: center;
-      font-size: 11px;
-      line-height: 1.9;
-    }
-
-    footer a {
-      color: var(--green);
-      font-weight: 700;
-    }
-
+    :root{--orange:#ff8500;--yellow:#ffc400;--red:#c90032;--ink:#17140e;--cream:#fffaf0;--green:#245b38;--green-light:#e8f0df;--muted:#706b60;--white:#fff;--border:rgba(23,20,14,.12);--shadow:0 20px 60px rgba(54,44,20,.12)}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{min-height:100vh;display:flex;flex-direction:column;font-family:"DM Sans",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 8% 15%,rgba(255,196,0,.19),transparent 34%),radial-gradient(ellipse at 95% 65%,rgba(255,133,0,.15),transparent 32%),var(--cream)}
+    a{color:var(--green);text-decoration:none}a:hover{color:var(--red)}
+    .leaf-border{height:7px;flex-shrink:0;background:linear-gradient(90deg,var(--green),#72954c,var(--yellow),var(--orange),var(--red),var(--orange),var(--yellow),var(--green))}
+    .site-header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+    .navbar{max-width:1440px;min-height:80px;margin:auto;padding:14px 6%;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:inline-flex;align-items:center;gap:11px;flex-shrink:0;color:var(--ink)}.brand:hover{color:var(--ink);text-decoration:none}
+    .brand-mark{width:44px;height:44px;display:block;object-fit:contain;border-radius:50%;background:#fff;flex-shrink:0}
+    .brand-name{display:block;font-size:19px;font-weight:800;letter-spacing:1.3px}.brand-tagline{display:block;margin-top:3px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:1.1px}
+    .nav-links{display:flex;align-items:center;gap:25px}.nav-links a{color:#38352d;font-size:13px;font-weight:700}.nav-links a:hover,.nav-links a.active{color:var(--red)}
+    .nav-links .nav-cta{padding:12px 16px;border-radius:6px;background:var(--green);color:var(--white)}.nav-links .nav-cta:hover{background:#17442a;color:var(--white)}
+    .menu-toggle{display:none;width:42px;height:42px;border:1px solid var(--border);border-radius:8px;background:var(--cream);color:var(--green);font-size:23px;cursor:pointer}
+    /* Two-column member login layout, matching the Admin Login page */
+    .page-main{flex:1;width:min(100%,1440px);margin:0 auto;padding:50px 6% 60px;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,400px);align-items:center;justify-content:space-between;gap:clamp(48px,8vw,150px)}
+    .page-intro{position:relative;max-width:620px;margin:0;text-align:left;justify-self:start}
+    .eyebrow{display:inline-flex;align-items:center;gap:10px;margin-bottom:18px;color:var(--green);font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase}
+    .eyebrow:before{content:"";width:27px;height:2px;background:var(--orange)}
+    .eyebrow:after{display:none}
+    .page-intro h1{font-family:"Playfair Display",serif;font-size:clamp(42px,4.4vw,60px);line-height:1.08;letter-spacing:-1.3px}.page-intro h1 span{color:var(--green)}
+    .page-intro p{max-width:470px;margin:20px 0 0;color:var(--muted);font-size:14px;line-height:1.9}
+    .login{position:relative;width:100%;max-width:400px;justify-self:end;padding:34px 32px 30px;overflow:hidden;border:1px solid rgba(36,91,56,.13);border-radius:18px;background:rgba(255,255,255,.97);box-shadow:var(--shadow)}
+    .login:before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--green),var(--yellow),var(--orange),var(--red))}
+    .brand-emblem{width:72px;height:72px;display:block;object-fit:contain;margin:0 auto 16px;padding:8px;border:3px solid var(--orange);border-radius:16px;background:#fff;box-shadow:0 7px 20px rgba(255,133,0,.12)}
+    .login h2{text-align:center;font-family:"Playfair Display",serif;font-size:27px;line-height:1.3}
+    #pageTitle{margin:8px 0 24px;color:var(--muted);text-align:center;font-size:13px;line-height:1.7}
+    .field-label{display:block;margin:15px 0 7px;color:#39382f;font-size:12px;font-weight:800}
+    input{display:block;width:100%;min-height:47px;padding:13px 14px;border:1px solid #deded3;border-radius:8px;outline:none;background:#fffefa;color:var(--ink);font:inherit;font-size:14px;transition:border-color .2s,box-shadow .2s}
+    input::placeholder{color:#98958b}input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(36,91,56,.10)}
+    button{font-family:inherit}
+    .primary-button,.secondary-button{width:100%;min-height:47px;margin-top:18px;padding:13px 16px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;transition:transform .2s,background .2s,opacity .2s}
+    .primary-button{border:0;background:linear-gradient(110deg,var(--green),#39744a);color:var(--white);box-shadow:0 5px 14px rgba(36,91,56,.14)}
+    .primary-button:hover{background:#17442a;transform:translateY(-1px)}
+    .secondary-button{margin-top:12px;border:1px solid rgba(36,91,56,.3);background:var(--green-light);color:var(--green)}.secondary-button:hover{background:#dce9d1}
+    button:disabled{opacity:.65;cursor:wait;transform:none}
+    #message{margin:16px 0 0;padding:0;color:var(--green);font-size:12px;line-height:1.8;overflow-wrap:anywhere;text-align:center}
+    #message:not(:empty){padding:11px 12px;border:1px solid rgba(36,91,56,.12);border-radius:8px;background:#f3f7ef}
+    #message.error{border-color:rgba(201,0,50,.17);background:#fff1f1;color:#a52337}
+    .login-links{margin-top:21px;padding-top:18px;border-top:1px solid var(--border);text-align:center;font-size:12px;line-height:1.9}
+    .login-links a{color:var(--green);font-weight:800}.login-links a:hover{color:var(--red);text-decoration:underline}
+    .hidden{display:none!important}
+    footer{padding:23px 6%;border-top:1px solid var(--border);background:#fff;color:var(--muted);text-align:center;font-size:11px;line-height:1.9}footer a{color:var(--green);font-weight:700}
     /* Account creation animation overlay */
-    .account-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 1000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: rgba(23,20,14,.46);
-      backdrop-filter: blur(5px);
-      animation: overlayIn .25s ease both;
-    }
-
-    .account-box {
-      width: min(100%, 360px);
-      padding: 30px 26px 27px;
-      border: 1px solid rgba(36,91,56,.14);
-      border-radius: 20px;
-      background: #fffdf7;
-      text-align: center;
-      box-shadow: 0 25px 80px rgba(0,0,0,.22);
-      animation: cardIn .35s cubic-bezier(.2,.8,.2,1) both;
-    }
-
-    .animation-icon {
-      width: 76px;
-      height: 76px;
-      margin: 0 auto 18px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: #e8f0df;
-      color: var(--green);
-    }
-
-    .account-spinner {
-      width: 42px;
-      height: 42px;
-      border: 4px solid #d7e5d0;
-      border-top-color: var(--orange);
-      border-right-color: var(--green);
-      border-radius: 50%;
-      animation: spin .8s linear infinite;
-    }
-
-    .account-box h3 {
-      font: 700 23px/1.3 "Playfair Display", serif;
-      color: var(--ink);
-      margin-bottom: 9px;
-    }
-
-    .account-box p {
-      font-size: 13px;
-      line-height: 1.8;
-      color: var(--muted);
-    }
-
-    .progress-track {
-      height: 5px;
-      background: #e9e5da;
-      border-radius: 20px;
-      margin-top: 22px;
-      overflow: hidden;
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 35%;
-      border-radius: 20px;
-      background: linear-gradient(90deg, var(--green), var(--yellow), var(--orange));
-      animation: progress 1.6s ease-in-out infinite;
-    }
-
-    .success-mark {
-      width: 42px;
-      height: 42px;
-      stroke: var(--green);
-      stroke-width: 4;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .success-mark path {
-      stroke-dasharray: 50;
-      stroke-dashoffset: 50;
-      animation: drawCheck .6s .15s ease forwards;
-    }
-
-    .success .animation-icon {
-      background: #e8f0df;
-      animation: successPop .45s cubic-bezier(.2,.8,.2,1) both;
-    }
-
-    .error-symbol {
-      font-size: 40px;
-      font-weight: 800;
-      color: #b3263e;
-    }
-
-    .error-state .animation-icon {
-      background: #fff0f1;
-      animation: shake .4s ease;
-    }
-
-    .account-close {
-      width: 100%;
-      margin-top: 19px;
-      padding: 12px;
-      border: 0;
-      border-radius: 8px;
-      background: var(--green);
-      color: white;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .account-close:hover {
-      background: #17442a;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes overlayIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes cardIn {
-      from {
-        opacity: 0;
-        transform: translateY(12px) scale(.97);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    @keyframes progress {
-      0% { transform: translateX(-110%); }
-      100% { transform: translateX(320%); }
-    }
-
-    @keyframes drawCheck {
-      to { stroke-dashoffset: 0; }
-    }
-
-    @keyframes successPop {
-      0% { transform: scale(.65); }
-      70% { transform: scale(1.12); }
-      100% { transform: scale(1); }
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-5px); }
-      75% { transform: translateX(5px); }
-    }
-
-    @media (max-width: 800px) {
-      .navbar {
-        padding-left: 5%;
-        padding-right: 5%;
-      }
-
-      .nav-links {
-        gap: 14px;
-      }
-
-      .nav-links a {
-        font-size: 12px;
-      }
-
-      .page-main {
-        padding-left: 5%;
-        padding-right: 5%;
-      }
-    }
-
-    @media (max-width: 700px) {
-      .navbar {
-        min-height: 72px;
-      }
-
-      .menu-toggle {
-        display: grid;
-        place-items: center;
-      }
-
-      .nav-links {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        display: none;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0;
-        padding: 10px 5% 18px;
-        border-bottom: 1px solid var(--border);
-        background: #fff;
-        box-shadow: 0 15px 25px rgba(23,20,14,.08);
-      }
-
-      .nav-links.open {
-        display: flex;
-      }
-
-      .nav-links a {
-        padding: 14px 8px;
-        font-size: 13px;
-      }
-
-      .nav-links .nav-cta {
-        margin-top: 5px;
-        text-align: center;
-      }
-
-      .page-main {
-        padding-top: 40px;
-        padding-bottom: 45px;
-      }
-
-      .login {
-        padding: 30px 24px;
-      }
-    }
-
-    @media (max-width: 380px) {
-      .brand-name {
-        font-size: 16px;
-      }
-
-      .brand-tagline {
-        font-size: 8px;
-        letter-spacing: .7px;
-      }
-
-      .brand-mark {
-        width: 39px;
-        height: 39px;
-      }
-
-      .login {
-        padding: 28px 19px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
-        scroll-behavior: auto !important;
-      }
-    }
+    .account-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(23,20,14,.46);backdrop-filter:blur(5px);animation:overlayIn .25s ease both}
+    .account-box{width:min(100%,360px);padding:30px 26px 27px;border:1px solid rgba(36,91,56,.14);border-radius:20px;background:#fffdf7;text-align:center;box-shadow:0 25px 80px rgba(0,0,0,.22);animation:cardIn .35s cubic-bezier(.2,.8,.2,1) both}
+    .animation-icon{width:76px;height:76px;margin:0 auto 18px;display:grid;place-items:center;border-radius:50%;background:#e8f0df;color:var(--green)}
+    .account-spinner{width:42px;height:42px;border:4px solid #d7e5d0;border-top-color:var(--orange);border-right-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}
+    .account-box h3{font:700 23px/1.3 "Playfair Display",serif;color:var(--ink);margin-bottom:9px}
+    .account-box p{font-size:13px;line-height:1.8;color:var(--muted)}
+    .progress-track{height:5px;background:#e9e5da;border-radius:20px;margin-top:22px;overflow:hidden}
+    .progress-bar{height:100%;width:35%;border-radius:20px;background:linear-gradient(90deg,var(--green),var(--yellow),var(--orange));animation:progress 1.6s ease-in-out infinite}
+    .success-mark{width:42px;height:42px;stroke:var(--green);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .success-mark path{stroke-dasharray:50;stroke-dashoffset:50;animation:drawCheck .6s .15s ease forwards}
+    .success .animation-icon{background:#e8f0df;animation:successPop .45s cubic-bezier(.2,.8,.2,1) both}
+    .error-symbol{font-size:40px;font-weight:800;color:#b3263e}
+    .error-state .animation-icon{background:#fff0f1;animation:shake .4s ease}
+    .account-close{width:100%;margin-top:19px;padding:12px;border:0;border-radius:8px;background:var(--green);color:white;font-weight:800;cursor:pointer}
+    .account-close:hover{background:#17442a}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes overlayIn{from{opacity:0}to{opacity:1}}
+    @keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes progress{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
+    @keyframes drawCheck{to{stroke-dashoffset:0}}
+    @keyframes successPop{0%{transform:scale(.65)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+    @media(max-width:900px){.page-main{gap:38px;padding-left:5%;padding-right:5%;grid-template-columns:minmax(0,1fr) minmax(320px,390px)}.page-intro h1{font-size:clamp(38px,5vw,50px)}}
+    @media(max-width:700px){.navbar{min-height:72px}.menu-toggle{display:grid;place-items:center}.nav-links{position:absolute;top:100%;left:0;right:0;display:none;flex-direction:column;align-items:stretch;gap:0;padding:10px 5% 18px;border-bottom:1px solid var(--border);background:#fff;box-shadow:0 15px 25px rgba(23,20,14,.08)}.nav-links.open{display:flex}.nav-links a{padding:14px 8px;font-size:13px}.nav-links .nav-cta{margin-top:5px;text-align:center}.page-main{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:28px;padding-top:42px;padding-bottom:45px}.page-intro{max-width:560px;width:100%;margin:0 auto;text-align:center}.page-intro h1{font-size:clamp(36px,8vw,48px)}.page-intro p{margin:14px auto 0}.eyebrow{justify-content:center}.login{justify-self:center;width:100%;max-width:430px;margin:0 auto;padding:30px 24px}}
+    @media(max-width:380px){.brand-name{font-size:16px}.brand-tagline{font-size:8px;letter-spacing:.7px}.brand-mark{width:39px;height:39px}.login{padding:28px 19px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
-  <link rel="icon" type="image/jpeg" href="/omkar-favicon.png">
 </head>
-
 <body>
   <div class="leaf-border"></div>
-
   <header class="site-header">
     <nav class="navbar" aria-label="Main navigation">
-
-      <!-- HEADER LOGO -->
       <a class="brand" href="index.html" aria-label="Omkar Club Home">
-        <img
-          class="brand-mark"
-          src="omkar-logo.jpg"
-          alt="Omkar Club logo"
-        >
-
-        <span>
-          <span class="brand-name">OMKAR CLUB</span>
-          <span class="brand-tagline">UNITY · CULTURE · COMMUNITY</span>
-        </span>
+        <img class="brand-mark" src="omkar-logo.jpg" alt="Omkar Club logo">
+        <span><span class="brand-name">OMKAR CLUB</span><span class="brand-tagline">UNITY · CULTURE · COMMUNITY</span></span>
       </a>
-
-      <button
-        class="menu-toggle"
-        id="menuToggle"
-        type="button"
-        aria-label="Open navigation menu"
-        aria-expanded="false"
-        aria-controls="navLinks"
-      >☰</button>
-
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navLinks">☰</button>
       <div class="nav-links" id="navLinks">
-        <a href="index.html">Home</a>
-        <a href="index.html#about">About Us</a>
-        <a href="index.html#events">Events</a>
-        <a href="members.html">Members</a>
-        <a
-          href="member-login.html"
-          class="nav-cta active"
-          aria-current="page"
-        >Member Login ↗</a>
+        <a href="index.html">Home</a><a href="index.html#about">About Us</a><a href="index.html#events">Events</a><a href="members.html">Members</a><a href="member-login.html" class="nav-cta active" aria-current="page">Member Login ↗</a>
       </div>
     </nav>
   </header>
 
   <main class="page-main">
-
     <div class="page-intro">
       <div class="eyebrow">Welcome to Our Community</div>
-
-      <h1>
-        Your Community,<br>
-        <span>Your Connection.</span>
-      </h1>
-
-      <p>
-        Sign in to access your Omkar Club member dashboard,
-        or create an account to submit your membership request.
-      </p>
+      <h1>Your Community,<br><span>Your Connection.</span></h1>
+      <p>Sign in to access your Omkar Club member dashboard, or create an account to submit your membership request.</p>
     </div>
-
     <section class="login" aria-labelledby="loginHeading">
-
-      <!-- LOGIN CARD LOGO -->
-      <img
-        class="brand-emblem"
-        src="omkar-logo.jpg"
-        alt="Omkar Club logo"
-      >
-
+      <img class="brand-emblem" src="omkar-logo.jpg" alt="Omkar Club logo">
       <h2 id="loginHeading">OMKAR CLUB</h2>
       <p id="pageTitle">Member Login</p>
-
-      <!-- LOGIN FORM -->
       <form id="loginForm">
         <label class="field-label" for="email">Email address</label>
-
-        <input
-          id="email"
-          type="email"
-          placeholder="Enter your member email"
-          autocomplete="username"
-          maxlength="254"
-          required
-        >
-
+        <input id="email" type="email" placeholder="Enter your member email" autocomplete="username" maxlength="254" required>
         <label class="field-label" for="password">Password</label>
-
-        <input
-          id="password"
-          type="password"
-          placeholder="Enter your password"
-          autocomplete="current-password"
-          required
-        >
-
-        <button
-          id="loginButton"
-          class="primary-button"
-          type="submit"
-        >Sign In to Your Account</button>
+        <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+        <button id="loginButton" class="primary-button" type="submit">Sign In to Your Account</button>
       </form>
-
-      <!-- REGISTRATION FORM -->
       <form id="registerForm" class="hidden">
-
         <label class="field-label" for="fullName">Full name</label>
-        <input
-          id="fullName"
-          type="text"
-          placeholder="Enter your full name"
-          autocomplete="name"
-          maxlength="120"
-          required
-        >
-
+        <input id="fullName" type="text" placeholder="Enter your full name" autocomplete="name" maxlength="120" required>
         <label class="field-label" for="post">Post / Designation</label>
-        <input
-          id="post"
-          type="text"
-          placeholder="Your post or designation"
-          autocomplete="organization-title"
-          maxlength="100"
-          required
-        >
-
+        <input id="post" type="text" placeholder="Your post or designation" autocomplete="organization-title" maxlength="100" required>
         <label class="field-label" for="mobile">Mobile number</label>
-        <input
-          id="mobile"
-          type="tel"
-          placeholder="Enter your mobile number"
-          autocomplete="tel"
-          maxlength="30"
-          required
-        >
-
+        <input id="mobile" type="tel" placeholder="Enter your mobile number" autocomplete="tel" maxlength="30" required>
         <label class="field-label" for="regEmail">Email address</label>
-        <input
-          id="regEmail"
-          type="email"
-          placeholder="Enter your email"
-          autocomplete="email"
-          maxlength="254"
-          required
-        >
-
+        <input id="regEmail" type="email" placeholder="Enter your email" autocomplete="email" maxlength="254" required>
         <label class="field-label" for="regPassword">Create password</label>
-        <input
-          id="regPassword"
-          type="password"
-          placeholder="Minimum 8 characters"
-          autocomplete="new-password"
-          minlength="8"
-          required
-        >
-
-        <button
-          id="registerButton"
-          class="primary-button"
-          type="submit"
-        >Submit Registration</button>
+        <input id="regPassword" type="password" placeholder="Minimum 8 characters" autocomplete="new-password" minlength="8" required>
+        <button id="registerButton" class="primary-button" type="submit">Submit Registration</button>
       </form>
-
       <p id="message" role="status" aria-live="polite"></p>
-
-      <button
-        id="toggleButton"
-        class="secondary-button"
-        type="button"
-      >Create New Account</button>
-
-      <div class="login-links">
-        <a href="members.html">← Explore Our Members</a>
-        <br>
-        <a href="index.html">Back to Home</a>
-      </div>
-
+      <button id="toggleButton" class="secondary-button" type="button">Create New Account</button>
+      <div class="login-links"><a href="members.html">← Explore Our Members</a><br><a href="index.html">Back to Home</a></div>
     </section>
   </main>
 
-  <footer>
-    <p>© 2026 PothChobi Web Development Co. All Rights Reserved.</p>
-    <p>Made with care for the Omkar Club community.</p>
-    <a href="admin-login.html">Site Admin Login ↗</a>
-  </footer>
-
+  <footer><p>© 2026 PothChobi Web Development Co. All Rights Reserved.</p><p>Made with care for the Omkar Club community.</p><a href="admin-login.html">Site Admin Login ↗</a></footer>
   <div class="leaf-border"></div>
 
-  <!-- ACCOUNT CREATION ANIMATION -->
-  <div
-    id="accountOverlay"
-    class="account-overlay hidden"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="accountOverlayTitle"
-  >
+  <!-- Animated account creation status -->
+  <div id="accountOverlay" class="account-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="accountOverlayTitle">
     <div id="accountBox" class="account-box">
-
-      <div class="animation-icon" id="animationIcon">
-        <span class="account-spinner" aria-hidden="true"></span>
-      </div>
-
+      <div class="animation-icon" id="animationIcon"><span class="account-spinner" aria-hidden="true"></span></div>
       <h3 id="accountOverlayTitle">Creating Your Account</h3>
-
-      <p id="accountOverlayText">
-        Please wait while we submit your membership request.
-      </p>
-
-      <div id="progressTrack" class="progress-track">
-        <div class="progress-bar"></div>
-      </div>
-
-      <button id="accountClose" class="account-close hidden" type="button">
-        Continue
-      </button>
-
+      <p id="accountOverlayText">Please wait while we submit your membership request.</p>
+      <div id="progressTrack" class="progress-track"><div class="progress-bar"></div></div>
+      <button id="accountClose" class="account-close hidden" type="button">Continue</button>
     </div>
   </div>
 
@@ -909,55 +152,34 @@
   (() => {
     'use strict';
 
-    const SUPABASE_URL =
-      'https://ckxhvupdrifrzgolnqsw.supabase.co';
-
-    const SUPABASE_PUBLISHABLE_KEY =
-      'sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL';
-
+    const SUPABASE_URL = 'https://ckxhvupdrifrzgolnqsw.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL';
     const DASHBOARD_PATH = 'member-dashboard.html';
-
     const $ = id => document.getElementById(id);
 
     const menuToggle = $('menuToggle');
     const navLinks = $('navLinks');
 
-    /* MOBILE NAVIGATION */
     menuToggle.addEventListener('click', () => {
       const isOpen = navLinks.classList.toggle('open');
-
-      menuToggle.setAttribute(
-        'aria-expanded',
-        String(isOpen)
-      );
-
-      menuToggle.setAttribute(
-        'aria-label',
-        isOpen ? 'Close navigation menu' : 'Open navigation menu'
-      );
-
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+      menuToggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
       menuToggle.textContent = isOpen ? '×' : '☰';
     });
 
-    navLinks.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        navLinks.classList.remove('open');
-
-        menuToggle.setAttribute('aria-expanded', 'false');
-        menuToggle.setAttribute('aria-label', 'Open navigation menu');
-
-        menuToggle.textContent = '☰';
-      });
-    });
+    navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', 'Open navigation menu');
+      menuToggle.textContent = '☰';
+    }));
 
     const overlay = $('accountOverlay');
     const overlayBox = $('accountBox');
-
     let overlayTimer = null;
 
     function showMessage(message, isError = false) {
       const box = $('message');
-
       box.textContent = message || '';
       box.classList.toggle('error', isError);
     }
@@ -970,10 +192,8 @@
     function showLoginForm() {
       $('loginForm').classList.remove('hidden');
       $('registerForm').classList.add('hidden');
-
       $('pageTitle').textContent = 'Member Login';
       $('loginHeading').textContent = 'OMKAR CLUB';
-
       $('toggleButton').textContent = 'Create New Account';
     }
 
@@ -982,25 +202,17 @@
         clearTimeout(overlayTimer);
         overlayTimer = null;
       }
-
       overlay.classList.add('hidden');
       $('accountClose').classList.add('hidden');
     }
 
     function showCreatingAnimation() {
       overlayBox.className = 'account-box';
-
-      $('animationIcon').innerHTML =
-        '<span class="account-spinner" aria-hidden="true"></span>';
-
+      $('animationIcon').innerHTML = '<span class="account-spinner" aria-hidden="true"></span>';
       $('accountOverlayTitle').textContent = 'Creating Your Account';
-
-      $('accountOverlayText').textContent =
-        'Please wait while we submit your membership request.';
-
+      $('accountOverlayText').textContent = 'Please wait while we submit your membership request.';
       $('progressTrack').classList.remove('hidden');
       $('accountClose').classList.add('hidden');
-
       overlay.classList.remove('hidden');
     }
 
@@ -1009,140 +221,76 @@
         clearTimeout(overlayTimer);
         overlayTimer = null;
       }
-
-      overlayBox.className =
-        'account-box ' + (type === 'success' ? 'success' : 'error-state');
-
+      overlayBox.className = 'account-box ' + (type === 'success' ? 'success' : 'error-state');
       $('progressTrack').classList.add('hidden');
-
       $('accountOverlayTitle').textContent = title;
       $('accountOverlayText').textContent = text;
-
       $('accountClose').classList.remove('hidden');
 
       if (type === 'success') {
-        $('animationIcon').innerHTML =
-          '<svg class="success-mark" viewBox="0 0 48 48" role="img" aria-label="Success">' +
-          '<path d="M9 25 L20 35 L40 13"></path>' +
-          '</svg>';
+        $('animationIcon').innerHTML = '<svg class="success-mark" viewBox="0 0 48 48" role="img" aria-label="Success"><path d="M9 25 L20 35 L40 13"></path></svg>';
       } else {
-        $('animationIcon').innerHTML =
-          '<span class="error-symbol" aria-hidden="true">!</span>';
+        $('animationIcon').innerHTML = '<span class="error-symbol" aria-hidden="true">!</span>';
       }
-
       overlay.classList.remove('hidden');
       $('accountClose').focus();
     }
 
     $('accountClose').addEventListener('click', hideOverlay);
-
     overlay.addEventListener('click', event => {
-      if (
-        event.target === overlay &&
-        !$('accountClose').classList.contains('hidden')
-      ) {
-        hideOverlay();
-      }
+      if (event.target === overlay && !$('accountClose').classList.contains('hidden')) hideOverlay();
     });
-
     document.addEventListener('keydown', event => {
-      if (
-        event.key === 'Escape' &&
-        !$('accountClose').classList.contains('hidden')
-      ) {
-        hideOverlay();
-      }
+      if (event.key === 'Escape' && !$('accountClose').classList.contains('hidden')) hideOverlay();
     });
 
-    /* CHECK SUPABASE LIBRARY */
     if (!window.supabase || !window.supabase.createClient) {
-      showMessage(
-        'Supabase could not load. Check your internet connection and reload.',
-        true
-      );
-
+      showMessage('Supabase could not load. Check your internet connection and reload.', true);
       $('toggleButton').disabled = true;
       return;
     }
 
-    const db = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_PUBLISHABLE_KEY,
-      {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          detectSessionInUrl: true
-        }
-      }
-    );
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
 
     let registering = false;
     let loggingIn = false;
     let checkingSession = true;
 
-    /* TOGGLE LOGIN AND REGISTRATION */
     $('toggleButton').addEventListener('click', () => {
-      const showRegister =
-        $('registerForm').classList.contains('hidden');
-
+      const showRegister = $('registerForm').classList.contains('hidden');
       $('loginForm').classList.toggle('hidden', showRegister);
       $('registerForm').classList.toggle('hidden', !showRegister);
-
-      $('pageTitle').textContent =
-        showRegister ? 'Create New Account' : 'Member Login';
-
-      $('loginHeading').textContent =
-        showRegister ? 'Join Our Community' : 'OMKAR CLUB';
-
-      $('toggleButton').textContent =
-        showRegister
-          ? 'Already have an account? Sign In'
-          : 'Create New Account';
-
+      $('pageTitle').textContent = showRegister ? 'Create New Account' : 'Member Login';
+      $('loginHeading').textContent = showRegister ? 'Join Our Community' : 'OMKAR CLUB';
+      $('toggleButton').textContent = showRegister ? 'Already have an account? Sign In' : 'Create New Account';
       showMessage('');
     });
 
-    /* CHECK EXISTING SESSION */
     async function checkExistingSession() {
       try {
         const { data, error } = await db.auth.getSession();
-
         if (error) throw error;
-
         if (data.session) {
           window.location.replace(DASHBOARD_PATH);
           return;
         }
-
       } catch (error) {
         console.error('Session check error:', error);
-
-        showMessage(
-          'Could not check your session. Please try signing in.',
-          true
-        );
-
+        showMessage('Could not check your session. Please try signing in.', true);
       } finally {
         checkingSession = false;
       }
     }
 
-    /* REGISTRATION */
+    // REGISTRATION: loading animation, then animated success/error result.
     $('registerForm').addEventListener('submit', async event => {
       event.preventDefault();
-
       if (registering || checkingSession) return;
 
       registering = true;
-
-      setBusy(
-        $('registerButton'),
-        true,
-        'Creating Account...',
-        'Submit Registration'
-      );
-
+      setBusy($('registerButton'), true, 'Creating Account...', 'Submit Registration');
       showMessage('');
       showCreatingAnimation();
 
@@ -1156,7 +304,6 @@
         if (!fullName || !post || !mobile || !email || !password) {
           throw new Error('Please fill in all required fields.');
         }
-
         if (password.length < 8) {
           throw new Error('Password must be at least 8 characters.');
         }
@@ -1164,187 +311,98 @@
         const { data, error } = await db.auth.signUp({
           email,
           password,
-          options: {
-            data: {
-              full_name: fullName,
-              post,
-              mobile
-            }
-          }
+          options: { data: { full_name: fullName, post, mobile } }
         });
 
         if (error) throw error;
 
+        // If email confirmation is enabled, Supabase usually returns no session.
+        // This page reports submission, not admin approval or profile creation.
         if (data.session) {
           const { error: signOutError } = await db.auth.signOut();
-
-          if (signOutError) {
-            console.error(
-              'Post-registration sign-out error:',
-              signOutError
-            );
-          }
+          if (signOutError) console.error('Post-registration sign-out error:', signOutError);
         }
 
         $('registerForm').reset();
-
         showLoginForm();
-
-        showMessage(
-          'Registration submitted. Check your email if confirmation is required. Your membership may still need admin approval.'
-        );
+        showMessage('Registration submitted. Check your email if confirmation is required. Your membership may still need admin approval.');
 
         showResultAnimation(
           'success',
           'Registration Submitted!',
-          'Your account request was sent successfully. If your membership approval is delayed, please contact Administrator Ullas Nandi for assistance.'
+          'Your account request was sent successfully. If email confirmation is enabled, check your inbox. Membership access may require administrator approval.'
         );
 
       } catch (error) {
         console.error('Registration error:', error);
-
-        showMessage(
-          error.message || 'Registration failed. Please try again.',
-          true
-        );
-
+        showMessage(error.message || 'Registration failed. Please try again.', true);
         showResultAnimation(
           'error',
           'Registration Failed',
-          error.message ||
-            'Something went wrong. Please check your details and try again.'
+          error.message || 'Something went wrong. Please check your details and try again.'
         );
-
       } finally {
         registering = false;
-
-        setBusy(
-          $('registerButton'),
-          false,
-          'Creating Account...',
-          'Submit Registration'
-        );
+        setBusy($('registerButton'), false, 'Creating Account...', 'Submit Registration');
       }
     });
 
-    /* LOGIN */
+    // LOGIN
     $('loginForm').addEventListener('submit', async event => {
       event.preventDefault();
-
       if (loggingIn || checkingSession) return;
 
       loggingIn = true;
-
-      setBusy(
-        $('loginButton'),
-        true,
-        'Signing in...',
-        'Sign In to Your Account'
-      );
-
+      setBusy($('loginButton'), true, 'Signing in...', 'Sign In to Your Account');
       showMessage('Checking your account...');
 
       try {
         const email = $('email').value.trim();
         const password = $('password').value;
 
-        const {
-          data: loginData,
-          error: loginError
-        } = await db.auth.signInWithPassword({
-          email,
-          password
-        });
-
+        const { data: loginData, error: loginError } = await db.auth.signInWithPassword({ email, password });
         if (loginError) throw loginError;
 
         const user = loginData.user;
+        if (!user) throw new Error('Login could not be completed. Please try again.');
 
-        if (!user) {
-          throw new Error(
-            'Login could not be completed. Please try again.'
-          );
-        }
-
-        /* VERIFY MEMBER PROFILE */
-        const {
-          data: profile,
-          error: profileError
-        } = await db
+        const { data: profile, error: profileError } = await db
           .from('member_profiles')
           .select('id, status')
           .eq('id', user.id)
           .maybeSingle();
 
         if (profileError) {
-          console.error(
-            'Membership verification error:',
-            profileError
-          );
-
+          console.error('Membership verification error:', profileError);
           await db.auth.signOut();
-
-          throw new Error(
-            'Could not verify your membership. Check the member_profiles SELECT policy or contact the club administrator.'
-          );
+          throw new Error('Could not verify your membership. Check the member_profiles SELECT policy or contact the club administrator.');
         }
 
         if (!profile) {
           await db.auth.signOut();
-
-          throw new Error(
-            'Member profile not found for this account. Please contact the club administrator.'
-          );
+          throw new Error('Member profile not found for this account. Please contact the club administrator.');
         }
 
-        const status = String(profile.status || '')
-          .trim()
-          .toLowerCase();
-
-        /* ONLY APPROVED OR ACTIVE MEMBERS CAN ENTER */
+        const status = String(profile.status || '').trim().toLowerCase();
         if (!['approved', 'active'].includes(status)) {
           await db.auth.signOut();
-
-          if (status === 'pending') {
-            throw new Error(
-              'Your registration is awaiting administrator approval.'
-            );
-          }
-
-          throw new Error(
-            'Your membership is not approved yet. Please contact the club administrator.'
-          );
+          if (status === 'pending') throw new Error('Your registration is awaiting administrator approval.');
+          throw new Error('Your membership is not approved yet. Please contact the club administrator.');
         }
 
-        showMessage(
-          'Login successful. Opening your dashboard...'
-        );
-
+        showMessage('Login successful. Opening your dashboard...');
         window.location.replace(DASHBOARD_PATH);
 
       } catch (error) {
         console.error('Login error:', error);
-
-        showMessage(
-          error.message ||
-            'Login failed. Check your email and password.',
-          true
-        );
-
+        showMessage(error.message || 'Login failed. Check your email and password.', true);
       } finally {
         loggingIn = false;
-
-        setBusy(
-          $('loginButton'),
-          false,
-          'Signing in...',
-          'Sign In to Your Account'
-        );
+        setBusy($('loginButton'), false, 'Signing in...', 'Sign In to Your Account');
       }
     });
 
     checkExistingSession();
-
   })();
   </script>
 </body>
