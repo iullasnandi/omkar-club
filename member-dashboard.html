@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="icon" type="image/jpeg" href="/omkar-favicon.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#ffb900">
+<meta name="theme-color" content="#205b3b">
 <title>Member Dashboard | Omkar Club</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -42,11 +43,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .app-layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:calc(100vh - 150px)}
 .sidebar{background:#fff;border-right:1px solid var(--border);padding:23px 15px;display:flex;flex-direction:column}
 .sidebar-label{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#9a8266;padding:10px 12px 13px}
-.nav{display:grid;gap:6px}
-.nav button{width:100%;display:flex;align-items:center;gap:12px;padding:12px 13px;color:#66523c;background:transparent;border:0;border-radius:8px;text-align:left;font-size:12px;font-weight:600}
-.nav button:hover{background:#fff5df;color:var(--red)}
-.nav button.active{background:#fff0c9;color:var(--red-dark);box-shadow:inset 3px 0 var(--orange)}
-.nav-icon{width:22px;text-align:center;font-size:17px}
+.nav{display:grid;gap:7px}
+.nav button{width:100%;min-height:42px;display:flex;align-items:center;gap:11px;padding:11px 13px;color:#62513f;background:#fffdf8;border:1px solid transparent;border-radius:8px;text-align:left;font-size:12px;font-weight:650;transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease}
+.nav button:hover{background:#fff1d2;color:var(--red-dark);border-color:#f1dfbd;transform:translateX(2px)}
+.nav button.active{background:linear-gradient(110deg,#24613d,#34784c);color:#fff;border-color:#24613d;box-shadow:0 3px 8px rgba(36,97,61,.15)}
+.nav button.active .nav-icon{color:#fff}
+.nav-icon{width:20px;min-width:20px;height:20px;display:inline-grid;place-items:center;text-align:center;font-size:15px;color:var(--green);border-radius:5px}
+.nav button:focus-visible{outline:3px solid #ffc21c80;outline-offset:2px}
 .sidebar-bottom{margin-top:auto;padding-top:22px}
 .sidebar-note{margin-top:22px;padding:15px 12px;background:#eff7ed;border:1px solid #dfeddc;border-radius:9px}
 .sidebar-note strong{font-size:11px;color:var(--green)}
@@ -58,10 +61,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .notice{display:none;padding:13px 15px;border-radius:9px;margin-bottom:18px;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
 .notice.show{display:block}.notice.info{background:#fff3d6;color:#754800}.notice.success{background:#e8f5ed;color:#17603b}.notice.error{background:#fff0f0;color:#9b2430}
 .page{display:none}.page.active{display:block}
-.welcome{padding:29px;background:linear-gradient(115deg,#ffbf13,#ff9200);color:#352100;border-radius:8px;margin-bottom:19px;border:1px solid #ffd45e;box-shadow:0 10px 26px #a8670015}
-.welcome small{color:var(--red-dark);font-weight:800;letter-spacing:1.3px;font-size:10px}
+.welcome{padding:29px;background:linear-gradient(115deg,#174b32,#2f754b);color:#fff;border-radius:12px;margin-bottom:19px;border:1px solid #d7e6d8;border-left:5px solid #c90032;box-shadow:0 10px 26px #174b3212}
+.welcome small{color:#e6f2e7;font-weight:800;letter-spacing:1.3px;font-size:10px}
 .welcome h2{margin:10px 0;font-size:25px;line-height:1.4;overflow-wrap:anywhere}
-.welcome p{margin:0;color:#614000;font-size:12px;line-height:1.8;max-width:600px}
+.welcome p{margin:0;color:#edf6ee;font-size:12px;line-height:1.8;max-width:600px}
 .grid{display:grid;gap:17px}.stats{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:20px}.two-col{grid-template-columns:repeat(2,minmax(0,1fr))}
 .card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:20px;box-shadow:var(--shadow);min-width:0}
 .stat-card{display:flex;align-items:center;gap:13px}.stat-icon{width:45px;height:45px;border-radius:10px;display:grid;place-items:center;background:#fff0c5;font-size:20px;flex-shrink:0;color:var(--red-dark)}
