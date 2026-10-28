@@ -313,7 +313,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     min-width: 0;
   }
 }
-
+.candidate-position {
+  margin: 4px 0 0;
+  color: #946200;
+  font-size: 12px;
+  font-weight: 700;
+}
   
 </style>
 </head>
@@ -726,15 +731,16 @@ async function loadElection() {
     const candidateResult = await db
       .from('election_candidates')
       .select(`
-        id,
-        member_id,
-        created_at,
-        member_profiles(
-          full_name,
-          avatar_url,
-          profile_photo_path
-        )
-      `)
+  id,
+  member_id,
+  position,
+  created_at,
+  member_profiles(
+    full_name,
+    avatar_url,
+    profile_photo_path
+  )
+`)
       .order('created_at', { ascending: true });
 
     if (candidateResult.error) throw candidateResult.error;
@@ -818,15 +824,12 @@ async function loadElection() {
             ${avatarHTML}
 
             <div class="candidate-details">
-              <strong>${escapeHTML(name)}</strong>
-              <p>
-                ${selected
-                  ? 'You voted for this candidate.'
-                  : alreadyVoted
-                    ? 'You have already voted.'
-                    : 'Executive Committee candidate'}
-              </p>
-            </div>
+  <strong>${escapeHTML(name)}</strong>
+
+  <p class="candidate-position">
+    ${escapeHTML(candidate.position || "E.C. Candidate")}
+  </p>
+</div>
           </div>
 
           <button
