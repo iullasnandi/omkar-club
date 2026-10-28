@@ -168,6 +168,25 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 @keyframes contentUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.vote-success-overlay,.vote-success-overlay *{animation-duration:.01ms!important;animation-delay:0ms!important;transition:none!important}.vote-success-overlay.show .vote-check{opacity:1;transform:scale(1)}.vote-success-overlay.show .vote-check svg{stroke-dashoffset:0}}
 
+
+/* Already-voted popup animation */
+.vote-again-overlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,25,23,.64);backdrop-filter:blur(4px)}
+.vote-again-overlay.show{display:flex;animation:voteFadeIn .22s ease-out both}
+.vote-again-panel{width:min(420px,100%);background:#fffdf8;border:1px solid #eadfca;border-radius:24px;padding:28px 24px;text-align:center;box-shadow:0 24px 80px #0004;overflow:hidden}
+.vote-again-scene{height:150px;position:relative;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.vote-again-paper{position:absolute;width:48px;height:62px;left:calc(50% - 24px);top:7px;background:#fff;border:2px solid #b9c8bd;border-radius:7px;box-shadow:0 5px 12px #0001;transform:translateY(0) rotate(-8deg)}
+.vote-again-paper:before,.vote-again-paper:after{content:"";position:absolute;left:9px;right:9px;height:3px;background:#d7e1d9;border-radius:3px}.vote-again-paper:before{top:17px}.vote-again-paper:after{top:28px}
+.vote-again-badge{position:absolute;bottom:4px;left:calc(50% + 2px);width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#fff0ed;border:3px solid #d84d42;color:#c9362d;transform:scale(.2);opacity:0}
+.vote-again-badge svg{width:34px;height:34px;stroke:currentColor;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.vote-again-title{font-size:23px;line-height:1.35;color:#733027;margin:0 0 9px;font-weight:800}
+.vote-again-message{font-size:15px;line-height:1.7;color:#5f6e63;margin:0 auto 22px;max-width:330px}
+.vote-again-close{border:0;border-radius:11px;background:#175a3d;color:#fff;padding:12px 27px;font-weight:750;font-size:14px;cursor:pointer;min-width:130px}
+.vote-again-overlay.show .vote-again-paper{animation:alreadyPaper .65s ease-out both}
+.vote-again-overlay.show .vote-again-badge{animation:checkPop .42s .42s cubic-bezier(.18,.89,.32,1.28) forwards}
+.vote-again-overlay.show .vote-again-title,.vote-again-overlay.show .vote-again-message,.vote-again-overlay.show .vote-again-close{animation:contentUp .35s .45s ease-out both}
+@keyframes alreadyPaper{0%{opacity:0;transform:translateY(-18px) rotate(-8deg)}35%{opacity:1;transform:translateY(25px) rotate(5deg)}65%{opacity:1;transform:translateY(15px) rotate(0)}100%{opacity:.8;transform:translateY(18px) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.vote-again-overlay,.vote-again-overlay *{animation-duration:.01ms!important;animation-delay:0ms!important;transition:none!important}.vote-again-overlay.show .vote-again-badge{opacity:1;transform:scale(1)}}
+
 </style>
 </head>
 <body>
@@ -271,6 +290,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 </main>
 </div>
 
+
+
+<!-- Popup shown when this account has already voted -->
+<div class="vote-again-overlay" id="voteAlreadyOverlay" role="dialog" aria-modal="true" aria-labelledby="voteAlreadyTitle" aria-describedby="voteAlreadyMessage">
+ <div class="vote-again-panel">
+  <div class="vote-again-scene" aria-hidden="true">
+   <div class="vote-again-paper"></div>
+   <div class="vote-again-badge"><svg viewBox="0 0 40 40"><path d="M12 12 L28 28 M28 12 L12 28"/></svg></div>
+  </div>
+  <h2 class="vote-again-title" id="voteAlreadyTitle">Sorry! Vote Already Submitted</h2>
+  <p class="vote-again-message" id="voteAlreadyMessage">Our records show that you have already submitted your vote from this account. Each member can vote only once. Thank you for participating!</p>
+  <button type="button" class="vote-again-close" id="voteAlreadyClose">Got it</button>
+ </div>
+</div>
 
 <!-- Animated confirmation after a vote is successfully stored -->
 <div class="vote-success-overlay" id="voteSuccessOverlay" role="dialog" aria-modal="true" aria-labelledby="voteSuccessTitle" aria-describedby="voteSuccessMessage">
@@ -626,6 +659,21 @@ function showVoteSuccessAnimation(){
  setTimeout(()=>{if(overlay.classList.contains('show'))$('voteSuccessClose')?.focus();},2200);
 }
 
+
+function showAlreadyVotedPopup(){
+ const overlay=$('voteAlreadyOverlay');
+ if(!overlay)return;
+ overlay.classList.remove('show');
+ void overlay.offsetWidth;
+ overlay.classList.add('show');
+ const close=()=>overlay.classList.remove('show');
+ $('voteAlreadyClose').onclick=close;
+ overlay.onclick=event=>{if(event.target===overlay)close();};
+ const onKey=event=>{if(event.key==='Escape'){close();document.removeEventListener('keydown',onKey);}};
+ document.addEventListener('keydown',onKey);
+ $('voteAlreadyClose')?.focus();
+}
+
 async function castElectionVote(candidateId,button){
  if(!currentUser||!memberProfile){showNotice('Your member profile is not loaded. Refresh and try again.','error');return;}
  if(!['approved','active'].includes(String(memberProfile.status||'').toLowerCase())){showNotice('Only approved members can vote.','error');return;}
@@ -644,7 +692,7 @@ async function castElectionVote(candidateId,button){
  }catch(error){
   console.error('Election vote error:',error);
   const message=String(error.message||'');
-  if(message.toLowerCase().includes('duplicate')||message.toLowerCase().includes('unique'))showNotice('A vote has already been recorded for your account.','error');
+  if(message.toLowerCase().includes('duplicate')||message.toLowerCase().includes('unique')||message.toLowerCase().includes('already')||message.toLowerCase().includes('one vote')){ document.querySelectorAll('#electionCandidates [data-vote-candidate]').forEach(voteButton=>voteButton.remove()); showAlreadyVotedPopup(); loadElection(); }
   else showNotice('Could not submit vote: '+message+'. Check election_votes INSERT policy.','error');
   button.disabled=false;button.textContent='Vote for candidate';
  }
