@@ -233,7 +233,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
  <header class="topbar">
   <div style="display:flex;align-items:flex-start;gap:12px">
    <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
-   <div><h1 id="pageHeading">Dashboard</h1><p>View the approved Election Committee candidates and cast your vote..</p></div>
+   
   </div>
  </header>
  <div class="notice" id="notice" role="status" aria-live="polite"></div>
@@ -819,6 +819,8 @@ $('settingsSignOutBtn').addEventListener('click',signOut);
 
 /* Initialize */
 async function init(){
+ /* Prevent dashboard content flashing before the admin access setting is checked. */
+ document.body.style.visibility='hidden';
  try{
   const sessionResult=await db.auth.getSession();
   if(sessionResult.error)throw sessionResult.error;
@@ -827,11 +829,16 @@ async function init(){
 
   /* Dashboard setting must be checked before member data is loaded */
   const dashboardAllowed=await checkMemberDashboardAccess();
-  if(!dashboardAllowed)return;
+  if(!dashboardAllowed){
+   document.body.style.visibility='visible';
+   return;
+  }
 
+  document.body.style.visibility='visible';
   await loadProfile();
    await Promise.all([loadAnnouncements(),loadEvents(),loadElection()]);
  }catch(error){
+  document.body.style.visibility='visible';
   console.error('Dashboard initialization error:',error);
   showNotice('Dashboard could not initialize: '+error.message,'error');
  }
