@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" type="image/jpeg" href="/omkar-favicon.png">  
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fffaf0">
@@ -19,13 +20,10 @@ body{margin:0;font-family:"DM Sans",Arial,sans-serif;background:radial-gradient(
 #loading{padding:35px 20px;color:var(--green);font-weight:700;text-align:center}
 .layout{display:flex;min-height:calc(100vh - 14px)}
 aside{width:255px;flex-shrink:0;padding:25px 16px;background:linear-gradient(180deg,var(--dark),var(--green));color:white;box-shadow:5px 0 24px rgba(23,20,14,.07)}
-.brand{display:flex;align-items:center;gap:10px;font:800 22px "Playfair Display",Georgia,serif;padding:8px 9px 22px;margin-bottom:20px;border-bottom:1px solid #ffffff2e;letter-spacing:.15px}
-.brand-mark{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--yellow));color:var(--green);font:24px Arial}
-.nav{display:flex;align-items:center;gap:10px;width:100%;min-height:43px;border:1px solid transparent;color:rgba(255,255,255,.88);background:rgba(255,255,255,.035);padding:11px 13px;margin:5px 0;text-align:left;border-radius:10px;cursor:pointer;font:700 13px "DM Sans",Arial;transition:background .2s ease,color .2s ease,transform .2s ease,border-color .2s ease;box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
-.nav:hover{background:rgba(255,250,240,.13);border-color:rgba(255,250,240,.15);color:#fff;transform:translateX(2px)}
-.nav.active{background:linear-gradient(110deg,#fff4d4,#ffe8a8);border-color:#f5d18a;border-left:4px solid var(--orange);padding-left:10px;color:var(--dark);box-shadow:0 5px 14px rgba(10,30,16,.13)}
-.nav:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
-.nav:active{transform:scale(.99)}
+.brand{display:flex;align-items:center;gap:10px;font:800 22px "Playfair Display",Georgia,serif;padding:8px 9px 22px;margin-bottom:17px;border-bottom:1px solid #ffffff2e}
+.brand-logo{width:42px;height:42px;flex:0 0 42px;display:block;object-fit:contain;border-radius:50%;background:#fff;border:1px solid rgba(255,196,0,.45);padding:3px;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.nav{display:block;width:100%;border:0;color:#fffd;background:transparent;padding:13px 14px;margin:5px 0;text-align:left;border-radius:8px;cursor:pointer;font:700 13px "DM Sans",Arial;transition:.2s}
+.nav:hover,.nav.active{background:linear-gradient(120deg,var(--orange),var(--yellow));color:var(--ink)}
 main{flex:1;padding:30px;min-width:0}
 header,.section-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
 h1{font:800 clamp(26px,3vw,38px)/1.2 "Playfair Display",Georgia,serif;margin:0 0 8px}
@@ -85,7 +83,7 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
 .post-modal-card h2{margin-bottom:8px}
 .post-modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
 @media(max-width:1050px){.cards{grid-template-columns:repeat(2,minmax(120px,1fr))}aside{width:220px}main{padding:22px}}
-@media(max-width:700px){.layout{display:block}aside{width:100%;padding:13px}.brand{font-size:21px;padding:5px 7px 14px;margin-bottom:10px}.nav{display:inline-block;width:auto;padding:10px 12px;margin:3px 1px}main{padding:18px 12px}h1{font-size:27px}.card,.panel{padding:16px}.form-grid{grid-template-columns:1fr}.cards{gap:10px}.card strong{font-size:29px}}
+@media(max-width:700px){.layout{display:block}aside{width:100%;padding:13px}.brand{font-size:21px;padding:5px 7px 14px;margin-bottom:10px}.brand-logo{width:38px;height:38px;flex-basis:38px}.nav{display:inline-block;width:auto;padding:10px 12px;margin:3px 1px}main{padding:18px 12px}h1{font-size:27px}.card,.panel{padding:16px}.form-grid{grid-template-columns:1fr}.cards{gap:10px}.card strong{font-size:29px}}
 @media(max-width:390px){.cards{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}.spinner{animation-duration:1.8s}}
 </style>
@@ -121,7 +119,7 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
 <div id="app" class="layout hidden">
   <aside>
     <div class="brand">
-      <span class="brand-mark">ॐ</span>
+      <img class="brand-logo" src="club-logo.jpg" alt="Omkar Club logo">
       <span>OMKAR CLUB</span>
     </div>
 
