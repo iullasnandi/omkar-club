@@ -19,10 +19,13 @@ body{margin:0;font-family:"DM Sans",Arial,sans-serif;background:radial-gradient(
 #loading{padding:35px 20px;color:var(--green);font-weight:700;text-align:center}
 .layout{display:flex;min-height:calc(100vh - 14px)}
 aside{width:255px;flex-shrink:0;padding:25px 16px;background:linear-gradient(180deg,var(--dark),var(--green));color:white;box-shadow:5px 0 24px rgba(23,20,14,.07)}
-.brand{display:flex;align-items:center;gap:10px;font:800 22px "Playfair Display",Georgia,serif;padding:8px 9px 22px;margin-bottom:17px;border-bottom:1px solid #ffffff2e}
+.brand{display:flex;align-items:center;gap:10px;font:800 22px "Playfair Display",Georgia,serif;padding:8px 9px 22px;margin-bottom:20px;border-bottom:1px solid #ffffff2e;letter-spacing:.15px}
 .brand-mark{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--yellow));color:var(--green);font:24px Arial}
-.nav{display:block;width:100%;border:0;color:#fffd;background:transparent;padding:13px 14px;margin:5px 0;text-align:left;border-radius:8px;cursor:pointer;font:700 13px "DM Sans",Arial;transition:.2s}
-.nav:hover,.nav.active{background:linear-gradient(120deg,var(--orange),var(--yellow));color:var(--ink)}
+.nav{display:flex;align-items:center;gap:10px;width:100%;min-height:43px;border:1px solid transparent;color:rgba(255,255,255,.88);background:rgba(255,255,255,.035);padding:11px 13px;margin:5px 0;text-align:left;border-radius:10px;cursor:pointer;font:700 13px "DM Sans",Arial;transition:background .2s ease,color .2s ease,transform .2s ease,border-color .2s ease;box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+.nav:hover{background:rgba(255,250,240,.13);border-color:rgba(255,250,240,.15);color:#fff;transform:translateX(2px)}
+.nav.active{background:linear-gradient(110deg,#fff4d4,#ffe8a8);border-color:#f5d18a;border-left:4px solid var(--orange);padding-left:10px;color:var(--dark);box-shadow:0 5px 14px rgba(10,30,16,.13)}
+.nav:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.nav:active{transform:scale(.99)}
 main{flex:1;padding:30px;min-width:0}
 header,.section-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
 h1{font:800 clamp(26px,3vw,38px)/1.2 "Playfair Display",Georgia,serif;margin:0 0 8px}
@@ -65,6 +68,9 @@ tbody tr:hover{background:var(--cream)}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .member-identity{display:flex;align-items:center;gap:10px;min-width:150px}
 .member-photo{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--light);display:block}
+.candidate-profile{display:flex;align-items:center;gap:12px;min-width:190px}
+.candidate-avatar,.candidate-avatar-fallback{width:44px;height:44px;flex:0 0 44px;border-radius:50%;object-fit:cover;border:2px solid #e5eadf;background:var(--light)}
+.candidate-avatar-fallback{display:grid;place-items:center;color:var(--green);font-weight:800;font-size:16px}
 a{color:var(--green)}
 footer{padding:22px 15px;background:white;border-top:1px solid var(--border);color:var(--muted);text-align:center;font-size:11px;line-height:1.8}
 .btn-loading{display:inline-flex;align-items:center;justify-content:center;gap:9px;pointer-events:none;opacity:.85;cursor:wait}
@@ -83,7 +89,6 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
 @media(max-width:390px){.cards{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}.spinner{animation-duration:1.8s}}
 </style>
-<link rel="icon" type="image/jpeg" href="/omkar-favicon.png">  
 </head>
 <body>
 <div class="leaf-border"></div>
@@ -106,35 +111,6 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
       <div class="post-modal-actions">
         <button type="button" class="btn reject" id="cancelPostEdit">Cancel</button>
         <button type="submit" class="btn primary" id="savePostBtn">Save Post</button>
-      </div>
-    </form>
-  </div>
-</div>
-  <div id="candidateModal" class="post-modal hidden"
-     role="dialog" aria-modal="true"
-     aria-labelledby="candidateModalTitle">
-  <div class="post-modal-card">
-    <h2 id="candidateModalTitle">Select E.C. Candidate</h2>
-    <p id="candidateMemberName" class="muted"></p>
-
-    <form id="candidateForm">
-      <input type="hidden" id="candidateMemberId">
-
-      <label for="candidatePosition">Election Position *</label>
-      <input
-        id="candidatePosition"
-        maxlength="100"
-        required
-        placeholder="e.g. Publicity Secretary"
-      >
-
-      <div class="post-modal-actions">
-        <button type="button" class="btn reject" id="cancelCandidate">
-          Cancel
-        </button>
-        <button type="submit" class="btn primary" id="confirmCandidate">
-          Confirm Candidate
-        </button>
       </div>
     </form>
   </div>
@@ -530,7 +506,7 @@ function identityHTML(m){
 
  return `<div class="member-identity">
  ${url
-  ?`<img class="member-photo" src="${escapeHTML(url)}" alt="" onerror="this.outerHTML='<span class=&quot;member-photo&quot; style=&quot;display:grid;place-items:center&quot;>${escapeHTML(initials(name))}</span>'">`
+  ?`<img class="member-photo" src="${escapeHTML(url)}" alt="">`
   :`<span class="member-photo" style="display:grid;place-items:center">${escapeHTML(initials(name))}</span>`
  }
  <strong>${escapeHTML(name)}</strong>
@@ -626,147 +602,26 @@ function closePostEditor(){
  $("postEditForm").reset();
 }
 
-/* SELECT E.C. CANDIDATE WITH POSITION POPUP */
-
-function openCandidateModal(id){
-  const member = members.find(m => String(m.id) === String(id));
-
-  if(!member || member.status !== "approved"){
-    showMessage("Only approved members can be candidates.");
-    return;
-  }
-
-  if(electionMemberIds.has(String(id))){
-    showMessage("This member is already an E.C. candidate.");
-    return;
-  }
-
-  $("candidateMemberId").value = member.id;
-  $("candidateMemberName").textContent =
-    (member.full_name || member.email || "Member") +
-    " — Enter the election position.";
-
-  $("candidatePosition").value = "";
-  $("candidateModal").classList.remove("hidden");
-  setTimeout(() => $("candidatePosition").focus(), 0);
-}
-
-function closeCandidateModal(){
-  $("candidateModal").classList.add("hidden");
-  $("candidateForm").reset();
-}
-
-$("activeTable").addEventListener("click", async e => {
-  const editButton = e.target.closest("[data-edit-post]");
-
-  if(editButton){
-    openPostEditor(editButton.dataset.editPost);
-    return;
-  }
-
-  const btn = e.target.closest("[data-select-candidate]");
-  if(!btn || electionBusy) return;
-
-  openCandidateModal(btn.dataset.selectCandidate);
-});
-
-$("cancelCandidate").addEventListener("click", closeCandidateModal);
-
-$("candidateModal").addEventListener("click", e => {
-  if(e.target === $("candidateModal") && !electionBusy){
-    closeCandidateModal();
-  }
-});
-
-$("candidateForm").addEventListener("submit", async e => {
-  e.preventDefault();
-
-  if(electionBusy) return;
-
-  const id = $("candidateMemberId").value;
-  const position = $("candidatePosition").value.trim();
-  const member = members.find(m => String(m.id) === String(id));
-
-  if(!member || member.status !== "approved"){
-    showMessage("Only approved members can be candidates.");
-    return;
-  }
-
-  if(!position){
-    showMessage("Please enter the election position.");
-    $("candidatePosition").focus();
-    return;
-  }
-
-  if(electionMemberIds.has(String(id))){
-    showMessage("This member is already a candidate.");
-    closeCandidateModal();
-    return;
-  }
-
-  electionBusy = true;
-  const btn = $("confirmCandidate");
-
-  setButtonLoading(btn, true, "Saving...");
-  showLoading("Saving election candidate...");
-
-  try{
-    const {data:auth, error:authError} = await db.auth.getUser();
-
-    if(authError || !auth.user){
-      throw Error("Please sign in again.");
-    }
-
-    const {data:role, error:roleError} = await db
-      .from("club_roles")
-      .select("role")
-      .eq("user_id", auth.user.id)
-      .maybeSingle();
-
-    if(roleError){
-      throw Error("Admin role check failed: " + roleError.message);
-    }
-
-    if(role?.role !== "admin"){
-      throw Error("Only administrators can select candidates.");
-    }
-
-    const {error} = await db
-      .from("election_candidates")
-      .insert({
-        member_id: id,
-        position: position
-      });
-
-    if(error){
-      if(error.code === "23505"){
-        throw Error("This member is already a candidate.");
-      }
-      throw error;
-    }
-
-    electionMemberIds.add(String(id));
-    closeCandidateModal();
-    renderMembers();
-
-    showMessage(
-      (member.full_name || member.email || "Member") +
-      " selected as " + position + "."
-    );
-
-    await loadElection();
-
-  }catch(err){
-    console.error("Candidate selection failed:", err);
-    showMessage(
-      "Could not select candidate: " +
-      (err.message || "Unknown error")
-    );
-  }finally{
-    hideLoading();
-    electionBusy = false;
-    setButtonLoading(btn, false);
-  }
+$("activeTable").addEventListener("click",async e=>{
+ const editButton=e.target.closest("[data-edit-post]");
+ if(editButton){openPostEditor(editButton.dataset.editPost);return;}
+ const btn=e.target.closest("[data-select-candidate]");
+ if(!btn||electionBusy)return;
+ const id=btn.dataset.selectCandidate;
+ const member=members.find(m=>String(m.id)===String(id));
+ if(!member||member.status!=="approved"){showMessage("Only approved members can be candidates.");return;}
+ if(!confirm("Select "+(member.full_name||member.email)+" as an Executive President candidate?"))return;
+ electionBusy=true;setButtonLoading(btn,true,"Adding...");showLoading("Adding election candidate...");
+ try{
+  const {data:auth,error:authError}=await db.auth.getUser();if(authError||!auth.user)throw Error("Please sign in again.");
+  const {data:role,error:roleError}=await db.from("club_roles").select("role").eq("user_id",auth.user.id).maybeSingle();
+  if(roleError)throw Error("Admin role check failed: "+roleError.message);if(role?.role!=="admin")throw Error("Only administrators can select candidates.");
+  const {error}=await db.from("election_candidates").insert({member_id:id});
+  if(error){if(error.code==="23505")throw Error("This member is already a candidate.");throw error;}
+  electionMemberIds.add(String(id));renderMembers();showMessage("Candidate selected successfully.");
+  if(!$("election").classList.contains("hidden"))await loadElection();
+ }catch(err){console.error(err);showMessage("Could not select candidate: "+(err.message||"Unknown error"));}
+ finally{hideLoading();electionBusy=false;}
 });
 $("cancelPostEdit").addEventListener("click",closePostEditor);
 $("postModal").addEventListener("click",e=>{
@@ -1137,22 +992,29 @@ async function loadElection(){
   box.textContent="Loading election candidates and results...";
   try{
     const {data,error}=await db.from("election_candidates")
-      .select("id,member_id,position,member_profiles(id,full_name,email,post,profile_photo_path),election_votes(id)");
+      .select("id,member_id,member_profiles(full_name,email,post,avatar_url),election_votes(id)");
     if(error)throw error;
     if(!data?.length){
       box.innerHTML="<p class='empty'>No candidates selected yet. Open Active Members and choose Select to E.C.</p>";
       return;
     }
     box.innerHTML=`<div class="table-wrap"><table>
-      <thead><tr><th>Candidate</th><th>Email</th><th>Current Post</th><th>Election Position</th><th>Total Votes</th><th>Action</th></tr></thead>
+      <thead><tr><th>Candidate</th><th>Email</th><th>Current Post</th><th>Total Votes</th><th>Action</th></tr></thead>
       <tbody>${data.map(c=>{
         const profile=Array.isArray(c.member_profiles)?c.member_profiles[0]:c.member_profiles;
         const votes=Array.isArray(c.election_votes)?c.election_votes.length:0;
         return `<tr>
-          <td>${identityHTML(profile||{full_name:"Unknown member"})}</td>
+          <td>
+            <div class="candidate-profile">
+              ${profile?.avatar_url
+                ? `<img class="candidate-avatar" src="${escapeHTML(profile.avatar_url)}" alt="${escapeHTML(profile?.full_name||"Candidate")}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">`
+                : ""}
+              <span class="candidate-avatar-fallback" style="display:${profile?.avatar_url?"none":"grid"}">${escapeHTML((profile?.full_name||"?").trim().charAt(0).toUpperCase())}</span>
+              <strong>${escapeHTML(profile?.full_name||"Unknown member")}</strong>
+            </div>
+          </td>
           <td>${escapeHTML(profile?.email||"—")}</td>
           <td>${escapeHTML(profile?.post||"—")}</td>
-          <td>${escapeHTML(c.position||"—")}</td>
           <td><strong>${votes}</strong></td>
           <td><button class="btn reject" type="button" data-remove-candidate="${escapeHTML(c.id)}">Remove</button></td>
         </tr>`;
