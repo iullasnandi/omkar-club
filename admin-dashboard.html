@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" type="image/jpeg" href="/omkar-favicon.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fffaf0">
@@ -10,6 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.min.js"></script>
 <style>
 *{box-sizing:border-box}
 :root{--orange:#ff8500;--yellow:#ffc400;--red:#c90032;--ink:#17140e;--cream:#fffaf0;--green:#245b38;--dark:#17442a;--light:#e8f0df;--muted:#706b60;--border:rgba(23,20,14,.12);--shadow:0 10px 30px rgba(54,44,20,.08)}
@@ -295,8 +298,9 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
         <p class="muted">Upload club photographs here. Published images will automatically appear in the Home Page Gallery.</p>
         <form id="galleryUploadForm">
           <label for="galleryImage">Choose Photograph *</label>
-          <input id="galleryImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required>
-          <p class="file-hint">Supported formats: JPG, PNG, WEBP, GIF. Maximum file size: 8 MB.</p>
+          <input id="galleryImage" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.bmp,.avif" required>
+          <p class="file-hint">Supported: JPG, JPEG, PNG, WEBP, HEIC, HEIF, BMP, TIFF, AVIF and other browser-readable image formats. Large photos are automatically converted to JPEG and compressed to under 8 MB before upload.</p>
+          <p class="file-hint" id="galleryCompressionStatus" aria-live="polite">Original image quality is preserved as much as possible during compression.</p>
           <label for="galleryCaption">Photo Caption (optional)</label>
           <input id="galleryCaption" maxlength="180" placeholder="e.g. Durga Puja Celebration 2026">
           <button class="btn primary" id="uploadGalleryBtn" type="submit">Upload Photograph</button>
@@ -1200,43 +1204,107 @@ async function loadAdminGallery(){
  }
 }
 
+/* Convert common image formats to an optimized JPEG under the Storage limit. */
+const GALLERY_TARGET_BYTES=7.8*1024*1024;
+function canvasBlob(canvas,quality){
+ return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error("This image format could not be converted by the browser.")),"image/jpeg",quality));
+}
+async function decodeGalleryImage(file){
+ const ext=(file.name.split(".").pop()||"").toLowerCase();
+ let source=file;
+ if(["heic","heif"].includes(ext)||/image\/(heic|heif)/i.test(file.type)){
+  if(typeof window.heic2any!=="function")throw Error("HEIC converter could not load. Refresh the page and try again.");
+  source=await window.heic2any({blob:file,toType:"image/jpeg",quality:0.94});
+  if(Array.isArray(source))source=source[0];
+ }
+ if(["tif","tiff"].includes(ext)||/image\/(tiff)/i.test(file.type)){
+  if(!window.UTIF)throw Error("TIFF converter could not load. Refresh the page and try again.");
+  const buffer=await source.arrayBuffer();
+  const ifds=window.UTIF.decode(buffer);
+  if(!ifds?.length)throw Error("This TIFF image could not be decoded.");
+  window.UTIF.decodeImage(buffer,ifds[0]);
+  const rgba=window.UTIF.toRGBA8(ifds[0]);
+  const canvas=document.createElement("canvas");
+  canvas.width=ifds[0].width;canvas.height=ifds[0].height;
+  const ctx=canvas.getContext("2d");
+  const imageData=ctx.createImageData(canvas.width,canvas.height);
+  imageData.data.set(rgba);ctx.putImageData(imageData,0,0);
+  return canvas;
+ }
+ if("createImageBitmap" in window){
+  try{return await createImageBitmap(source);}catch(_){/* Try HTML image decoding below. */}
+ }
+ const url=URL.createObjectURL(source);
+ try{
+  return await new Promise((resolve,reject)=>{
+   const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error("Unsupported or damaged image. Try converting it to JPG or PNG first."));img.src=url;
+  });
+ }finally{URL.revokeObjectURL(url);}
+}
+async function compressGalleryImage(file){
+ const decoded=await decodeGalleryImage(file);
+ let width=decoded.width,height=decoded.height;
+ const maxDimension=2800;
+ if(Math.max(width,height)>maxDimension){const scale=maxDimension/Math.max(width,height);width=Math.round(width*scale);height=Math.round(height*scale);}
+ const canvas=document.createElement("canvas");
+ const ctx=canvas.getContext("2d",{alpha:false});
+ let blob=null;
+ for(let resizePass=0;resizePass<7;resizePass++){
+  canvas.width=width;canvas.height=height;
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,width,height);
+  ctx.drawImage(decoded,0,0,width,height);
+  for(let quality=0.9;quality>=0.42;quality-=0.08){
+   blob=await canvasBlob(canvas,quality);
+   if(blob.size<=GALLERY_TARGET_BYTES){
+    if(decoded.close)decoded.close();
+    return new File([blob],(file.name.replace(/\.[^.]+$/,"" )||"omkar-photo")+".jpg",{type:"image/jpeg",lastModified:Date.now()});
+   }
+  }
+  width=Math.max(1,Math.round(width*0.82));height=Math.max(1,Math.round(height*0.82));
+ }
+ if(decoded.close)decoded.close();
+ throw Error("Could not compress this image below 8 MB. Please choose a smaller or lower-resolution photo.");
+}
+
 $("galleryUploadForm").addEventListener("submit",async e=>{
  e.preventDefault();
  if(galleryBusy)return;
  const file=$("galleryImage").files?.[0];
  const caption=$("galleryCaption").value.trim();
  if(!file){showMessage("Please choose an image to upload.");return;}
- if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){
-  showMessage("Please choose a JPG, PNG, WEBP or GIF image.");return;
+ if(!file.type.startsWith("image/")&&!/\.(heic|heif|tif|tiff|bmp|avif)$/i.test(file.name)){
+  showMessage("Please choose an image file.");return;
  }
- if(file.size>MAX_GALLERY_FILE_SIZE){showMessage("Image is larger than 8 MB. Please choose a smaller image.");return;}
  galleryBusy=true;
  const btn=$("uploadGalleryBtn");
- setButtonLoading(btn,true,"Uploading...");
- showLoading("Uploading photograph to the club gallery...");
+ setButtonLoading(btn,true,"Preparing photo...");
+ showLoading("Converting and compressing photograph...");
  let uploadedPath=null;
  try{
   const user=await verifyGalleryAdmin();
-  const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"")||"photo";
-  const path=`${user.id}/${Date.now()}-${crypto.randomUUID()}-${safeName}`;
-  const {error:uploadError}=await db.storage.from(GALLERY_BUCKET).upload(path,file,{
-   cacheControl:"3600",upsert:false,contentType:file.type
+  $("galleryCompressionStatus").textContent="Converting "+file.name+" ("+(file.size/1024/1024).toFixed(2)+" MB) to an optimized JPEG...";
+  const optimizedFile=await compressGalleryImage(file);
+  if(optimizedFile.size>MAX_GALLERY_FILE_SIZE)throw Error("The converted image is still larger than 8 MB.");
+  $("galleryCompressionStatus").textContent="Ready to upload: "+(optimizedFile.size/1024/1024).toFixed(2)+" MB JPEG";
+  setButtonLoading(btn,true,"Uploading...");
+  showLoading("Uploading optimized photograph...");
+  const path=`${user.id}/${Date.now()}-${crypto.randomUUID()}.jpg`;
+  const {error:uploadError}=await db.storage.from(GALLERY_BUCKET).upload(path,optimizedFile,{
+   cacheControl:"3600",upsert:false,contentType:"image/jpeg"
   });
   if(uploadError)throw uploadError;
   uploadedPath=path;
   const {error:insertError}=await db.from("club_gallery").insert({
    image_path:path,caption:caption||null,uploaded_by:user.id
   });
-  if(insertError){
-   await db.storage.from(GALLERY_BUCKET).remove([path]);
-   uploadedPath=null;
-   throw insertError;
-  }
+  if(insertError){await db.storage.from(GALLERY_BUCKET).remove([path]);uploadedPath=null;throw insertError;}
   $("galleryUploadForm").reset();
-  showMessage("Photograph uploaded successfully. It is now available on the Home Page Gallery.");
+  $("galleryCompressionStatus").textContent="Photo optimized and uploaded: "+(optimizedFile.size/1024/1024).toFixed(2)+" MB";
+  showMessage("Photograph uploaded successfully. Original format converted to JPEG and optimized to "+(optimizedFile.size/1024/1024).toFixed(2)+" MB. It is now available in the Gallery.");
   await loadAdminGallery();
  }catch(err){
   console.error("Gallery upload failed:",err);
+  $("galleryCompressionStatus").textContent="Could not prepare this image.";
   showMessage("Could not upload photograph: "+(err.message||"Unknown error")+". Check the Gallery SQL setup and Storage policies.");
  }finally{
   hideLoading();galleryBusy=false;setButtonLoading(btn,false);
