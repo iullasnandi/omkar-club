@@ -527,6 +527,51 @@ href="https://omkar-club.vercel.app/">
       background: #fffdf8;
     }
 
+    /* GALLERY */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .gallery-item {
+      display: block;
+      width: 100%;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid #eee3d1;
+      border-radius: 10px;
+      background: #fff;
+      text-align: left;
+      box-shadow: 0 5px 18px #42290008;
+    }
+    .gallery-item img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      transition: transform .25s ease;
+    }
+    .gallery-item:hover img { transform: scale(1.04); }
+    .gallery-caption { display: block; padding: 11px 13px; color: #514536; font-size: 12px; line-height: 1.5; }
+    .gallery-empty { grid-column: 1 / -1; }
+    .gallery-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(20, 13, 8, .9);
+    }
+    .gallery-lightbox[hidden] { display: none; }
+    .gallery-lightbox img { max-width: min(100%, 1100px); max-height: 82vh; object-fit: contain; border-radius: 8px; }
+    .gallery-close {
+      position: absolute; top: 18px; right: 22px; width: 44px; height: 44px;
+      border: 0; border-radius: 50%; background: white; color: #24170e; font-size: 27px;
+    }
+    .gallery-lightbox-caption { position: absolute; bottom: 16px; left: 20px; right: 20px; color: white; text-align: center; font-size: 14px; }
+
     /* JOIN */
     .join-section {
       padding: 58px 0;
@@ -632,6 +677,7 @@ href="https://omkar-club.vercel.app/">
       .feature-grid { grid-template-columns: 1fr; gap: 42px; }
       .feature-card { min-height: 155px; }
       .data-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
       .section { padding: 55px 0; }
       .footer-grid { grid-template-columns: 1fr; gap: 20px; }
       .mandala { font-size: 130px; }
@@ -712,6 +758,7 @@ href="https://omkar-club.vercel.app/">
           <a href="#announcements">Announcements</a>
           <a href="#events">Events</a>
           <a href="members.html">Members</a>
+          <a href="gallery.html">Gallery</a>
           <a href="member-login.html" class="nav-button">Member Login</a>
         </div>
       </nav>
@@ -828,6 +875,7 @@ href="https://omkar-club.vercel.app/">
         <a href="index.html">Home</a>
         <a href="#about">About Us</a>
         <a href="members.html">Members</a>
+        <a href="gallery.html">Gallery</a>
       </div>
 
       <div>
