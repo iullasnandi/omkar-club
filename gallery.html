@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/jpeg" href="/omkar-favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ff8500">
+  <title>Gallery | Omkar Club</title>
+  <meta name="description" content="Photographs and memories from Omkar Club, Sherpur, Bangladesh.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--orange:#ff8500;--yellow:#ffc400;--red:#c90032;--ink:#17140e;--cream:#fffaf0}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:"DM Sans",sans-serif;color:var(--ink);background:#fff}
+    a{color:inherit;text-decoration:none}.container{width:min(1120px,92%);margin:auto}
+    .hero{position:relative;isolation:isolate;overflow:hidden;padding:26px 0 62px;background:linear-gradient(115deg,#ff8500,#ffc400 55%,#ff8a00)}
+    .hero:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 80% 20%,#fff8 0,transparent 28%),linear-gradient(110deg,#ff8b0070,#ffc00055,#ff820070)}
+    .topline{display:flex;justify-content:space-between;align-items:center;color:white;font-size:12px;font-weight:800;padding:8px 0 20px}
+    .topline a:hover{color:#8c0022}
+    .navbar{min-height:84px;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#fff;border-radius:12px;box-shadow:0 8px 30px #7d3e0010}
+    .brand{display:flex;align-items:center;gap:10px;flex-shrink:0}.brand-icon{width:56px;height:56px;object-fit:contain;border-radius:50%}
+    .brand-name{font:800 17px "Playfair Display",serif;color:#9f092b}.brand-name small{display:block;margin-top:4px;color:#6d5a3c;font:9px "DM Sans",sans-serif;letter-spacing:2px}
+    .nav-links{display:flex;align-items:center;gap:22px}.nav-links a{font:800 12px "Playfair Display",serif;text-transform:uppercase;white-space:nowrap}.nav-links a:hover,.nav-links a.active{color:var(--red)}
+    .nav-button{padding:12px 16px;background:var(--red);color:white!important;border-radius:4px;font:800 11px "DM Sans",sans-serif!important}
+    .menu-btn{display:none;border:0;border-radius:5px;padding:9px 13px;background:var(--red);color:white;font-size:18px}
+    .page-heading{text-align:center;padding:54px 0 8px;color:white}.eyebrow{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#9d0929}.page-heading .eyebrow{color:#8d0024}.page-heading h1{margin:10px 0;font:800 clamp(34px,5vw,52px) "Playfair Display",serif;color:#17100a}.page-heading p{margin:0;color:#56360f;font-size:14px;line-height:1.8}
+    main{padding:48px 0 75px}.gallery-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+    .gallery-item{display:block;width:100%;padding:0;overflow:hidden;border:1px solid #eee3d1;border-radius:11px;background:white;text-align:left;box-shadow:0 8px 25px #34210c10;cursor:pointer;transition:transform .2s,box-shadow .2s}
+    .gallery-item:hover{transform:translateY(-4px);box-shadow:0 12px 30px #34210c18}.gallery-item img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#f5eee2}.gallery-caption{display:block;padding:12px 14px;color:#514536;font-size:12px;line-height:1.5}
+    .empty-state{grid-column:1/-1;padding:35px 20px;border:1px dashed #ddcba9;border-radius:10px;color:#6b6252;text-align:center;background:#fffdf8}
+    .lightbox{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:24px;background:#140d08e8}.lightbox[hidden]{display:none}.lightbox img{max-width:min(100%,1100px);max-height:82vh;object-fit:contain;border-radius:8px}.close{position:absolute;top:18px;right:22px;width:44px;height:44px;border:0;border-radius:50%;background:white;color:#24170e;font-size:27px;cursor:pointer}.lightbox-caption{position:absolute;bottom:16px;left:20px;right:20px;color:white;text-align:center;font-size:14px}
+    footer{padding:28px 0;background:#2b1d15;color:#dfd2bd;text-align:center;font-size:12px}
+    @media(max-width:1000px){.nav-links{gap:12px}.nav-links a{font-size:10px}.brand-name{font-size:14px}.gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:760px){.topline{justify-content:center}.topline .top-links{display:none}.navbar{min-height:75px;padding:10px 14px}.brand-icon{width:46px;height:46px}.brand-name{font-size:14px}.brand-name small{font-size:8px;letter-spacing:1px}.menu-btn{display:block}.nav-links{display:none;position:absolute;z-index:10;top:104px;left:4%;right:4%;padding:20px;border-radius:9px;background:white;box-shadow:0 10px 25px #42200020;align-items:stretch;flex-direction:column;gap:18px}.nav-links.open{display:flex}.nav-links a{font-size:13px}.nav-button{text-align:center}.page-heading{padding:42px 0 0}.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}main{padding:30px 0 55px}}
+    @media(max-width:390px){.gallery-grid{grid-template-columns:1fr}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.gallery-item{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="topline"><span>⌖ &nbsp; Culture | Tradition | Community &nbsp; ⌖</span><div class="top-links"><a href="index.html#about">About Us</a> &nbsp;&nbsp; <a href="index.html#events">Events</a> &nbsp;&nbsp; <a href="members.html">Our Members</a></div></div>
+      <nav class="navbar" aria-label="Main navigation">
+        <a href="index.html" class="brand"><img class="brand-icon" src="omkar-logo.jpg" alt="Omkar Club Logo"><span class="brand-name">OMKAR CLUB<small>EST. 2003 · UNITY · CULTURE · COMMUNITY</small></span></a>
+        <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle navigation">☰</button>
+        <div class="nav-links" id="navLinks"><a href="index.html">Home</a><a href="index.html#about">About Us</a><a href="index.html#announcements">Announcements</a><a href="index.html#events">Events</a><a href="members.html">Members</a><a href="gallery.html" class="active">Gallery</a><a href="member-login.html" class="nav-button">Member Login</a></div>
+      </nav>
+      <div class="page-heading"><div class="eyebrow">Moments from our community</div><h1>Omkar Club Gallery</h1><p>Explore photographs and beautiful memories shared by Omkar Club.</p></div>
+    </div>
+  </header>
+  <main><div class="container"><div class="gallery-grid" id="galleryGrid" aria-live="polite"><div class="empty-state">Loading gallery photographs...</div></div></div></main>
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Gallery image preview"><button class="close" id="closeLightbox" type="button" aria-label="Close image preview">×</button><img id="previewImage" alt="Omkar Club gallery photograph"><p class="lightbox-caption" id="previewCaption"></p></div>
+  <footer>© <span id="year"></span> PothChobi Web Development Co. All Rights Reserved.</footer>
+  <script>
+    "use strict";
+    const SUPABASE_URL="https://ckxhvupdrifrzgolnqsw.supabase.co";
+    const SUPABASE_KEY="sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+    document.getElementById("year").textContent=new Date().getFullYear();
+    const menuBtn=document.getElementById("menuBtn"),navLinks=document.getElementById("navLinks");
+    menuBtn.addEventListener("click",()=>{const open=navLinks.classList.toggle("open");menuBtn.setAttribute("aria-expanded",String(open));});
+    navLinks.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{navLinks.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");}));
+    const grid=document.getElementById("galleryGrid"),lightbox=document.getElementById("lightbox");
+    function showMessage(message){const box=document.createElement("div");box.className="empty-state";box.textContent=message;grid.replaceChildren(box);}
+    function closeLightbox(){lightbox.hidden=true;document.getElementById("previewImage").removeAttribute("src");}
+    document.getElementById("closeLightbox").addEventListener("click",closeLightbox);
+    lightbox.addEventListener("click",e=>{if(e.target===lightbox)closeLightbox();});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLightbox();});
+    async function loadGallery(){
+      if(!window.supabase){showMessage("Could not load Supabase. Please check your internet connection.");return;}
+      try{
+        const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+        const {data,error}=await db.from("club_gallery").select("id,image_path,caption,created_at").order("created_at",{ascending:false});
+        if(error)throw error;
+        grid.replaceChildren();
+        if(!data||data.length===0){showMessage("No photographs have been added to the gallery yet.");return;}
+        data.forEach(item=>{
+          const url=db.storage.from("club-gallery").getPublicUrl(item.image_path).data.publicUrl;
+          const button=document.createElement("button");button.type="button";button.className="gallery-item";button.setAttribute("aria-label","View photograph: "+(item.caption||"Omkar Club"));
+          const img=document.createElement("img");img.src=url;img.alt=item.caption||"Omkar Club photograph";img.loading="lazy";
+          const caption=document.createElement("span");caption.className="gallery-caption";caption.textContent=item.caption||"Omkar Club";
+          button.append(img,caption);button.addEventListener("click",()=>{document.getElementById("previewImage").src=url;document.getElementById("previewCaption").textContent=item.caption||"Omkar Club";lightbox.hidden=false;});grid.appendChild(button);
+        });
+      }catch(error){console.error("Gallery loading failed:",error);showMessage("Could not load gallery: "+(error.message||"Please check Supabase table and public access permissions."));}
+    }
+    loadGallery();
+  </script>
+</body>
+</html>
