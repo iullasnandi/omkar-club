@@ -527,50 +527,28 @@ href="https://omkar-club.vercel.app/">
       background: #fffdf8;
     }
 
-    /* GALLERY */
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-    }
-    .gallery-item {
-      display: block;
-      width: 100%;
-      padding: 0;
-      overflow: hidden;
-      border: 1px solid #eee3d1;
-      border-radius: 10px;
-      background: #fff;
-      text-align: left;
-      box-shadow: 0 5px 18px #42290008;
-    }
-    .gallery-item img {
-      display: block;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      object-fit: cover;
-      transition: transform .25s ease;
-    }
-    .gallery-item:hover img { transform: scale(1.04); }
-    .gallery-caption { display: block; padding: 11px 13px; color: #514536; font-size: 12px; line-height: 1.5; }
-    .gallery-empty { grid-column: 1 / -1; }
-    .gallery-lightbox {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: rgba(20, 13, 8, .9);
-    }
-    .gallery-lightbox[hidden] { display: none; }
-    .gallery-lightbox img { max-width: min(100%, 1100px); max-height: 82vh; object-fit: contain; border-radius: 8px; }
-    .gallery-close {
-      position: absolute; top: 18px; right: 22px; width: 44px; height: 44px;
-      border: 0; border-radius: 50%; background: white; color: #24170e; font-size: 27px;
-    }
-    .gallery-lightbox-caption { position: absolute; bottom: 16px; left: 20px; right: 20px; color: white; text-align: center; font-size: 14px; }
+    /* HOME PAGE AUTO GALLERY SLIDESHOW */
+    .home-gallery{background:linear-gradient(180deg,#fffaf0,#fff);overflow:hidden}
+    .home-gallery-inline{width:100%;max-width:920px;margin:28px auto 0;padding:0 0 4px}
+    .home-gallery-inline .gallery-stage{width:100%;height:clamp(190px,34vw,360px);border-radius:15px}
+    .home-gallery-inline .gallery-view-all{margin-top:15px}
+    .home-gallery-inline .gallery-view-all .primary-btn{padding:10px 21px}
+    .gallery-stage{position:relative;width:min(100%,920px);height:clamp(260px,55vw,510px);margin:0 auto;border-radius:18px;overflow:hidden;background:#21170f;box-shadow:0 18px 50px #3a230022}
+    .gallery-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.045);transition:opacity 1s ease,transform 5.5s ease}
+    .gallery-stage img.active{opacity:1;transform:scale(1)}
+    .gallery-stage:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#140d08b8);pointer-events:none}
+    .gallery-slide-caption{position:absolute;z-index:2;left:28px;right:28px;bottom:25px;color:#fff;font:700 clamp(17px,2.5vw,25px) "Playfair Display",serif;text-shadow:0 2px 12px #0009;opacity:0;transition:opacity .7s ease}
+    .gallery-controls{display:flex;align-items:center;justify-content:center;gap:13px;margin-top:20px}
+    .gallery-control{width:42px;height:42px;border:1px solid #e9d8bd;border-radius:50%;background:#fff;color:#9f092b;font-size:20px;cursor:pointer;transition:.2s}
+    .gallery-control:hover{background:#c90032;color:#fff;border-color:#c90032}
+    .gallery-dots{display:flex;align-items:center;gap:7px}
+    .gallery-dot{width:8px;height:8px;border:0;border-radius:20px;padding:0;background:#d8c7ad;cursor:pointer;transition:width .25s,background .25s}
+    .gallery-dot.active{width:25px;background:#c90032}
+    .gallery-view-all{display:flex;justify-content:center;margin-top:24px}
+    .gallery-view-all .primary-btn{padding:13px 25px}
+    .gallery-loading{padding:35px 15px;text-align:center;color:#6b6252;border:1px dashed #ddcba9;border-radius:12px;background:#fffdf8}
+    @media(max-width:600px){.gallery-stage{height:300px;border-radius:12px}.gallery-slide-caption{left:17px;right:17px;bottom:17px}.gallery-controls{gap:9px}}
+    @media(prefers-reduced-motion:reduce){.gallery-stage img{transition:none;transform:none}}
 
     /* JOIN */
     .join-section {
@@ -817,12 +795,27 @@ href="https://omkar-club.vercel.app/">
   </section>
 
   <section class="section alt" id="about">
-    <div class="container section-heading">
-      <div class="eyebrow">Welcome to our community</div>
-      <h2>Tradition That Brings Us Together</h2>
-      <p>
-        Omkar Club is a cultural club where traditional pujas are celebrated, located in Sherpur, Bangladesh.
-      </p>
+    <div class="container">
+      <div class="section-heading">
+        <div class="eyebrow">Welcome to our community</div>
+        <h2>Tradition That Brings Us Together</h2>
+        <p>
+          Omkar Club is a cultural club where traditional pujas are celebrated, located in Sherpur, Bangladesh.
+        </p>
+      </div>
+
+      <!-- Slideshow placed directly in the open space below the welcome text -->
+      <div class="home-gallery-inline" id="homeGallery">
+        <div class="gallery-stage" id="homeGalleryStage" aria-live="off">
+          <div class="gallery-loading" id="homeGalleryLoading">Loading club photographs...</div>
+        </div>
+        <div class="gallery-controls" id="homeGalleryControls" hidden>
+          <button class="gallery-control" id="galleryPrevious" type="button" aria-label="Previous photograph">‹</button>
+          <div class="gallery-dots" id="galleryDots" aria-label="Choose photograph"></div>
+          <button class="gallery-control" id="galleryNext" type="button" aria-label="Next photograph">›</button>
+        </div>
+        <div class="gallery-view-all"><a class="primary-btn" href="gallery.html">EXPLORE FULL GALLERY ↗</a></div>
+      </div>
     </div>
   </section>
 
@@ -1140,6 +1133,47 @@ href="https://omkar-club.vercel.app/">
       }
     }
 
+    /* HOME PAGE GALLERY SLIDESHOW */
+    async function loadHomeGallery(){
+      const stage=document.getElementById("homeGalleryStage");
+      const controls=document.getElementById("homeGalleryControls");
+      const dots=document.getElementById("galleryDots");
+      if(!window.supabase){stage.innerHTML='<div class="gallery-loading">Gallery is temporarily unavailable.</div>';return;}
+      try{
+        const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+        const {data,error}=await db.from("club_gallery").select("id,image_path,caption").order("created_at",{ascending:false}).limit(12);
+        if(error)throw error;
+        if(!data||!data.length){stage.innerHTML='<div class="gallery-loading">Our gallery is getting ready. Please visit again soon.</div>';return;}
+        stage.replaceChildren();dots.replaceChildren();
+        let current=0,timer=null;
+        const slides=data.map((item,index)=>{
+          const img=document.createElement("img");
+          img.src=db.storage.from("club-gallery").getPublicUrl(item.image_path).data.publicUrl;
+          img.alt=item.caption||"Omkar Club celebration";img.loading=index===0?"eager":"lazy";
+          img.className=index===0?"active":"";
+          const caption=document.createElement("div");caption.className="gallery-slide-caption";caption.textContent=item.caption||"Omkar Club Memories";
+          stage.append(img,caption);
+          const dot=document.createElement("button");dot.type="button";dot.className="gallery-dot"+(index===0?" active":"");dot.setAttribute("aria-label","Show photograph "+(index+1));
+          dot.addEventListener("click",()=>showSlide(index,true));dots.appendChild(dot);
+          return {img,caption,dot};
+        });
+        controls.hidden=data.length<2;
+        function showSlide(next,resetTimer=false){
+          current=(next+slides.length)%slides.length;
+          slides.forEach((slide,index)=>{slide.img.classList.toggle("active",index===current);slide.caption.style.opacity=index===current?"1":"0";slide.dot.classList.toggle("active",index===current);});
+          if(resetTimer)restartTimer();
+        }
+        function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
+        function restartTimer(){stopTimer();if(slides.length>1&&!document.hidden&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(()=>showSlide(current+1),4500);}
+        showSlide(0);
+        document.getElementById("galleryPrevious").addEventListener("click",()=>showSlide(current-1,true));
+        document.getElementById("galleryNext").addEventListener("click",()=>showSlide(current+1,true));
+        stage.addEventListener("mouseenter",stopTimer);stage.addEventListener("mouseleave",restartTimer);
+        document.addEventListener("visibilitychange",()=>document.hidden?stopTimer():restartTimer());
+        restartTimer();
+      }catch(error){console.error("Home gallery loading failed:",error);stage.innerHTML='<div class="gallery-loading">Could not load club photographs. Please try again later.</div>';}
+    }
+
     /* Attempt autoplay; browser restrictions are handled safely. */
     const heroVideo = document.querySelector(".hero-video");
 
@@ -1150,6 +1184,7 @@ href="https://omkar-club.vercel.app/">
     }
 
     loadPublicSections();
+    loadHomeGallery();
   </script>
 </body>
 </html>
