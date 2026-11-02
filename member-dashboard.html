@@ -35,6 +35,7 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
@@ -246,8 +247,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <button type="button" data-page="messages"><span class="nav-icon">✉</span>Messages</button>
   <button type="button" data-page="documents"><span class="nav-icon">▤</span>Documents</button>
   <button type="button" data-page="events"><span class="nav-icon">▦</span>Club Events</button>
-  <button type="button" data-page="election"><span class="nav-icon">🗳️</span>Election (Upcoming)</button>
   <button type="button" data-page="contribute"><span class="nav-icon">▧</span>Contribute</button>
+  <button type="button" data-page="election"><span class="nav-icon">🗳️</span>Election (Upcoming)</button>
+  
  </nav>
  <div class="sidebar-bottom">
   <div class="sidebar-label">ACCOUNT</div>
@@ -308,7 +310,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <p class="page-description"></p>
   <div class="card">
    <div class="section-heading"><h2>Upload Photos</h2><span class="pill">Member Contribution</span></div>
-   <div class="field full"><label for="contributionFiles">Choose photos</label><input id="contributionFiles" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.avif,.bmp" multiple><p style="font-size:10px;color:var(--muted);line-height:1.7;margin:0">Multiple photos supported. Large images will be resized and compressed to JPEG (maximum 8 MB per photo). HEIC/HEIF conversion is supported where the converter can read the file.</p></div>
+   <div class="field full"><label for="contributionFiles">Choose photos</label><input id="contributionFiles" type="file" accept="image/*,.jpg,.jpeg,.jpe,.png,.webp,.gif,.bmp,.tif,.tiff,.avif,.heic,.heif,.svg" multiple><p style="font-size:10px;color:var(--muted);line-height:1.7;margin:0">JPG, PNG, WEBP, GIF, BMP, TIFF, AVIF, HEIC/HEIF and SVG supported where the browser/converter can read them. Every selected photo is converted to JPEG and compressed to below 8 MB before upload.</p></div>
    <div class="field full" style="margin-top:15px"><label for="contributionCaption">Caption (optional)</label><textarea id="contributionCaption" maxlength="300" placeholder="Write a short caption for these photos..."></textarea></div>
    <div class="form-actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px"><span id="contributionStatus" style="font-size:11px;color:var(--muted)" aria-live="polite">Select one or more photos to contribute.</span><button type="button" class="btn btn-primary" id="uploadContributionBtn">Upload to Gallery</button></div>
   </div>
@@ -780,31 +782,61 @@ function setContributionStatus(message,isError=false){
 }
 async function prepareGalleryPhoto(file){
  const ext=(file.name.split('.').pop()||'').toLowerCase();
+ const isHEIC=['heic','heif'].includes(ext)||/image\/(heic|heif)/i.test(file.type||'');
  let source=file;
- if(['heic','heif'].includes(ext)||/image\/(heic|heif)/i.test(file.type||'')){
-  if(typeof window.heic2any!=='function')throw new Error('HEIC converter did not load. Please refresh and try again, or select a JPG/PNG photo.');
-  const converted=await window.heic2any({blob:file,toType:'image/jpeg',quality:.9});
+ if(isHEIC){
+  if(typeof window.heic2any!=='function')throw new Error('HEIC converter did not load. Refresh the page and try again.');
+  const converted=await window.heic2any({blob:file,toType:'image/jpeg',quality:.92});
   source=Array.isArray(converted)?converted[0]:converted;
  }
- let bitmap;
- try{bitmap=await createImageBitmap(source);}catch(error){throw new Error('Could not read "'+file.name+'". Please use a standard photo format or convert it to JPG.');}
+ let canvas=null,bitmap=null,objectURL=null;
  try{
+  // TIFF is decoded explicitly because many browsers cannot display TIFF files natively.
+  if(['tif','tiff'].includes(ext)&&window.UTIF){
+   const buffer=await source.arrayBuffer();
+   const ifds=window.UTIF.decode(buffer);
+   if(!ifds||!ifds.length)throw new Error('Invalid TIFF image.');
+   window.UTIF.decodeImage(buffer,ifds[0]);
+   const rgba=window.UTIF.toRGBA8(ifds[0]);
+   canvas=document.createElement('canvas');canvas.width=ifds[0].width;canvas.height=ifds[0].height;
+   const ctx=canvas.getContext('2d');
+   ctx.putImageData(new ImageData(new Uint8ClampedArray(rgba),canvas.width,canvas.height),0,0);
+  }else{
+   try{bitmap=await createImageBitmap(source);}
+   catch(decodeError){
+    // Fallback for formats supported by the browser's image element but not createImageBitmap.
+    objectURL=URL.createObjectURL(source);
+    const image=await new Promise((resolve,reject)=>{
+     const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('This browser cannot decode this image format.'));img.src=objectURL;
+    });
+    canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+    canvas.getContext('2d').drawImage(image,0,0);
+   }
+   if(bitmap){canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;canvas.getContext('2d').drawImage(bitmap,0,0);}
+  }
+  if(!canvas||!canvas.width||!canvas.height)throw new Error('Could not read "'+file.name+'".');
+  // Resize very large originals first, then keep reducing dimensions/quality until below 8 MB.
+  let width=canvas.width,height=canvas.height;
   const maxDimension=5000;
-  const scale=Math.min(1,maxDimension/Math.max(bitmap.width,bitmap.height));
-  const canvas=document.createElement('canvas');
-  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-  const ctx=canvas.getContext('2d',{alpha:false});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-  let quality=.9;let blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
-  while(blob&&blob.size>MAX_GALLERY_BYTES&&quality>.42){quality-=.08;blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));}
-  if(!blob)throw new Error('Could not convert "'+file.name+'" to JPEG.');
-  if(blob.size>MAX_GALLERY_BYTES){
-   const shrink=.75;const smaller=document.createElement('canvas');smaller.width=Math.max(1,Math.round(canvas.width*shrink));smaller.height=Math.max(1,Math.round(canvas.height*shrink));
-   smaller.getContext('2d',{alpha:false}).drawImage(canvas,0,0,smaller.width,smaller.height);
-   blob=await new Promise(resolve=>smaller.toBlob(resolve,'image/jpeg',.55));
+  if(Math.max(width,height)>maxDimension){const scale=maxDimension/Math.max(width,height);width=Math.round(width*scale);height=Math.round(height*scale);}
+  let output=document.createElement('canvas');output.width=width;output.height=height;
+  let ctx=output.getContext('2d',{alpha:false});ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,height);ctx.drawImage(canvas,0,0,width,height);
+  let blob=null;
+  for(let attempt=0;attempt<12;attempt++){
+   const quality=attempt<7?(.9-attempt*.08):.35;
+   blob=await new Promise(resolve=>output.toBlob(resolve,'image/jpeg',Math.max(.25,quality)));
+   if(blob&&blob.size<=MAX_GALLERY_BYTES)break;
+   const shrink=.82;
+   const next=document.createElement('canvas');next.width=Math.max(1,Math.floor(output.width*shrink));next.height=Math.max(1,Math.floor(output.height*shrink));
+   next.getContext('2d',{alpha:false}).drawImage(output,0,0,next.width,next.height);output=next;
   }
   if(!blob||blob.size>MAX_GALLERY_BYTES)throw new Error('Could not compress "'+file.name+'" below 8 MB.');
   return blob;
- }finally{bitmap.close?.();}
+ }catch(error){
+  throw new Error('Could not prepare "'+file.name+'": '+(error.message||'Unsupported or damaged image.'));
+ }finally{
+  bitmap?.close?.();if(objectURL)URL.revokeObjectURL(objectURL);
+ }
 }
 async function loadContributionGallery(){
  const box=$('contributionGalleryPreview');if(!box)return;
