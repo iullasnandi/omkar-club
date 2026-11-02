@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/jpeg" href="/omkar-favicon.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#205b3b">
+<meta name="theme-color" content="#ffb900">
 <title>Member Dashboard | Omkar Club</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
@@ -43,13 +43,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .app-layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:calc(100vh - 150px)}
 .sidebar{background:#fff;border-right:1px solid var(--border);padding:23px 15px;display:flex;flex-direction:column}
 .sidebar-label{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#9a8266;padding:10px 12px 13px}
-.nav{display:grid;gap:7px}
-.nav button{width:100%;min-height:42px;display:flex;align-items:center;gap:11px;padding:11px 13px;color:#62513f;background:#fffdf8;border:1px solid transparent;border-radius:8px;text-align:left;font-size:12px;font-weight:650;transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease}
-.nav button:hover{background:#fff1d2;color:var(--red-dark);border-color:#f1dfbd;transform:translateX(2px)}
-.nav button.active{background:linear-gradient(110deg,#24613d,#34784c);color:#fff;border-color:#24613d;box-shadow:0 3px 8px rgba(36,97,61,.15)}
-.nav button.active .nav-icon{color:#fff}
-.nav-icon{width:20px;min-width:20px;height:20px;display:inline-grid;place-items:center;text-align:center;font-size:15px;color:var(--green);border-radius:5px}
-.nav button:focus-visible{outline:3px solid #ffc21c80;outline-offset:2px}
+.nav{display:grid;gap:6px}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;padding:12px 13px;color:#66523c;background:transparent;border:0;border-radius:8px;text-align:left;font-size:12px;font-weight:600}
+.nav button:hover{background:#fff5df;color:var(--red)}
+.nav button.active{background:#fff0c9;color:var(--red-dark);box-shadow:inset 3px 0 var(--orange)}
+.nav-icon{width:22px;text-align:center;font-size:17px}
 .sidebar-bottom{margin-top:auto;padding-top:22px}
 .sidebar-note{margin-top:22px;padding:15px 12px;background:#eff7ed;border:1px solid #dfeddc;border-radius:9px}
 .sidebar-note strong{font-size:11px;color:var(--green)}
@@ -61,10 +59,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .notice{display:none;padding:13px 15px;border-radius:9px;margin-bottom:18px;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
 .notice.show{display:block}.notice.info{background:#fff3d6;color:#754800}.notice.success{background:#e8f5ed;color:#17603b}.notice.error{background:#fff0f0;color:#9b2430}
 .page{display:none}.page.active{display:block}
-.welcome{padding:29px;background:linear-gradient(115deg,#174b32,#2f754b);color:#fff;border-radius:12px;margin-bottom:19px;border:1px solid #d7e6d8;border-left:5px solid #c90032;box-shadow:0 10px 26px #174b3212}
-.welcome small{color:#e6f2e7;font-weight:800;letter-spacing:1.3px;font-size:10px}
+.welcome{padding:29px;background:linear-gradient(115deg,#ffbf13,#ff9200);color:#352100;border-radius:8px;margin-bottom:19px;border:1px solid #ffd45e;box-shadow:0 10px 26px #a8670015}
+.welcome small{color:var(--red-dark);font-weight:800;letter-spacing:1.3px;font-size:10px}
 .welcome h2{margin:10px 0;font-size:25px;line-height:1.4;overflow-wrap:anywhere}
-.welcome p{margin:0;color:#edf6ee;font-size:12px;line-height:1.8;max-width:600px}
+.welcome p{margin:0;color:#614000;font-size:12px;line-height:1.8;max-width:600px}
 .grid{display:grid;gap:17px}.stats{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:20px}.two-col{grid-template-columns:repeat(2,minmax(0,1fr))}
 .card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:20px;box-shadow:var(--shadow);min-width:0}
 .stat-card{display:flex;align-items:center;gap:13px}.stat-icon{width:45px;height:45px;border-radius:10px;display:grid;place-items:center;background:#fff0c5;font-size:20px;flex-shrink:0;color:var(--red-dark)}
@@ -107,6 +105,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .mobile-overlay{display:none}
 .footer{border-top:1px solid var(--border);margin-top:35px;padding-top:19px;color:var(--muted);font-size:10px;line-height:1.8;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .footer strong{color:var(--green)}
+#contributionGalleryPreview .contribution-thumb{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#fff}#contributionGalleryPreview img{display:block;width:100%;height:135px;object-fit:cover}#contributionGalleryPreview .contribution-thumb p{font-size:10px;color:var(--muted);padding:8px;margin:0;overflow-wrap:anywhere}
 @media(max-width:1050px){.app-layout{grid-template-columns:220px minmax(0,1fr)}.main{padding:23px 19px 35px}.profile-layout{grid-template-columns:210px minmax(0,1fr)}.stats{gap:10px}.stat-card{gap:9px;padding:15px}.stat-icon{width:39px;height:39px}}
 @media(max-width:760px){
  .leaf-banner{min-height:61px}.site-nav{min-height:68px;padding:10px 14px;gap:8px}
@@ -124,76 +123,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
  .field.full{grid-column:auto}.card{padding:16px}
  .settings-row{align-items:flex-start;flex-wrap:wrap}.footer{margin-top:25px}
 }
-/* Election candidate cards */
-.candidate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,270px));justify-content:center;gap:24px;padding:20px 0}
-.candidate-card{background:#fff;border:1px solid #e5d9b7;border-radius:18px;padding:24px 18px;text-align:center;box-shadow:0 5px 18px rgba(0,0,0,.07);transition:transform .2s,box-shadow .2s;min-width:0}
-.candidate-card:hover{transform:translateY(-4px);box-shadow:0 10px 26px rgba(0,0,0,.12)}
-.candidate-card .candidate-avatar{width:140px;height:140px;border-radius:50%;object-fit:cover;border:4px solid #e8d39a;background:#f7f0df;margin:0 auto 16px;display:grid;place-items:center;color:#920022;font-size:25px;font-weight:800;overflow:hidden}
-.candidate-card .candidate-name{font-size:19px;font-weight:700;color:#17452f;margin:0 0 12px;overflow-wrap:anywhere;line-height:1.5}
-.candidate-card .candidate-position{display:inline-block;background:#f7edcf;color:#785719;padding:9px 14px;border-radius:9px;font-size:14px;font-weight:700;margin:0 0 18px;max-width:100%;overflow-wrap:anywhere}
-.candidate-card .vote-btn{display:block;width:100%;border:none;border-radius:10px;padding:12px 16px;background:#175a3d;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
-.candidate-card .vote-btn:hover{background:#10452e}
-.candidate-card .vote-btn:disabled{opacity:.6;cursor:not-allowed}
-@media(max-width:480px){.candidate-grid{grid-template-columns:minmax(0,270px)}.candidate-card .candidate-avatar{width:125px;height:125px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
-
-/* Vote submitted: 2D ballot-box animation */
-.vote-success-overlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(12,29,20,.62);backdrop-filter:blur(4px)}
-.vote-success-overlay.show{display:flex;animation:voteFadeIn .25s ease-out both}
-.vote-success-panel{width:min(430px,100%);background:#fffdf7;border:1px solid #e9ddb9;border-radius:24px;padding:30px 24px 28px;text-align:center;box-shadow:0 24px 80px #0003;overflow:hidden}
-.vote-scene{height:190px;position:relative;display:flex;align-items:flex-end;justify-content:center;margin:0 auto 14px;width:230px;max-width:100%}
-.ballot-paper{position:absolute;z-index:2;left:calc(50% - 13px);top:8px;width:26px;height:36px;border:2px solid #175a3d;border-radius:4px;background:#fff;transform:translateY(0) rotate(-9deg);opacity:0}
-.ballot-paper:before,.ballot-paper:after{content:"";position:absolute;left:5px;right:5px;height:2px;background:#c9d9ce;border-radius:2px}
-.ballot-paper:before{top:9px}.ballot-paper:after{top:16px}
-.vote-box-art{position:relative;width:164px;height:108px;margin-bottom:8px;transform-origin:center bottom}
-.vote-box-lid{position:absolute;left:4px;top:8px;width:156px;height:24px;background:#26734f;border:3px solid #12462e;border-radius:5px;transform:skewY(-5deg);z-index:3}
-.vote-box-slot{position:absolute;left:54px;top:14px;width:54px;height:6px;background:#092d1b;border-radius:6px;z-index:4;transform:rotate(-5deg)}
-.vote-box-body{position:absolute;left:15px;right:15px;top:27px;height:73px;background:#1c6744;border:3px solid #12462e;border-radius:5px 5px 12px 12px;box-shadow:inset -12px 0 #145536;}
-.vote-box-body:after{content:"BALLOT";position:absolute;left:0;right:0;top:24px;color:#f5e7b5;font-size:13px;font-weight:900;letter-spacing:2px;text-align:center}
-.vote-check{width:78px;height:78px;border-radius:50%;background:#e7f7eb;border:3px solid #23864d;color:#178343;display:grid;place-items:center;margin:0 auto 15px;transform:scale(.2);opacity:0}
-.vote-check svg{width:44px;height:44px;stroke:currentColor;stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:55;stroke-dashoffset:55}
-.vote-success-title{font-size:23px;line-height:1.35;color:#17452f;margin:0 0 9px;font-weight:800}
-.vote-success-message{font-size:15px;line-height:1.7;color:#5f6e63;margin:0 auto 22px;max-width:330px}
-.vote-success-close{border:0;border-radius:11px;background:#175a3d;color:#fff;padding:12px 27px;font-weight:750;font-size:14px;cursor:pointer;min-width:130px}
-.vote-success-close:hover{background:#10452e}
-.vote-success-overlay.animating .ballot-paper{animation:ballotDrop .95s .12s cubic-bezier(.4,0,.2,1) forwards}
-.vote-success-overlay.animating .vote-box-art{animation:boxBounce .48s .78s ease-out both}
-.vote-success-overlay.animating .vote-scene{animation:sceneFade .35s 1.45s forwards}
-.vote-success-overlay.animating .vote-check{animation:checkPop .48s 1.45s cubic-bezier(.18,.89,.32,1.28) forwards}
-.vote-success-overlay.animating .vote-check svg{animation:checkDraw .45s 1.78s ease-out forwards}
-.vote-success-overlay.animating .vote-success-title,.vote-success-overlay.animating .vote-success-message,.vote-success-overlay.animating .vote-success-close{animation:contentUp .4s 1.75s ease-out both}
-@keyframes voteFadeIn{from{opacity:0}to{opacity:1}}
-@keyframes ballotDrop{0%{opacity:0;transform:translateY(0) rotate(-9deg)}12%{opacity:1}70%{opacity:1;transform:translateY(118px) rotate(9deg)}100%{opacity:0;transform:translateY(137px) rotate(18deg) scale(.75)}}
-@keyframes boxBounce{0%,100%{transform:scale(1,1)}35%{transform:scale(1.06,.9)}65%{transform:scale(.97,1.04)}}
-@keyframes sceneFade{to{opacity:0;transform:translateY(-8px);height:0;margin-bottom:0}}
-@keyframes checkPop{0%{opacity:0;transform:scale(.2)}75%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
-@keyframes checkDraw{to{stroke-dashoffset:0}}
-@keyframes contentUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.vote-success-overlay,.vote-success-overlay *{animation-duration:.01ms!important;animation-delay:0ms!important;transition:none!important}.vote-success-overlay.show .vote-check{opacity:1;transform:scale(1)}.vote-success-overlay.show .vote-check svg{stroke-dashoffset:0}}
-
-
-/* Already-voted popup animation */
-.vote-again-overlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,25,23,.64);backdrop-filter:blur(4px)}
-.vote-again-overlay.show{display:flex;animation:voteFadeIn .22s ease-out both}
-.vote-again-panel{width:min(420px,100%);background:#fffdf8;border:1px solid #eadfca;border-radius:24px;padding:28px 24px;text-align:center;box-shadow:0 24px 80px #0004;overflow:hidden}
-.vote-again-scene{height:150px;position:relative;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
-.vote-again-paper{position:absolute;width:48px;height:62px;left:calc(50% - 24px);top:7px;background:#fff;border:2px solid #b9c8bd;border-radius:7px;box-shadow:0 5px 12px #0001;transform:translateY(0) rotate(-8deg)}
-.vote-again-paper:before,.vote-again-paper:after{content:"";position:absolute;left:9px;right:9px;height:3px;background:#d7e1d9;border-radius:3px}.vote-again-paper:before{top:17px}.vote-again-paper:after{top:28px}
-.vote-again-badge{position:absolute;bottom:4px;left:calc(50% + 2px);width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#fff0ed;border:3px solid #d84d42;color:#c9362d;transform:scale(.2);opacity:0}
-.vote-again-badge svg{width:34px;height:34px;stroke:currentColor;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.vote-again-title{font-size:23px;line-height:1.35;color:#733027;margin:0 0 9px;font-weight:800}
-.vote-again-message{font-size:15px;line-height:1.7;color:#5f6e63;margin:0 auto 22px;max-width:330px}
-.vote-again-close{border:0;border-radius:11px;background:#175a3d;color:#fff;padding:12px 27px;font-weight:750;font-size:14px;cursor:pointer;min-width:130px}
-.vote-again-overlay.show .vote-again-paper{animation:alreadyPaper .65s ease-out both}
-.vote-again-overlay.show .vote-again-badge{animation:checkPop .42s .42s cubic-bezier(.18,.89,.32,1.28) forwards}
-.vote-again-overlay.show .vote-again-title,.vote-again-overlay.show .vote-again-message,.vote-again-overlay.show .vote-again-close{animation:contentUp .35s .45s ease-out both}
-@keyframes alreadyPaper{0%{opacity:0;transform:translateY(-18px) rotate(-8deg)}35%{opacity:1;transform:translateY(25px) rotate(5deg)}65%{opacity:1;transform:translateY(15px) rotate(0)}100%{opacity:.8;transform:translateY(18px) rotate(0)}}
-@media(prefers-reduced-motion:reduce){.vote-again-overlay,.vote-again-overlay *{animation-duration:.01ms!important;animation-delay:0ms!important;transition:none!important}.vote-again-overlay.show .vote-again-badge{opacity:1;transform:scale(1)}}
-
 </style>
 </head>
 <body>
-
+<div class="leaf-banner"><div class="banner-text"><strong>ॐ OMKAR CLUB</strong><p>UNITY · CULTURE · COMMUNITY</p></div></div>
 
 <header class="site-nav">
  <div class="site-brand">
@@ -217,7 +151,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <button type="button" data-page="messages"><span class="nav-icon">✉</span>Messages</button>
   <button type="button" data-page="documents"><span class="nav-icon">▤</span>Documents</button>
   <button type="button" data-page="events"><span class="nav-icon">▦</span>Club Events</button>
-  <button type="button" data-page="election"><span class="nav-icon">🗳️</span>Election (Upcoming)</button>
+  <button type="button" data-page="contribute"><span class="nav-icon">▧</span>Contribute</button>
  </nav>
  <div class="sidebar-bottom">
   <div class="sidebar-label">ACCOUNT</div>
@@ -233,7 +167,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
  <header class="topbar">
   <div style="display:flex;align-items:flex-start;gap:12px">
    <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
-   
+   <div><h1 id="pageHeading">Dashboard</h1><p>Welcome to your Omkar Club member portal.</p></div>
   </div>
  </header>
  <div class="notice" id="notice" role="status" aria-live="polite"></div>
@@ -253,10 +187,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
  </section>
 
  <section class="page" id="page-profile">
-  <h2 class="page-title"></h2><p class="page-description"></p>
+  <h2 class="page-title">My Profile</h2><p class="page-description">View and update your member information and profile photo.</p>
   <div class="profile-layout">
    <div class="card profile-card"><div class="avatar profile-big" id="profileAvatar"><span>M</span></div><h2 id="profileName">Member</h2><p id="profileEmail">Loading email...</p><span class="pill" id="profileStatus">Member</span>
-    <div class="profile-upload"><label class="btn btn-light" for="photoInput">Upload photo</label><input id="photoInput" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.dng,.raw,.cr2,.cr3,.nef,.arw,.orf,.rw2,.raf,.pef,.srw" hidden><p style="font-size:10px;line-height:1.7">JPG, PNG, WEBP, GIF, BMP, AVIF, HEIC/HEIF, TIFF and camera RAW formats. Maximum 5 MB.</p></div>
+    <div class="profile-upload"><label class="btn btn-light" for="photoInput">Upload photo</label><input id="photoInput" type="file" accept="image/*" hidden><p style="font-size:10px;line-height:1.7">Image files only, maximum 5 MB.</p></div>
    </div>
    <div class="card"><div class="section-heading"><h2>Personal Information</h2></div>
     <form id="profileForm"><div class="form-grid">
@@ -269,19 +203,22 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   </div>
  </section>
 
- <section class="page" id="page-activities"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Announcements</h2></div><div class="list" id="allAnnouncements"><div class="empty">Loading announcements...</div></div></div></section>
- <section class="page" id="page-messages"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="empty">There is no message inbox connected to this page yet.</div></div></section>
- <section class="page" id="page-documents"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="empty">No documents are available here yet.</div></div></section>
- <section class="page" id="page-events"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Events</h2></div><div class="list" id="allEvents"><div class="empty">Loading events...</div></div></div></section>
- <section class="page" id="page-election">
-   
-   
-   <div class="card">
-    <div class="section-heading"><h2>Election Candidates</h2><button type="button" id="refreshElectionBtn">↻ Refresh</button></div>
-    <div id="electionStatus" class="empty">Loading election candidates...</div>
-    <div id="electionCandidates" class="candidate-grid"></div>
-   </div>
-  </section>
+ <section class="page" id="page-activities"><h2 class="page-title">Club Activities</h2><p class="page-description">Read the latest announcements published by the club.</p><div class="card"><div class="section-heading"><h2>Announcements</h2></div><div class="list" id="allAnnouncements"><div class="empty">Loading announcements...</div></div></div></section>
+ <section class="page" id="page-messages"><h2 class="page-title">Messages</h2><p class="page-description">Your member messages area.</p><div class="card"><div class="empty">There is no message inbox connected to this page yet.</div></div></section>
+ <section class="page" id="page-documents"><h2 class="page-title">Documents</h2><p class="page-description">Your club documents area.</p><div class="card"><div class="empty">No documents are available here yet.</div></div></section>
+ <section class="page" id="page-events"><h2 class="page-title">Club Events</h2><p class="page-description">Browse upcoming club events.</p><div class="card"><div class="section-heading"><h2>Events</h2></div><div class="list" id="allEvents"><div class="empty">Loading events...</div></div></div></section>
+ <section class="page" id="page-contribute">
+  <h2 class="page-title">Contribute to Gallery</h2>
+  <p class="page-description">Share club celebrations, puja and community moments. Approved members can upload photos directly to the public Omkar Club Gallery.</p>
+  <div class="card">
+   <div class="section-heading"><h2>Upload Photos</h2><span class="pill">Member Contribution</span></div>
+   <div class="field full"><label for="contributionFiles">Choose photos</label><input id="contributionFiles" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.avif,.bmp" multiple><p style="font-size:10px;color:var(--muted);line-height:1.7;margin:0">Multiple photos supported. Large images will be resized and compressed to JPEG (maximum 8 MB per photo). HEIC/HEIF conversion is supported where the converter can read the file.</p></div>
+   <div class="field full" style="margin-top:15px"><label for="contributionCaption">Caption (optional)</label><textarea id="contributionCaption" maxlength="300" placeholder="Write a short caption for these photos..."></textarea></div>
+   <div class="form-actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px"><span id="contributionStatus" style="font-size:11px;color:var(--muted)" aria-live="polite">Select one or more photos to contribute.</span><button type="button" class="btn btn-primary" id="uploadContributionBtn">Upload to Gallery</button></div>
+  </div>
+  <div class="card" style="margin-top:17px"><div class="section-heading"><h2>Recent Gallery Photos</h2><button type="button" id="refreshContributionGallery">Refresh →</button></div><div id="contributionGalleryPreview" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px"><div class="empty">Loading gallery photos...</div></div></div>
+ </section>
+
  <section class="page" id="page-settings"><h2 class="page-title">Settings</h2><p class="page-description">Account information and session controls.</p><div class="card">
   <div class="settings-row"><div><strong>Account email</strong><p id="settingsEmail">Loading...</p></div></div>
   <div class="settings-row"><div><strong>Membership status</strong><p id="settingsStatus">Loading...</p></div></div>
@@ -289,40 +226,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <div class="settings-row"><div><strong>Sign out</strong><p>Sign out of your current member account.</p></div><button type="button" class="btn btn-danger" id="settingsSignOutBtn">Sign Out</button></div>
  </div></section>
 
- <footer class="footer"><span>© <span id="footerYear"></span> <strong> PothChobi Web Development Co</strong>. All rights reserved.</span><span>Unity · Culture · Community</span></footer>
+ <footer class="footer"><span>© <span id="footerYear"></span> <strong>2026 PothChobi Web Development Co</strong>. All rights reserved.</span><span>Unity · Culture · Community</span></footer>
 </main>
 </div>
 
-
-
-<!-- Popup shown when this account has already voted -->
-<div class="vote-again-overlay" id="voteAlreadyOverlay" role="dialog" aria-modal="true" aria-labelledby="voteAlreadyTitle" aria-describedby="voteAlreadyMessage">
- <div class="vote-again-panel">
-  <div class="vote-again-scene" aria-hidden="true">
-   <div class="vote-again-paper"></div>
-   <div class="vote-again-badge"><svg viewBox="0 0 40 40"><path d="M12 12 L28 28 M28 12 L12 28"/></svg></div>
-  </div>
-  <h2 class="vote-again-title" id="voteAlreadyTitle">Sorry! Vote Already Submitted</h2>
-  <p class="vote-again-message" id="voteAlreadyMessage">Our records show that you have already submitted your vote from this account. Each member can vote only once. Thank you for participating!</p>
-  <button type="button" class="vote-again-close" id="voteAlreadyClose">Got it</button>
- </div>
-</div>
-
-<!-- Animated confirmation after a vote is successfully stored -->
-<div class="vote-success-overlay" id="voteSuccessOverlay" role="dialog" aria-modal="true" aria-labelledby="voteSuccessTitle" aria-describedby="voteSuccessMessage">
- <div class="vote-success-panel">
-  <div class="vote-scene" aria-hidden="true">
-   <div class="ballot-paper"></div>
-   <div class="vote-box-art"><div class="vote-box-lid"></div><div class="vote-box-slot"></div><div class="vote-box-body"></div></div>
-  </div>
-  <div class="vote-check" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M10 25 L20 35 L39 14"/></svg></div>
-  <h2 class="vote-success-title" id="voteSuccessTitle">Vote submitted successfully!</h2>
-  <p class="vote-success-message" id="voteSuccessMessage">Your valuable vote has been successfully submitted. Thank you for taking part in the election.</p>
-  <button type="button" class="vote-success-close" id="voteSuccessClose">Done</button>
- </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <script>
 (function(){
 'use strict';
@@ -350,16 +257,7 @@ let noticeTimer=null;
 let signingOut=false;
 let accessCheckInProgress=false;
 
-const PAGE_TITLES={
-  dashboard:'Dashboard',
-  profile:'My Profile',
-  activities:'Activities',
-  messages:'Messages',
-  documents:'Documents',
-  events:'Club Events',
-  election:'Election',
-  settings:'Settings'
-};
+const PAGE_TITLES={dashboard:'Dashboard',profile:'My Profile',activities:'Activities',messages:'Messages',documents:'Documents',events:'Club Events',contribute:'Contribute',settings:'Settings'};
 
 function showNotice(message,type='info'){
  const box=$('notice');box.textContent=message;box.className='notice show '+type;
@@ -466,10 +364,10 @@ async function checkMemberDashboardAccess(){
        <div class="kite"></div><div class="kite-tail"></div>
        <div class="kite-hill one"></div><div class="kite-hill two"></div>
       </div>
-      <div class="unavailable-om"></div>
+      <div class="unavailable-om">ॐ</div>
       <h2>Member Dashboard Temporarily Unavailable</h2>
-      <p>The club administrator has temporarily disabled the member dashboard. Please contact the club administrator for further information.</p>
-      
+      <p>The club has temporarily disabled the member dashboard.</p>
+      <p class="unavailable-sub">Please contact the club administrator for further information.</p>
       <button id="dashboardSignOut" class="unavailable-signout">Sign Out</button>
      </section>
     </main>`;
@@ -488,13 +386,14 @@ async function checkMemberDashboardAccess(){
 /* Navigation */
 function showPage(pageName){
  if(!PAGE_TITLES[pageName])pageName='dashboard';
+ if(pageName==='contribute')loadContributionGallery().catch(error=>console.error('Gallery preview error:',error));
  document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id==='page-'+pageName));
  document.querySelectorAll('[data-page]').forEach(button=>button.classList.toggle('active',button.dataset.page===pageName));
  $('pageHeading').textContent=PAGE_TITLES[pageName];
  closeMobileMenu();window.scrollTo({top:0,behavior:'smooth'});
 }
 function closeMobileMenu(){$('sidebar').classList.remove('open');$('mobileOverlay').classList.remove('show');}
-document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>{showPage(button.dataset.page);if(button.dataset.page==='election'&&currentUser&&memberProfile)loadElection();}));
+document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>showPage(button.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>showPage(button.dataset.go)));
 $('menuBtn').addEventListener('click',()=>{$('sidebar').classList.toggle('open');$('mobileOverlay').classList.toggle('show');});
 $('mobileOverlay').addEventListener('click',closeMobileMenu);
@@ -596,113 +495,6 @@ async function loadEvents(){
  $('allEvents').innerHTML=rows.map(eventMarkup).join('');
 }
 
-/* Election: candidate cards and member voting */
-async function loadElection(){
- const statusBox=$('electionStatus');
- const list=$('electionCandidates');
- statusBox.style.display='block';
- statusBox.textContent='Loading election candidates...';
- list.innerHTML='';
- try{
-  const candidateResult=await db.from('election_candidates')
-   .select('id,member_id,position,created_at,member_profiles(full_name,avatar_url,profile_photo_path)')
-   .order('created_at',{ascending:true});
-  if(candidateResult.error)throw candidateResult.error;
-  const candidates=candidateResult.data||[];
-  if(!candidates.length){statusBox.textContent='No E.C candidates have been selected by the administrator yet.';return;}
-
-  const voteResult=await db.from('election_votes').select('id,candidate_id')
-   .eq('voter_id',currentUser.id).limit(1);
-  if(voteResult.error)console.warn('Could not check current member vote. Check election_votes SELECT policy:',voteResult.error);
-  const myVote=voteResult.error?null:(voteResult.data||[])[0]||null;
-  const approved=['approved','active'].includes(String(memberProfile?.status||'').toLowerCase());
-  statusBox.style.display='none';
-
-  list.innerHTML=candidates.map(candidate=>{
-   const profile=Array.isArray(candidate.member_profiles)?candidate.member_profiles[0]:candidate.member_profiles;
-   const name=profile?.full_name||'Club member';
-   let photoURL=profile?.avatar_url||'';
-   if(!photoURL&&profile?.profile_photo_path){
-    photoURL=db.storage.from(PHOTO_BUCKET).getPublicUrl(profile.profile_photo_path).data?.publicUrl||'';
-   }
-   const alreadyVoted=!!myVote;
-   const selected=!!myVote&&String(myVote.candidate_id)===String(candidate.id);
-   const buttonText=selected?'Your vote':alreadyVoted?'Vote submitted':'Vote for candidate';
-   const avatarHTML=photoURL
-    ? `<img class="candidate-avatar" src="${escapeHTML(photoURL)}" alt="${escapeHTML(name)}'s profile photo" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='grid'"> <div class="candidate-avatar" style="display:none">${escapeHTML(initials(name))}</div>`
-    : `<div class="candidate-avatar">${escapeHTML(initials(name))}</div>`;
-   return `<article class="candidate-card">
-    ${avatarHTML}
-    <h3 class="candidate-name">${escapeHTML(name)}</h3>
-    <p class="candidate-position">${escapeHTML(candidate.position||'E.C. Candidate')}</p>
-    ${alreadyVoted ? '' : `<button type="button" class="vote-btn" data-vote-candidate="${escapeHTML(candidate.id)}" ${!approved?'disabled':''}>${buttonText}</button>`}
-   </article>`;
-  }).join('');
-
-  if(myVote){statusBox.style.display='block';statusBox.textContent='Your vote has been recorded. Only one vote is allowed per member.';}
-  else if(!approved){statusBox.style.display='block';statusBox.textContent='Only approved members can vote.';}
-  list.querySelectorAll('[data-vote-candidate]').forEach(button=>button.addEventListener('click',()=>castElectionVote(button.dataset.voteCandidate,button)));
- }catch(error){
-  console.error('Election load error:',error);
-  statusBox.style.display='block';
-  statusBox.textContent='Could not load election candidates: '+(error.message||'Unknown error')+'. Check election_candidates SELECT permissions and the member_profiles relationship.';
- }
-}
-function showVoteSuccessAnimation(){
- const overlay=$('voteSuccessOverlay');
- if(!overlay)return;
- overlay.classList.remove('show','animating');
- // Restart CSS animation reliably on every successful vote.
- void overlay.offsetWidth;
- overlay.classList.add('show','animating');
- const close=()=>{overlay.classList.remove('show','animating');};
- $('voteSuccessClose').onclick=close;
- overlay.onclick=event=>{if(event.target===overlay)close();};
- const onKey=event=>{if(event.key==='Escape'){close();document.removeEventListener('keydown',onKey);}};
- document.addEventListener('keydown',onKey,{once:true});
- setTimeout(()=>{if(overlay.classList.contains('show'))$('voteSuccessClose')?.focus();},2200);
-}
-
-
-function showAlreadyVotedPopup(){
- const overlay=$('voteAlreadyOverlay');
- if(!overlay)return;
- overlay.classList.remove('show');
- void overlay.offsetWidth;
- overlay.classList.add('show');
- const close=()=>overlay.classList.remove('show');
- $('voteAlreadyClose').onclick=close;
- overlay.onclick=event=>{if(event.target===overlay)close();};
- const onKey=event=>{if(event.key==='Escape'){close();document.removeEventListener('keydown',onKey);}};
- document.addEventListener('keydown',onKey);
- $('voteAlreadyClose')?.focus();
-}
-
-async function castElectionVote(candidateId,button){
- if(!currentUser||!memberProfile){showNotice('Your member profile is not loaded. Refresh and try again.','error');return;}
- if(!['approved','active'].includes(String(memberProfile.status||'').toLowerCase())){showNotice('Only approved members can vote.','error');return;}
- if(!confirm('Submit your vote for this candidate? You cannot change it later.'))return;
- button.disabled=true;button.textContent='Submitting...';
- try{
-  const result=await db.from('election_votes').insert({voter_id:currentUser.id,candidate_id:candidateId});
-  if(result.error)throw result.error;
-  // Hide every candidate vote button immediately after the database confirms success.
-  document.querySelectorAll('#electionCandidates [data-vote-candidate]').forEach(voteButton=>voteButton.remove());
-  const statusBox=$('electionStatus');
-  statusBox.style.display='block';
-  statusBox.textContent='Your valuable vote has been successfully submitted. Thank you for participating!';
-  showVoteSuccessAnimation();
-  await loadElection();
- }catch(error){
-  console.error('Election vote error:',error);
-  const message=String(error.message||'');
-  if(message.toLowerCase().includes('duplicate')||message.toLowerCase().includes('unique')||message.toLowerCase().includes('already')||message.toLowerCase().includes('one vote')){ document.querySelectorAll('#electionCandidates [data-vote-candidate]').forEach(voteButton=>voteButton.remove()); showAlreadyVotedPopup(); loadElection(); }
-  else showNotice('Could not submit vote: '+message+'. Check election_votes INSERT policy.','error');
-  button.disabled=false;button.textContent='Vote for candidate';
- }
-}
-$('refreshElectionBtn').addEventListener('click',loadElection);
-
 /* Save profile */
 $('profileForm').addEventListener('submit',async function(event){
  event.preventDefault();
@@ -736,30 +528,13 @@ $('photoInput').addEventListener('change',async function(event){
  let uploadedPath=null;let profileUpdated=false;
  try{
   if(!currentUser||!memberProfile)throw new Error('Profile is not loaded.');
-  const originalName=(file.name||'photo').toLowerCase();
-  const originalExt=(originalName.split('.').pop()||'').replace(/[^a-z0-9]/g,'');
-  const heicFile=['heic','heif'].includes(originalExt)||/image\/(heic|heif)/i.test(file.type||'');
-  const knownPhotoExt=['jpg','jpeg','png','gif','webp','bmp','avif','heic','heif','tif','tiff','dng','raw','cr2','cr3','nef','arw','orf','rw2','raf','pef','srw'];
-  if(!(file.type||'').startsWith('image/')&&!knownPhotoExt.includes(originalExt))throw new Error('Please choose a photo file (JPG, PNG, WEBP, GIF, BMP, AVIF, HEIC or HEIF).');
+  if(!file.type.startsWith('image/'))throw new Error('Please choose an image file.');
   if(file.size>5*1024*1024)throw new Error('Image must be smaller than 5 MB.');
-  showNotice(heicFile?'Converting HEIC photo...':'Uploading profile photo...','info');
-  const oldPath=getStoredPhotoPath(memberProfile);
-  let uploadFile=file;
-  let extension=originalExt||'jpg';
-  let contentType=file.type||'';
-  if(heicFile){
-   if(typeof window.heic2any!=='function')throw new Error('HEIC converter could not load. Refresh the page and try again, or convert the photo to JPG.');
-   const converted=await window.heic2any({blob:file,toType:'image/jpeg',quality:0.88});
-   uploadFile=Array.isArray(converted)?converted[0]:converted;
-   extension='jpg';contentType='image/jpeg';
-  }else if(!contentType.startsWith('image/')){
-   const mimeByExt={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',avif:'image/avif',heic:'image/heic',heif:'image/heif',tif:'image/tiff',tiff:'image/tiff',dng:'image/x-adobe-dng',raw:'application/octet-stream',cr2:'image/x-canon-cr2',cr3:'image/x-canon-cr3',nef:'image/x-nikon-nef',arw:'image/x-sony-arw',orf:'image/x-olympus-orf',rw2:'image/x-panasonic-rw2',raf:'image/x-fuji-raf',pef:'image/x-pentax-pef',srw:'image/x-samsung-srw'};
-   contentType=mimeByExt[extension]||'application/octet-stream';
-  }
-  if(uploadFile.size>5*1024*1024)throw new Error('The converted photo is larger than 5 MB. Please choose a smaller photo.');
   showNotice('Uploading profile photo...','info');
+  const oldPath=getStoredPhotoPath(memberProfile);
+  const extension=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg';
   uploadedPath=currentUser.id+'/avatar-'+Date.now()+'.'+extension;
-  const upload=await db.storage.from(PHOTO_BUCKET).upload(uploadedPath,uploadFile,{upsert:false,contentType:contentType||'image/jpeg'});
+  const upload=await db.storage.from(PHOTO_BUCKET).upload(uploadedPath,file,{upsert:false,contentType:file.type});
   if(upload.error)throw new Error('Upload failed: '+upload.error.message);
   const publicURL=db.storage.from(PHOTO_BUCKET).getPublicUrl(uploadedPath).data?.publicUrl;
   if(!publicURL)throw new Error('Could not get the uploaded photo URL.');
@@ -783,6 +558,79 @@ $('photoInput').addEventListener('change',async function(event){
   showNotice('Could not update photo: '+error.message,'error');
  }finally{input.value='';}
 });
+
+/* Member photo contribution: uses the existing club_gallery table and club-gallery bucket. */
+const GALLERY_BUCKET='club-gallery';
+const MAX_GALLERY_BYTES=8*1024*1024;
+function setContributionStatus(message,isError=false){
+ const node=$('contributionStatus');if(node){node.textContent=message;node.style.color=isError?'#9b2430':'var(--muted)';}
+}
+async function prepareGalleryPhoto(file){
+ const ext=(file.name.split('.').pop()||'').toLowerCase();
+ let source=file;
+ if(['heic','heif'].includes(ext)||/image\/(heic|heif)/i.test(file.type||'')){
+  if(typeof window.heic2any!=='function')throw new Error('HEIC converter did not load. Please refresh and try again, or select a JPG/PNG photo.');
+  const converted=await window.heic2any({blob:file,toType:'image/jpeg',quality:.9});
+  source=Array.isArray(converted)?converted[0]:converted;
+ }
+ let bitmap;
+ try{bitmap=await createImageBitmap(source);}catch(error){throw new Error('Could not read "'+file.name+'". Please use a standard photo format or convert it to JPG.');}
+ try{
+  const maxDimension=5000;
+  const scale=Math.min(1,maxDimension/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d',{alpha:false});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  let quality=.9;let blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+  while(blob&&blob.size>MAX_GALLERY_BYTES&&quality>.42){quality-=.08;blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));}
+  if(!blob)throw new Error('Could not convert "'+file.name+'" to JPEG.');
+  if(blob.size>MAX_GALLERY_BYTES){
+   const shrink=.75;const smaller=document.createElement('canvas');smaller.width=Math.max(1,Math.round(canvas.width*shrink));smaller.height=Math.max(1,Math.round(canvas.height*shrink));
+   smaller.getContext('2d',{alpha:false}).drawImage(canvas,0,0,smaller.width,smaller.height);
+   blob=await new Promise(resolve=>smaller.toBlob(resolve,'image/jpeg',.55));
+  }
+  if(!blob||blob.size>MAX_GALLERY_BYTES)throw new Error('Could not compress "'+file.name+'" below 8 MB.');
+  return blob;
+ }finally{bitmap.close?.();}
+}
+async function loadContributionGallery(){
+ const box=$('contributionGalleryPreview');if(!box)return;
+ box.innerHTML='<div class="empty">Loading gallery photos...</div>';
+ const result=await db.from('club_gallery').select('id,caption,file_path,created_at').order('created_at',{ascending:false}).limit(12);
+ if(result.error){box.innerHTML='<div class="empty">Could not load gallery photos: '+escapeHTML(result.error.message)+'</div>';return;}
+ const rows=result.data||[];
+ if(!rows.length){box.innerHTML='<div class="empty">No gallery photos have been uploaded yet.</div>';return;}
+ box.innerHTML=rows.map(row=>{
+  const url=db.storage.from(GALLERY_BUCKET).getPublicUrl(row.file_path).data?.publicUrl||'';
+  return `<article class="contribution-thumb"><img loading="lazy" src="${escapeHTML(url)}" alt="Club gallery photo"><p>${escapeHTML(row.caption||'Omkar Club memory')}</p></article>`;
+ }).join('');
+}
+$('uploadContributionBtn').addEventListener('click',async function(){
+ const input=$('contributionFiles');const files=Array.from(input.files||[]);const button=this;
+ if(!files.length){setContributionStatus('Please select at least one photo.',true);return;}
+ if(!currentUser||!memberProfile){setContributionStatus('Your member profile is not loaded. Refresh and try again.',true);return;}
+ if(!['approved','active'].includes(String(memberProfile.status||'').toLowerCase())){setContributionStatus('Only approved/active members can contribute photos.',true);return;}
+ button.disabled=true;let uploaded=0;const caption=$('contributionCaption').value.trim();
+ try{
+  for(let i=0;i<files.length;i++){
+   setContributionStatus('Preparing photo '+(i+1)+' of '+files.length+'...');
+   const blob=await prepareGalleryPhoto(files[i]);
+   const path=currentUser.id+'/contribution-'+Date.now()+'-'+i+'.jpg';
+   setContributionStatus('Uploading photo '+(i+1)+' of '+files.length+'...');
+   const upload=await db.storage.from(GALLERY_BUCKET).upload(path,blob,{upsert:false,contentType:'image/jpeg'});
+   if(upload.error)throw new Error('Storage upload failed for '+files[i].name+': '+upload.error.message);
+   const record=await db.from('club_gallery').insert({file_path:path,caption:caption||null});
+   if(record.error){await db.storage.from(GALLERY_BUCKET).remove([path]);throw new Error('Photo uploaded but could not be added to the Gallery list: '+record.error.message);}
+   uploaded++;
+  }
+  input.value='';$('contributionCaption').value='';
+  setContributionStatus(uploaded+' photo(s) successfully added to the public Gallery.');
+  showNotice(uploaded+' photo(s) contributed to the club Gallery.','success');
+  await loadContributionGallery();
+ }catch(error){console.error('Gallery contribution error:',error);setContributionStatus('Upload stopped after '+uploaded+' photo(s): '+error.message,true);showNotice('Could not complete gallery contribution: '+error.message,'error');}
+ finally{button.disabled=false;}
+});
+$('refreshContributionGallery').addEventListener('click',loadContributionGallery);
 
 /* Refresh dashboard */
 $('refreshButton').addEventListener('click',async function(){
@@ -819,8 +667,6 @@ $('settingsSignOutBtn').addEventListener('click',signOut);
 
 /* Initialize */
 async function init(){
- /* Prevent dashboard content flashing before the admin access setting is checked. */
- document.body.style.visibility='hidden';
  try{
   const sessionResult=await db.auth.getSession();
   if(sessionResult.error)throw sessionResult.error;
@@ -829,16 +675,10 @@ async function init(){
 
   /* Dashboard setting must be checked before member data is loaded */
   const dashboardAllowed=await checkMemberDashboardAccess();
-  if(!dashboardAllowed){
-   document.body.style.visibility='visible';
-   return;
-  }
+  if(!dashboardAllowed)return;
 
-  document.body.style.visibility='visible';
-  await loadProfile();
-   await Promise.all([loadAnnouncements(),loadEvents(),loadElection()]);
+  await Promise.all([loadProfile(),loadAnnouncements(),loadEvents()]);
  }catch(error){
-  document.body.style.visibility='visible';
   console.error('Dashboard initialization error:',error);
   showNotice('Dashboard could not initialize: '+error.message,'error');
  }
