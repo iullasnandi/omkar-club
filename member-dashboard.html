@@ -841,12 +841,12 @@ async function prepareGalleryPhoto(file){
 async function loadContributionGallery(){
  const box=$('contributionGalleryPreview');if(!box)return;
  box.innerHTML='<div class="empty">Loading gallery photos...</div>';
- const result=await db.from('club_gallery').select('id,caption,file_path,created_at').order('created_at',{ascending:false}).limit(12);
+ const result=await db.from('club_gallery').select('id,caption,image_path,created_at').order('created_at',{ascending:false}).limit(12);
  if(result.error){box.innerHTML='<div class="empty">Could not load gallery photos: '+escapeHTML(result.error.message)+'</div>';return;}
  const rows=result.data||[];
  if(!rows.length){box.innerHTML='<div class="empty">No gallery photos have been uploaded yet.</div>';return;}
  box.innerHTML=rows.map(row=>{
-  const url=db.storage.from(GALLERY_BUCKET).getPublicUrl(row.file_path).data?.publicUrl||'';
+  const url=db.storage.from(GALLERY_BUCKET).getPublicUrl(row.image_path).data?.publicUrl||'';
   return `<article class="contribution-thumb"><img loading="lazy" src="${escapeHTML(url)}" alt="Club gallery photo"><p>${escapeHTML(row.caption||'Omkar Club memory')}</p></article>`;
  }).join('');
 }
@@ -865,9 +865,9 @@ $('uploadContributionBtn').addEventListener('click',async function(){
    const upload=await db.storage.from(GALLERY_BUCKET).upload(path,blob,{upsert:false,contentType:'image/jpeg'});
    if(upload.error)throw new Error('Storage upload failed for '+files[i].name+': '+upload.error.message);
    const record=await db.from('club_gallery').insert({
-  image_path: filePath,
-  caption: caption
-});
+    image_path: path,
+    caption: caption
+   });
    if(record.error){await db.storage.from(GALLERY_BUCKET).remove([path]);throw new Error('Photo uploaded but could not be added to the Gallery list: '+record.error.message);}
    uploaded++;
   }
