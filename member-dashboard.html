@@ -288,7 +288,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   
   <div class="profile-layout">
    <div class="card profile-card"><div class="avatar profile-big" id="profileAvatar"><span>M</span></div><h2 id="profileName">Member</h2><p id="profileEmail">Loading email...</p><span class="pill" id="profileStatus">Member</span>
-    <div class="profile-upload"><label class="btn btn-light" for="photoInput">Upload photo</label><input id="photoInput" type="file" accept="image/*" hidden><p style="font-size:10px;line-height:1.7">Image files only, maximum 5 MB.</p></div>
+    <div class="profile-upload"><label class="btn btn-light" for="photoInput">Upload photo</label><input id="photoInput" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.avif,.bmp,.gif,.ico,.jfif,.pjpeg,.pjp,.svg" hidden><p style="font-size:10px;line-height:1.7">Select a photo in any supported image format. No app-level size limit.</p></div>
    </div>
    <div class="card"><div class="section-heading"><h2>Personal Information</h2></div>
     <form id="profileForm"><div class="form-grid">
@@ -738,18 +738,44 @@ function getStoredPhotoPath(profile){
  const index=url.indexOf(marker);if(index<0)return null;
  try{return decodeURIComponent(url.slice(index+marker.length).split('?')[0]);}catch(error){return null;}
 }
+async function prepareProfilePhoto(file){
+ const ext=(file.name.split('.').pop()||'').toLowerCase();
+ const isHEIC=['heic','heif'].includes(ext)||/image\/(heic|heif)/i.test(file.type||'');
+ const isTIFF=['tif','tiff'].includes(ext)||/image\/tiff/i.test(file.type||'');
+ if(isHEIC){
+  if(typeof window.heic2any!=='function')throw new Error('HEIC converter did not load. Refresh the page and try again.');
+  const converted=await window.heic2any({blob:file,toType:'image/jpeg',quality:.95});
+  return {blob:Array.isArray(converted)?converted[0]:converted,extension:'jpg',contentType:'image/jpeg'};
+ }
+ if(isTIFF){
+  if(!window.UTIF)throw new Error('TIFF converter did not load. Refresh the page and try again.');
+  const buffer=await file.arrayBuffer();
+  const ifds=window.UTIF.decode(buffer);
+  if(!ifds||!ifds.length)throw new Error('Invalid TIFF image.');
+  window.UTIF.decodeImage(buffer,ifds[0]);
+  const rgba=window.UTIF.toRGBA8(ifds[0]);
+  const canvas=document.createElement('canvas');canvas.width=ifds[0].width;canvas.height=ifds[0].height;
+  const ctx=canvas.getContext('2d');
+  ctx.putImageData(new ImageData(new Uint8ClampedArray(rgba),canvas.width,canvas.height),0,0);
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(result=>result?resolve(result):reject(new Error('Could not convert TIFF image.')),'image/jpeg',.95));
+  return {blob,extension:'jpg',contentType:'image/jpeg'};
+ }
+ // Keep every other image in its original format and original file size.
+ const safeExt=ext.replace(/[^a-z0-9]/gi,'').slice(0,10)||'img';
+ const contentType=file.type||({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',svg:'image/svg+xml',avif:'image/avif',ico:'image/x-icon'}[safeExt]||'application/octet-stream');
+ return {blob:file,extension:safeExt,contentType};
+}
 $('photoInput').addEventListener('change',async function(event){
  const input=event.target;const file=input.files&&input.files[0];if(!file)return;
  let uploadedPath=null;let profileUpdated=false;
  try{
   if(!currentUser||!memberProfile)throw new Error('Profile is not loaded.');
-  if(!file.type.startsWith('image/'))throw new Error('Please choose an image file.');
-  if(file.size>5*1024*1024)throw new Error('Image must be smaller than 5 MB.');
+  showNotice('Preparing profile photo...','info');
+  const prepared=await prepareProfilePhoto(file);
   showNotice('Uploading profile photo...','info');
   const oldPath=getStoredPhotoPath(memberProfile);
-  const extension=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg';
-  uploadedPath=currentUser.id+'/avatar-'+Date.now()+'.'+extension;
-  const upload=await db.storage.from(PHOTO_BUCKET).upload(uploadedPath,file,{upsert:false,contentType:file.type});
+  uploadedPath=currentUser.id+'/avatar-'+Date.now()+'.'+prepared.extension;
+  const upload=await db.storage.from(PHOTO_BUCKET).upload(uploadedPath,prepared.blob,{upsert:false,contentType:prepared.contentType});
   if(upload.error)throw new Error('Upload failed: '+upload.error.message);
   const publicURL=db.storage.from(PHOTO_BUCKET).getPublicUrl(uploadedPath).data?.publicUrl;
   if(!publicURL)throw new Error('Could not get the uploaded photo URL.');
