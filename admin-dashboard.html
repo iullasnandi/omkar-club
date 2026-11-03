@@ -94,6 +94,18 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
 @media(max-width:390px){.gallery-admin-grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}.spinner{animation-duration:1.8s}}
 
+/* Club Account page and internal navigation */
+.club-account-heading{margin:4px 0 18px;padding:20px 22px;border-radius:18px;background:linear-gradient(120deg,rgba(10,65,39,.94),rgba(24,91,57,.84));color:#fff;border:1px solid rgba(226,185,82,.45);box-shadow:0 10px 28px rgba(0,0,0,.12)}
+.club-account-heading .eyebrow{font-size:11px;letter-spacing:2px;color:#f4cf70;font-weight:800}
+.club-account-heading h2{margin:7px 0 5px;font-size:25px}
+.club-account-heading .muted{color:#e0eadf;margin:0}
+.club-account-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px;padding:10px;border:1px solid rgba(13,78,48,.12);border-radius:14px;background:rgba(255,255,255,.76);box-shadow:0 5px 18px rgba(15,55,35,.06)}
+.club-account-tab{border:1px solid rgba(14,82,49,.16);border-radius:10px;padding:11px 16px;background:rgba(18,83,49,.06);color:#174d31;font:inherit;font-weight:700;cursor:pointer;transition:.2s}
+.club-account-tab:hover{background:rgba(20,92,54,.13);transform:translateY(-1px)}
+.club-account-tab.active{background:linear-gradient(120deg,#145532,#1e7544);border-color:#d6ad42;color:#fff;box-shadow:0 5px 14px rgba(16,78,45,.2)}
+.fund-subpage.hidden{display:none!important}
+@media(max-width:700px){.club-account-tabs{display:grid;grid-template-columns:1fr 1fr}.club-account-tab{padding:10px 8px;font-size:12px}}
+
 /* Settings expandable sidebar menu */
 .settings-nav-group{width:100%;margin:5px 0}
 .settings-nav-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0}
@@ -223,19 +235,7 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
     <button class="nav" data-page="active">✓ &nbsp; Active Members</button>
     <button class="nav" data-page="election">🗳️ &nbsp; Election</button>
     <button class="nav" data-page="rejected">× &nbsp; Rejected Users</button>
-    <div class="fund-nav-group" id="fundNavGroup">
-      <button class="nav fund-nav-toggle" id="fundNavToggle" type="button"
-              aria-expanded="false" aria-controls="fundSubmenu">
-        <span class="fund-nav-label">৳ &nbsp; Club Fund</span>
-        <span class="fund-nav-chevron" aria-hidden="true">⌄</span>
-      </button>
-      <div class="fund-submenu hidden" id="fundSubmenu">
-        <button class="nav fund-subnav" data-page="fund" type="button">Fund Dashboard</button>
-        <button class="nav fund-subnav" data-page="fundIncome" type="button">＋ &nbsp; Add Income</button>
-        <button class="nav fund-subnav" data-page="fundExpense" type="button">－ &nbsp; Add Expense</button>
-        <button class="nav fund-subnav" data-page="fundHistory" type="button">▤ &nbsp; History</button>
-      </div>
-    </div>
+    <button class="nav" data-page="clubAccount" type="button">▣ &nbsp; Club Account</button>
     <div class="settings-nav-group" id="settingsNavGroup">
       <button class="nav settings-nav-toggle" id="settingsNavToggle" type="button"
               aria-expanded="false" aria-controls="settingsSubmenu">
@@ -427,7 +427,21 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
     </section>
 
 
-    <section id="fund" class="page hidden">
+    <section id="clubAccount" class="page hidden">
+      <div class="club-account-heading">
+        <div>
+          <div class="eyebrow">OMKAR CLUB • FINANCE</div>
+          <h2>Club Account</h2>
+          <p class="muted">ক্লাবের আয়, ব্যয় ও সম্পূর্ণ ফান্ডের হিসাব এক জায়গায় পরিচালনা করুন।</p>
+        </div>
+      </div>
+      <div class="club-account-tabs" role="tablist" aria-label="Club Account sections">
+        <button class="club-account-tab active" type="button" data-fund-tab="fund">▥ &nbsp; Fund Dashboard</button>
+        <button class="club-account-tab" type="button" data-fund-tab="fundIncome">＋ &nbsp; Add Income</button>
+        <button class="club-account-tab" type="button" data-fund-tab="fundExpense">－ &nbsp; Add Expense</button>
+        <button class="club-account-tab" type="button" data-fund-tab="fundHistory">◷ &nbsp; History</button>
+      </div>
+    <section id="fund" class="fund-subpage hidden">
       <div class="fund-hero"><div class="eyebrow">Omkar Club • Accounts</div><strong id="fundBalanceHero">৳0.00</strong><p>বর্তমান ক্লাব ফান্ড ব্যালেন্স</p></div>
       <div class="fund-grid">
         <div class="fund-stat"><div class="stat-icon">↗</div><span>মোট আয়</span><strong id="fundTotalIncome">৳0</strong></div>
@@ -437,7 +451,7 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
       <div class="panel"><div class="section-top"><div><h2 style="margin:0">Club Fund Overview</h2><p class="muted">সব আয় একই ফান্ডে যোগ হবে এবং সব ব্যয় এখান থেকে বাদ যাবে।</p></div><button class="btn primary" id="refreshFund" type="button">↻ Refresh Fund</button></div><div id="fundRecent"><div class="fund-empty">লেনদেন লোড হচ্ছে...</div></div></div>
     </section>
 
-    <section id="fundIncome" class="page hidden">
+    <section id="fundIncome" class="fund-subpage hidden">
       <div class="panel fund-form">
         <h2>＋ Add Income</h2><p class="muted">সদস্যদের চাঁদা, পূজার চাঁদা অথবা বাইরের মানুষের কাছ থেকে পাওয়া অর্থ—সব আয় এখানে যোগ করুন।</p>
         <div class="fund-hint">আয়ের কোনো ধরন বাছাই করতে হবে না। শুধু টাকার পরিমাণ ও বিবরণ লিখুন। বাইরে থেকে একসাথে টাকা সংগ্রহ করলে কতজনের কাছ থেকে সংগ্রহ করেছেন, সেটিও লিখতে পারবেন।</div>
@@ -450,7 +464,7 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
       </div>
     </section>
 
-    <section id="fundExpense" class="page hidden">
+    <section id="fundExpense" class="fund-subpage hidden">
       <div class="panel fund-form">
         <h2>－ Add Expense</h2><p class="muted">ক্লাবের ফান্ড থেকে হওয়া প্রতিটি খরচ এখানে রেকর্ড করুন।</p>
         <form id="fundExpenseForm">
@@ -463,7 +477,9 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
       </div>
     </section>
 
-    <section id="fundHistory" class="page hidden"><div class="panel"><div class="section-top"><div><h2 style="margin:0">Transaction History</h2><p class="muted">ক্লাব ফান্ডের সব আয় ও ব্যয়ের হিসাব।</p></div><button class="btn primary" id="refreshFundHistory" type="button">↻ Refresh History</button></div><div id="fundHistoryTable"><div class="fund-empty">লেনদেনের হিসাব লোড হচ্ছে...</div></div></div></section>
+    <section id="fundHistory" class="fund-subpage hidden"><div class="panel"><div class="section-top"><div><h2 style="margin:0">Transaction History</h2><p class="muted">ক্লাব ফান্ডের সব আয় ও ব্যয়ের হিসাব।</p></div><button class="btn primary" id="refreshFundHistory" type="button">↻ Refresh History</button></div><div id="fundHistoryTable"><div class="fund-empty">লেনদেনের হিসাব লোড হচ্ছে...</div></div></div></section>
+    </section>
+
 
     <section id="admins" class="page hidden">
       <div class="panel">
@@ -1633,17 +1649,6 @@ function openPage(page){
   settingsToggle.classList.remove("active");
  }
 
- const isFundPage=["fund","fundIncome","fundExpense","fundHistory"].includes(page);
- const fundToggle=$("fundNavToggle");
- const fundSubmenu=$("fundSubmenu");
- if(isFundPage){
-  fundSubmenu.classList.remove("hidden");
-  fundToggle.setAttribute("aria-expanded","true");
-  fundToggle.classList.add("active");
- }else{
-  fundToggle.classList.remove("active");
- }
-
  const titles={
   dashboard:"Dashboard",
   pending:"Pending Requests",
@@ -1655,7 +1660,7 @@ function openPage(page){
   settings:"Settings",
   gallery:"Gallery",
   admins:"Admin's",
-  fund:"Fund Dashboard",fundIncome:"Add Income",fundExpense:"Add Expense",fundHistory:"History"
+  clubAccount:"Club Account"
  };
 
  $("pageTitle").textContent=titles[page]||"Dashboard";
@@ -1667,22 +1672,27 @@ function openPage(page){
  if(page==="election")loadElection();
  if(page==="settings")loadDashboardSetting();
  if(page==="admins")loadAdmins();
- if(page==="fund"||page==="fundHistory")loadFundData();
+ if(page==="clubAccount"){
+  openFundTab("fund");
+  loadFundData();
+ }
 }
 
 document.querySelectorAll(".nav[data-page]").forEach(b=>{
  b.addEventListener("click",()=>openPage(b.dataset.page));
 });
 
-$("fundNavToggle").addEventListener("click",()=>{
- const submenu=$("fundSubmenu");
- const isOpen=!submenu.classList.contains("hidden");
- submenu.classList.toggle("hidden",isOpen);
- $("fundNavToggle").setAttribute("aria-expanded",String(!isOpen));
- if(!isOpen)$("fundNavToggle").classList.add("active");
- else if(!["fund","fundIncome","fundExpense","fundHistory"].some(id=>!$(id).classList.contains("hidden"))){
-  $("fundNavToggle").classList.remove("active");
- }
+function openFundTab(tab){
+ const allowed=["fund","fundIncome","fundExpense","fundHistory"];
+ if(!allowed.includes(tab)) return;
+ allowed.forEach(id=>$(id).classList.toggle("hidden",id!==tab));
+ document.querySelectorAll("[data-fund-tab]").forEach(b=>{
+  b.classList.toggle("active",b.dataset.fundTab===tab);
+ });
+ if(tab==="fund"||tab==="fundHistory") loadFundData();
+}
+document.querySelectorAll("[data-fund-tab]").forEach(b=>{
+ b.addEventListener("click",()=>openFundTab(b.dataset.fundTab));
 });
 
 $("settingsNavToggle").addEventListener("click",()=>{
