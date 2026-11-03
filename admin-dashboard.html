@@ -93,6 +93,29 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
 @media(max-width:700px){.gallery-admin-grid{grid-template-columns:1fr 1fr}.layout{display:block}aside{width:100%;padding:13px}.brand{font-size:21px;padding:5px 7px 14px;margin-bottom:10px}.nav{display:inline-block;width:auto;padding:10px 12px;margin:3px 1px}main{padding:18px 12px}h1{font-size:27px}.card,.panel{padding:16px}.form-grid{grid-template-columns:1fr}.cards{gap:10px}.card strong{font-size:29px}}
 @media(max-width:390px){.gallery-admin-grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}.spinner{animation-duration:1.8s}}
+
+/* Club Fund Management */
+.fund-hero{background:linear-gradient(125deg,#17442a,#286441 62%,#477c4c);color:#fff;border-radius:18px;padding:24px 26px;margin-bottom:20px;box-shadow:0 14px 32px #17442a24;position:relative;overflow:hidden}
+.fund-hero:after{content:"৳";position:absolute;right:28px;top:-28px;font:900 150px Georgia,serif;color:#ffffff12}
+.fund-hero .eyebrow{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#ffffffb8;font-weight:800}
+.fund-hero strong{display:block;font:800 clamp(32px,5vw,46px) "Playfair Display",Georgia,serif;margin:8px 0}
+.fund-hero p{margin:0;color:#ffffffc9;font-size:13px}
+.fund-stat{border-radius:15px;padding:19px;background:#fff;border:1px solid #17140e10;box-shadow:var(--shadow);margin-bottom:18px}
+.fund-stat .stat-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#e8f0df;color:var(--green);font-size:19px;margin-bottom:12px}
+.fund-stat span{font-size:12px;font-weight:800;color:var(--muted)}
+.fund-stat strong{display:block;font:800 27px "Playfair Display",Georgia,serif;margin-top:7px;color:var(--ink)}
+.fund-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.fund-form{max-width:760px}
+.fund-form .form-grid{gap:16px}
+.fund-form select{display:block;padding:13px 14px;border:1px solid #ded8c9;border-radius:8px;margin:8px 0 16px;font:14px "DM Sans",Arial;background:#fffefa;color:var(--ink);width:100%}
+.fund-hint{background:#f5f7ef;border:1px solid #e2ead8;color:#4d6245;border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.7;margin:12px 0 18px}
+.fund-pill{display:inline-flex;align-items:center;gap:5px;border-radius:30px;padding:6px 10px;font-size:11px;font-weight:800}
+.fund-pill.income{background:#e5f2df;color:#245b38}.fund-pill.expense{background:#fff0e9;color:#a52a2a}
+.fund-empty{text-align:center;padding:34px 15px;color:var(--muted)}
+.fund-empty .symbol{font-size:34px;margin-bottom:8px}
+@media(max-width:800px){.fund-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.fund-grid{grid-template-columns:1fr}.fund-hero{padding:21px}.fund-hero:after{right:8px;font-size:110px}}
+
 </style>
 <link rel="icon" type="image/jpeg" href="/omkar-favicon.png">  
 </head>
@@ -168,6 +191,10 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
     <button class="nav" data-page="notices">📢 &nbsp; Notice Center</button>
     <button class="nav" data-page="events">📅 &nbsp; Event Center</button>
     <button class="nav" data-page="gallery">▧ &nbsp; Gallery</button>
+    <button class="nav" data-page="fund">৳ &nbsp; Fund Dashboard</button>
+    <button class="nav" data-page="fundIncome">＋ &nbsp; Add Income</button>
+    <button class="nav" data-page="fundExpense">－ &nbsp; Add Expense</button>
+    <button class="nav" data-page="fundHistory">▤ &nbsp; History</button>
     <button class="nav" data-page="settings">⚙ &nbsp; Settings</button>
     <button class="nav hidden" id="adminsNav" data-page="admins">♙ &nbsp; Admin's</button>
     <button class="nav" id="logout">↪ &nbsp; Logout</button>
@@ -346,9 +373,48 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
       </div>
     </section>
 
+
+    <section id="fund" class="page hidden">
+      <div class="fund-hero"><div class="eyebrow">Omkar Club • Accounts</div><strong id="fundBalanceHero">৳0.00</strong><p>বর্তমান ক্লাব ফান্ড ব্যালেন্স</p></div>
+      <div class="fund-grid">
+        <div class="fund-stat"><div class="stat-icon">↗</div><span>মোট আয়</span><strong id="fundTotalIncome">৳0</strong></div>
+        <div class="fund-stat"><div class="stat-icon">↘</div><span>মোট ব্যয়</span><strong id="fundTotalExpense">৳0</strong></div>
+        <div class="fund-stat"><div class="stat-icon">▤</div><span>মোট লেনদেন</span><strong id="fundTransactionCount">0</strong></div>
+      </div>
+      <div class="panel"><div class="section-top"><div><h2 style="margin:0">Club Fund Overview</h2><p class="muted">সব আয় একই ফান্ডে যোগ হবে এবং সব ব্যয় এখান থেকে বাদ যাবে।</p></div><button class="btn primary" id="refreshFund" type="button">↻ Refresh Fund</button></div><div id="fundRecent"><div class="fund-empty">লেনদেন লোড হচ্ছে...</div></div></div>
+    </section>
+
+    <section id="fundIncome" class="page hidden">
+      <div class="panel fund-form">
+        <h2>＋ Add Income</h2><p class="muted">সদস্যদের চাঁদা, পূজার চাঁদা অথবা বাইরের মানুষের কাছ থেকে পাওয়া অর্থ—সব আয় এখানে যোগ করুন।</p>
+        <div class="fund-hint">আয়ের কোনো ধরন বাছাই করতে হবে না। শুধু টাকার পরিমাণ ও বিবরণ লিখুন। বাইরে থেকে একসাথে টাকা সংগ্রহ করলে কতজনের কাছ থেকে সংগ্রহ করেছেন, সেটিও লিখতে পারবেন।</div>
+        <form id="fundIncomeForm">
+          <label for="incomeDescription">আয়ের বিবরণ *</label><textarea id="incomeDescription" maxlength="500" required placeholder="যেমন: সাপ্তাহিক চাঁদা / পূজার চাঁদা / এলাকার মানুষের কাছ থেকে সংগ্রহ"></textarea>
+          <div class="form-grid"><div><label for="incomeAmount">টাকার পরিমাণ (৳) *</label><input id="incomeAmount" type="number" min="0.01" step="0.01" required placeholder="যেমন: 500"></div><div><label for="incomePeople">কতজনের কাছ থেকে (ঐচ্ছিক)</label><input id="incomePeople" type="number" min="1" step="1" placeholder="যেমন: 20"></div></div>
+          <div class="form-grid"><div><label for="incomeDate">তারিখ *</label><input id="incomeDate" type="date" required></div><div><label for="incomeReference">নোট / রেফারেন্স (ঐচ্ছিক)</label><input id="incomeReference" maxlength="160" placeholder="অতিরিক্ত তথ্য"></div></div>
+          <button class="btn primary" id="saveIncomeBtn" type="submit">＋ Save Income</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="fundExpense" class="page hidden">
+      <div class="panel fund-form">
+        <h2>－ Add Expense</h2><p class="muted">ক্লাবের ফান্ড থেকে হওয়া প্রতিটি খরচ এখানে রেকর্ড করুন।</p>
+        <form id="fundExpenseForm">
+          <label for="expenseCategory">ব্যয়ের খাত *</label><select id="expenseCategory" required><option value="">ব্যয়ের খাত নির্বাচন করুন</option><option>সাজসজ্জা</option><option>পূজার খরচ</option><option>খাবার</option><option>যাতায়াত</option><option>অন্যান্য</option></select>
+          <label for="expenseDescription">খরচের বিবরণ *</label><textarea id="expenseDescription" maxlength="500" required placeholder="যেমন: মণ্ডপ সাজানোর জন্য"></textarea>
+          <div class="form-grid"><div><label for="expenseAmount">টাকার পরিমাণ (৳) *</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required placeholder="যেমন: 2000"></div><div><label for="expenseDate">তারিখ *</label><input id="expenseDate" type="date" required></div></div>
+          <label for="expenseReference">নোট / রেফারেন্স (ঐচ্ছিক)</label><input id="expenseReference" maxlength="160" placeholder="রসিদ নম্বর বা অতিরিক্ত তথ্য">
+          <button class="btn primary" id="saveExpenseBtn" type="submit">－ Save Expense</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="fundHistory" class="page hidden"><div class="panel"><div class="section-top"><div><h2 style="margin:0">Transaction History</h2><p class="muted">ক্লাব ফান্ডের সব আয় ও ব্যয়ের হিসাব।</p></div><button class="btn primary" id="refreshFundHistory" type="button">↻ Refresh History</button></div><div id="fundHistoryTable"><div class="fund-empty">লেনদেনের হিসাব লোড হচ্ছে...</div></div></div></section>
+
     <section id="admins" class="page hidden">
       <div class="panel">
-        <div class="section-top"><div><h2 style="margin:0">Admin's</h2><p class="muted"></p></div><button class="btn primary" id="refreshAdmins" type="button">↻ Refresh Admins</button></div>
+        <div class="section-top"><div><h2 style="margin:0">Admin's</h2><p class="muted">সব Admin এখানে নতুন Admin-দের তথ্য দেখতে এবং প্রয়োজন হলে Member-এ ফিরিয়ে দিতে পারবে।</p></div><button class="btn primary" id="refreshAdmins" type="button">↻ Refresh Admins</button></div>
         <div id="adminsTable">Loading administrators...</div>
       </div>
     </section>
@@ -1442,6 +1508,58 @@ async function loadAdmins(){
 }
 $("adminsTable").addEventListener("click",async e=>{const b=e.target.closest("[data-demote-admin]");if(!b)return;const id=b.dataset.demoteAdmin;const name=b.closest("tr")?.querySelector("td")?.textContent||"this administrator";if(id===MAIN_ADMIN_USER_ID)return;if(!confirm(`Change ${name} back to a Member?`))return;await changeMemberAdminRole({id,full_name:name},"demote",b);});
 
+
+/* CLUB FUND MANAGEMENT */
+let fundTransactions=[];
+function taka(value){return "৳"+Number(value||0).toLocaleString("en-BD",{minimumFractionDigits:0,maximumFractionDigits:2});}
+function localISODate(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
+function fundTransactionHTML(t){
+ const income=t.transaction_type==="income";
+ return `<tr><td>${formatDate(t.transaction_date)}</td><td><span class="fund-pill ${income?"income":"expense"}">${income?"আয়":"ব্যয়"}</span></td><td>${escapeHTML(t.description||"—")}${t.category?`<div class="muted">${escapeHTML(t.category)}</div>`:""}${t.people_count?`<div class="muted">${escapeHTML(t.people_count)} জনের কাছ থেকে</div>`:""}</td><td style="font-weight:800;color:${income?"#245b38":"#a52a2a"}">${income?"+":"−"}${taka(t.amount)}</td><td>${escapeHTML(t.recorded_by_email||"Admin")}</td></tr>`;
+}
+function renderFund(){
+ const income=fundTransactions.filter(x=>x.transaction_type==="income").reduce((s,x)=>s+Number(x.amount||0),0);
+ const expense=fundTransactions.filter(x=>x.transaction_type==="expense").reduce((s,x)=>s+Number(x.amount||0),0);
+ $("fundBalanceHero").textContent=taka(income-expense);
+ $("fundTotalIncome").textContent=taka(income);
+ $("fundTotalExpense").textContent=taka(expense);
+ $("fundTransactionCount").textContent=String(fundTransactions.length);
+ const recent=fundTransactions.slice(0,6);
+ $("fundRecent").innerHTML=recent.length?`<div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>পরিমাণ</th><th>রেকর্ড করেছেন</th></tr></thead><tbody>${recent.map(fundTransactionHTML).join("")}</tbody></table></div>`:`<div class="fund-empty"><div class="symbol">৳</div>এখনো কোনো লেনদেন যোগ করা হয়নি।</div>`;
+ $("fundHistoryTable").innerHTML=fundTransactions.length?`<div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>পরিমাণ</th><th>রেকর্ড করেছেন</th></tr></thead><tbody>${fundTransactions.map(fundTransactionHTML).join("")}</tbody></table></div>`:`<div class="fund-empty">এখনো কোনো লেনদেনের তথ্য নেই।</div>`;
+}
+async function loadFundData(){
+ const {data,error}=await db.from("club_fund_transactions").select("*").order("transaction_date",{ascending:false}).order("created_at",{ascending:false});
+ if(error)throw Error("Fund data load failed: "+error.message);
+ fundTransactions=data||[];renderFund();
+}
+async function saveFundTransaction(payload,formId,buttonId){
+ const button=$(buttonId);setButtonLoading(button,true,"Saving...");showLoading("Saving fund transaction...");
+ try{
+  const {error}=await db.from("club_fund_transactions").insert({...payload,recorded_by:currentUser.id});
+  if(error)throw error;
+  $(formId).reset();
+  $(formId==="fundIncomeForm"?"incomeDate":"expenseDate").value=localISODate();
+  await loadFundData();
+  showMessage(payload.transaction_type==="income"?"Income successfully added to club fund.":"Expense successfully recorded.");
+ }catch(err){console.error("Fund transaction save failed:",err);showMessage("Could not save transaction: "+(err.message||"Unknown error"));}
+ finally{hideLoading();setButtonLoading(button,false);}
+}
+$("fundIncomeForm").addEventListener("submit",async e=>{
+ e.preventDefault();const amount=Number($("incomeAmount").value);
+ if(!Number.isFinite(amount)||amount<=0){showMessage("সঠিক টাকার পরিমাণ লিখুন।");return;}
+ const people=$("incomePeople").value.trim();
+ await saveFundTransaction({transaction_type:"income",category:"আয়",description:$("incomeDescription").value.trim(),amount,people_count:people?Number(people):null,transaction_date:$("incomeDate").value,reference_note:$("incomeReference").value.trim()||null},"fundIncomeForm","saveIncomeBtn");
+});
+$("fundExpenseForm").addEventListener("submit",async e=>{
+ e.preventDefault();const amount=Number($("expenseAmount").value);
+ if(!Number.isFinite(amount)||amount<=0){showMessage("সঠিক টাকার পরিমাণ লিখুন।");return;}
+ await saveFundTransaction({transaction_type:"expense",category:$("expenseCategory").value,description:$("expenseDescription").value.trim(),amount,people_count:null,transaction_date:$("expenseDate").value,reference_note:$("expenseReference").value.trim()||null},"fundExpenseForm","saveExpenseBtn");
+});
+$("refreshFund").addEventListener("click",()=>buttonTask("refreshFund","Refreshing...","Loading club fund...",loadFundData));
+$("refreshFundHistory").addEventListener("click",()=>buttonTask("refreshFundHistory","Refreshing...","Loading transaction history...",loadFundData));
+$("incomeDate").value=localISODate();$("expenseDate").value=localISODate();
+
 /* NAVIGATION */
 function openPage(page){
  document.querySelectorAll(".page").forEach(s=>{
@@ -1461,7 +1579,8 @@ function openPage(page){
   events:"Event Center",
   settings:"Settings",
   gallery:"Gallery",
-  admins:"Admin's"
+  admins:"Admin's",
+  fund:"Fund Dashboard",fundIncome:"Add Income",fundExpense:"Add Expense",fundHistory:"History"
  };
 
  $("pageTitle").textContent=titles[page]||"Dashboard";
@@ -1473,6 +1592,7 @@ function openPage(page){
  if(page==="election")loadElection();
  if(page==="settings")loadDashboardSetting();
  if(page==="admins")loadAdmins();
+ if(page==="fund"||page==="fundHistory")loadFundData();
 }
 
 document.querySelectorAll(".nav[data-page]").forEach(b=>{
