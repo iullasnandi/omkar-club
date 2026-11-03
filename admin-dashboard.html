@@ -94,6 +94,24 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
 @media(max-width:390px){.gallery-admin-grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}.spinner{animation-duration:1.8s}}
 
+/* Club Fund expandable sidebar menu */
+.fund-nav-group{width:100%;margin:5px 0}
+.fund-nav-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0}
+.fund-nav-label{display:inline-flex;align-items:center}
+.fund-nav-chevron{font-size:17px;line-height:1;transition:transform .2s}
+.fund-nav-toggle[aria-expanded="true"] .fund-nav-chevron{transform:rotate(180deg)}
+.fund-submenu{padding:4px 0 5px 13px;margin:2px 0 4px 10px;border-left:1px solid #ffffff55}
+.fund-submenu.hidden{display:none!important}
+.nav.fund-subnav{font-size:12px;font-weight:600;padding:10px 12px;margin:3px 0;border-radius:7px;color:#f3f6ef;background:transparent}
+.nav.fund-subnav:hover,.nav.fund-subnav.active{background:#ffffff20;color:#fff}
+.nav.fund-nav-toggle.active{background:linear-gradient(120deg,var(--orange),var(--yellow));color:var(--ink)}
+@media(max-width:700px){
+ .fund-nav-group{display:inline-block;width:auto;vertical-align:top}
+ .fund-nav-toggle{width:auto;min-width:145px}
+ .fund-submenu{position:relative;min-width:170px;padding:5px 0 5px 10px;margin:3px 0 5px 8px}
+ .nav.fund-subnav{display:block;width:100%;text-align:left}
+}
+
 /* Club Fund Management */
 .fund-hero{background:linear-gradient(125deg,#17442a,#286441 62%,#477c4c);color:#fff;border-radius:18px;padding:24px 26px;margin-bottom:20px;box-shadow:0 14px 32px #17442a24;position:relative;overflow:hidden}
 .fund-hero:after{content:"৳";position:absolute;right:28px;top:-28px;font:900 150px Georgia,serif;color:#ffffff12}
@@ -187,14 +205,22 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
     <button class="nav" data-page="pending">◷ &nbsp; Pending Requests</button>
     <button class="nav" data-page="active">✓ &nbsp; Active Members</button>
     <button class="nav" data-page="election">🗳️ &nbsp; Election</button>
-    <button class="nav" data-page="rejected">× &nbsp; Rejected Users</button>
     <button class="nav" data-page="notices">📢 &nbsp; Notice Center</button>
     <button class="nav" data-page="events">📅 &nbsp; Event Center</button>
     <button class="nav" data-page="gallery">▧ &nbsp; Gallery</button>
-    <button class="nav" data-page="fund">৳ &nbsp; Fund Dashboard</button>
-    <button class="nav" data-page="fundIncome">＋ &nbsp; Add Income</button>
-    <button class="nav" data-page="fundExpense">－ &nbsp; Add Expense</button>
-    <button class="nav" data-page="fundHistory">▤ &nbsp; History</button>
+    <div class="fund-nav-group" id="fundNavGroup">
+      <button class="nav fund-nav-toggle" id="fundNavToggle" type="button"
+              aria-expanded="false" aria-controls="fundSubmenu">
+        <span class="fund-nav-label">৳ &nbsp; Club Fund</span>
+        <span class="fund-nav-chevron" aria-hidden="true">⌄</span>
+      </button>
+      <div class="fund-submenu hidden" id="fundSubmenu">
+        <button class="nav fund-subnav" data-page="fund" type="button">Fund Dashboard</button>
+        <button class="nav fund-subnav" data-page="fundIncome" type="button">＋ &nbsp; Add Income</button>
+        <button class="nav fund-subnav" data-page="fundExpense" type="button">－ &nbsp; Add Expense</button>
+        <button class="nav fund-subnav" data-page="fundHistory" type="button">▤ &nbsp; History</button>
+      </div>
+    </div>
     <button class="nav" data-page="settings">⚙ &nbsp; Settings</button>
     <button class="nav hidden" id="adminsNav" data-page="admins">♙ &nbsp; Admin's</button>
     <button class="nav" id="logout">↪ &nbsp; Logout</button>
@@ -1569,6 +1595,17 @@ function openPage(page){
   b.classList.toggle("active",b.dataset.page===page);
  });
 
+ const isFundPage=["fund","fundIncome","fundExpense","fundHistory"].includes(page);
+ const fundToggle=$("fundNavToggle");
+ const fundSubmenu=$("fundSubmenu");
+ if(isFundPage){
+  fundSubmenu.classList.remove("hidden");
+  fundToggle.setAttribute("aria-expanded","true");
+  fundToggle.classList.add("active");
+ }else{
+  fundToggle.classList.remove("active");
+ }
+
  const titles={
   dashboard:"Dashboard",
   pending:"Pending Requests",
@@ -1597,6 +1634,17 @@ function openPage(page){
 
 document.querySelectorAll(".nav[data-page]").forEach(b=>{
  b.addEventListener("click",()=>openPage(b.dataset.page));
+});
+
+$("fundNavToggle").addEventListener("click",()=>{
+ const submenu=$("fundSubmenu");
+ const isOpen=!submenu.classList.contains("hidden");
+ submenu.classList.toggle("hidden",isOpen);
+ $("fundNavToggle").setAttribute("aria-expanded",String(!isOpen));
+ if(!isOpen)$("fundNavToggle").classList.add("active");
+ else if(!["fund","fundIncome","fundExpense","fundHistory"].some(id=>!$(id).classList.contains("hidden"))){
+  $("fundNavToggle").classList.remove("active");
+ }
 });
 
 async function buttonTask(id,label,text,task){
