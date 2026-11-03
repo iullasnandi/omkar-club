@@ -588,11 +588,10 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
     <section id="fundIncome" class="fund-subpage hidden">
       <div class="panel fund-form">
         <h2>＋ Add Income</h2><p class="muted">সদস্যদের চাঁদা, পূজার চাঁদা অথবা বাইরের মানুষের কাছ থেকে পাওয়া অর্থ—সব আয় এখানে যোগ করুন।</p>
-        <div class="fund-hint">আয়ের কোনো ধরন বাছাই করতে হবে না। শুধু টাকার পরিমাণ ও বিবরণ লিখুন। বাইরে থেকে একসাথে টাকা সংগ্রহ করলে কতজনের কাছ থেকে সংগ্রহ করেছেন, সেটিও লিখতে পারবেন।</div>
+        <div class="fund-hint">আয়ের বিবরণ, টাকার পরিমাণ ও তারিখ লিখে আয়টি সংরক্ষণ করুন।</div>
         <form id="fundIncomeForm">
           <label for="incomeDescription">আয়ের বিবরণ *</label><textarea id="incomeDescription" maxlength="500" required placeholder="যেমন: সাপ্তাহিক চাঁদা / পূজার চাঁদা / এলাকার মানুষের কাছ থেকে সংগ্রহ"></textarea>
-          <div class="form-grid"><div><label for="incomeAmount">টাকার পরিমাণ (৳) *</label><input id="incomeAmount" type="number" min="0.01" step="0.01" required placeholder="যেমন: 500"></div><div><label for="incomePeople">কতজনের কাছ থেকে (ঐচ্ছিক)</label><input id="incomePeople" type="number" min="1" step="1" placeholder="যেমন: 20"></div></div>
-          <div class="form-grid"><div><label for="incomeDate">তারিখ *</label><input id="incomeDate" type="date" required></div><div><label for="incomeReference">নোট / রেফারেন্স (ঐচ্ছিক)</label><input id="incomeReference" maxlength="160" placeholder="অতিরিক্ত তথ্য"></div></div>
+          <div class="form-grid"><div><label for="incomeAmount">টাকার পরিমাণ (৳) *</label><input id="incomeAmount" type="number" min="0.01" step="0.01" required placeholder="যেমন: 500"></div><div><label for="incomeDate">তারিখ *</label><input id="incomeDate" type="date" required></div></div>
           <button class="btn primary" id="saveIncomeBtn" type="submit">＋ Save Income</button>
         </form>
       </div>
@@ -1751,8 +1750,7 @@ async function saveFundTransaction(payload,formId,buttonId){
 $("fundIncomeForm").addEventListener("submit",async e=>{
  e.preventDefault();const amount=Number($("incomeAmount").value);
  if(!Number.isFinite(amount)||amount<=0){showMessage("সঠিক টাকার পরিমাণ লিখুন।");return;}
- const people=$("incomePeople").value.trim();
- await saveFundTransaction({transaction_type:"income",category:"আয়",description:$("incomeDescription").value.trim(),amount,people_count:people?Number(people):null,transaction_date:$("incomeDate").value,reference_note:$("incomeReference").value.trim()||null},"fundIncomeForm","saveIncomeBtn");
+ await saveFundTransaction({transaction_type:"income",category:"আয়",description:$("incomeDescription").value.trim(),amount,transaction_date:$("incomeDate").value},"fundIncomeForm","saveIncomeBtn");
 });
 $("fundExpenseForm").addEventListener("submit",async e=>{
  e.preventDefault();const amount=Number($("expenseAmount").value);
