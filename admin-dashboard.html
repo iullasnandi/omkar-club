@@ -267,6 +267,68 @@ footer{background:rgba(255,255,255,.65);border-top:1px solid #dce7ee;color:#7186
  .panel:hover{box-shadow:0 15px 36px rgba(48,76,98,.12)}
 }
 
+
+
+/* Premium Add Income form refinement */
+#fundIncome .fund-form{
+  position:relative;max-width:900px;margin:0 auto 26px;padding:30px 32px 28px;
+  overflow:hidden;border:1px solid rgba(255,255,255,.96);
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(242,248,252,.91));
+  box-shadow:0 18px 48px rgba(49,83,108,.12),inset 0 1px 0 rgba(255,255,255,.95);
+}
+#fundIncome .fund-form:before{
+  content:"";position:absolute;inset:0 0 auto;height:5px;
+  background:linear-gradient(90deg,#416d8b,#8fb4cc,#d5e6f0);
+}
+#fundIncome .fund-form:after{
+  content:"৳";position:absolute;right:28px;top:20px;width:48px;height:48px;
+  display:grid;place-items:center;border-radius:15px;
+  color:#4b7897;background:linear-gradient(145deg,#e9f3f8,#d8e8f1);
+  font-size:25px;font-weight:800;box-shadow:inset 0 1px 0 #fff,0 7px 18px rgba(64,103,132,.09);
+}
+#fundIncome .fund-form h2{font-size:24px;margin:0 65px 7px 0;color:#294c65;letter-spacing:-.35px}
+#fundIncome .fund-form>p.muted{font-size:13px;line-height:1.8;margin:0 55px 17px 0;color:#6d8495}
+#fundIncome .fund-hint{
+  position:relative;margin:0 0 23px;padding:13px 16px 13px 43px;
+  border:1px solid #d3e4ee;border-left:4px solid #7da7c2;border-radius:12px;
+  background:linear-gradient(105deg,#edf5f9,#f5f9fb);color:#58768b;
+  font-size:12.5px;line-height:1.8;
+}
+#fundIncome .fund-hint:before{content:"ⓘ";position:absolute;left:15px;top:12px;color:#5d87a4;font-size:16px;font-weight:800}
+#fundIncome #fundIncomeForm{display:flex;flex-direction:column;gap:9px}
+#fundIncome #fundIncomeForm label{display:block;margin:1px 0 7px;color:#3e6079;font-size:13px;font-weight:750;letter-spacing:.1px}
+#fundIncome #fundIncomeForm textarea,
+#fundIncome #fundIncomeForm input{
+  width:100%;min-height:47px;padding:12px 14px;margin:0 0 9px;
+  border:1px solid #cbdde8;border-radius:11px;background:rgba(255,255,255,.96);
+  color:#29485f;font-size:14px;font-family:inherit;box-shadow:0 2px 5px rgba(45,78,101,.025);
+  transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
+}
+#fundIncome #fundIncomeForm textarea{min-height:92px;resize:vertical;line-height:1.65}
+#fundIncome #fundIncomeForm input::placeholder,
+#fundIncome #fundIncomeForm textarea::placeholder{color:#9aaab5}
+#fundIncome #fundIncomeForm input:focus,
+#fundIncome #fundIncomeForm textarea:focus{background:#fff;border-color:#78a5c2;outline:0;box-shadow:0 0 0 4px rgba(112,160,190,.15)}
+#fundIncome #fundIncomeForm .form-grid{gap:16px;margin-top:1px}
+#fundIncome #incomeAmount{font-size:16px;font-weight:700;color:#315c78;background:linear-gradient(110deg,#fff,#f5fafe)}
+#fundIncome #incomeAmount::placeholder{font-size:13px;font-weight:400}
+#fundIncome #saveIncomeBtn{
+  align-self:flex-start;min-height:46px;margin-top:2px;padding:0 22px;border-radius:12px;
+  font-size:13px;font-weight:800;letter-spacing:.1px;
+  box-shadow:0 8px 18px rgba(56,99,130,.2);transition:transform .2s ease,box-shadow .2s ease;
+}
+#fundIncome #saveIncomeBtn:hover{transform:translateY(-2px);box-shadow:0 12px 23px rgba(56,99,130,.25)}
+#fundIncome #saveIncomeBtn:active{transform:translateY(0)}
+@media(max-width:700px){
+  #fundIncome .fund-form{padding:24px 17px 21px;border-radius:15px}
+  #fundIncome .fund-form:after{right:16px;top:17px;width:40px;height:40px;font-size:21px}
+  #fundIncome .fund-form h2{font-size:21px;margin-right:48px}
+  #fundIncome .fund-form>p.muted{margin-right:0}
+  #fundIncome .fund-hint{padding:12px 12px 12px 38px}
+  #fundIncome #fundIncomeForm .form-grid{grid-template-columns:1fr;gap:0}
+  #fundIncome #saveIncomeBtn{width:100%;justify-content:center}
+}
+
 </style>
 <link rel="icon" type="image/jpeg" href="/omkar-favicon.png">  
 </head>
@@ -1894,3 +1956,5 @@ init();
 </script>
 </body>
 </html>
+
+
