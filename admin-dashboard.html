@@ -146,12 +146,12 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
 .fund-hero{background:linear-gradient(125deg,#17442a,#286441 62%,#477c4c);color:#fff;border-radius:18px;padding:24px 26px;margin-bottom:20px;box-shadow:0 14px 32px #17442a24;position:relative;overflow:hidden}
 .fund-hero:after{content:"৳";position:absolute;right:28px;top:-28px;font:900 150px Georgia,serif;color:#ffffff12}
 .fund-hero .eyebrow{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#ffffffb8;font-weight:800}
-.fund-hero strong{display:block;font:800 clamp(32px,5vw,46px) "Playfair Display",Georgia,serif;margin:8px 0}
+.fund-hero strong{display:block;font:600 clamp(32px,5vw,46px) Arial,Helvetica,sans-serif;letter-spacing:0;margin:8px 0}
 .fund-hero p{margin:0;color:#ffffffc9;font-size:13px}
 .fund-stat{border-radius:15px;padding:19px;background:#fff;border:1px solid #17140e10;box-shadow:var(--shadow);margin-bottom:18px}
 .fund-stat .stat-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#e8f0df;color:var(--green);font-size:19px;margin-bottom:12px}
 .fund-stat span{font-size:12px;font-weight:800;color:var(--muted)}
-.fund-stat strong{display:block;font:800 27px "Playfair Display",Georgia,serif;margin-top:7px;color:var(--ink)}
+.fund-stat strong{display:block;font:600 27px Arial,Helvetica,sans-serif;margin-top:7px;color:var(--ink);letter-spacing:0}
 .fund-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}
 .fund-form{max-width:760px}
 .fund-form .form-grid{gap:16px}
@@ -1717,7 +1717,7 @@ function taka(value){return "৳"+Number(value||0).toLocaleString("en-BD",{minim
 function localISODate(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
 function fundTransactionHTML(t){
  const income=t.transaction_type==="income";
- return `<tr><td>${formatDate(t.transaction_date)}</td><td><span class="fund-pill ${income?"income":"expense"}">${income?"আয়":"ব্যয়"}</span></td><td>${escapeHTML(t.description||"—")}${t.category?`<div class="muted">${escapeHTML(t.category)}</div>`:""}${t.people_count?`<div class="muted">${escapeHTML(t.people_count)} জনের কাছ থেকে</div>`:""}</td><td style="font-weight:800;color:${income?"#245b38":"#a52a2a"}">${income?"+":"−"}${taka(t.amount)}</td><td>${escapeHTML(t.recorded_by_email||"Admin")}</td></tr>`;
+ return `<tr><td>${formatDate(t.transaction_date)}</td><td><span class="fund-pill ${income?"income":"expense"}">${income?"আয়":"ব্যয়"}</span></td><td>${escapeHTML(t.description||"—")}${t.category?`<div class="muted">${escapeHTML(t.category)}</div>`:""}${t.people_count?`<div class="muted">${escapeHTML(t.people_count)} জনের কাছ থেকে</div>`:""}</td><td style="font-weight:500;color:${income?"#245b38":"#a52a2a"};font-family:Arial,Helvetica,sans-serif">${income?"+":"−"}${taka(t.amount)}</td><td>${escapeHTML(t.recorded_by_name||t.recorded_by_email||"নাম পাওয়া যায়নি")}</td></tr>`;
 }
 function renderFund(){
  const income=fundTransactions.filter(x=>x.transaction_type==="income").reduce((s,x)=>s+Number(x.amount||0),0);
@@ -1733,7 +1733,16 @@ function renderFund(){
 async function loadFundData(){
  const {data,error}=await db.from("club_fund_transactions").select("*").order("transaction_date",{ascending:false}).order("created_at",{ascending:false});
  if(error)throw Error("Fund data load failed: "+error.message);
- fundTransactions=data||[];renderFund();
+ fundTransactions=data||[];
+ // Resolve the administrator's real name from member_profiles using the recorded user ID.
+ const recorderIds=[...new Set(fundTransactions.map(t=>t.recorded_by).filter(Boolean))];
+ if(recorderIds.length){
+  const {data:profiles,error:profileError}=await db.from("member_profiles").select("id,full_name").in("id",recorderIds);
+  if(profileError)console.warn("Could not resolve fund recorder names:",profileError.message);
+  const nameById=new Map((profiles||[]).map(p=>[p.id,p.full_name]));
+  fundTransactions=fundTransactions.map(t=>({...t,recorded_by_name:nameById.get(t.recorded_by)||t.recorded_by_email||"নাম পাওয়া যায়নি"}));
+ }
+ renderFund();
 }
 async function saveFundTransaction(payload,formId,buttonId){
  const button=$(buttonId);setButtonLoading(button,true,"Saving...");showLoading("Saving fund transaction...");
