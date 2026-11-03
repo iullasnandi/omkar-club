@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#9bbbd3">
+<meta name="theme-color" content="#245b38">
 <meta name="description" content="Omkar Club administrator dashboard">
 <title>Omkar Club | Admin Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -165,110 +165,6 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
 
 
 
-/* ===== CLOUDY SKY THEME: Omkar Club Admin ===== */
-:root{
- --orange:#8eb7d5;--yellow:#d9e8f2;--red:#668ba8;--ink:#243746;
- --cream:#edf4f8;--green:#456d89;--dark:#29485f;--light:#dceaf2;
- --muted:#6d8292;--border:rgba(67,101,126,.18);
- --shadow:0 12px 34px rgba(48,76,98,.10);
-}
-html{background:#dce8f0}
-body{
- background:
-  radial-gradient(ellipse at 12% 5%,rgba(255,255,255,.92),transparent 32%),
-  radial-gradient(ellipse at 88% 17%,rgba(190,211,226,.72),transparent 34%),
-  radial-gradient(ellipse at 50% 100%,rgba(213,229,239,.85),transparent 48%),
-  linear-gradient(145deg,#eaf2f7 0%,#dce8f0 48%,#eef4f7 100%);
- color:var(--ink);background-attachment:fixed;
-}
-.leaf-border{height:5px;background:linear-gradient(90deg,#789bb4,#b8cfdf,#edf4f8,#9bb8cc,#6f91aa)}
-aside{
- background:linear-gradient(165deg,rgba(64,99,125,.96),rgba(39,69,91,.97));
- color:#f7fbff;box-shadow:8px 0 30px rgba(48,76,98,.12);
- border-right:1px solid rgba(255,255,255,.28);
-}
-.brand{border-bottom:1px solid rgba(255,255,255,.22);letter-spacing:.4px}
-.brand-mark{background:linear-gradient(145deg,#f8fcff,#bcd3e2);color:#456d89;box-shadow:0 5px 15px #203d5338}
-.nav{color:#e8f1f7;border:1px solid transparent;border-radius:11px;padding:12px 14px}
-.nav:hover,.nav.active{
- background:linear-gradient(110deg,rgba(226,240,249,.26),rgba(255,255,255,.13));
- color:#fff;border-color:rgba(255,255,255,.22);box-shadow:inset 3px 0 #d7e9f5;
-}
-.nav.settings-subnav,.nav.fund-subnav{color:#e4eef5}
-.nav.settings-subnav:hover,.nav.settings-subnav.active,.nav.fund-subnav:hover,.nav.fund-subnav.active{background:rgba(255,255,255,.17);color:#fff}
-.nav.settings-nav-toggle.active,.nav.fund-nav-toggle.active{background:linear-gradient(110deg,#d8e8f2,#a9c6d9);color:#29485f}
-main{padding:32px;min-width:0}
-header{padding:20px 23px;border:1px solid rgba(255,255,255,.78);border-radius:18px;background:rgba(255,255,255,.54);backdrop-filter:blur(14px);box-shadow:var(--shadow)}
-h1,h2,h3{color:#29485f}
-.muted{color:#718696}
-.card,.panel,.fund-stat{
- background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);
- border-radius:17px;box-shadow:var(--shadow);backdrop-filter:blur(12px);
-}
-.card{border-top:3px solid #91b4cb;color:#6d8292}
-.card:nth-child(2){border-top-color:#b8cbd9}
-.card:nth-child(3){border-top-color:#6f96b1}
-.card:nth-child(4){border-top-color:#a3b9c9}
-.card strong{color:#29485f}
-.btn{border-radius:10px;box-shadow:0 4px 12px rgba(55,88,112,.08)}
-.primary{background:linear-gradient(135deg,#527d9b,#3d6684);color:#fff}
-.primary:hover{background:linear-gradient(135deg,#416b89,#315771)}
-.approve{background:#e7f1f6;color:#416b89;border-color:#c8dce8}
-.reject{background:#f7ecec;color:#9a6268;border-color:#ecd2d4}
-.edit-post{background:#edf3f7;color:#54758d;border-color:#d4e1e9}
-.select-candidate{background:#eaf0f7;color:#526d91;border-color:#d3deeb}
-.promote-admin{background:#edf0f7;color:#5d688d;border-color:#d8deed}
-.demote-member{background:#f7ecec;color:#9a6268;border-color:#ecd2d4}
-input,textarea,.fund-form select{
- background:rgba(255,255,255,.88);border:1px solid #cbdbe5;color:#29485f;border-radius:10px;
-}
-input:focus,textarea:focus{outline:3px solid rgba(126,171,199,.22);border-color:#83a9c2}
-label{color:#405e74}
-table{border-collapse:separate;border-spacing:0}
-th,td{border-bottom:1px solid #e2ebf0}
-th{color:#456d89;background:#edf4f8}
-tbody tr:hover{background:#f2f7fa}
-.table-wrap{border:1px solid #dce7ee;border-radius:12px;background:rgba(255,255,255,.65)}
-.gallery-admin-card,.notice-item,.event-item{background:rgba(255,255,255,.78);border:1px solid #dce7ee;border-radius:15px;box-shadow:0 6px 20px rgba(48,76,98,.06)}
-.gallery-admin-card img{background:#e6eef3}
-.status{background:#e4f0f5;color:#456d89}
-.status.draft{background:#edf1f4;color:#718696}
-#message{background:#edf4f8;color:#456d89;border:1px solid #cbdde8;border-radius:12px}
-footer{background:rgba(255,255,255,.65);border-top:1px solid #dce7ee;color:#718696;backdrop-filter:blur(10px)}
-.club-account-heading,.fund-hero{
- background:linear-gradient(125deg,rgba(54,87,112,.97),rgba(92,131,158,.94) 62%,rgba(142,177,199,.96));
- border:1px solid rgba(255,255,255,.48);box-shadow:0 14px 32px rgba(48,76,98,.16);
-}
-.club-account-heading .eyebrow{color:#e5f1f7}
-.club-account-heading .muted{color:#e6f0f6}
-.club-account-tabs{background:rgba(255,255,255,.58);border-color:#d6e4ec;box-shadow:0 5px 18px rgba(48,76,98,.06);backdrop-filter:blur(12px)}
-.club-account-tab{background:rgba(111,151,179,.10);border-color:#cfdee7;color:#456d89;border-radius:11px}
-.club-account-tab:hover{background:rgba(111,151,179,.18)}
-.club-account-tab.active{background:linear-gradient(120deg,#527d9b,#3d6684);border-color:#c7dce8;color:#fff;box-shadow:0 5px 14px rgba(48,76,98,.18)}
-.fund-stat .stat-icon{background:#e6f0f5;color:#527d9b}
-.fund-stat span{color:#718696}
-.fund-stat strong{color:#29485f}
-.fund-hint{background:#edf4f8;border-color:#d5e4ec;color:#58758a}
-.fund-pill.income{background:#e5f0f5;color:#456d89}
-.fund-pill.expense{background:#f7ecec;color:#9a6268}
-.settings-submenu,.fund-submenu{border-left-color:rgba(255,255,255,.38)}
-.post-modal-card,.loading-box{background:rgba(248,252,255,.97);border:1px solid #dce7ee;color:#29485f;backdrop-filter:blur(16px)}
-.loading-overlay,.post-modal{background:rgba(35,57,74,.48);backdrop-filter:blur(7px)}
-.spinner{border-color:currentColor;border-right-color:transparent}
-@media(max-width:700px){
- main{padding:15px 11px}
- header{padding:16px;border-radius:14px}
- aside{background:linear-gradient(110deg,rgba(64,99,125,.98),rgba(39,69,91,.98));}
- .nav:hover,.nav.active{box-shadow:inset 0 -2px #d7e9f5}
-}
-@media(prefers-reduced-motion:no-preference){
- .card,.panel,.fund-stat,.gallery-admin-card,.notice-item,.event-item{transition:transform .22s ease,box-shadow .22s ease}
- .card:hover,.fund-stat:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(48,76,98,.14)}
- .panel:hover{box-shadow:0 15px 36px rgba(48,76,98,.12)}
-}
-
-
-
 /* Premium Add Income form refinement */
 #fundIncome .fund-form{
   position:relative;max-width:900px;margin:0 auto 26px;padding:30px 32px 28px;
@@ -328,6 +224,76 @@ footer{background:rgba(255,255,255,.65);border-top:1px solid #dce7ee;color:#7186
   #fundIncome #fundIncomeForm .form-grid{grid-template-columns:1fr;gap:0}
   #fundIncome #saveIncomeBtn{width:100%;justify-content:center}
 }
+
+
+
+/* ===== OMKAR LOGIN PAGE MATCHED THEME ===== */
+:root{
+ --orange:#ff9d00;--yellow:#ffd66b;--red:#b94b36;--ink:#19160f;
+ --cream:#fffaf0;--green:#245b38;--dark:#17442a;--light:#e8f0df;
+ --muted:#746b5c;--border:rgba(36,91,56,.15);
+ --shadow:0 14px 38px rgba(75,55,20,.09);
+}
+html{background:#fffaf0}
+body{
+ color:var(--ink);
+ background:radial-gradient(ellipse at 8% 8%,rgba(255,221,112,.42),transparent 34%),
+ radial-gradient(ellipse at 92% 70%,rgba(255,190,120,.25),transparent 34%),
+ linear-gradient(120deg,#fff8e9 0%,#fffdf8 52%,#fff4e6 100%);
+ background-attachment:fixed;
+}
+.leaf-border{height:5px;background:linear-gradient(90deg,#17442a,#477c4c,#ffd66b,#ff9d00,#b94b36,#ff9d00,#ffd66b,#17442a)}
+aside{background:linear-gradient(165deg,#17442a 0%,#245b38 58%,#326b43 100%);color:#fff;box-shadow:6px 0 25px rgba(36,54,30,.10);border-right:1px solid rgba(255,255,255,.18)}
+.brand{border-bottom:1px solid #ffffff35;color:#fff}
+.brand-mark{background:#fff;color:#17442a;border:2px solid #ffb52e;box-shadow:0 5px 16px rgba(255,157,0,.18)}
+.nav{color:#f8f6ed;border:1px solid transparent;border-radius:10px}
+.nav:hover,.nav.active{background:linear-gradient(110deg,rgba(255,255,255,.19),rgba(255,255,255,.08));color:#fff;border-color:rgba(255,255,255,.22);box-shadow:inset 3px 0 #ffd66b}
+.nav.settings-nav-toggle.active,.nav.fund-nav-toggle.active{background:linear-gradient(110deg,#ffd66b,#ffb52e);color:#19160f}
+main{background:transparent}
+header{padding:20px 23px;border:1px solid rgba(255,255,255,.82);border-radius:18px;background:rgba(255,255,255,.68);box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+h1,h2,h3{color:#19160f}
+.card,.panel,.fund-stat{background:rgba(255,255,255,.86);border:1px solid rgba(36,91,56,.10);border-radius:16px;box-shadow:var(--shadow)}
+.card{border-top:3px solid #ffb52e;color:#746b5c}
+.card:nth-child(2){border-top-color:#d9bd72}.card:nth-child(3){border-top-color:#477c4c}.card:nth-child(4){border-top-color:#b94b36}
+.card strong,.fund-stat strong{color:#19160f}
+.btn{border-radius:10px}
+.primary{background:linear-gradient(135deg,#245b38,#34764a);color:#fff;box-shadow:0 5px 14px rgba(36,91,56,.15)}
+.primary:hover{background:linear-gradient(135deg,#17442a,#245b38)}
+input,textarea,.fund-form select{background:#fffefa;border:1px solid #e2d9c8;color:#19160f;border-radius:10px}
+input:focus,textarea:focus{outline:3px solid rgba(255,157,0,.16);border-color:#e7a62c}
+label{color:#39352b}
+th{color:#245b38;background:#f8f5eb}th,td{border-bottom:1px solid #eee8dc}tbody tr:hover{background:#fffaf0}
+.table-wrap{border:1px solid #eee5d4;border-radius:12px;background:#fffefa}
+.gallery-admin-card,.notice-item,.event-item{background:#fffefa;border:1px solid #eee5d4;border-radius:14px;box-shadow:0 6px 20px rgba(54,44,20,.05)}
+.status{background:#e5f2df;color:#245b38}.status.draft{background:#fff3d2;color:#72531a}
+#message{background:#fff3d2;color:#72531a;border:1px solid #f2d58c}
+footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b5c}
+.club-account-heading,.fund-hero{background:linear-gradient(125deg,#17442a,#245b38 62%,#477c4c);border:1px solid rgba(255,214,107,.42);box-shadow:0 14px 32px rgba(23,68,42,.15)}
+.club-account-heading .eyebrow{color:#ffd66b}.club-account-heading .muted{color:#e0eadf}
+.club-account-tabs{background:rgba(255,255,255,.78);border-color:rgba(36,91,56,.13);box-shadow:0 5px 18px rgba(15,55,35,.06)}
+.club-account-tab{background:rgba(18,83,49,.06);border-color:rgba(14,82,49,.16);color:#245b38}
+.club-account-tab:hover{background:rgba(20,92,54,.13)}
+.club-account-tab.active{background:linear-gradient(120deg,#245b38,#34764a);border-color:#d6ad42;color:#fff}
+.fund-stat .stat-icon{background:#e8f0df;color:#245b38}.fund-stat span{color:#746b5c}
+.fund-hint{background:#f5f7ef;border-color:#e2ead8;color:#4d6245}
+.fund-pill.income{background:#e5f2df;color:#245b38}.fund-pill.expense{background:#fff0e9;color:#a52a2a}
+.post-modal-card,.loading-box{background:#fffdf8;border:1px solid #eadfca;color:#19160f}
+.loading-overlay,.post-modal{background:rgba(35,43,30,.48)}
+#fundIncome .fund-form{background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(255,250,240,.96));border:1px solid rgba(255,255,255,.98);box-shadow:0 18px 48px rgba(75,55,20,.10),inset 0 1px 0 #fff}
+#fundIncome .fund-form:before{background:linear-gradient(90deg,#17442a,#477c4c,#ffd66b,#ff9d00)}
+#fundIncome .fund-form:after{color:#245b38;background:linear-gradient(145deg,#fff4d8,#f9e6b4);box-shadow:inset 0 1px 0 #fff,0 7px 18px rgba(120,85,20,.09)}
+#fundIncome .fund-form h2{color:#19160f}
+#fundIncome .fund-form>p.muted{color:#746b5c}
+#fundIncome .fund-hint{border-color:#eadfca;border-left-color:#e5ad38;background:linear-gradient(105deg,#fff8e8,#fffdf7);color:#756548}
+#fundIncome .fund-hint:before{color:#b17a19}
+#fundIncome #fundIncomeForm label{color:#39352b}
+#fundIncome #fundIncomeForm textarea,#fundIncome #fundIncomeForm input{border-color:#e2d9c8;background:#fffefa;color:#19160f}
+#fundIncome #fundIncomeForm input:focus,#fundIncome #fundIncomeForm textarea:focus{border-color:#e7a62c;box-shadow:0 0 0 4px rgba(255,157,0,.13)}
+#fundIncome #incomeAmount{color:#245b38;background:linear-gradient(110deg,#fff,#fff8e9)}
+#fundIncome #saveIncomeBtn{background:linear-gradient(135deg,#245b38,#34764a);box-shadow:0 8px 18px rgba(36,91,56,.18)}
+#fundIncome #saveIncomeBtn:hover{background:linear-gradient(135deg,#17442a,#245b38);box-shadow:0 12px 23px rgba(36,91,56,.22)}
+@media(max-width:700px){aside{background:linear-gradient(110deg,#17442a,#245b38)}.nav:hover,.nav.active{box-shadow:inset 0 -2px #ffd66b}}
+@media(prefers-reduced-motion:no-preference){.card,.panel,.fund-stat,.gallery-admin-card,.notice-item,.event-item{transition:transform .22s ease,box-shadow .22s ease}.card:hover,.fund-stat:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(75,55,20,.12)}.panel:hover{box-shadow:0 15px 36px rgba(75,55,20,.11)}}
 
 </style>
 <link rel="icon" type="image/jpeg" href="/omkar-favicon.png">  
@@ -1956,5 +1922,3 @@ init();
 </script>
 </body>
 </html>
-
-
