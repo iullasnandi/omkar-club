@@ -23,6 +23,7 @@ body{margin:0;font-family:"DM Sans",Arial,sans-serif;background:radial-gradient(
 aside{width:255px;flex-shrink:0;padding:25px 16px;background:linear-gradient(180deg,var(--dark),var(--green));color:white;box-shadow:5px 0 24px rgba(23,20,14,.07)}
 .brand{display:flex;align-items:center;gap:10px;font:800 22px "Playfair Display",Georgia,serif;padding:8px 9px 22px;margin-bottom:17px;border-bottom:1px solid #ffffff2e}
 .brand-mark{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--yellow));color:var(--green);font:24px Arial}
+.brand-logo{width:43px;height:43px;flex:0 0 43px;display:block;object-fit:contain;border-radius:50%;background:#fff;border:2px solid #ffbd45;padding:3px;box-shadow:0 4px 12px rgba(255,157,0,.18)}
 .nav{display:block;width:100%;border:0;color:#fffd;background:transparent;padding:13px 14px;margin:5px 0;text-align:left;border-radius:8px;cursor:pointer;font:700 13px "DM Sans",Arial;transition:.2s}
 .nav:hover,.nav.active{background:linear-gradient(120deg,var(--orange),var(--yellow));color:var(--ink)}
 main{flex:1;padding:30px;min-width:0}
@@ -246,6 +247,7 @@ body{
 aside{background:linear-gradient(165deg,#17442a 0%,#245b38 58%,#326b43 100%);color:#fff;box-shadow:6px 0 25px rgba(36,54,30,.10);border-right:1px solid rgba(255,255,255,.18)}
 .brand{border-bottom:1px solid #ffffff35;color:#fff}
 .brand-mark{background:#fff;color:#17442a;border:2px solid #ffb52e;box-shadow:0 5px 16px rgba(255,157,0,.18)}
+.brand-logo{border-color:#ffb52e;box-shadow:0 5px 16px rgba(255,157,0,.18)}
 .nav{color:#f8f6ed;border:1px solid transparent;border-radius:10px}
 .nav:hover,.nav.active{background:linear-gradient(110deg,rgba(255,255,255,.19),rgba(255,255,255,.08));color:#fff;border-color:rgba(255,255,255,.22);box-shadow:inset 3px 0 #ffd66b}
 .nav.settings-nav-toggle.active,.nav.fund-nav-toggle.active{background:linear-gradient(110deg,#ffd66b,#ffb52e);color:#19160f}
@@ -358,7 +360,7 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
 <div id="app" class="layout hidden">
   <aside>
     <div class="brand">
-      <span class="brand-mark">ॐ</span>
+      <img class="brand-logo" src="omkar-logo.jpg" alt="Omkar Club Logo">
       <span>OMKAR CLUB</span>
     </div>
 
