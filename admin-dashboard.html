@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="icon" type="image/jpeg" href="/omkar-favicon.png">  
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fffaf0">
@@ -48,6 +47,8 @@ h3{font-family:"Playfair Display",Georgia,serif}
 .reject{background:#fff0e9;color:#a52a2a;border:1px solid #f2c8b9}
 .edit-post{background:#fff3d2;color:#72531a;border:1px solid #f2d58c}
 .select-candidate{background:#e6edff;color:#2347a5;border:1px solid #c7d5ff}
+.promote-admin{background:#e9e5ff;color:#4b3196;border:1px solid #d3c8ff}
+.demote-member{background:#fff0e9;color:#a52a2a;border:1px solid #f2c8b9}
 .hidden{display:none!important}
 input,textarea{display:block;padding:13px 14px;border:1px solid #ded8c9;border-radius:8px;margin:8px 0 16px;width:100%;font:14px "DM Sans",Arial;color:var(--ink);background:#fffefa}
 input:focus,textarea:focus{outline:2px solid #ff850040;border-color:var(--orange)}
@@ -168,6 +169,7 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
     <button class="nav" data-page="events">📅 &nbsp; Event Center</button>
     <button class="nav" data-page="gallery">▧ &nbsp; Gallery</button>
     <button class="nav" data-page="settings">⚙ &nbsp; Settings</button>
+    <button class="nav hidden" id="adminsNav" data-page="admins">♙ &nbsp; Admin's</button>
     <button class="nav" id="logout">↪ &nbsp; Logout</button>
   </aside>
 
@@ -340,28 +342,14 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
           Reload Membership Data
         </button>
 
-        <hr style="border:0;border-top:1px solid #eee8dc;margin:24px 0">
 
-        <h2>Admin Management</h2>
-        <p class="muted">Create a new administrator account. The new account will be able to sign in to the Admin Dashboard immediately.</p>
-        <form id="createAdminForm" autocomplete="off">
-          <label for="newAdminName">Full Name *</label>
-          <input id="newAdminName" type="text" maxlength="120" required placeholder="Enter administrator's full name" autocomplete="off">
-          <label for="newAdminEmail">Email Address *</label>
-          <input id="newAdminEmail" type="email" maxlength="254" required placeholder="admin@example.com" autocomplete="off">
-          <div class="form-grid">
-            <div>
-              <label for="newAdminPassword">Password *</label>
-              <input id="newAdminPassword" type="password" minlength="8" required placeholder="At least 8 characters" autocomplete="new-password">
-            </div>
-            <div>
-              <label for="confirmAdminPassword">Confirm Password *</label>
-              <input id="confirmAdminPassword" type="password" minlength="8" required placeholder="Enter password again" autocomplete="new-password">
-            </div>
-          </div>
-          <button class="btn primary" id="createAdminBtn" type="submit">＋ Create Admin Account</button>
-        </form>
-        <p id="adminManagementMessage" class="muted" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="admins" class="page hidden">
+      <div class="panel">
+        <div class="section-top"><div><h2 style="margin:0">Admin's</h2><p class="muted">সব Admin এখানে নতুন Admin-দের তথ্য দেখতে এবং প্রয়োজন হলে Member-এ ফিরিয়ে দিতে পারবে।</p></div><button class="btn primary" id="refreshAdmins" type="button">↻ Refresh Admins</button></div>
+        <div id="adminsTable">Loading administrators...</div>
       </div>
     </section>
   </main>
@@ -384,10 +372,12 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
 const PHOTO_BUCKET="profile-photos";
 const GALLERY_BUCKET="club-gallery";
 const MAX_GALLERY_FILE_SIZE=8*1024*1024;
+const MAIN_ADMIN_USER_ID="4fce8dd7-c42e-42a5-9c3e-c85d70f7a1b5";
 const $=id=>document.getElementById(id);
 
 let db,currentUser=null,members=[],busy=false,noticeBusy=false,eventBusy=false,postBusy=false,electionBusy=false,galleryBusy=false;
 let electionMemberIds=new Set();
+let adminUserIds=new Set();
 let memberDashboardEnabled=true;
 
 function showMessage(t){
@@ -619,7 +609,8 @@ function memberTable(rows,actions=false,photos=false,canEditPost=false){
    ?`${electionMemberIds.has(String(m.id))
       ?`<span class="status">E.C Candidate</span>`
       :`<button class="btn select-candidate" data-select-candidate="${escapeHTML(m.id)}">Select to E.C</button>`}
-     <button class="btn edit-post" data-edit-post="${escapeHTML(m.id)}">Edit Post</button>`
+     <button class="btn edit-post" data-edit-post="${escapeHTML(m.id)}">Edit Post</button>
+     ${(!adminUserIds.has(String(m.id)) && String(m.id)!==MAIN_ADMIN_USER_ID)?`<button class="btn promote-admin" data-promote-admin="${escapeHTML(m.id)}">P to A</button>`:""}`
    :"—"}
  </td>
  </tr>`).join("")}
@@ -716,6 +707,14 @@ function closeCandidateModal(){
 }
 
 $("activeTable").addEventListener("click", async e => {
+  const promoteButton=e.target.closest("[data-promote-admin]");
+  if(promoteButton){
+    const member=members.find(m=>String(m.id)===String(promoteButton.dataset.promoteAdmin));
+    
+    if(!member||member.status!=="approved"){showMessage("Only active members can become administrators.");return;}
+    if(!confirm(`Make ${member.full_name||member.email||"this member"} an administrator? Their existing email and password will remain unchanged.`))return;
+    await changeMemberAdminRole(member,"promote",promoteButton);return;
+  }
   const editButton = e.target.closest("[data-edit-post]");
 
   if(editButton){
@@ -1422,6 +1421,27 @@ $("electionCandidates").addEventListener("click",async e=>{
   }finally{hideLoading();electionBusy=false;}
 });
 
+/* MAIN ADMIN ONLY: ADMIN ROLE MANAGEMENT */
+async function callAdminRoleFunction(body){
+ const {data,error}=await db.functions.invoke("manage-member-admin",{body});
+ if(error){let detail=error.message||"Edge Function request failed.";try{const r=error.context;if(r&&typeof r.json==="function"){const x=await r.json();if(x?.error)detail=x.error;}}catch(_){}throw Error(detail);}
+ if(data?.error)throw Error(data.error);return data;
+}
+async function changeMemberAdminRole(member,action,button){
+ 
+ setButtonLoading(button,true,action==="promote"?"Promoting...":"Updating...");showLoading(action==="promote"?"Making member an administrator...":"Returning administrator to member...");
+ try{const result=await callAdminRoleFunction({action,user_id:member.id});showMessage(result.message||"Role updated successfully.");await loadMembers();await loadAdmins();}
+ catch(err){console.error(err);showMessage("Could not change role: "+(err.message||"Unknown error"));}
+ finally{hideLoading();setButtonLoading(button,false);}
+}
+async function loadAdmins(){
+ const box=$("adminsTable");box.textContent="Loading administrators...";
+ try{const result=await callAdminRoleFunction({action:"list"});const rows=result.admins||[];adminUserIds=new Set(rows.map(a=>String(a.user_id)));if(!rows.length){box.innerHTML="<p class='empty'>No additional administrators yet.</p>";return;}
+ box.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Profile</th><th>Name</th><th>Email</th><th>Role</th><th>Action</th></tr></thead><tbody>${rows.map(a=>`<tr><td>${a.profile_photo_path?`<img class="member-photo" src="${escapeHTML(photoURL(a.profile_photo_path))}" alt="Profile photo" onerror="this.style.display='none'">`:`<span class="member-photo" style="display:grid;place-items:center">${escapeHTML(initials(a.full_name))}</span>`}</td><td>${escapeHTML(a.full_name||"—")}</td><td>${escapeHTML(a.email||"—")}</td><td><span class="status">Admin</span></td><td><button class="btn demote-member" type="button" data-demote-admin="${escapeHTML(a.user_id)}">D to M</button></td></tr>`).join("")}</tbody></table></div>`;
+ }catch(err){console.error(err);box.textContent="Could not load administrators: "+(err.message||"Unknown error");}
+}
+$("adminsTable").addEventListener("click",async e=>{const b=e.target.closest("[data-demote-admin]");if(!b)return;const id=b.dataset.demoteAdmin;const name=b.closest("tr")?.querySelector("td")?.textContent||"this administrator";if(id===MAIN_ADMIN_USER_ID)return;if(!confirm(`Change ${name} back to a Member?`))return;await changeMemberAdminRole({id,full_name:name},"demote",b);});
+
 /* NAVIGATION */
 function openPage(page){
  document.querySelectorAll(".page").forEach(s=>{
@@ -1440,7 +1460,8 @@ function openPage(page){
   notices:"Notice Center",
   events:"Event Center",
   settings:"Settings",
-  gallery:"Gallery"
+  gallery:"Gallery",
+  admins:"Admin's"
  };
 
  $("pageTitle").textContent=titles[page]||"Dashboard";
@@ -1451,6 +1472,7 @@ function openPage(page){
  if(page==="gallery")loadAdminGallery();
  if(page==="election")loadElection();
  if(page==="settings")loadDashboardSetting();
+ if(page==="admins")loadAdmins();
 }
 
 document.querySelectorAll(".nav[data-page]").forEach(b=>{
@@ -1475,47 +1497,6 @@ $("refresh").addEventListener("click",()=>{
 
 $("settingsRefresh").addEventListener("click",()=>{
  buttonTask("settingsRefresh","Reloading...","Reloading members...",loadMembers);
-});
-
-/* CREATE ADMIN ACCOUNT - protected by the create-admin Edge Function */
-$("createAdminForm").addEventListener("submit",async event=>{
- event.preventDefault();
- const button=$("createAdminBtn");
- const message=$("adminManagementMessage");
- if(button.disabled)return;
- const fullName=$("newAdminName").value.trim();
- const email=$("newAdminEmail").value.trim().toLowerCase();
- const password=$("newAdminPassword").value;
- const confirmPassword=$("confirmAdminPassword").value;
- message.textContent="";
- if(!fullName||!email||!password||!confirmPassword){message.textContent="Please fill in all fields.";return;}
- if(password.length<8){message.textContent="Password must be at least 8 characters long.";return;}
- if(password!==confirmPassword){message.textContent="Password and Confirm Password do not match.";return;}
- setButtonLoading(button,true,"Creating Admin...");
- showLoading("Creating administrator account...");
- try{
-  const {data,error}=await db.functions.invoke("create-admin",{body:{full_name:fullName,email,password}});
-  if(error){
-   let detail=error.message||"Edge Function request failed.";
-   try{
-    const response=error.context;
-    if(response&&typeof response.json==="function"){
-     const body=await response.json();
-     if(body?.error)detail=body.error;
-    }
-   }catch(_){ }
-   throw Error(detail);
-  }
-  if(data?.error)throw Error(data.error);
-  $("createAdminForm").reset();
-  message.textContent="Admin account created successfully for "+email+". The new administrator can now sign in.";
- }catch(error){
-  console.error("Create admin failed:",error);
-  message.textContent="Could not create admin account: "+(error.message||"Unknown error");
- }finally{
-  hideLoading();
-  setButtonLoading(button,false);
- }
 });
 
 $("refreshNotices").addEventListener("click",()=>{
@@ -1547,6 +1528,8 @@ $("logout").addEventListener("click",async()=>{
 });
 
 /* INITIALIZATION */
+$("refreshAdmins").addEventListener("click",loadAdmins);
+
 async function init(){
  if(!window.supabase){
   $("loading").textContent="Supabase library failed to load. Check your internet connection.";
@@ -1563,8 +1546,10 @@ async function init(){
   $("app").classList.remove("hidden");
   $("adminEmail").textContent=currentUser.email||"Signed-in administrator";
   $("welcome").textContent="Signed in as "+(currentUser.email||"administrator");
+  $("adminsNav").classList.remove("hidden");
 
   await loadMembers();
+  await loadAdmins();
   await loadDashboardSetting();
 
  }catch(err){
