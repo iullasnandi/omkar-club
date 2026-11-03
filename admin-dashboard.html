@@ -104,6 +104,8 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
 .club-account-tab{border:1px solid rgba(14,82,49,.16);border-radius:10px;padding:11px 16px;background:rgba(18,83,49,.06);color:#174d31;font:inherit;font-weight:700;cursor:pointer;transition:.2s}
 .club-account-tab:hover{background:rgba(20,92,54,.13);transform:translateY(-1px)}
 .club-account-tab.active{background:linear-gradient(120deg,#145532,#1e7544);border-color:#d6ad42;color:#fff;box-shadow:0 5px 14px rgba(16,78,45,.2)}
+#clubAccount .fund-subpage{display:none!important}
+#clubAccount .fund-subpage.active{display:block!important}
 .fund-subpage.hidden{display:none!important}
 @media(max-width:700px){.club-account-tabs{display:grid;grid-template-columns:1fr 1fr}.club-account-tab{padding:10px 8px;font-size:12px}}
 
@@ -559,16 +561,8 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
 
       </div>
     </section>
-<div>
-          
-          
-          <p class="muted"></p>
 
     <section id="clubAccount" class="page hidden">
-      <div class="club-account-heading">
-        
-        </div>
-      </div>
       <div class="club-account-tabs" role="tablist" aria-label="Club Account sections">
         <button class="club-account-tab active" type="button" data-fund-tab="fund">▥ &nbsp; Fund Dashboard</button>
         <button class="club-account-tab" type="button" data-fund-tab="fundIncome">＋ &nbsp; Add Income</button>
@@ -1826,7 +1820,11 @@ document.querySelectorAll(".nav[data-page]").forEach(b=>{
 function openFundTab(tab){
  const allowed=["fund","fundIncome","fundExpense","fundHistory"];
  if(!allowed.includes(tab)) return;
- allowed.forEach(id=>$(id).classList.toggle("hidden",id!==tab));
+ allowed.forEach(id=>{
+  const section=$(id);
+  section.classList.toggle("hidden",id!==tab);
+  section.classList.toggle("active",id===tab);
+ });
  document.querySelectorAll("[data-fund-tab]").forEach(b=>{
   b.classList.toggle("active",b.dataset.fundTab===tab);
  });
