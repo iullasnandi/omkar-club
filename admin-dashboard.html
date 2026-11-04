@@ -1779,14 +1779,36 @@ async function loadFundData(){
  const {data,error}=await db.from("club_fund_transactions").select("*").order("transaction_date",{ascending:false}).order("created_at",{ascending:false});
  if(error)throw Error("Fund data load failed: "+error.message);
  fundTransactions=data||[];
- // Resolve the administrator's real name from member_profiles using the recorded user ID.
+ // Resolve recorder names by profile ID. For the currently signed-in admin,
+ // also fall back to the profile email in case their member_profiles.id differs
+ // from the Supabase Auth user ID.
  const recorderIds=[...new Set(fundTransactions.map(t=>t.recorded_by).filter(Boolean))];
+ const nameById=new Map();
  if(recorderIds.length){
-  const {data:profiles,error:profileError}=await db.from("member_profiles").select("id,full_name").in("id",recorderIds);
-  if(profileError)console.warn("Could not resolve fund recorder names:",profileError.message);
-  const nameById=new Map((profiles||[]).map(p=>[p.id,p.full_name]));
-  fundTransactions=fundTransactions.map(t=>({...t,recorded_by_name:nameById.get(t.recorded_by)||t.recorded_by_email||"নাম পাওয়া যায়নি"}));
+  const {data:profiles,error:profileError}=await db.from("member_profiles")
+   .select("id,full_name,email").in("id",recorderIds);
+  if(profileError)console.warn("Could not resolve fund recorder names by ID:",profileError.message);
+  (profiles||[]).forEach(p=>{if(p.id&&p.full_name)nameById.set(String(p.id),p.full_name);});
  }
+ let currentAdminName="";
+ if(currentUser?.id && recorderIds.includes(currentUser.id) && !nameById.has(String(currentUser.id))){
+  if(currentUser.email){
+   const {data:ownProfile,error:ownProfileError}=await db.from("member_profiles")
+    .select("id,full_name,email").eq("email",currentUser.email).maybeSingle();
+   if(ownProfileError)console.warn("Could not resolve current admin profile by email:",ownProfileError.message);
+   if(ownProfile?.full_name)currentAdminName=ownProfile.full_name;
+  }
+  currentAdminName=currentAdminName
+   ||currentUser.user_metadata?.full_name
+   ||currentUser.user_metadata?.name
+   ||currentUser.user_metadata?.display_name
+   ||"";
+  if(currentAdminName)nameById.set(String(currentUser.id),currentAdminName);
+ }
+ fundTransactions=fundTransactions.map(t=>({
+  ...t,
+  recorded_by_name:nameById.get(String(t.recorded_by))||t.recorded_by_email||"নাম পাওয়া যায়নি"
+ }));
  renderFund();
 }
 async function saveFundTransaction(payload,formId,buttonId){
