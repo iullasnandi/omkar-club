@@ -114,6 +114,8 @@ Deno.serve(async (req: Request) => {
     });
 
     const providerText = (await smsResponse.text()).trim();
+    console.log("SendMySMS HTTP Status:", smsResponse.status);
+console.log("SendMySMS Provider Response:", providerText);
     if (!smsResponse.ok) {
       console.error("SendMySMS HTTP failure:", smsResponse.status, providerText.slice(0, 400));
       return json(502, { success: false, error: `SMS provider returned HTTP ${smsResponse.status}.` });
