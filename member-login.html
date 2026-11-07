@@ -63,15 +63,21 @@
       will-change:transform;
     }
     .login.is-flipped{transform:rotateY(180deg)}
-    .login>*{
+    /* Counter-rotate ONE inner wrapper, not every heading, input and button.
+       This prevents individual controls from being sliced during the 3D flip. */
+    .login-content{
+      position:relative;
+      width:100%;
+      transform:rotateY(0deg);
+      transform-style:preserve-3d;
       backface-visibility:visible;
       -webkit-backface-visibility:visible;
       transition:transform .78s cubic-bezier(.2,.75,.25,1);
     }
-    .login.is-flipped>*{transform:rotateY(180deg)}
+    .login.is-flipped .login-content{transform:rotateY(180deg)}
     .login:hover{box-shadow:22px 22px 44px #c7ccd4,-22px -22px 44px #fff}
     @media(prefers-reduced-motion:reduce){
-      .login,.login>*{transition:none!important}
+      .login,.login-content{transition:none!important}
     }
     .hidden{display:none!important}
     footer{padding:23px 6%;border-top:1px solid rgba(255,255,255,.65);background:rgba(233,237,243,.75);color:var(--muted);text-align:center;font-size:11px;line-height:1.9}footer a{color:var(--green);font-weight:700}
@@ -140,6 +146,7 @@
       <p>Sign in to access your Omkar Club member dashboard, or create an account to submit your membership request.</p>
     </div>
     <section class="login" id="login" aria-labelledby="loginHeading">
+      <div class="login-content">
       <img class="brand-emblem" src="omkar-logo.jpg" alt="Omkar Club logo">
       <h2 id="loginHeading">OMKAR CLUB</h2>
       <p id="pageTitle">Member Login</p>
@@ -166,6 +173,7 @@
       <p id="message" role="status" aria-live="polite"></p>
       <button id="toggleButton" class="secondary-button" type="button">Create New Account</button>
       <div class="login-links"><a href="members.html">← Explore Our Members</a><br><a href="index.html">Back to Home</a></div>
+      </div>
     </section>
   </main>
 
