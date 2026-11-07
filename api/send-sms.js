@@ -102,7 +102,8 @@ module.exports = async function handler(req, res) {
     const memberName = String(member.full_name || "Member").trim();
     const message =
       "অভিনন্দন " + memberName +
-      "! ঔঁ-কার ক্লাব, শেরপুর জেলা-এর সদস্য হিসেবে আপনার আবেদন অনুমোদিত হয়েছে। এখন আপনি আপনার অ্যাকাউন্টে লগইন করতে পারবেন।";
+      "! Your Omkar Club Membership has been approved by Publicity Secretary & Administrator (ULLAS NANDI). You can now log in to your Member Account.
+-Omkar Club, Sherpur";
 
     // Provider documentation permits POST with user, key, to and msg.
     const smsBody = new URLSearchParams({
