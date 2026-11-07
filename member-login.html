@@ -52,7 +52,19 @@
     #message.error{border-color:rgba(201,0,50,.17);background:#fff1f1;color:#a52337}
     .login-links{margin-top:21px;padding-top:18px;border-top:1px solid var(--border);text-align:center;font-size:12px;line-height:1.9}
     .login-links a{color:var(--green);font-weight:800}.login-links a:hover{color:var(--red);text-decoration:underline}
-    .login{transition:box-shadow .25s ease,transform .25s ease}.login:hover{box-shadow:22px 22px 44px #c7ccd4,-22px -22px 44px #fff}
+    .page-main{perspective:1400px}
+    .login{
+      transform-style:preserve-3d;
+      transition:transform .78s cubic-bezier(.2,.75,.25,1),box-shadow .25s ease;
+      backface-visibility:hidden;
+    }
+    .login.is-flipped{transform:rotateY(180deg)}
+    .login.is-flipped>*{transform:rotateY(180deg)}
+    .login>*{backface-visibility:hidden;transition:transform .78s cubic-bezier(.2,.75,.25,1)}
+    .login:hover{box-shadow:22px 22px 44px #c7ccd4,-22px -22px 44px #fff}
+    @media(prefers-reduced-motion:reduce){
+      .login,.login>*{transition:none!important}
+    }
     .hidden{display:none!important}
     footer{padding:23px 6%;border-top:1px solid rgba(255,255,255,.65);background:rgba(233,237,243,.75);color:var(--muted);text-align:center;font-size:11px;line-height:1.9}footer a{color:var(--green);font-weight:700}
     /* Account creation animation overlay */
@@ -119,7 +131,7 @@
       <h1>Your Community,<br><span>Your Connection.</span></h1>
       <p>Sign in to access your Omkar Club member dashboard, or create an account to submit your membership request.</p>
     </div>
-    <section class="login" aria-labelledby="loginHeading">
+    <section class="login" id="login" aria-labelledby="loginHeading">
       <img class="brand-emblem" src="omkar-logo.jpg" alt="Omkar Club logo">
       <h2 id="loginHeading">OMKAR CLUB</h2>
       <p id="pageTitle">Member Login</p>
@@ -275,6 +287,7 @@
 
     $('toggleButton').addEventListener('click', () => {
       const showRegister = $('registerForm').classList.contains('hidden');
+      $('login').classList.toggle('is-flipped', showRegister);
       $('loginForm').classList.toggle('hidden', showRegister);
       $('registerForm').classList.toggle('hidden', !showRegister);
       $('pageTitle').textContent = showRegister ? 'Create New Account' : 'Member Login';
