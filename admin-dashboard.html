@@ -1209,136 +1209,67 @@ $("postEditForm").addEventListener("submit",async e=>{
  }
 });
 
-
 /* APPROVE OR REJECT MEMBERS */
-async function memberAction(id, action) {
-  if (busy) return;
+async function memberAction(id,action,clicked){
+ if(busy)return;
 
-  if (!["approve", "reject"].includes(action)) return;
+ if(action==="reject"&&!confirm("Reject this request and delete the member account?"))return;
 
-  if (action === "reject" &&
-      !confirm("Reject this request and delete the member account?")) return;
+ busy=true;
+ document.querySelectorAll("[data-action]").forEach(b=>b.disabled=true);
+ setButtonLoading(clicked,true,action==="approve"?"Approving...":"Rejecting...");
+ showLoading(action==="approve"?"Approving membership...":"Rejecting membership...");
 
-  if (action === "approve" &&
-      !confirm("Approve this membership request and send an SMS?")) return;
+ try{
+  if(action==="reject"){
+   const {data,error}=await db.functions.invoke("reject-member",{
+    body:{user_id:id}
+   });
 
-  busy = true;
+   if(error){
+    let msg=error.message||"Edge Function request failed.";
+    try{
+     const response=error.context;
+     if(response&&typeof response.json==="function"){
+      const d=await response.json();
+      if(d?.error)msg=d.error;
+     }
+    }catch(_){}
+    throw Error(msg);
+   }
 
-  const clicked = [...document.querySelectorAll("[data-action]")]
-    .find(b => b.dataset.id === id && b.dataset.action === action);
+   if(!data?.success)throw Error(data?.error||"The server did not confirm the rejection.");
+   showMessage(data.message||"Member account and profile deleted successfully.");
 
-  document.querySelectorAll("[data-action]")
-    .forEach(b => b.disabled = true);
+  }else{
+   const {data,error}=await db.from("member_profiles")
+    .update({status:"approved"})
+    .eq("id",id)
+    .eq("status","pending")
+    .select("id");
 
-  setButtonLoading(
-    clicked,
-    true,
-    action === "approve" ? "Approving..." : "Rejecting..."
-  );
-
-  showLoading(
-    action === "approve"
-      ? "Approving membership and sending SMS..."
-      : "Rejecting membership..."
-  );
-
-  try {
-    if (action === "reject") {
-
-      const { data, error } = await db.functions.invoke(
-        "reject-member",
-        { body: { user_id: id } }
-      );
-
-      if (error) throw error;
-
-      if (!data?.success) {
-        throw Error(data?.error || "Rejection failed.");
-      }
-
-      showMessage(
-        data.message || "Member account deleted successfully."
-      );
-
-    } else {
-
-      // STEP 1: APPROVE MEMBERSHIP
-      const { data: approvedRows, error: approveError } =
-        await db.from("member_profiles")
-          .update({ status: "approved" })
-          .eq("id", id)
-          .eq("status", "pending")
-          .select("id");
-
-      if (approveError) throw approveError;
-
-      if (!approvedRows?.length) {
-        throw Error("No pending membership was updated.");
-      }
-
-      // STEP 2: SEND APPROVAL SMS
-      try {
-        const { data: smsData, error: smsError } =
-          await db.functions.invoke(
-            "send-membership-sms",
-            { body: { member_id: id } }
-          );
-
-        if (smsError) {
-          console.error("SMS Function error:", smsError);
-
-          showMessage(
-            "Membership approved successfully, but SMS could not be sent. " +
-            (smsError.message || "")
-          );
-
-        } else if (!smsData?.success) {
-
-          showMessage(
-            "Membership approved successfully, but SMS failed: " +
-            (smsData?.error || "Unknown error")
-          );
-
-        } else {
-
-          showMessage(
-            "Membership approved successfully. SMS request submitted."
-          );
-        }
-
-      } catch (smsError) {
-
-        console.error("SMS sending error:", smsError);
-
-        showMessage(
-          "Membership approved successfully, but SMS sending failed."
-        );
-      }
-    }
-
-    await loadMembers();
-
-  } catch (e) {
-
-    console.error("Member action failed:", e);
-
-    showMessage(
-      "Could not " + action + " member: " +
-      (e.message || "Unknown error")
-    );
-
-  } finally {
-
-    hideLoading();
-    busy = false;
-
-    setButtonLoading(clicked, false);
-
-    document.querySelectorAll("[data-action]")
-      .forEach(b => b.disabled = false);
+   if(error)throw error;
+   if(!data?.length)throw Error("No row updated. Check member_profiles UPDATE RLS policy.");
+   showMessage("Membership approved.");
   }
+
+  await loadMembers();
+
+ }catch(e){
+  console.error("Member action failed:",e);
+  showMessage("Could not "+action+" member: "+(e.message||"Unknown error"));
+ }finally{
+  hideLoading();
+  busy=false;
+  setButtonLoading(clicked,false);
+  document.querySelectorAll("[data-action]").forEach(b=>b.disabled=false);
+ }
 }
 
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-action]");
+ if(b)memberAction(b.dataset.id,b.dataset.action,b);
+});
 
 /* NOTICES */
 async function loadNotices(){
