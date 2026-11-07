@@ -56,11 +56,15 @@
     .login{
       transform-style:preserve-3d;
       transition:transform .78s cubic-bezier(.2,.75,.25,1),box-shadow .25s ease;
-      backface-visibility:hidden;
+      /* Keep the card itself visible while it turns; hide only the reverse-facing contents. */
+      backface-visibility:visible;
     }
     .login.is-flipped{transform:rotateY(180deg)}
+    .login>*{
+      backface-visibility:hidden;
+      transition:transform .78s cubic-bezier(.2,.75,.25,1);
+    }
     .login.is-flipped>*{transform:rotateY(180deg)}
-    .login>*{backface-visibility:hidden;transition:transform .78s cubic-bezier(.2,.75,.25,1)}
     .login:hover{box-shadow:22px 22px 44px #c7ccd4,-22px -22px 44px #fff}
     @media(prefers-reduced-motion:reduce){
       .login,.login>*{transition:none!important}
