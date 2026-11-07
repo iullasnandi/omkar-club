@@ -1212,7 +1212,6 @@ $("postEditForm").addEventListener("submit",async e=>{
 
 /* APPROVE OR REJECT MEMBERS */
 async function memberAction(id, action) {
- alert("NEW memberAction RUNNING: " + action);
   if (busy) return;
 
   if (!["approve", "reject"].includes(action)) return;
@@ -1340,24 +1339,6 @@ async function memberAction(id, action) {
   }
 }
 
- /* APPROVE / REJECT BUTTON CLICK HANDLER */
-document.addEventListener("click", function(e) {
-  const button = e.target.closest(
-    'button[data-action="approve"], button[data-action="reject"]'
-  );
-
-  if (!button) return;
-
-  e.preventDefault();
-  e.stopPropagation();
-
-  const id = button.dataset.id;
-  const action = button.dataset.action;
-
-  if (!id || !action) return;
-
-  memberAction(id, action);
-}, true);  
 
 /* NOTICES */
 async function loadNotices(){
