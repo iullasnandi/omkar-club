@@ -762,134 +762,22 @@ async function sendApprovalSMS(mobileNumber, memberName){
   const messageText = `অভিনন্দন ${memberName || "মেম্বার"}! ওমকার ক্লাবে আপনার রেজিস্ট্রেশন অনুমোদিত হয়েছে। এখন আপনি লগইন করতে পারবেন।`;
 
   try {
-    // সরাসরি sendmysms এ না পাঠিয়ে আমাদের vercel api এ পাঠাবো (যাতে CORS না ধরে)
-    const response = await fetch("/api/send-sms", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
+    // Supabase Edge Function দিয়ে কল করা (কোনো 404 বা CORS এরর হবে না)
+    const { data, error } = await db.functions.invoke("send-sms", {
+      body: {
         api_key: SENDMYSMS_API_KEY,
         to: cleanMobile,
         message: messageText
-      })
+      }
     });
-    const result = await response.json();
-    console.log("SMS Gateway Response:", result);
-    return result;
+
+    if (error) throw error;
+    console.log("SMS Gateway Response:", data);
+    return data;
   } catch (error) {
     console.error("SMS sending failed:", error);
   }
 }
-/* MEMBER DASHBOARD ON/OFF */
-async function loadDashboardSetting(){
- const status=$("dashboardControlStatus");
- const button=$("dashboardToggle");
- const message=$("dashboardControlMessage");
-
- button.disabled=true;
- status.textContent="Loading dashboard status…";
- message.textContent="";
-
- const {data,error}=await db.from("club_settings")
-  .select("setting_value")
-  .eq("setting_key","member_dashboard")
-  .maybeSingle();
-
- if(error){
-  status.textContent="Could not load dashboard setting.";
-  message.textContent=error.message;
-  button.textContent="Retry loading";
-  button.disabled=false;
-  button.dataset.retry="true";
-  return;
- }
-
- if(!data){
-  status.textContent="Dashboard setting record was not found.";
-  message.textContent="Check the member_dashboard row in club_settings.";
-  button.textContent="Setting missing";
-  return;
- }
-
- memberDashboardEnabled=data.setting_value?.enabled!==false;
- renderDashboardSetting();
-}
-
-function renderDashboardSetting(){
- const status=$("dashboardControlStatus");
- const button=$("dashboardToggle");
-
- status.textContent=memberDashboardEnabled
-  ?"Member Dashboard is ON"
-  :"Member Dashboard is OFF";
-
- status.style.background=memberDashboardEnabled?"#e5f2df":"#fff0e9";
- status.style.color=memberDashboardEnabled?"#245b38":"#a52a2a";
-
- button.textContent=memberDashboardEnabled
-  ?"Turn Dashboard OFF"
-  :"Turn Dashboard ON";
-
- button.style.background=memberDashboardEnabled?"#a52a2a":"#245b38";
- button.disabled=false;
- delete button.dataset.retry;
-}
-
-$("dashboardToggle").addEventListener("click",async()=>{
- const button=$("dashboardToggle");
- const message=$("dashboardControlMessage");
-
- if(button.dataset.retry==="true"){
-  await loadDashboardSetting();
-  return;
- }
- if(button.disabled)return;
-
- const nextValue=!memberDashboardEnabled;
- button.disabled=true;
- message.textContent="Saving setting…";
- showLoading("Updating member dashboard setting…");
-
- try{
-  const {data:auth,error:authError}=await db.auth.getUser();
-  if(authError||!auth.user)throw Error("Please sign in again.");
-
-  const {data:role,error:roleError}=await db.from("club_roles")
-   .select("role")
-   .eq("user_id",auth.user.id)
-   .maybeSingle();
-
-  if(roleError)throw Error("Admin role check failed: "+roleError.message);
-  if(role?.role!=="admin")throw Error("Only administrators can change this setting.");
-
-  const {data,error}=await db.from("club_settings")
-   .update({
-    setting_value:{enabled:nextValue},
-    updated_at:new Date().toISOString(),
-    updated_by:auth.user.id
-   })
-   .eq("setting_key","member_dashboard")
-   .select("setting_key,setting_value");
-
-  if(error)throw error;
-  if(!data?.length)throw Error("No setting updated. Check club_settings UPDATE policy.");
-
-  memberDashboardEnabled=data[0].setting_value?.enabled!==false;
-  renderDashboardSetting();
-
-  message.textContent=memberDashboardEnabled
-   ?"Dashboard is ON in settings. The member pages must also check this setting."
-   :"Dashboard is OFF in settings. The member pages must also check this setting.";
-
- }catch(error){
-  console.error("Dashboard setting update failed:",error);
-  message.textContent="Could not update setting: "+(error.message||"Unknown error");
-  button.disabled=false;
- }finally{
-  hideLoading();
- }
-});
 
 /* ADMIN ACCESS */
 async function requireAdmin(){
