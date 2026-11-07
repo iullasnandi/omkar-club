@@ -302,24 +302,66 @@ href="https://omkar-club.vercel.app/">
 }
 
 /* Members Login button beside Members */
+
 .hero-login-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 58px;
-  padding: 15px 28px;
-  border: 2px solid #c90032;
-  border-radius: 5px;
-  background: #fffaf0;
-  color: #c90032;
-  font: 700 13px "Playfair Display", serif;
-  transition: background .2s, color .2s;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   min-height: 58px;
+   padding: 15px 28px;
+   border: 2px solid #c90032;
+   border-radius: 8px;
+   background: #fffaf0;
+   color: #c90032;
+   font: 700 13px "Playfair Display", serif;
+   box-shadow: 0 4px 0 rgba(125, 0, 30, .16);
+   transform: translateY(0);
+   transition: background .22s ease, color .22s ease,
+     box-shadow .16s ease, transform .16s ease;
+   -webkit-tap-highlight-color: transparent;
+   user-select: none;
 }
 
 .hero-login-btn:hover {
-  background: #c90032;
-  color: #fff;
+   background: #c90032;
+   color: #fff;
+   box-shadow: 0 5px 0 rgba(125, 0, 30, .22);
+   transform: translateY(-2px);
 }
+
+/* Switch-like press feedback for both hero buttons */
+.hero-actions .primary-btn {
+   border-radius: 8px;
+   box-shadow: 0 4px 0 rgba(100, 0, 25, .22);
+   transform: translateY(0);
+   transition: background .22s ease, box-shadow .16s ease, transform .16s ease;
+   -webkit-tap-highlight-color: transparent;
+   user-select: none;
+}
+
+.hero-actions .primary-btn:hover {
+   background: #a9002a;
+   box-shadow: 0 5px 0 rgba(100, 0, 25, .25);
+   transform: translateY(-2px);
+}
+
+.hero-actions .primary-btn:active,
+.hero-actions .hero-login-btn:active {
+   transform: translateY(3px) scale(.985);
+   box-shadow: 0 1px 0 rgba(100, 0, 25, .2);
+}
+
+.hero-actions .primary-btn:focus-visible,
+.hero-actions .hero-login-btn:focus-visible {
+   outline: 3px solid rgba(255, 196, 0, .9);
+   outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .hero-actions .primary-btn,
+   .hero-actions .hero-login-btn { transition: none; }
+}
+
 
 @media (max-width: 760px) {
   .hero-actions {
