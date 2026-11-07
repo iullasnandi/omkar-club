@@ -53,28 +53,34 @@
     .login-links{margin-top:21px;padding-top:18px;border-top:1px solid var(--border);text-align:center;font-size:12px;line-height:1.9}
     .login-links a{color:var(--green);font-weight:800}.login-links a:hover{color:var(--red);text-decoration:underline}
     .page-main{perspective:1400px}
-    /* 3D flip: rotate the card and counter-rotate its contents.
-       The contents must keep their back face visible so they do not disappear. */
+    /* Stable 3D flip: rotate the card edge-on, switch the form,
+       then rotate it back. The card never stays turned around. */
     .login{
-      transform-style:preserve-3d;
-      transition:transform .78s cubic-bezier(.2,.75,.25,1),box-shadow .25s ease;
+      transform-style:flat;
       backface-visibility:visible;
       -webkit-backface-visibility:visible;
       will-change:transform;
     }
-    .login.is-flipped{transform:rotateY(180deg)}
-    /* Counter-rotate ONE inner wrapper, not every heading, input and button.
-       This prevents individual controls from being sliced during the 3D flip. */
-    .login-content{
-      position:relative;
-      width:100%;
-      transform:rotateY(0deg);
-      transform-style:preserve-3d;
-      backface-visibility:visible;
-      -webkit-backface-visibility:visible;
-      transition:transform .78s cubic-bezier(.2,.75,.25,1);
+    .login.flip-out-right{animation:flipOutRight .32s ease-in both}
+    .login.flip-in-left{animation:flipInLeft .38s ease-out both}
+    .login.flip-out-left{animation:flipOutLeft .32s ease-in both}
+    .login.flip-in-right{animation:flipInRight .38s ease-out both}
+    @keyframes flipOutRight{
+      from{transform:perspective(1200px) rotateY(0deg) scale(1);opacity:1}
+      to{transform:perspective(1200px) rotateY(88deg) scale(.97);opacity:.35}
     }
-    .login.is-flipped .login-content{transform:rotateY(180deg)}
+    @keyframes flipInLeft{
+      from{transform:perspective(1200px) rotateY(-88deg) scale(.97);opacity:.35}
+      to{transform:perspective(1200px) rotateY(0deg) scale(1);opacity:1}
+    }
+    @keyframes flipOutLeft{
+      from{transform:perspective(1200px) rotateY(0deg) scale(1);opacity:1}
+      to{transform:perspective(1200px) rotateY(-88deg) scale(.97);opacity:.35}
+    }
+    @keyframes flipInRight{
+      from{transform:perspective(1200px) rotateY(88deg) scale(.97);opacity:.35}
+      to{transform:perspective(1200px) rotateY(0deg) scale(1);opacity:1}
+    }
     .login:hover{box-shadow:22px 22px 44px #c7ccd4,-22px -22px 44px #fff}
     @media(prefers-reduced-motion:reduce){
       .login,.login-content{transition:none!important}
@@ -146,7 +152,6 @@
       <p>Sign in to access your Omkar Club member dashboard, or create an account to submit your membership request.</p>
     </div>
     <section class="login" id="login" aria-labelledby="loginHeading">
-      <div class="login-content">
       <img class="brand-emblem" src="omkar-logo.jpg" alt="Omkar Club logo">
       <h2 id="loginHeading">OMKAR CLUB</h2>
       <p id="pageTitle">Member Login</p>
@@ -173,7 +178,6 @@
       <p id="message" role="status" aria-live="polite"></p>
       <button id="toggleButton" class="secondary-button" type="button">Create New Account</button>
       <div class="login-links"><a href="members.html">← Explore Our Members</a><br><a href="index.html">Back to Home</a></div>
-      </div>
     </section>
   </main>
 
@@ -301,15 +305,49 @@
     let loggingIn = false;
     let checkingSession = true;
 
+    let cardIsFlipping = false;
+
     $('toggleButton').addEventListener('click', () => {
+      if (cardIsFlipping) return;
+
+      const card = $('login');
+      const toggle = $('toggleButton');
       const showRegister = $('registerForm').classList.contains('hidden');
-      $('login').classList.toggle('is-flipped', showRegister);
-      $('loginForm').classList.toggle('hidden', showRegister);
-      $('registerForm').classList.toggle('hidden', !showRegister);
-      $('pageTitle').textContent = showRegister ? 'Create New Account' : 'Member Login';
-      $('loginHeading').textContent = showRegister ? 'Join Our Community' : 'OMKAR CLUB';
-      $('toggleButton').textContent = showRegister ? 'Already have an account? Sign In' : 'Create New Account';
-      showMessage('');
+      const outClass = showRegister ? 'flip-out-right' : 'flip-out-left';
+      const inClass = showRegister ? 'flip-in-left' : 'flip-in-right';
+
+      cardIsFlipping = true;
+      toggle.disabled = true;
+      card.classList.remove('flip-in-left', 'flip-in-right', 'flip-out-left', 'flip-out-right');
+      card.classList.add(outClass);
+
+      const finishFlipOut = event => {
+        if (event.target !== card || !event.animationName.startsWith('flipOut')) return;
+        card.removeEventListener('animationend', finishFlipOut);
+
+        // Swap the forms only while the card is edge-on.
+        $('loginForm').classList.toggle('hidden', showRegister);
+        $('registerForm').classList.toggle('hidden', !showRegister);
+        $('pageTitle').textContent = showRegister ? 'Create New Account' : 'Member Login';
+        $('loginHeading').textContent = showRegister ? 'Join Our Community' : 'OMKAR CLUB';
+        toggle.textContent = showRegister ? 'Already have an account? Sign In' : 'Create New Account';
+        showMessage('');
+
+        card.classList.remove(outClass);
+        void card.offsetWidth;
+        card.classList.add(inClass);
+
+        const finishFlipIn = animationEvent => {
+          if (animationEvent.target !== card || !animationEvent.animationName.startsWith('flipIn')) return;
+          card.removeEventListener('animationend', finishFlipIn);
+          card.classList.remove(inClass);
+          cardIsFlipping = false;
+          toggle.disabled = false;
+        };
+        card.addEventListener('animationend', finishFlipIn);
+      };
+
+      card.addEventListener('animationend', finishFlipOut);
     });
 
     async function checkExistingSession() {
