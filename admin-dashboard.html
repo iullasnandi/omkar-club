@@ -750,6 +750,7 @@ function photoURL(p){
 }
 
 /* SEND SMS HELPER */
+/* SEND SMS HELPER */
 async function sendApprovalSMS(mobileNumber, memberName){
   if(!mobileNumber) return;
 
@@ -761,7 +762,8 @@ async function sendApprovalSMS(mobileNumber, memberName){
   const messageText = `অভিনন্দন ${memberName || "মেম্বার"}! ওমকার ক্লাবে আপনার রেজিস্ট্রেশন অনুমোদিত হয়েছে। এখন আপনি লগইন করতে পারবেন।`;
 
   try {
-    const response = await fetch("https://sendmysms.net/api/send", {
+    // সরাসরি sendmysms এ না পাঠিয়ে আমাদের vercel api এ পাঠাবো (যাতে CORS না ধরে)
+    const response = await fetch("/api/send-sms", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -779,7 +781,6 @@ async function sendApprovalSMS(mobileNumber, memberName){
     console.error("SMS sending failed:", error);
   }
 }
-
 /* MEMBER DASHBOARD ON/OFF */
 async function loadDashboardSetting(){
  const status=$("dashboardControlStatus");
