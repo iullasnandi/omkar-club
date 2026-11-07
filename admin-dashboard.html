@@ -181,8 +181,6 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
 @media(max-width:800px){.fund-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.fund-grid{grid-template-columns:1fr}.fund-hero{padding:21px}.fund-hero:after{right:8px;font-size:110px}}
 
-
-
 /* Premium Add Income form refinement */
 #fundIncome .fund-form{
   position:relative;max-width:900px;margin:0 auto 26px;padding:30px 32px 28px;
@@ -242,8 +240,6 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
   #fundIncome #fundIncomeForm .form-grid{grid-template-columns:1fr;gap:0}
   #fundIncome #saveIncomeBtn{width:100%;justify-content:center}
 }
-
-
 
 /* ===== OMKAR LOGIN PAGE MATCHED THEME ===== */
 :root{
@@ -334,11 +330,11 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
     <div id="weeklyDonationProfile" class="weekly-modal-profile"></div>
     <form id="weeklyDonationForm">
       <input type="hidden" id="weeklyDonationMemberId">
-      <label for="weeklyDonationAmount">কত টাকা দিয়েছে (৳) *</label>
+      <label for="weeklyDonationAmount">কত টাকা দিয়েছে (৳) *</label>
       <input id="weeklyDonationAmount" type="number" min="0.01" step="0.01" required placeholder="যেমন: 100">
-      <label for="weeklyDonationDate">কোন তারিখে দিয়েছে *</label>
+      <label for="weeklyDonationDate">কোন তারিখে দিয়েছে *</label>
       <input id="weeklyDonationDate" type="date" required>
-      <label for="weeklyDonationWeeks">কত সপ্তাহের চাঁদা দিয়েছে *</label>
+      <label for="weeklyDonationWeeks">কত সপ্তাহের চাঁদা দিয়েছে *</label>
       <input id="weeklyDonationWeeks" type="number" min="1" step="1" required placeholder="যেমন: 4">
       <div class="post-modal-actions">
         <button type="button" class="btn reject" id="cancelWeeklyDonation">Cancel</button>
@@ -368,8 +364,8 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
   </div>
 </div>
   <div id="candidateModal" class="post-modal hidden"
-     role="dialog" aria-modal="true"
-     aria-labelledby="candidateModalTitle">
+       role="dialog" aria-modal="true"
+       aria-labelledby="candidateModalTitle">
   <div class="post-modal-card">
     <h2 id="candidateModalTitle">Select E.C. Candidate</h2>
     <p id="candidateMemberName" class="muted"></p>
@@ -613,19 +609,19 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
     <section id="fund" class="fund-subpage hidden">
       <div class="fund-hero"><div class="eyebrow">Omkar Club • Accounts</div><strong id="fundBalanceHero">৳0.00</strong><p>বর্তমান ক্লাব ফান্ড ব্যালেন্স</p></div>
       <div class="fund-grid">
-        <div class="fund-stat"><div class="stat-icon">↗</div><span>মোট আয়</span><strong id="fundTotalIncome">৳0</strong></div>
-        <div class="fund-stat"><div class="stat-icon">↘</div><span>মোট ব্যয়</span><strong id="fundTotalExpense">৳0</strong></div>
+        <div class="fund-stat"><div class="stat-icon">↗</div><span>মোট আয়</span><strong id="fundTotalIncome">৳0</strong></div>
+        <div class="fund-stat"><div class="stat-icon">↘</div><span>মোট ব্যয়</span><strong id="fundTotalExpense">৳0</strong></div>
         <div class="fund-stat"><div class="stat-icon">▤</div><span>মোট লেনদেন</span><strong id="fundTransactionCount">0</strong></div>
       </div>
-      <div class="panel"><div class="section-top"><div><h2 style="margin:0">Club Fund Overview</h2><p class="muted">সব আয় একই ফান্ডে যোগ হবে এবং সব ব্যয় এখান থেকে বাদ যাবে।</p></div><button class="btn primary" id="refreshFund" type="button">↻ Refresh Fund</button></div><div id="fundRecent"><div class="fund-empty">লেনদেন লোড হচ্ছে...</div></div></div>
+      <div class="panel"><div class="section-top"><div><h2 style="margin:0">Club Fund Overview</h2><p class="muted">সব আয় একই ফান্ডে যোগ হবে এবং সব ব্যয় এখান থেকে বাদ যাবে।</p></div><button class="btn primary" id="refreshFund" type="button">↻ Refresh Fund</button></div><div id="fundRecent"><div class="fund-empty">লেনদেন লোড হচ্ছে...</div></div></div>
     </section>
 
     <section id="fundIncome" class="fund-subpage hidden">
       <div class="panel fund-form">
-        <h2>＋ Add Income</h2><p class="muted">সদস্যদের চাঁদা, পূজার চাঁদা অথবা বাইরের মানুষের কাছ থেকে পাওয়া অর্থ—সব আয় এখানে যোগ করুন।</p>
-        <div class="fund-hint">আয়ের বিবরণ, টাকার পরিমাণ ও তারিখ লিখে আয়টি সংরক্ষণ করুন।</div>
+        <h2>＋ Add Income</h2><p class="muted">সদস্যদের চাঁদা, পূজার চাঁদা অথবা বাইরের মানুষের কাছ থেকে পাওয়া অর্থ—সব আয় এখানে যোগ করুন।</p>
+        <div class="fund-hint">আয়ের বিবরণ, টাকার পরিমাণ ও তারিখ লিখে আয়টি সংরক্ষণ করুন।</div>
         <form id="fundIncomeForm">
-          <label for="incomeDescription">আয়ের বিবরণ *</label><textarea id="incomeDescription" maxlength="500" required placeholder="যেমন: সাপ্তাহিক চাঁদা / পূজার চাঁদা / এলাকার মানুষের কাছ থেকে সংগ্রহ"></textarea>
+          <label for="incomeDescription">আয়ের বিবরণ *</label><textarea id="incomeDescription" maxlength="500" required placeholder="যেমন: সাপ্তাহিক চাঁদা / পূজার চাঁদা / এলাকার মানুষের কাছ থেকে সংগ্রহ"></textarea>
           <div class="form-grid"><div><label for="incomeAmount">টাকার পরিমাণ (৳) *</label><input id="incomeAmount" type="number" min="0.01" step="0.01" required placeholder="যেমন: 500"></div><div><label for="incomeDate">তারিখ *</label><input id="incomeDate" type="date" required></div></div>
           <button class="btn primary" id="saveIncomeBtn" type="submit">＋ Save Income</button>
         </form>
@@ -634,9 +630,9 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
 
     <section id="fundExpense" class="fund-subpage hidden">
       <div class="panel fund-form">
-        <h2>－ Add Expense</h2><p class="muted">ক্লাবের ফান্ড থেকে হওয়া প্রতিটি খরচ এখানে রেকর্ড করুন।</p>
+        <h2>－ Add Expense</h2><p class="muted">ক্লাবের ফান্ড থেকে হওয়া প্রতিটি খরচ এখানে রেকর্ড করুন।</p>
         <form id="fundExpenseForm">
-          <label for="expenseCategory">ব্যয়ের খাত *</label><select id="expenseCategory" required><option value="">ব্যয়ের খাত নির্বাচন করুন</option><option>সাজসজ্জা</option><option>পূজার খরচ</option><option>খাবার</option><option>যাতায়াত</option><option>অন্যান্য</option></select>
+          <label for="expenseCategory">ব্যয়ের খাত *</label><select id="expenseCategory" required><option value="">ব্যয়ের খাত নির্বাচন করুন</option><option>সাজসজ্জা</option><option>পূজার খরচ</option><option>খাবার</option><option>যাতায়াত</option><option>অন্যান্য</option></select>
           <label for="expenseDescription">খরচের বিবরণ *</label><textarea id="expenseDescription" maxlength="500" required placeholder="যেমন: মণ্ডপ সাজানোর জন্য"></textarea>
           <div class="form-grid"><div><label for="expenseAmount">টাকার পরিমাণ (৳) *</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required placeholder="যেমন: 2000"></div><div><label for="expenseDate">তারিখ *</label><input id="expenseDate" type="date" required></div></div>
           <label for="expenseReference">নোট / রেফারেন্স (ঐচ্ছিক)</label><input id="expenseReference" maxlength="160" placeholder="রসিদ নম্বর বা অতিরিক্ত তথ্য">
@@ -645,7 +641,7 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
       </div>
     </section>
 
-    <section id="fundHistory" class="fund-subpage hidden"><div class="panel"><div class="section-top"><div><h2 style="margin:0">Transaction History</h2><p class="muted">ক্লাব ফান্ডের সব আয় ও ব্যয়ের হিসাব।</p></div><button class="btn primary" id="refreshFundHistory" type="button">↻ Refresh History</button></div><div id="fundHistoryTable"><div class="fund-empty">লেনদেনের হিসাব লোড হচ্ছে...</div></div></div></section>
+    <section id="fundHistory" class="fund-subpage hidden"><div class="panel"><div class="section-top"><div><h2 style="margin:0">Transaction History</h2><p class="muted">ক্লাব ফান্ডের সব আয় ও ব্যয়ের হিসাব।</p></div><button class="btn primary" id="refreshFundHistory" type="button">↻ Refresh History</button></div><div id="fundHistoryTable"><div class="fund-empty">লেনদেনের হিসাব লোড হচ্ছে...</div></div></div></section>
 
     <section id="weeklyDonations" class="fund-subpage hidden">
       <div class="panel">
@@ -661,7 +657,7 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
 
     <section id="admins" class="page hidden">
       <div class="panel">
-        <div class="section-top"><div><h2 style="margin:0">Admin's</h2><p class="muted">সব Admin এখানে নতুন Admin-দের তথ্য দেখতে এবং প্রয়োজন হলে Member-এ ফিরিয়ে দিতে পারবে।</p></div><button class="btn primary" id="refreshAdmins" type="button">↻ Refresh Admins</button></div>
+        <div class="section-top"><div><h2 style="margin:0">Admin's</h2><p class="muted">সব Admin এখানে নতুন Admin-দের তথ্য দেখতে এবং প্রয়োজন হলে Member-এ ফিরিয়ে দিতে পারবে।</p></div><button class="btn primary" id="refreshAdmins" type="button">↻ Refresh Admins</button></div>
         <div id="adminsTable">Loading administrators...</div>
       </div>
     </section>
@@ -682,6 +678,11 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
 
 const SUPABASE_URL="https://ckxhvupdrifrzgolnqsw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+
+// ===== SMS GATEWAY SETTINGS =====
+// আপনার sendmysms.net এর API Key এখানে দিন
+const SENDMYSMS_API_KEY="YOUR_ACTUAL_SENDMYSMS_API_KEY";
+
 const PHOTO_BUCKET="profile-photos";
 const GALLERY_BUCKET="club-gallery";
 const MAX_GALLERY_FILE_SIZE=8*1024*1024;
@@ -746,6 +747,37 @@ function photoURL(p){
  return db.storage.from(PHOTO_BUCKET).getPublicUrl(
   String(p).replace(/^\/+/,"")
  ).data.publicUrl;
+}
+
+/* SEND SMS HELPER */
+async function sendApprovalSMS(mobileNumber, memberName){
+  if(!mobileNumber) return;
+
+  let cleanMobile = String(mobileNumber).replace(/[^0-9]/g, '');
+  if (cleanMobile.startsWith('01')) {
+    cleanMobile = '88' + cleanMobile;
+  }
+
+  const messageText = `অভিনন্দন ${memberName || "মেম্বার"}! ওমকার ক্লাবে আপনার রেজিস্ট্রেশন অনুমোদিত হয়েছে। এখন আপনি লগইন করতে পারবেন।`;
+
+  try {
+    const response = await fetch("https://sendmysms.net/api/send", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        api_key: SENDMYSMS_API_KEY,
+        to: cleanMobile,
+        message: messageText
+      })
+    });
+    const result = await response.json();
+    console.log("SMS Gateway Response:", result);
+    return result;
+  } catch (error) {
+    console.error("SMS sending failed:", error);
+  }
 }
 
 /* MEMBER DASHBOARD ON/OFF */
@@ -990,7 +1022,6 @@ function closePostEditor(){
 }
 
 /* SELECT E.C. CANDIDATE WITH POSITION POPUP */
-
 function openCandidateModal(id){
   const member = members.find(m => String(m.id) === String(id));
 
@@ -1209,7 +1240,7 @@ $("postEditForm").addEventListener("submit",async e=>{
  }
 });
 
-/* APPROVE OR REJECT MEMBERS */
+/* APPROVE OR REJECT MEMBERS (WITH SENDMYSMS INTEGRATION) */
 async function memberAction(id,action,clicked){
  if(busy)return;
 
@@ -1218,7 +1249,7 @@ async function memberAction(id,action,clicked){
  busy=true;
  document.querySelectorAll("[data-action]").forEach(b=>b.disabled=true);
  setButtonLoading(clicked,true,action==="approve"?"Approving...":"Rejecting...");
- showLoading(action==="approve"?"Approving membership...":"Rejecting membership...");
+ showLoading(action==="approve"?"Approving membership & sending SMS...":"Rejecting membership...");
 
  try{
   if(action==="reject"){
@@ -1242,6 +1273,9 @@ async function memberAction(id,action,clicked){
    showMessage(data.message||"Member account and profile deleted successfully.");
 
   }else{
+   // অ্যাপ্রুভ করার আগে মেম্বার তালিকা থেকে তার তথ্য নেওয়া
+   const memberToApprove = members.find(m => String(m.id) === String(id));
+
    const {data,error}=await db.from("member_profiles")
     .update({status:"approved"})
     .eq("id",id)
@@ -1250,7 +1284,14 @@ async function memberAction(id,action,clicked){
 
    if(error)throw error;
    if(!data?.length)throw Error("No row updated. Check member_profiles UPDATE RLS policy.");
-   showMessage("Membership approved.");
+
+   // ডেটাবেজ সফলভাবে আপডেট হলে মেম্বারের ফোনে SMS পাঠানো
+   if(memberToApprove && memberToApprove.mobile){
+     await sendApprovalSMS(memberToApprove.mobile, memberToApprove.full_name);
+     showMessage("Membership approved and SMS notification sent successfully.");
+   } else {
+     showMessage("Membership approved (No mobile number found for SMS).");
+   }
   }
 
   await loadMembers();
@@ -1539,7 +1580,6 @@ async function loadAdminGallery(){
  }
 }
 
-/* Convert common image formats to an optimized JPEG under the Storage limit. */
 const GALLERY_TARGET_BYTES=7.8*1024*1024;
 function canvasBlob(canvas,quality){
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error("This image format could not be converted by the browser.")),"image/jpeg",quality));
@@ -1741,7 +1781,6 @@ async function callAdminRoleFunction(body){
  if(data?.error)throw Error(data.error);return data;
 }
 async function changeMemberAdminRole(member,action,button){
- 
  setButtonLoading(button,true,action==="promote"?"Promoting...":"Updating...");showLoading(action==="promote"?"Making member an administrator...":"Returning administrator to member...");
  try{const result=await callAdminRoleFunction({action,user_id:member.id});showMessage(result.message||"Role updated successfully.");await loadMembers();await loadAdmins();}
  catch(err){console.error(err);showMessage("Could not change role: "+(err.message||"Unknown error"));}
@@ -1755,14 +1794,13 @@ async function loadAdmins(){
 }
 $("adminsTable").addEventListener("click",async e=>{const b=e.target.closest("[data-demote-admin]");if(!b)return;const id=b.dataset.demoteAdmin;const name=b.closest("tr")?.querySelector("td")?.textContent||"this administrator";if(id===MAIN_ADMIN_USER_ID)return;if(!confirm(`Change ${name} back to a Member?`))return;await changeMemberAdminRole({id,full_name:name},"demote",b);});
 
-
 /* CLUB FUND MANAGEMENT */
 let fundTransactions=[];
 function taka(value){return "৳"+Number(value||0).toLocaleString("en-BD",{minimumFractionDigits:0,maximumFractionDigits:2});}
 function localISODate(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
 function fundTransactionHTML(t){
  const income=t.transaction_type==="income";
- return `<tr><td>${formatDate(t.transaction_date)}</td><td><span class="fund-pill ${income?"income":"expense"}">${income?"আয়":"ব্যয়"}</span></td><td>${escapeHTML(t.description||"—")}${t.category?`<div class="muted">${escapeHTML(t.category)}</div>`:""}${t.people_count?`<div class="muted">${escapeHTML(t.people_count)} জনের কাছ থেকে</div>`:""}</td><td style="font-weight:500;color:${income?"#245b38":"#a52a2a"};font-family:Arial,Helvetica,sans-serif">${income?"+":"−"}${taka(t.amount)}</td><td>${escapeHTML(t.recorded_by_name||t.recorded_by_email||"নাম পাওয়া যায়নি")}</td></tr>`;
+ return `<tr><td>${formatDate(t.transaction_date)}</td><td><span class="fund-pill ${income?"income":"expense"}">${income?"আয়":"ব্যয়"}</span></td><td>${escapeHTML(t.description||"—")}${t.category?`<div class="muted">${escapeHTML(t.category)}</div>`:""}${t.people_count?`<div class="muted">${escapeHTML(t.people_count)} জনের কাছ থেকে</div>`:""}</td><td style="font-weight:500;color:${income?"#245b38":"#a52a2a"};font-family:Arial,Helvetica,sans-serif">${income?"+":"−"}${taka(t.amount)}</td><td>${escapeHTML(t.recorded_by_name||t.recorded_by_email||"নাম পাওয়া যায়নি")}</td></tr>`;
 }
 function renderFund(){
  const income=fundTransactions.filter(x=>x.transaction_type==="income").reduce((s,x)=>s+Number(x.amount||0),0);
@@ -1772,16 +1810,13 @@ function renderFund(){
  $("fundTotalExpense").textContent=taka(expense);
  $("fundTransactionCount").textContent=String(fundTransactions.length);
  const recent=fundTransactions.slice(0,6);
- $("fundRecent").innerHTML=recent.length?`<div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>পরিমাণ</th><th>রেকর্ড করেছেন</th></tr></thead><tbody>${recent.map(fundTransactionHTML).join("")}</tbody></table></div>`:`<div class="fund-empty"><div class="symbol">৳</div>এখনো কোনো লেনদেন যোগ করা হয়নি।</div>`;
+ $("fundRecent").innerHTML=recent.length?`<div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>পরিমাণ</th><th>রেকর্ড করেছেন</th></tr></thead><tbody>${recent.map(fundTransactionHTML).join("")}</tbody></table></div>`:`<div class="fund-empty"><div class="symbol">৳</div>এখনো কোনো লেনদেন যোগ করা হয়নি।</div>`;
  $("fundHistoryTable").innerHTML=fundTransactions.length?`<div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>পরিমাণ</th><th>রেকর্ড করেছেন</th></tr></thead><tbody>${fundTransactions.map(fundTransactionHTML).join("")}</tbody></table></div>`:`<div class="fund-empty">এখনো কোনো লেনদেনের তথ্য নেই।</div>`;
 }
 async function loadFundData(){
  const {data,error}=await db.from("club_fund_transactions").select("*").order("transaction_date",{ascending:false}).order("created_at",{ascending:false});
  if(error)throw Error("Fund data load failed: "+error.message);
  fundTransactions=data||[];
- // Resolve recorder names by profile ID. For the currently signed-in admin,
- // also fall back to the profile email in case their member_profiles.id differs
- // from the Supabase Auth user ID.
  const recorderIds=[...new Set(fundTransactions.map(t=>t.recorded_by).filter(Boolean))];
  const nameById=new Map();
  if(recorderIds.length){
@@ -1807,7 +1842,7 @@ async function loadFundData(){
  }
  fundTransactions=fundTransactions.map(t=>({
   ...t,
-  recorded_by_name:nameById.get(String(t.recorded_by))||t.recorded_by_email||"নাম পাওয়া যায়নি"
+  recorded_by_name:nameById.get(String(t.recorded_by))||t.recorded_by_email||"নাম পাওয়া যায়নি"
  }));
  renderFund();
 }
@@ -1826,7 +1861,7 @@ async function saveFundTransaction(payload,formId,buttonId){
 $("fundIncomeForm").addEventListener("submit",async e=>{
  e.preventDefault();const amount=Number($("incomeAmount").value);
  if(!Number.isFinite(amount)||amount<=0){showMessage("সঠিক টাকার পরিমাণ লিখুন।");return;}
- await saveFundTransaction({transaction_type:"income",category:"আয়",description:$("incomeDescription").value.trim(),amount,transaction_date:$("incomeDate").value},"fundIncomeForm","saveIncomeBtn");
+ await saveFundTransaction({transaction_type:"income",category:"আয়",description:$("incomeDescription").value.trim(),amount,transaction_date:$("incomeDate").value},"fundIncomeForm","saveIncomeBtn");
 });
 $("fundExpenseForm").addEventListener("submit",async e=>{
  e.preventDefault();const amount=Number($("expenseAmount").value);
@@ -1845,7 +1880,7 @@ function renderWeeklyDonationMembers(){
  const box=$("weeklyDonationMembers");
  const approved=members.filter(m=>m.status==="approved");
  if(!approved.length){
-  box.innerHTML="<p class='empty'>এখনো কোনো Approved Member পাওয়া যায়নি।</p>";
+  box.innerHTML="<p class='empty'>এখনো কোনো Approved Member পাওয়া যায়নি।</p>";
   return;
  }
  const totals=new Map();
@@ -1904,7 +1939,7 @@ async function openWeeklyDonationModal(memberId){
   .order("donation_date",{ascending:false})
   .order("created_at",{ascending:false});
  if(error){
-  $("weeklyDonationHistory").innerHTML=`<p class="empty">ইতিহাস লোড করা যায়নি: ${escapeHTML(error.message)}</p>`;
+  $("weeklyDonationHistory").innerHTML=`<p class="empty">ইতিহাস লোড করা যায়নি: ${escapeHTML(error.message)}</p>`;
   return;
  }
  $("weeklyDonationHistory").innerHTML=weeklyDonationHistoryHTML(data||[]);
@@ -1952,10 +1987,10 @@ $("weeklyDonationForm").addEventListener("submit",async e=>{
   if(error)throw error;
   await loadWeeklyDonationData();
   await openWeeklyDonationModal(memberId);
-  showMessage("সাপ্তাহিক চাঁদার তথ্য সফলভাবে সংরক্ষণ হয়েছে।");
+  showMessage("সাপ্তাহিক চাঁদার তথ্য সফলভাবে সংরক্ষণ হয়েছে।");
  }catch(err){
   console.error("Weekly donation save failed:",err);
-  showMessage("চাঁদার তথ্য সংরক্ষণ করা যায়নি: "+(err.message||"Unknown error"));
+  showMessage("চাঁদার তথ্য সংরক্ষণ করা যায়নি: "+(err.message||"Unknown error"));
  }finally{
   hideLoading();
   setButtonLoading(button,false);
@@ -2029,7 +2064,7 @@ function openFundTab(tab){
   b.classList.toggle("active",b.dataset.fundTab===tab);
  });
  if(tab==="fund"||tab==="fundHistory") loadFundData();
- if(tab==="weeklyDonations") loadWeeklyDonationData().catch(err=>{console.error(err);$("weeklyDonationMembers").innerHTML=`<p class="empty">Weekly Donation লোড করা যায়নি: ${escapeHTML(err.message||"Unknown error")}</p>`;});
+ if(tab==="weeklyDonations") loadWeeklyDonationData().catch(err=>{console.error(err);$("weeklyDonationMembers").innerHTML=`<p class="empty">Weekly Donation লোড করা যায়নি: ${escapeHTML(err.message||"Unknown error")}</p>`;});
 }
 document.querySelectorAll("[data-fund-tab]").forEach(b=>{
  b.addEventListener("click",()=>openFundTab(b.dataset.fundTab));
