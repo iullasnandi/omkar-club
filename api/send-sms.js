@@ -101,7 +101,7 @@ module.exports = async function handler(req, res) {
 
     const memberName = String(member.full_name || "Member").trim();
     const message =
-      "অভিনন্দন " + memberName +
+      "Congratulations" + memberName +
       "! Your Omkar Club Membership has been approved by Publicity Secretary & Administrator (ULLAS NANDI). You can now log in to your Member Account.
 -Omkar Club, Sherpur";
 
