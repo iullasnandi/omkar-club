@@ -1250,7 +1250,35 @@ async function memberAction(id,action,clicked){
 
    if(error)throw error;
    if(!data?.length)throw Error("No row updated. Check member_profiles UPDATE RLS policy.");
-   showMessage("Membership approved.");
+
+   // Approval is final even if the SMS provider is temporarily unavailable.
+   let smsMessage = "Membership approved.";
+   try{
+    const {data:sessionData,error:sessionError}=await db.auth.getSession();
+    if(sessionError)throw sessionError;
+    const accessToken=sessionData?.session?.access_token;
+    if(!accessToken)throw Error("Admin session expired. Please sign in again.");
+
+    const smsResponse=await fetch("/api/send-sms",{
+     method:"POST",
+     headers:{
+      "Content-Type":"application/json",
+      "Authorization":"Bearer "+accessToken
+     },
+     body:JSON.stringify({user_id:id})
+    });
+
+    let smsResult={};
+    try{smsResult=await smsResponse.json();}catch(_){}
+    if(!smsResponse.ok||!smsResult.success){
+     throw Error(smsResult.error||("SMS request failed (HTTP "+smsResponse.status+")."));
+    }
+    smsMessage += " SMS sent to the member.";
+   }catch(smsError){
+    console.error("Membership approved, but SMS failed:",smsError);
+    smsMessage += " However, SMS could not be sent: "+(smsError.message||"Unknown SMS error");
+   }
+   showMessage(smsMessage);
   }
 
   await loadMembers();
