@@ -1212,6 +1212,7 @@ $("postEditForm").addEventListener("submit",async e=>{
 
 /* APPROVE OR REJECT MEMBERS */
 async function memberAction(id, action) {
+ alert("NEW memberAction RUNNING: " + action);
   if (busy) return;
 
   if (!["approve", "reject"].includes(action)) return;
