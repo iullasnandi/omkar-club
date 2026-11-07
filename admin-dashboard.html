@@ -1209,9 +1209,12 @@ $("postEditForm").addEventListener("submit",async e=>{
  }
 });
 
+
 /* APPROVE OR REJECT MEMBERS */
 async function memberAction(id, action) {
   if (busy) return;
+
+  if (!["approve", "reject"].includes(action)) return;
 
   if (action === "reject" &&
       !confirm("Reject this request and delete the member account?")) return;
@@ -1219,14 +1222,13 @@ async function memberAction(id, action) {
   if (action === "approve" &&
       !confirm("Approve this membership request and send an SMS?")) return;
 
-  if (!["approve", "reject"].includes(action)) return;
-
   busy = true;
 
   const clicked = [...document.querySelectorAll("[data-action]")]
     .find(b => b.dataset.id === id && b.dataset.action === action);
 
-  document.querySelectorAll("[data-action]").forEach(b => b.disabled = true);
+  document.querySelectorAll("[data-action]")
+    .forEach(b => b.disabled = true);
 
   setButtonLoading(
     clicked,
@@ -1242,12 +1244,14 @@ async function memberAction(id, action) {
 
   try {
     if (action === "reject") {
+
       const { data, error } = await db.functions.invoke(
         "reject-member",
         { body: { user_id: id } }
       );
 
       if (error) throw error;
+
       if (!data?.success) {
         throw Error(data?.error || "Rejection failed.");
       }
@@ -1257,7 +1261,8 @@ async function memberAction(id, action) {
       );
 
     } else {
-      // প্রথমে Membership Approve
+
+      // STEP 1: APPROVE MEMBERSHIP
       const { data: approvedRows, error: approveError } =
         await db.from("member_profiles")
           .update({ status: "approved" })
@@ -1271,30 +1276,42 @@ async function memberAction(id, action) {
         throw Error("No pending membership was updated.");
       }
 
-      // এরপর SMS পাঠানোর Function চালু
-      const { data: smsData, error: smsError } =
-        await db.functions.invoke(
-          "send-membership-sms",
-          { body: { member_id: id } }
-        );
+      // STEP 2: SEND APPROVAL SMS
+      try {
+        const { data: smsData, error: smsError } =
+          await db.functions.invoke(
+            "send-membership-sms",
+            { body: { member_id: id } }
+          );
 
-      if (smsError) {
-        console.error("SMS Function error:", smsError);
+        if (smsError) {
+          console.error("SMS Function error:", smsError);
+
+          showMessage(
+            "Membership approved successfully, but SMS could not be sent. " +
+            (smsError.message || "")
+          );
+
+        } else if (!smsData?.success) {
+
+          showMessage(
+            "Membership approved successfully, but SMS failed: " +
+            (smsData?.error || "Unknown error")
+          );
+
+        } else {
+
+          showMessage(
+            "Membership approved successfully. SMS request submitted."
+          );
+        }
+
+      } catch (smsError) {
+
+        console.error("SMS sending error:", smsError);
 
         showMessage(
-          "Membership approved successfully, but SMS could not be sent. " +
-          (smsError.message || "")
-        );
-
-      } else if (!smsData?.success) {
-        showMessage(
-          "Membership approved successfully, but SMS failed: " +
-          (smsData?.error || "Unknown error")
-        );
-
-      } else {
-        showMessage(
-          "Membership approved successfully. SMS request submitted."
+          "Membership approved successfully, but SMS sending failed."
         );
       }
     }
@@ -1302,21 +1319,26 @@ async function memberAction(id, action) {
     await loadMembers();
 
   } catch (e) {
+
     console.error("Member action failed:", e);
+
     showMessage(
       "Could not " + action + " member: " +
       (e.message || "Unknown error")
     );
 
   } finally {
+
     hideLoading();
     busy = false;
+
     setButtonLoading(clicked, false);
 
     document.querySelectorAll("[data-action]")
       .forEach(b => b.disabled = false);
   }
 }
+
 
 /* NOTICES */
 async function loadNotices(){
