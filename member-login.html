@@ -27,22 +27,45 @@
       68%{transform:translate3d(-3px,-1px,0)}
       82%{transform:translate3d(2px,1px,0)}
     }
-    /* Transparent earthquake fissure: irregular branching cracks, not a screen split. */
-    .screen-crack{position:fixed;inset:0;z-index:950;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .12s ease;}
-    .screen-crack.active{opacity:1;}
-    .screen-crack svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
-    .screen-crack path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1800;stroke-dashoffset:1800;}
-    .screen-crack .crack-shadow{stroke:rgba(24,27,30,.78);stroke-width:8;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));}
-    .screen-crack .crack-edge{stroke:rgba(255,255,255,.92);stroke-width:2.2;filter:drop-shadow(0 0 2px rgba(255,255,255,.65));}
-    .screen-crack .crack-branch{stroke-width:5;}
-    .screen-crack .crack-fine{stroke-width:3;}
-    .screen-crack.active path{animation:fissureSpread 1.08s cubic-bezier(.2,.7,.2,1) forwards;}
-    .screen-crack.active .delay-1{animation-delay:.08s;}
-    .screen-crack.active .delay-2{animation-delay:.16s;}
-    .screen-crack.active .delay-3{animation-delay:.23s;}
-    .screen-crack.active .delay-4{animation-delay:.3s;}
-    @keyframes fissureSpread{0%{stroke-dashoffset:1800;opacity:0}12%{opacity:1}100%{stroke-dashoffset:0;opacity:.92}}
-    @media(prefers-reduced-motion:reduce){.screen-crack{display:none!important}}
+    /* Login success: the screen tears like paper; one half crumples into a bag while the other stays on the road. */
+    .paper-stage{position:fixed;inset:0;z-index:1200;overflow:hidden;pointer-events:none;background-color:#34383d;background-image:repeating-linear-gradient(8deg,rgba(255,255,255,.035) 0 1px,transparent 1px 17px),repeating-linear-gradient(92deg,rgba(0,0,0,.13) 0 2px,transparent 2px 31px),linear-gradient(180deg,#42474c,#25292d);perspective:1100px;}
+    .paper-panel{position:absolute;inset:0;width:100vw;height:100vh;overflow:hidden;transform-style:preserve-3d;}
+    .paper-page{position:absolute;inset:0;width:100vw;min-height:100vh;display:flex;flex-direction:column;overflow:hidden;background:var(--cream);}
+    .paper-panel.left{z-index:4;clip-path:polygon(0 0,50% 0,50% 100%,0 100%);transform-origin:25vw 50vh;}
+    .paper-panel.right{z-index:3;clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%);transform-origin:72vw 100vh;box-shadow:inset 8px 0 14px rgba(30,25,18,.25);}
+    .paper-stage.active .paper-panel.left{animation:paperCrumpleToBag 2.55s cubic-bezier(.18,.72,.22,1) forwards;}
+    .paper-stage.active .paper-panel.right{animation:paperHalfOnRoad 2.55s cubic-bezier(.2,.7,.2,1) forwards;}
+    .paper-stage.active .paper-panel.left .paper-page{filter:drop-shadow(8px 10px 8px rgba(0,0,0,.28));}
+    .paper-bag{position:absolute;z-index:6;right:13vw;bottom:5vh;width:100px;height:112px;opacity:0;transform:translateY(25px) scale(.7);}
+    .paper-stage.active .paper-bag{animation:bagArrivesAndLeaves 2.65s ease-in-out forwards;}
+    .paper-bag .bag-body{position:absolute;left:10px;right:10px;bottom:0;height:82px;border:3px solid #684323;border-radius:12px 12px 24px 24px;background:linear-gradient(135deg,#c58a4e,#8d572d 70%,#704323);box-shadow:inset 8px 0 10px rgba(255,224,173,.22),0 12px 20px rgba(0,0,0,.35);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);}
+    .paper-bag .bag-mouth{position:absolute;z-index:2;left:8px;right:8px;top:21px;height:20px;border:4px solid #56351f;border-bottom-width:6px;border-radius:50%;background:linear-gradient(180deg,#382719,#9b673c);transform:rotate(-4deg);}
+    .paper-bag .bag-handle{position:absolute;z-index:1;left:29px;top:0;width:42px;height:33px;border:6px solid #704323;border-bottom:0;border-radius:24px 24px 0 0;}
+    .paper-bag .bag-fold{position:absolute;z-index:3;left:20px;right:20px;bottom:16px;height:3px;background:rgba(255,221,173,.35);transform:rotate(-8deg);}
+    .paper-stage.active .paper-bag .bag-mouth{animation:bagClose .55s 1.55s ease-in forwards;}
+    @keyframes paperCrumpleToBag{
+      0%{clip-path:polygon(0 0,50% 0,50% 100%,0 100%);transform:translate(0,0) rotate(0) scale(1);border-radius:0;filter:none;}
+      24%{transform:translate(-5px,3px) rotate(-1deg) scale(1.01);}
+      48%{clip-path:polygon(0 0,50% 0,50% 100%,0 100%);transform:translate(5vw,2vh) rotate(7deg) scale(.82);filter:contrast(1.08) brightness(.96);}
+      70%{clip-path:polygon(34% 3%,64% 8%,82% 28%,89% 52%,75% 78%,53% 95%,26% 83%,12% 58%,17% 30%);transform:translate(22vw,22vh) rotate(480deg) scale(.36);border-radius:38%;filter:contrast(1.2) brightness(.9);}
+      88%{clip-path:circle(48% at 50% 50%);transform:translate(43vw,34vh) rotate(1050deg) scale(.12);border-radius:50%;filter:contrast(1.35) brightness(.82);}
+      100%{clip-path:circle(48% at 50% 50%);transform:translate(48vw,37vh) rotate(1500deg) scale(.035);border-radius:50%;opacity:0;filter:contrast(1.4) brightness(.75);}
+    }
+    @keyframes paperHalfOnRoad{
+      0%{transform:translate3d(0,0,0) rotate(0) rotateX(0);filter:none;}
+      28%{transform:translate3d(0,0,0) rotate(0) rotateX(0);}
+      55%{transform:translate3d(0,8vh,0) rotate(-2deg) rotateX(17deg);filter:brightness(.92);}
+      100%{transform:translate3d(-1vw,17vh,0) rotate(-4deg) rotateX(23deg);filter:brightness(.78) drop-shadow(0 18px 14px rgba(0,0,0,.45));}
+    }
+    @keyframes bagArrivesAndLeaves{
+      0%,48%{opacity:0;transform:translate(0,25px) scale(.7) rotate(0);}
+      60%{opacity:1;transform:translate(0,0) scale(1) rotate(-3deg);}
+      78%{opacity:1;transform:translate(0,0) scale(1) rotate(3deg);}
+      88%{opacity:1;transform:translate(3vw,-5vh) scale(.96) rotate(9deg);}
+      100%{opacity:0;transform:translate(34vw,-115vh) scale(.72) rotate(22deg);}
+    }
+    @keyframes bagClose{0%{transform:rotate(-4deg) scaleY(1)}100%{transform:rotate(0) scaleY(.45);top:27px}}
+    @media(prefers-reduced-motion:reduce){.paper-stage{display:none!important}}
     a{color:var(--green);text-decoration:none}a:hover{color:var(--red)}
     .leaf-border{height:7px;flex-shrink:0;background:linear-gradient(90deg,var(--green),#72954c,var(--yellow),var(--orange),var(--red),var(--orange),var(--yellow),var(--green))}
     .site-header{position:sticky;top:0;z-index:20;background:rgba(233,237,243,.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.7);box-shadow:0 5px 18px rgba(120,130,148,.08)}
@@ -336,52 +359,45 @@
       }
     }
 
-    let crackOverlay = null;
-    function celebrateSuccess() {
+    let paperStage = null;
+    function celebrateSuccess(options = {}) {
+      const depart = options.depart === true;
       document.body.classList.remove('success-shake');
       void document.body.offsetWidth;
       document.body.classList.add('success-shake');
-
-      if (!crackOverlay) {
-        crackOverlay = document.createElement('div');
-        crackOverlay.className = 'screen-crack';
-        crackOverlay.setAttribute('aria-hidden', 'true');
-        // Branching, uneven SVG fissures imitate cracks spreading through the ground.
-        crackOverlay.innerHTML = `
-          <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-            <path class="crack-shadow" d="M505 -25 L493 48 511 92 482 137 501 181 470 224 488 267 451 309 469 352 438 396 456 438 421 480 441 523 408 567 425 610 392 653 410 697 376 741 394 783 359 827 378 870 345 914 358 956 337 1025"/>
-            <path class="crack-edge" d="M505 -25 L493 48 511 92 482 137 501 181 470 224 488 267 451 309 469 352 438 396 456 438 421 480 441 523 408 567 425 610 392 653 410 697 376 741 394 783 359 827 378 870 345 914 358 956 337 1025"/>
-            <path class="crack-shadow crack-branch delay-1" d="M482 137 L432 158 405 194 365 202 342 236 301 244 274 277"/>
-            <path class="crack-edge crack-branch delay-1" d="M482 137 L432 158 405 194 365 202 342 236 301 244 274 277"/>
-            <path class="crack-shadow crack-branch delay-2" d="M470 224 L520 247 544 282 590 294 615 329 659 341 690 378"/>
-            <path class="crack-edge crack-branch delay-2" d="M470 224 L520 247 544 282 590 294 615 329 659 341 690 378"/>
-            <path class="crack-shadow crack-fine delay-1" d="M451 309 L410 292 387 265 350 254"/>
-            <path class="crack-edge crack-fine delay-1" d="M451 309 L410 292 387 265 350 254"/>
-            <path class="crack-shadow crack-branch delay-3" d="M456 438 L510 416 545 424 577 400 617 408 649 382"/>
-            <path class="crack-edge crack-branch delay-3" d="M456 438 L510 416 545 424 577 400 617 408 649 382"/>
-            <path class="crack-shadow crack-branch delay-2" d="M421 480 L372 460 340 474 304 450 264 462 230 438"/>
-            <path class="crack-edge crack-branch delay-2" d="M421 480 L372 460 340 474 304 450 264 462 230 438"/>
-            <path class="crack-shadow crack-fine delay-3" d="M441 523 L480 548 503 578 542 588 568 618"/>
-            <path class="crack-edge crack-fine delay-3" d="M441 523 L480 548 503 578 542 588 568 618"/>
-            <path class="crack-shadow crack-branch delay-4" d="M392 653 L342 635 312 657 272 644 238 670 199 660"/>
-            <path class="crack-edge crack-branch delay-4" d="M392 653 L342 635 312 657 272 644 238 670 199 660"/>
-            <path class="crack-shadow crack-branch delay-3" d="M410 697 L458 716 484 747 526 758 551 791 590 804"/>
-            <path class="crack-edge crack-branch delay-3" d="M410 697 L458 716 484 747 526 758 551 791 590 804"/>
-            <path class="crack-shadow crack-fine delay-4" d="M376 741 L334 724 307 696 270 690"/>
-            <path class="crack-edge crack-fine delay-4" d="M376 741 L334 724 307 696 270 690"/>
-            <path class="crack-shadow crack-branch delay-4" d="M394 783 L435 809 462 840 505 851 534 884"/>
-            <path class="crack-edge crack-branch delay-4" d="M394 783 L435 809 462 840 505 851 534 884"/>
-          </svg>`;
-        document.body.appendChild(crackOverlay);
-      }
-      crackOverlay.classList.remove('active');
-      void crackOverlay.offsetWidth;
-      crackOverlay.classList.add('active');
       playSuccessSound();
-      window.setTimeout(() => {
-        document.body.classList.remove('success-shake');
-        if (crackOverlay) crackOverlay.classList.remove('active');
-      }, 1000);
+      window.setTimeout(() => document.body.classList.remove('success-shake'), 900);
+
+      // Registration stays on this page for the approval message; only a successful login
+      // performs the full paper-tear departure before opening the member dashboard.
+      if (!depart || paperStage) return;
+
+      paperStage = document.createElement('div');
+      paperStage.className = 'paper-stage';
+      paperStage.setAttribute('aria-hidden', 'true');
+
+      const makeHalf = (side) => {
+        const panel = document.createElement('div');
+        panel.className = `paper-panel ${side}`;
+        const page = document.createElement('div');
+        page.className = 'paper-page';
+        const copy = document.body.cloneNode(true);
+        copy.classList.remove('success-shake');
+        copy.querySelectorAll('script, .paper-stage, .screen-crack').forEach(node => node.remove());
+        while (copy.firstChild) page.appendChild(copy.firstChild);
+        panel.appendChild(page);
+        return panel;
+      };
+
+      paperStage.appendChild(makeHalf('right'));
+      paperStage.appendChild(makeHalf('left'));
+      const bag = document.createElement('div');
+      bag.className = 'paper-bag';
+      bag.innerHTML = '<span class="bag-handle"></span><span class="bag-mouth"></span><span class="bag-body"></span><span class="bag-fold"></span>';
+      paperStage.appendChild(bag);
+      document.body.appendChild(paperStage);
+      void paperStage.offsetWidth;
+      paperStage.classList.add('active');
     }
 
 
@@ -847,9 +863,9 @@
         }
 
         showMessage('Login successful. Opening your dashboard...');
-        celebrateSuccess();
-        // Let the earthquake shake and branching fissures finish before changing pages.
-        await new Promise(resolve => window.setTimeout(resolve, 1120));
+        celebrateSuccess({ depart: true });
+        // Let the paper half crumple, enter the bag, and get carried away.
+        await new Promise(resolve => window.setTimeout(resolve, 2700));
         window.location.replace(DASHBOARD_PATH);
 
       } catch (error) {
