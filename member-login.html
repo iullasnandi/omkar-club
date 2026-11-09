@@ -128,6 +128,42 @@
     @keyframes drawCheck{to{stroke-dashoffset:0}}
     @keyframes successPop{0%{transform:scale(.65)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
     @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+    /* Premium password-reset animation: request travels to the server, then confirms */
+    .account-box.reset-box{width:min(100%,410px);padding:32px 28px 27px}
+    .reset-box .animation-icon{width:112px;height:100px;margin:0 auto 17px;border-radius:22px;background:linear-gradient(145deg,#edf4ff,#dce8f7);overflow:hidden;position:relative;box-shadow:inset 5px 5px 12px rgba(150,170,200,.18),inset -5px -5px 12px rgba(255,255,255,.9)}
+    .reset-scene{position:relative;width:112px;height:100px;overflow:hidden}
+    .reset-server{position:absolute;right:12px;top:23px;width:34px;height:48px;border:2px solid #245b8f;border-radius:7px;background:linear-gradient(145deg,#4d83b7,#245b8f);box-shadow:0 5px 12px rgba(36,91,143,.24);z-index:1}
+    .reset-server:before,.reset-server:after{content:"";position:absolute;left:6px;right:6px;height:3px;border-radius:5px;background:#dcecff;box-shadow:0 9px 0 rgba(220,236,255,.8)}
+    .reset-server:before{top:9px}.reset-server:after{top:27px;right:14px}
+    .reset-server-light{position:absolute;right:5px;top:6px;width:5px;height:5px;border-radius:50%;background:#8effc0;box-shadow:0 0 8px #8effc0;animation:serverBlink .9s ease-in-out infinite alternate}
+    .reset-envelope{position:absolute;left:13px;top:34px;width:43px;height:31px;border:2px solid #d79a22;border-radius:5px;background:linear-gradient(145deg,#fffdf5,#ffe7a9);z-index:3;box-shadow:0 5px 12px rgba(160,117,30,.2);animation:sendEnvelope 2.25s cubic-bezier(.42,0,.2,1) infinite}
+    .reset-envelope:before{content:"";position:absolute;left:3px;top:-1px;width:28px;height:20px;border-right:2px solid #d79a22;border-bottom:2px solid #d79a22;transform:rotate(45deg) translate(3px,-8px);background:#fff3cf;border-radius:2px}
+    .reset-envelope:after{content:"";position:absolute;left:8px;right:8px;bottom:7px;height:2px;background:#e8bd63;box-shadow:0 5px 0 #e8bd63}
+    .reset-data-line{position:absolute;left:51px;top:49px;width:28px;height:2px;background:linear-gradient(90deg,rgba(255,196,0,0),#ffc400);z-index:2;transform-origin:left;animation:dataPulse .7s ease-in-out infinite alternate}
+    .reset-orbit{position:absolute;border:1px solid rgba(36,91,143,.2);border-radius:50%;left:5px;top:12px;width:90px;height:76px;animation:orbitPulse 2s ease-out infinite}
+    .reset-orbit.two{animation-delay:1s;transform:scale(.7)}
+    .reset-particle{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffbf31;box-shadow:0 0 8px rgba(255,191,49,.8);animation:particleFloat 1.4s ease-in-out infinite}
+    .reset-particle.p1{left:12px;top:17px}.reset-particle.p2{left:62px;top:15px;animation-delay:.4s}.reset-particle.p3{left:78px;bottom:12px;animation-delay:.8s}
+    .reset-success-art{position:relative;width:112px;height:100px;display:grid;place-items:center}
+    .reset-success-ring{width:66px;height:66px;border:3px solid #b8dfc7;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fafffb,#dff3e6);box-shadow:0 0 0 8px rgba(50,151,91,.08),0 8px 20px rgba(36,125,70,.14);animation:successRingIn .55s cubic-bezier(.2,.85,.25,1.3) both}
+    .reset-success-ring svg{width:34px;height:34px;fill:none;stroke:#218447;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+    .reset-success-ring path{stroke-dasharray:42;stroke-dashoffset:42;animation:resetCheckDraw .55s .25s ease forwards}
+    .reset-confetti{position:absolute;width:7px;height:7px;border-radius:2px;background:#ffc400;animation:confettiBurst .9s ease-out both}
+    .reset-confetti.c1{left:18px;top:20px;transform:rotate(25deg)}.reset-confetti.c2{right:17px;top:19px;background:#4c9b6a;animation-delay:.08s}.reset-confetti.c3{left:22px;bottom:18px;background:#6c9dcc;animation-delay:.16s}.reset-confetti.c4{right:21px;bottom:17px;background:#ff9c36;animation-delay:.22s}
+    .reset-box.success .animation-icon{background:linear-gradient(145deg,#edf8f0,#dcefe2)}
+    .reset-box.error-state .animation-icon{background:linear-gradient(145deg,#fff3f3,#ffe2e5)}
+    .reset-box .account-close{border-radius:12px;min-height:46px;box-shadow:0 7px 16px rgba(36,91,143,.18);transition:transform .2s,box-shadow .2s}
+    .reset-box .account-close:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(36,91,143,.23)}
+    @keyframes sendEnvelope{0%{transform:translate(0,0) rotate(-5deg);opacity:.35}12%{opacity:1}42%{transform:translate(22px,-7px) rotate(4deg)}72%{transform:translate(48px,1px) scale(.72) rotate(2deg);opacity:1}88%,100%{transform:translate(55px,3px) scale(.45);opacity:0}}
+    @keyframes dataPulse{from{opacity:.25;transform:scaleX(.45)}to{opacity:1;transform:scaleX(1.15)}}
+    @keyframes orbitPulse{0%{opacity:0;transform:scale(.55)}45%{opacity:.8}100%{opacity:0;transform:scale(1.18)}}
+    @keyframes particleFloat{0%,100%{opacity:.25;transform:translateY(3px) scale(.7)}50%{opacity:1;transform:translateY(-5px) scale(1.2)}}
+    @keyframes serverBlink{from{opacity:.45;box-shadow:0 0 2px #8effc0}to{opacity:1;box-shadow:0 0 10px #8effc0}}
+    @keyframes successRingIn{0%{opacity:0;transform:scale(.35) rotate(-35deg)}70%{transform:scale(1.13) rotate(7deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+    @keyframes resetCheckDraw{to{stroke-dashoffset:0}}
+    @keyframes confettiBurst{0%{opacity:0;transform:translate(0,8px) scale(.2) rotate(0)}35%{opacity:1}100%{opacity:0;transform:translate(var(--dx,0),-17px) scale(1) rotate(120deg)}}
+
     @media(max-width:900px){.page-main{gap:38px;padding-left:5%;padding-right:5%;grid-template-columns:minmax(0,1fr) minmax(320px,390px)}.page-intro h1{font-size:clamp(38px,5vw,50px)}}
     @media(max-width:700px){.navbar{min-height:72px}.menu-toggle{display:grid;place-items:center}.nav-links{position:absolute;top:100%;left:0;right:0;display:none;flex-direction:column;align-items:stretch;gap:0;padding:10px 5% 18px;border-bottom:1px solid var(--border);background:#fff;box-shadow:0 15px 25px rgba(23,20,14,.08)}.nav-links.open{display:flex}.nav-links a{padding:14px 8px;font-size:13px}.nav-links .nav-cta{margin-top:5px;text-align:center}.page-main{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:28px;padding-top:42px;padding-bottom:45px}.page-intro{max-width:560px;width:100%;margin:0 auto;text-align:center}.page-intro h1{font-size:clamp(36px,8vw,48px)}.page-intro p{margin:14px auto 0}.eyebrow{justify-content:center}.login{justify-self:center;width:100%;max-width:430px;margin:0 auto;padding:30px 24px}}
     @media(max-width:380px){.brand-name{font-size:16px}.brand-tagline{font-size:8px;letter-spacing:.7px}.brand-mark{width:39px;height:39px}.login{padding:28px 19px}}
@@ -165,6 +201,17 @@
         <label class="field-label" for="password">Password</label>
         <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
         <button id="loginButton" class="primary-button" type="submit">Sign In to Your Account</button>
+        <div style="text-align:center;margin:14px 0 4px;">
+          <a href="#" id="forgotPasswordLink" style="color:var(--green);font-weight:800;text-decoration:underline;font-size:14px;">Forgot Password?</a>
+        </div>
+      </form>
+      <form id="forgotPasswordForm" class="hidden">
+        <label class="field-label" for="recoveryEmail">Email address</label>
+        <input id="recoveryEmail" type="email" placeholder="Enter your registered email address" autocomplete="email" maxlength="254" required>
+        <button id="continueRecoveryButton" class="primary-button" type="submit">Continue</button>
+        <div style="text-align:center;margin:14px 0 4px;">
+          <a href="#" id="backToLoginLink" style="color:var(--green);font-weight:800;text-decoration:underline;font-size:14px;">Back to Login</a>
+        </div>
       </form>
       <form id="registerForm" class="hidden">
         <label class="field-label" for="fullName">Full name</label>
@@ -240,38 +287,6 @@
       button.textContent = busy ? busyText : normalText;
     }
 
-    // Play a short payment-style success chime after a successful member login.
-    async function playLoginSuccessSound() {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-      let audioContext;
-      try {
-        audioContext = new AudioContextClass();
-        if (audioContext.state === 'suspended') await audioContext.resume();
-        const notes = [659.25, 830.61, 987.77]; // E5, G#5, B5
-        const start = audioContext.currentTime + 0.04;
-        notes.forEach((frequency, index) => {
-          const oscillator = audioContext.createOscillator();
-          const gain = audioContext.createGain();
-          const noteStart = start + index * 0.14;
-          oscillator.type = 'sine';
-          oscillator.frequency.setValueAtTime(frequency, noteStart);
-          gain.gain.setValueAtTime(0.0001, noteStart);
-          gain.gain.exponentialRampToValueAtTime(0.16, noteStart + 0.025);
-          gain.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.23);
-          oscillator.connect(gain);
-          gain.connect(audioContext.destination);
-          oscillator.start(noteStart);
-          oscillator.stop(noteStart + 0.24);
-        });
-        await new Promise(resolve => setTimeout(resolve, 650));
-        await audioContext.close();
-      } catch (soundError) {
-        console.warn('Login success sound could not play:', soundError);
-        try { if (audioContext && audioContext.state !== 'closed') await audioContext.close(); } catch (_) {}
-      }
-    }
-
     function showLoginForm() {
       $('loginForm').classList.remove('hidden');
       $('registerForm').classList.add('hidden');
@@ -308,10 +323,37 @@
       $('progressTrack').classList.add('hidden');
       $('accountOverlayTitle').textContent = title;
       $('accountOverlayText').textContent = text;
+      $('accountClose').textContent = 'Continue';
       $('accountClose').classList.remove('hidden');
 
       if (type === 'success') {
         $('animationIcon').innerHTML = '<span class="postal-scene" role="img" aria-label="A letter being delivered to the club mailbox"><span class="postal-post"></span><span class="postal-mailbox"></span><span class="postal-spark one"></span><span class="postal-spark two"></span><span class="postal-spark three"></span></span>';
+      } else {
+        $('animationIcon').innerHTML = '<span class="error-symbol" aria-hidden="true">!</span>';
+      }
+      overlay.classList.remove('hidden');
+      $('accountClose').focus();
+    }
+
+    function showResetSendingAnimation() {
+      overlayBox.className = 'account-box reset-box';
+      $('animationIcon').innerHTML = '<div class="reset-scene" role="img" aria-label="Sending a password reset email securely to the server"><span class="reset-orbit"></span><span class="reset-orbit two"></span><span class="reset-server"><i class="reset-server-light"></i></span><span class="reset-data-line"></span><span class="reset-envelope"></span><i class="reset-particle p1"></i><i class="reset-particle p2"></i><i class="reset-particle p3"></i></div>';
+      $('accountOverlayTitle').textContent = 'Sending Reset Request';
+      $('accountOverlayText').textContent = 'Securely connecting to the server and sending your password reset link...';
+      $('progressTrack').classList.remove('hidden');
+      $('accountClose').classList.add('hidden');
+      overlay.classList.remove('hidden');
+    }
+
+    function showResetResultAnimation(type, title, message) {
+      overlayBox.className = 'account-box reset-box ' + (type === 'success' ? 'success' : 'error-state');
+      $('progressTrack').classList.add('hidden');
+      $('accountOverlayTitle').textContent = title;
+      $('accountOverlayText').textContent = message;
+      $('accountClose').textContent = 'Continue';
+      $('accountClose').classList.remove('hidden');
+      if (type === 'success') {
+        $('animationIcon').innerHTML = '<div class="reset-success-art" role="img" aria-label="Password reset email successfully sent"><span class="reset-confetti c1"></span><span class="reset-confetti c2"></span><span class="reset-confetti c3"></span><span class="reset-confetti c4"></span><span class="reset-success-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 20.5 16.5 28 31 12.5"/></svg></span></div>';
       } else {
         $('animationIcon').innerHTML = '<span class="error-symbol" aria-hidden="true">!</span>';
       }
@@ -336,6 +378,115 @@
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
     });
+
+    function flipToForgotPassword(showForgot) {
+      if (cardIsFlipping) return;
+      const card = $('login');
+      const toggle = $('toggleButton');
+      const outClass = showForgot ? 'flip-out-left' : 'flip-out-right';
+      const inClass = showForgot ? 'flip-in-right' : 'flip-in-left';
+
+      cardIsFlipping = true;
+      toggle.disabled = true;
+      card.classList.remove('flip-in-left', 'flip-in-right', 'flip-out-left', 'flip-out-right');
+      card.classList.add(outClass);
+
+      const finishOut = event => {
+        if (event.target !== card || !event.animationName.startsWith('flipOut')) return;
+        card.removeEventListener('animationend', finishOut);
+        $('loginForm').classList.toggle('hidden', showForgot);
+        $('registerForm').classList.add('hidden');
+        $('forgotPasswordForm').classList.toggle('hidden', !showForgot);
+        $('pageTitle').textContent = showForgot ? 'Forgot Password' : 'Member Login';
+        $('loginHeading').textContent = showForgot ? 'Reset Your Password' : 'OMKAR CLUB';
+        toggle.classList.toggle('hidden', showForgot);
+        $('message').textContent = '';
+        $('message').classList.remove('error');
+        card.classList.remove(outClass);
+        void card.offsetWidth;
+        card.classList.add(inClass);
+
+        const finishIn = animationEvent => {
+          if (animationEvent.target !== card || !animationEvent.animationName.startsWith('flipIn')) return;
+          card.removeEventListener('animationend', finishIn);
+          card.classList.remove(inClass);
+          cardIsFlipping = false;
+          toggle.disabled = false;
+          if (showForgot) $('recoveryEmail').focus();
+          else $('email').focus();
+        };
+        card.addEventListener('animationend', finishIn);
+      };
+      card.addEventListener('animationend', finishOut);
+    }
+
+    $('forgotPasswordLink').addEventListener('click', event => {
+      event.preventDefault();
+      flipToForgotPassword(true);
+    });
+    $('backToLoginLink').addEventListener('click', event => {
+      event.preventDefault();
+      flipToForgotPassword(false);
+    });
+
+    $('forgotPasswordForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const email = $('recoveryEmail').value.trim().toLowerCase();
+      const button = $('continueRecoveryButton');
+      if (!email) {
+        showMessage('Enter your registered email address.', true);
+        $('recoveryEmail').focus();
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showMessage('Enter a valid email address.', true);
+        $('recoveryEmail').focus();
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = 'Sending...';
+      showMessage('');
+      showResetSendingAnimation();
+
+      try {
+        const { data: member, error: lookupError } = await db
+          .from('member_profiles')
+          .select('id,email,status')
+          .ilike('email', email)
+          .maybeSingle();
+
+        if (lookupError) throw lookupError;
+        if (!member) {
+          throw new Error('No member account was found with this email address.');
+        }
+        const status = String(member.status || '').toLowerCase().trim();
+        if (!['approved', 'active'].includes(status)) {
+          throw new Error('This membership is not approved. Please contact the club administrator.');
+        }
+
+        const redirectTo = `${window.location.origin}/reset-password.html`;
+        const { error: resetError } = await db.auth.resetPasswordForEmail(email, { redirectTo });
+        if (resetError) throw resetError;
+
+        $('forgotPasswordForm').reset();
+        showMessage('');
+        showResetResultAnimation(
+          'success',
+          'Reset Link Sent Successfully!',
+          'Password reset link sent successfully by the administrator. Please check your email inbox and spam folder.'
+        );
+      } catch (error) {
+        console.error('Password recovery error:', error);
+        const errorText = error.message || 'Could not send the reset link. Please try again.';
+        showMessage(errorText, true);
+        showResetResultAnimation('error', 'Request Could Not Be Completed', errorText);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Continue';
+      }
+    });
+
 
     let registering = false;
     let loggingIn = false;
@@ -514,13 +665,22 @@
           const { data: phoneLogin, error: phoneLoginError } = await db.functions.invoke('member-login', {
             body: { identifier: normalizedPhone, password }
           });
-          if (phoneLoginError) throw phoneLoginError;
-          if (!phoneLogin?.session?.access_token || !phoneLogin?.session?.refresh_token) {
+          if (phoneLoginError) {
+            // Show the Edge Function's actual error response when available.
+            const details = phoneLoginError.context
+              ? await phoneLoginError.context.json().catch(() => null)
+              : null;
+            throw new Error(details?.error || phoneLoginError.message || 'Phone login failed. Please try again.');
+          }
+
+          // member-login returns access_token and refresh_token at the top level.
+          if (!phoneLogin?.access_token || !phoneLogin?.refresh_token) {
             throw new Error(phoneLogin?.error || 'Phone login failed. Check your number and password.');
           }
+
           const { data: sessionData, error: sessionError } = await db.auth.setSession({
-            access_token: phoneLogin.session.access_token,
-            refresh_token: phoneLogin.session.refresh_token
+            access_token: phoneLogin.access_token,
+            refresh_token: phoneLogin.refresh_token
           });
           if (sessionError) throw sessionError;
           user = sessionData.user || phoneLogin.user || null;
@@ -553,7 +713,6 @@
         }
 
         showMessage('Login successful. Opening your dashboard...');
-        await playLoginSuccessSound();
         window.location.replace(DASHBOARD_PATH);
 
       } catch (error) {
