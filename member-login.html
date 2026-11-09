@@ -326,10 +326,10 @@
 
     $('forgotPasswordLink').addEventListener('click', async (event) => {
       event.preventDefault();
-      const identifier = $('username').value.trim();
+      const identifier = $('email').value.trim();
       if (!identifier) {
         showMessage('Enter your registered email address or mobile number first.', true);
-        $('username').focus();
+        $('email').focus();
         return;
       }
 
