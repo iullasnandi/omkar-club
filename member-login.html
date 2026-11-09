@@ -156,8 +156,8 @@
       <h2 id="loginHeading">OMKAR CLUB</h2>
       <p id="pageTitle">Member Login</p>
       <form id="loginForm">
-        <label class="field-label" for="email">Email address</label>
-        <input id="email" type="email" placeholder="Enter your member email" autocomplete="username" maxlength="254" required>
+        <label class="field-label" for="email">Email address or Mobile Number</label>
+        <input id="email" type="text" inputmode="email" placeholder="Enter your member email or phone number" autocomplete="username" maxlength="254" required>
         <label class="field-label" for="password">Password</label>
         <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
         <button id="loginButton" class="primary-button" type="submit">Sign In to Your Account</button>
@@ -429,55 +429,44 @@
       }
     });
 
-    // LOGIN
+    // LOGIN: email OR registered mobile number + the same password.
     $('loginForm').addEventListener('submit', async event => {
       event.preventDefault();
       if (loggingIn || checkingSession) return;
-
       loggingIn = true;
       setBusy($('loginButton'), true, 'Signing in...', 'Sign In to Your Account');
       showMessage('Checking your account...');
-
       try {
-        const email = $('email').value.trim();
+        const identifier = $('email').value.trim();
         const password = $('password').value;
+        if (!identifier || !password) throw new Error('Enter your email/mobile number and password.');
 
-        const { data: loginData, error: loginError } = await db.auth.signInWithPassword({ email, password });
-        if (loginError) throw loginError;
-
-        const user = loginData.user;
-        if (!user) throw new Error('Login could not be completed. Please try again.');
-
-        const { data: profile, error: profileError } = await db
-          .from('member_profiles')
-          .select('id, status')
-          .eq('id', user.id)
-          .maybeSingle();
-
-        if (profileError) {
-          console.error('Membership verification error:', profileError);
-          await db.auth.signOut();
-          throw new Error('Could not verify your membership. Check the member_profiles SELECT policy or contact the club administrator.');
+        const { data, error } = await db.functions.invoke('member-login', {
+          body: { identifier, password }
+        });
+        if (error) {
+          let detail = error.message || 'Login failed.';
+          try {
+            if (error.context && typeof error.context.json === 'function') {
+              const body = await error.context.json();
+              if (body && body.error) detail = body.error;
+            }
+          } catch (_) {}
+          throw new Error(detail);
         }
-
-        if (!profile) {
-          await db.auth.signOut();
-          throw new Error('Member profile not found for this account. Please contact the club administrator.');
+        if (!data || !data.access_token || !data.refresh_token) {
+          throw new Error((data && data.error) || 'Login failed. Check your details and try again.');
         }
-
-        const status = String(profile.status || '').trim().toLowerCase();
-        if (!['approved', 'active'].includes(status)) {
-          await db.auth.signOut();
-          if (status === 'pending') throw new Error('Your registration is awaiting administrator approval.');
-          throw new Error('Your membership is not approved yet. Please contact the club administrator.');
-        }
-
+        const { error: sessionError } = await db.auth.setSession({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token
+        });
+        if (sessionError) throw sessionError;
         showMessage('Login successful. Opening your dashboard...');
         window.location.replace(DASHBOARD_PATH);
-
       } catch (error) {
         console.error('Login error:', error);
-        showMessage(error.message || 'Login failed. Check your email and password.', true);
+        showMessage(error.message || 'Login failed. Check your email/mobile number and password.', true);
       } finally {
         loggingIn = false;
         setBusy($('loginButton'), false, 'Signing in...', 'Sign In to Your Account');
