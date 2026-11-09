@@ -15,8 +15,22 @@
     :root{--orange:#ff8500;--yellow:#ffc400;--red:#c90032;--ink:#303746;--cream:#e9edf3;--green:#245b8f;--green-light:#dce7f3;--muted:#778092;--white:#e9edf3;--border:rgba(255,255,255,.55);--shadow:18px 18px 38px #c7ccd4,-18px -18px 38px #ffffff}
     *{margin:0;padding:0;box-sizing:border-box}
     body{min-height:100vh;display:flex;flex-direction:column;font-family:"DM Sans",sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 18%,#f7f9fc 0,transparent 32%),radial-gradient(circle at 88% 78%,#dce4ee 0,transparent 34%),var(--cream)}
-    body.success-shake{animation:pageSuccessShake .62s cubic-bezier(.36,.07,.19,.97) both}
-    @keyframes pageSuccessShake{0%,100%{transform:translate3d(0,0,0)}12%,36%,60%,84%{transform:translate3d(-7px,0,0)}24%,48%,72%,96%{transform:translate3d(7px,0,0)}}
+    body.success-shake{animation:pageSuccessShake .72s cubic-bezier(.36,.07,.19,.97) both}
+    @keyframes pageSuccessShake{0%,100%{transform:translate3d(0,0,0)}10%,30%,50%,70%,90%{transform:translate3d(-8px,0,0)}20%,40%,60%,80%{transform:translate3d(8px,0,0)}}
+    /* Full-screen cinematic split crack used only after successful actions. */
+    .screen-crack{position:fixed;inset:0;z-index:950;overflow:hidden;pointer-events:none;opacity:0;}
+    .screen-crack.active{opacity:1;}
+    .screen-crack::before,.screen-crack::after{content:"";position:absolute;top:-3%;bottom:-3%;width:52%;background:linear-gradient(145deg,rgba(13,30,48,.82),rgba(36,91,143,.72) 48%,rgba(8,19,33,.88));box-shadow:0 0 35px rgba(0,0,0,.35);}
+    .screen-crack::before{left:-1%;clip-path:polygon(0 0,100% 0,94% 8%,100% 15%,91% 23%,98% 31%,89% 39%,97% 48%,88% 56%,97% 65%,89% 73%,96% 82%,89% 91%,95% 100%,0 100%);transform:translateX(-110%);}
+    .screen-crack::after{right:-1%;clip-path:polygon(0 0,100% 0,100% 100%,5% 100%,11% 91%,4% 82%,11% 73%,3% 65%,12% 56%,3% 48%,11% 39%,2% 31%,9% 23%,0 15%,6% 8%);transform:translateX(110%);}
+    .screen-crack.active::before{animation:crackLeft .92s cubic-bezier(.18,.75,.25,1) forwards;}
+    .screen-crack.active::after{animation:crackRight .92s cubic-bezier(.18,.75,.25,1) forwards;}
+    .screen-crack .crack-line{position:absolute;z-index:2;left:50%;top:-5%;width:9px;height:110%;transform:translateX(-50%) scaleY(.05);transform-origin:center;opacity:0;background:linear-gradient(180deg,transparent,#fff 9%,#a9d8ff 24%,#fff 42%,#78b9f2 58%,#fff 76%,transparent);filter:drop-shadow(0 0 8px #d9efff) drop-shadow(0 0 20px #6fb7ff);clip-path:polygon(48% 0,100% 0,56% 13%,92% 22%,40% 34%,78% 45%,28% 58%,68% 70%,20% 83%,56% 92%,36% 100%,0 100%,35% 91%,0 82%,43% 69%,0 58%,48% 45%,8% 34%,58% 22%,20% 13%);}
+    .screen-crack.active .crack-line{animation:crackFlash .92s ease-out forwards;}
+    @keyframes crackLeft{0%{transform:translateX(0)}18%{transform:translateX(0)}100%{transform:translateX(-108%) rotate(-2deg)}}
+    @keyframes crackRight{0%{transform:translateX(0)}18%{transform:translateX(0)}100%{transform:translateX(108%) rotate(2deg)}}
+    @keyframes crackFlash{0%{opacity:0;transform:translateX(-50%) scaleY(.02)}12%{opacity:1;transform:translateX(-50%) scaleY(1)}30%{opacity:1}100%{opacity:0;transform:translateX(-50%) scaleY(1)}}
+    @media(prefers-reduced-motion:reduce){.screen-crack{display:none!important}}
     a{color:var(--green);text-decoration:none}a:hover{color:var(--red)}
     .leaf-border{height:7px;flex-shrink:0;background:linear-gradient(90deg,var(--green),#72954c,var(--yellow),var(--orange),var(--red),var(--orange),var(--yellow),var(--green))}
     .site-header{position:sticky;top:0;z-index:20;background:rgba(233,237,243,.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.7);box-shadow:0 5px 18px rgba(120,130,148,.08)}
@@ -310,13 +324,29 @@
       }
     }
 
+    let crackOverlay = null;
     function celebrateSuccess() {
       document.body.classList.remove('success-shake');
-      // Force a reflow so the shake can replay for consecutive successful actions.
       void document.body.offsetWidth;
       document.body.classList.add('success-shake');
+
+      if (!crackOverlay) {
+        crackOverlay = document.createElement('div');
+        crackOverlay.className = 'screen-crack';
+        crackOverlay.setAttribute('aria-hidden', 'true');
+        const crackLine = document.createElement('span');
+        crackLine.className = 'crack-line';
+        crackOverlay.appendChild(crackLine);
+        document.body.appendChild(crackOverlay);
+      }
+      crackOverlay.classList.remove('active');
+      void crackOverlay.offsetWidth;
+      crackOverlay.classList.add('active');
       playSuccessSound();
-      window.setTimeout(() => document.body.classList.remove('success-shake'), 700);
+      window.setTimeout(() => {
+        document.body.classList.remove('success-shake');
+        if (crackOverlay) crackOverlay.classList.remove('active');
+      }, 1000);
     }
 
 
@@ -783,8 +813,8 @@
 
         showMessage('Login successful. Opening your dashboard...');
         celebrateSuccess();
-        // Let the confirmation sound and page-shake finish before changing pages.
-        await new Promise(resolve => window.setTimeout(resolve, 720));
+        // Let the sound and cinematic center-crack split finish before changing pages.
+        await new Promise(resolve => window.setTimeout(resolve, 1120));
         window.location.replace(DASHBOARD_PATH);
 
       } catch (error) {
