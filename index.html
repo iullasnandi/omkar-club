@@ -1228,16 +1228,16 @@ href="https://omkar-club.vercel.app/">
     loadPublicSections();
     loadHomeGallery();
   </script>
-  <script>
+  
+<script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register("/service-worker.js")
-      .then((registration) => {
-        console.log("Omkar Club Service Worker registered!");
+    navigator.serviceWorker.register("/service-worker.js")
+      .then(() => {
+        console.log("Omkar Club Service Worker Registered");
       })
       .catch((error) => {
-        console.error("Service Worker registration failed:", error);
+        console.error("Service Worker Error:", error);
       });
   });
 }
