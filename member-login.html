@@ -54,6 +54,8 @@
     #message{margin:16px 0 0;padding:0;color:var(--green);font-size:12px;line-height:1.8;overflow-wrap:anywhere;text-align:center}
     #message:not(:empty){padding:11px 12px;border:1px solid rgba(255,255,255,.7);border-radius:12px;background:#e9edf3;box-shadow:inset 3px 3px 6px #d0d5dd,inset -3px -3px 6px #fff}
     #message.error{border-color:rgba(201,0,50,.17);background:#fff1f1;color:#a52337}
+    .forgot-button{display:block;margin:12px auto 0;padding:5px 8px;border:0;background:transparent;color:var(--green);font-size:12px;font-weight:800;text-decoration:underline;cursor:pointer}.forgot-button:hover{color:var(--red)}
+    .reset-help{margin:8px 0 14px;color:var(--muted);font-size:12px;line-height:1.7;text-align:center}
     .login-links{margin-top:21px;padding-top:18px;border-top:1px solid var(--border);text-align:center;font-size:12px;line-height:1.9}
     .login-links a{color:var(--green);font-weight:800}.login-links a:hover{color:var(--red);text-decoration:underline}
     .page-main{perspective:1400px}
@@ -168,6 +170,14 @@
         <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
         <button id="loginButton" class="primary-button" type="submit">Sign In to Your Account</button>
       </form>
+      <button id="forgotPasswordButton" class="forgot-button" type="button">Forgot Password?</button>
+      <form id="forgotPasswordForm" class="hidden">
+        <p class="reset-help">Enter the email address linked to your member account. We will send you a password reset link.</p>
+        <label class="field-label" for="resetEmail">Registered email address</label>
+        <input id="resetEmail" type="email" placeholder="Enter your registered email" autocomplete="email" maxlength="254" required>
+        <button id="resetPasswordButton" class="primary-button" type="submit">Send Reset Link</button>
+        <button id="backToLoginButton" class="secondary-button" type="button">Back to Login</button>
+      </form>
       <form id="registerForm" class="hidden">
         <label class="field-label" for="fullName">Full name</label>
         <input id="fullName" type="text" placeholder="Enter your full name" autocomplete="name" maxlength="120" required>
@@ -276,11 +286,52 @@
 
     function showLoginForm() {
       $('loginForm').classList.remove('hidden');
+      $('forgotPasswordForm').classList.add('hidden');
+      $('forgotPasswordButton').classList.remove('hidden');
       $('registerForm').classList.add('hidden');
       $('pageTitle').textContent = 'Member Login';
       $('loginHeading').textContent = 'OMKAR CLUB';
+      $('toggleButton').classList.remove('hidden');
       $('toggleButton').textContent = 'Create New Account';
     }
+
+    $('forgotPasswordButton').addEventListener('click', () => {
+      $('loginForm').classList.add('hidden');
+      $('forgotPasswordButton').classList.add('hidden');
+      $('registerForm').classList.add('hidden');
+      $('forgotPasswordForm').classList.remove('hidden');
+      $('toggleButton').classList.add('hidden');
+      $('pageTitle').textContent = 'Reset Your Password';
+      $('loginHeading').textContent = 'FORGOT PASSWORD';
+      showMessage('');
+      $('resetEmail').value = $('email').value.includes('@') ? $('email').value.trim() : '';
+      $('resetEmail').focus();
+    });
+
+    $('backToLoginButton').addEventListener('click', () => {
+      showLoginForm();
+      showMessage('');
+    });
+
+    $('forgotPasswordForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const email = $('resetEmail').value.trim();
+      if (!email) return showMessage('Enter your registered email address.', true);
+      setBusy($('resetPasswordButton'), true, 'Sending...', 'Send Reset Link');
+      showMessage('Sending password reset link...');
+      try {
+        const { error } = await db.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + '/reset-password.html'
+        });
+        if (error) throw error;
+        showMessage('If an account exists for this email, a password reset link has been sent. Please check your inbox and spam folder.');
+      } catch (error) {
+        console.error('Password reset error:', error);
+        showMessage(error.message || 'Could not send the reset link. Please try again.', true);
+      } finally {
+        setBusy($('resetPasswordButton'), false, 'Sending...', 'Send Reset Link');
+      }
+    });
 
     function hideOverlay() {
       if (overlayTimer) {
@@ -365,6 +416,8 @@
 
         // Swap the forms only while the card is edge-on.
         $('loginForm').classList.toggle('hidden', showRegister);
+        $('forgotPasswordForm').classList.add('hidden');
+        $('forgotPasswordButton').classList.toggle('hidden', showRegister);
         $('registerForm').classList.toggle('hidden', !showRegister);
         $('pageTitle').textContent = showRegister ? 'Create New Account' : 'Member Login';
         $('loginHeading').textContent = showRegister ? 'Join Our Community' : 'OMKAR CLUB';
