@@ -707,6 +707,134 @@ href="https://omkar-club.vercel.app/">
       html { scroll-behavior: auto; }
       .data-card { transition: none; }
     }
+  
+
+/* =====================================
+   OMKAR CLUB - CAR SPEEDOMETER LOADER
+===================================== */
+
+#omkarSpeedLoader {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(255, 250, 240, .96);
+  backdrop-filter: blur(9px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s ease, visibility .3s ease;
+}
+
+#omkarSpeedLoader.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.speed-loader-card {
+  width: min(340px, 100%);
+  padding: 30px 22px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #f4dfb9;
+  border-radius: 20px;
+  box-shadow: 0 15px 55px rgba(120, 65, 0, .13);
+}
+
+.speed-loader-brand {
+  color: #c90032;
+  font: 800 13px "Playfair Display", serif;
+  letter-spacing: 2px;
+}
+
+.speed-gauge {
+  position: relative;
+  width: 250px;
+  max-width: 100%;
+  margin: 18px auto 5px;
+}
+
+.speed-gauge svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.speed-needle {
+  transform-origin: 125px 145px;
+  transform: rotate(-90deg);
+  animation: carNeedle 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes carNeedle {
+  0% { transform: rotate(-85deg); }
+  35% { transform: rotate(5deg); }
+  70% { transform: rotate(65deg); }
+  100% { transform: rotate(-20deg); }
+}
+
+.speed-digital {
+  color: #c90032;
+  font: 800 36px "DM Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+  margin-top: -5px;
+}
+
+.speed-unit {
+  color: #8b7659;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.speed-loader-message {
+  margin-top: 17px;
+  color: #49351d;
+  font: 700 14px "DM Sans", sans-serif;
+}
+
+.speed-loader-sub {
+  margin-top: 7px;
+  color: #9a8970;
+  font-size: 11px;
+}
+
+.speed-loader-track {
+  height: 5px;
+  margin-top: 20px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #f3e7d5;
+}
+
+.speed-loader-track span {
+  display: block;
+  height: 100%;
+  width: 35%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #ff8500, #ffc400);
+  animation: roadProgress 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes roadProgress {
+  from { width: 8%; }
+  to { width: 96%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speed-needle,
+  .speed-loader-track span {
+    animation: none;
+  }
+
+  #omkarSpeedLoader {
+    transition: none;
+  }
+}
+
+    
   </style>
 
 
@@ -718,6 +846,90 @@ href="https://omkar-club.vercel.app/">
 </head>
 
 <body>
+
+  
+<!-- OMKAR CLUB CAR SPEEDOMETER LOADER -->
+
+<div id="omkarSpeedLoader" class="active"
+     role="status" aria-live="polite">
+
+  <div class="speed-loader-card">
+
+    <div class="speed-loader-brand">
+      OMKAR CLUB
+    </div>
+
+    <div class="speed-gauge">
+
+      <svg viewBox="0 0 250 165"
+           xmlns="http://www.w3.org/2000/svg">
+
+        <!-- Gauge background -->
+        <path d="M35 145 A90 90 0 0 1 215 145"
+              fill="none"
+              stroke="#eee5d8"
+              stroke-width="12"
+              stroke-linecap="round"/>
+
+        <!-- Colored gauge -->
+        <path d="M35 145 A90 90 0 0 1 215 145"
+              fill="none"
+              stroke="#ff8500"
+              stroke-width="4"
+              stroke-dasharray="4 7"
+              stroke-linecap="round"/>
+
+        <!-- Numbers -->
+        <g fill="#80694c"
+           font-size="10"
+           font-weight="bold"
+           text-anchor="middle">
+          <text x="35" y="155">0</text>
+          <text x="50" y="91">20</text>
+          <text x="87" y="61">40</text>
+          <text x="125" y="49">60</text>
+          <text x="163" y="61">80</text>
+          <text x="200" y="91">100</text>
+          <text x="215" y="155">120</text>
+        </g>
+
+        <!-- Needle -->
+        <g class="speed-needle">
+          <path d="M125 145 L125 57"
+                stroke="#c90032"
+                stroke-width="4"
+                stroke-linecap="round"/>
+        </g>
+
+        <circle cx="125" cy="145" r="9" fill="#c90032"/>
+        <circle cx="125" cy="145" r="4" fill="#ffc400"/>
+
+      </svg>
+
+    </div>
+
+    <div class="speed-digital">
+      <span id="speedNumber">0</span>
+    </div>
+
+    <div class="speed-unit">KM / H</div>
+
+    <div class="speed-loader-message" id="speedMessage">
+      Starting Engine...
+    </div>
+
+    <div class="speed-loader-sub">
+      Please wait while we connect
+    </div>
+
+    <div class="speed-loader-track">
+      <span></span>
+    </div>
+
+  </div>
+</div>
+
+  
   <section class="hero" id="home">
     <video
       class="hero-video"
@@ -928,6 +1140,152 @@ href="https://omkar-club.vercel.app/">
 
   <script>
     "use strict";
+
+    
+/* =====================================
+   OMKAR CLUB GLOBAL LOADING CONTROLLER
+===================================== */
+
+const speedLoader = document.getElementById("omkarSpeedLoader");
+const speedNumber = document.getElementById("speedNumber");
+const speedMessage = document.getElementById("speedMessage");
+
+let activeRequests = 0;
+let initialPageLoading = true;
+let navigationPending = false;
+let navigationTimer = null;
+let speedAnimation = null;
+let currentSpeed = 0;
+
+function updateSpeedLoader() {
+  const shouldShow =
+    initialPageLoading ||
+    activeRequests > 0 ||
+    navigationPending;
+
+  speedLoader.classList.toggle("active", shouldShow);
+  speedLoader.setAttribute("aria-hidden", String(!shouldShow));
+
+  if (shouldShow && !speedAnimation) {
+    startSpeedAnimation();
+  }
+
+  if (!shouldShow) {
+    stopSpeedAnimation();
+  }
+}
+
+function startSpeedAnimation() {
+  currentSpeed = 0;
+
+  speedAnimation = setInterval(() => {
+    const target = Math.floor(Math.random() * 121);
+
+    currentSpeed += (target - currentSpeed) * 0.45;
+
+    speedNumber.textContent =
+      Math.round(currentSpeed);
+
+  }, 500);
+}
+
+function stopSpeedAnimation() {
+  if (speedAnimation) {
+    clearInterval(speedAnimation);
+    speedAnimation = null;
+  }
+
+  speedNumber.textContent = "0";
+  currentSpeed = 0;
+}
+
+function startNavigationLoader(message) {
+  speedMessage.textContent = message || "Starting Engine...";
+
+  navigationPending = true;
+  updateSpeedLoader();
+
+  clearTimeout(navigationTimer);
+
+  // Navigation না হলে ২০ সেকেন্ড পর loader বন্ধ হবে।
+  navigationTimer = setTimeout(() => {
+    navigationPending = false;
+    updateSpeedLoader();
+  }, 20000);
+}
+
+function beginDataLoading(message) {
+  speedMessage.textContent = message || "Loading Data...";
+  activeRequests++;
+  updateSpeedLoader();
+}
+
+function finishDataLoading() {
+  activeRequests = Math.max(0, activeRequests - 1);
+  updateSpeedLoader();
+}
+
+async function runWithSpeedLoader(message, task) {
+  beginDataLoading(message);
+
+  try {
+    return await task();
+  } finally {
+    finishDataLoading();
+  }
+}
+
+// Initial page load
+window.addEventListener("load", () => {
+  initialPageLoading = false;
+  updateSpeedLoader();
+});
+
+// Browser back/forward support
+window.addEventListener("pageshow", () => {
+  clearTimeout(navigationTimer);
+  navigationPending = false;
+  initialPageLoading = false;
+  updateSpeedLoader();
+});
+
+// Show loader for internal page navigation
+document.addEventListener("click", event => {
+  const link = event.target.closest("a[href]");
+
+  if (!link) return;
+
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    link.target === "_blank" ||
+    link.hasAttribute("download")
+  ) return;
+
+  const url = new URL(link.href, location.href);
+
+  if (url.origin !== location.origin) return;
+
+  // Same-page section links need no loader
+  if (
+    url.pathname === location.pathname &&
+    url.search === location.search &&
+    url.hash
+  ) return;
+
+  startNavigationLoader("Starting Engine...");
+});
+
+// Also handle navigation through JavaScript
+window.addEventListener("beforeunload", () => {
+  navigationPending = true;
+  updateSpeedLoader();
+});
+
 
     document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -1225,8 +1583,23 @@ href="https://omkar-club.vercel.app/">
       });
     }
 
-    loadPublicSections();
-    loadHomeGallery();
+
+// Start all homepage data requests with speedometer
+Promise.allSettled([
+  runWithSpeedLoader(
+    "Loading Announcements & Events...",
+    loadPublicSections
+  ),
+
+  runWithSpeedLoader(
+    "Loading Club Gallery...",
+    loadHomeGallery
+  )
+]).then(() => {
+  console.log("Omkar Club: All homepage data requests completed.");
+});
+
+    
   </script>
 </body>
 </html>
