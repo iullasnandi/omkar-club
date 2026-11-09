@@ -161,7 +161,7 @@
       <p id="pageTitle">Member Login</p>
       <form id="loginForm">
         <label class="field-label" for="email">Email address or mobile number</label>
-        <input id="email" type="text" placeholder="Enter email or mobile (017… / +88017…)" autocomplete="username" inputmode="email" maxlength="254" required>
+        <input id="email" type="text" placeholder="Enter email or mobile (017XXXXXXXX)" autocomplete="username" inputmode="text" maxlength="254" required>
         <label class="field-label" for="password">Password</label>
         <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
         <button id="loginButton" class="primary-button" type="submit">Sign In to Your Account</button>
@@ -462,10 +462,25 @@
           if (loginError) throw loginError;
           user = loginData.user;
         } else {
+          // Accept local 01XXXXXXXXX input and convert it to the stored +880 format.
+          // Also tolerate users who paste a number with spaces, hyphens, or country code.
+          const phoneDigits = identifier.replace(/\D/g, '');
+          let normalizedPhone = identifier;
+          if (/^01[0-9]{9}$/.test(phoneDigits)) {
+            normalizedPhone = '+88' + phoneDigits;
+          } else if (/^8801[0-9]{9}$/.test(phoneDigits)) {
+            normalizedPhone = '+' + phoneDigits;
+          } else if (/^008801[0-9]{9}$/.test(phoneDigits)) {
+            normalizedPhone = '+' + phoneDigits.slice(2);
+          } else if (/^\+8801[0-9]{9}$/.test(identifier.replace(/[\s-]/g, ''))) {
+            normalizedPhone = identifier.replace(/[\s-]/g, '');
+          } else {
+            throw new Error('Enter a valid Bangladesh mobile number, e.g. 017XXXXXXXX.');
+          }
+
           // Phone login is resolved securely by the member-login Edge Function.
-          // The function should match 017…, 88017…, and +88017… formats.
           const { data: phoneLogin, error: phoneLoginError } = await db.functions.invoke('member-login', {
-            body: { identifier, password }
+            body: { identifier: normalizedPhone, password }
           });
           if (phoneLoginError) throw phoneLoginError;
           if (!phoneLogin?.session?.access_token || !phoneLogin?.session?.refresh_token) {
