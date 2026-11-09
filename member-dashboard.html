@@ -81,6 +81,98 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .sidebar-note{margin-top:22px;padding:15px 12px;background:#eff7ed;border:1px solid #dfeddc;border-radius:9px}
 .sidebar-note strong{font-size:11px;color:var(--green)}
 .sidebar-note p{font-size:10px;color:#59705b;line-height:1.7;margin:7px 0 0}
+/* Refined member sidebar: premium Omkar Club navigation */
+.sidebar{
+  background:linear-gradient(180deg,#fffefa 0%,#fff 62%,#fbf8ef 100%);
+  border-right:1px solid rgba(23,61,44,.12);
+  padding:25px 14px 18px;
+  box-shadow:5px 0 24px rgba(23,61,44,.035);
+}
+.sidebar-label{
+  color:#8b7654;
+  font-size:10px;
+  letter-spacing:1.8px;
+  font-weight:800;
+  padding:11px 13px 14px;
+}
+.sidebar .nav{display:grid;gap:7px}
+.sidebar .nav button{
+  position:relative;
+  isolation:isolate;
+  min-height:47px;
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:10px 13px;
+  border:1px solid transparent;
+  border-radius:12px;
+  color:#435247;
+  background:transparent;
+  text-align:left;
+  font-size:12px;
+  font-weight:650;
+  letter-spacing:.05px;
+  transition:background .22s ease,color .22s ease,border-color .22s ease,transform .22s ease,box-shadow .22s ease;
+}
+.sidebar .nav button::before{
+  content:"";
+  position:absolute;
+  left:-1px;
+  top:9px;
+  bottom:9px;
+  width:3px;
+  border-radius:0 5px 5px 0;
+  background:transparent;
+  transition:background .22s ease;
+}
+.sidebar .nav button:hover{
+  background:#f4f7ef;
+  color:#173d2c;
+  border-color:#e7eddf;
+  transform:translateX(2px);
+}
+.sidebar .nav button.active{
+  color:#173d2c;
+  background:linear-gradient(105deg,#f8edc9 0%,#fff7e3 100%);
+  border-color:#f0dfad;
+  box-shadow:0 5px 14px rgba(120,91,25,.07);
+}
+.sidebar .nav button.active::before{background:#d7a934}
+.sidebar .nav-icon{
+  flex:0 0 29px;
+  width:29px;
+  height:29px;
+  display:grid;
+  place-items:center;
+  border-radius:9px;
+  background:#f3f5ef;
+  color:#49664f;
+  font-size:16px;
+  line-height:1;
+  transition:background .22s ease,color .22s ease,transform .22s ease;
+}
+.sidebar .nav button:hover .nav-icon{background:#e7efe3;color:#24543b;transform:scale(1.04)}
+.sidebar .nav button.active .nav-icon{background:#ead28d;color:#173d2c}
+.sidebar .sidebar-bottom{padding-top:24px}
+.sidebar .sidebar-bottom .nav button[data-page="settings"] .nav-icon{background:#f0f2ed}
+.sidebar .sidebar-bottom #signOutBtn{color:#9a4c3e}
+.sidebar .sidebar-bottom #signOutBtn .nav-icon{background:#fbefeb;color:#a44b3b}
+.sidebar .sidebar-bottom #signOutBtn:hover{background:#fff0ec;border-color:#f3d9d2;color:#913b30}
+.sidebar-note{
+  margin:22px 3px 0;
+  padding:14px 13px;
+  border:1px solid #e4eadc;
+  border-radius:12px;
+  background:linear-gradient(135deg,#f2f7ed,#fffdf6);
+}
+.sidebar-note strong{font-size:11px;color:#24543b}
+.sidebar-note p{font-size:10px;color:#657566;line-height:1.75;margin:7px 0 0}
+@media(max-width:760px){
+ .sidebar{padding:27px 15px 20px;border-right:0;border-radius:0 18px 18px 0}
+ .sidebar .nav button{min-height:49px;font-size:13px}
+}
+
 .main{min-width:0;padding:27px clamp(15px,3vw,38px) 45px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
 .topbar h1{margin:0;font-size:25px;letter-spacing:-.6px;color:var(--red-dark)}
