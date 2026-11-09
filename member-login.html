@@ -515,13 +515,17 @@
             body: { identifier: normalizedPhone, password }
           });
           if (phoneLoginError) throw phoneLoginError;
-          if (!phoneLogin?.session?.access_token || !phoneLogin?.session?.refresh_token) {
-            throw new Error(phoneLogin?.error || 'Phone login failed. Check your number and password.');
-          }
-          const { data: sessionData, error: sessionError } = await db.auth.setSession({
-            access_token: phoneLogin.session.access_token,
-            refresh_token: phoneLogin.session.refresh_token
-          });
+          const accessToken = phoneLogin?.access_token || phoneLogin?.session?.access_token;
+const refreshToken = phoneLogin?.refresh_token || phoneLogin?.session?.refresh_token;
+
+if (!accessToken || !refreshToken) {
+  throw new Error(phoneLogin?.error || 'Phone login failed. Check your number and password.');
+}
+
+const { data: sessionData, error: sessionError } = await db.auth.setSession({
+  access_token: accessToken,
+  refresh_token: refreshToken
+});
           if (sessionError) throw sessionError;
           user = sessionData.user || phoneLogin.user || null;
         }
