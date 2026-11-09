@@ -296,21 +296,26 @@
     }
 
     $('forgotPasswordButton').addEventListener('click', () => {
-      $('loginForm').classList.add('hidden');
-      $('forgotPasswordButton').classList.add('hidden');
-      $('registerForm').classList.add('hidden');
-      $('forgotPasswordForm').classList.remove('hidden');
-      $('toggleButton').classList.add('hidden');
-      $('pageTitle').textContent = 'Reset Your Password';
-      $('loginHeading').textContent = 'FORGOT PASSWORD';
-      showMessage('');
+      if (cardIsFlipping) return;
       $('resetEmail').value = $('email').value.includes('@') ? $('email').value.trim() : '';
-      $('resetEmail').focus();
+      flipLoginCard(() => {
+        $('loginForm').classList.add('hidden');
+        $('forgotPasswordButton').classList.add('hidden');
+        $('registerForm').classList.add('hidden');
+        $('forgotPasswordForm').classList.remove('hidden');
+        $('toggleButton').classList.add('hidden');
+        $('pageTitle').textContent = 'Reset Your Password';
+        $('loginHeading').textContent = 'FORGOT PASSWORD';
+        showMessage('');
+      }, 'right');
     });
 
     $('backToLoginButton').addEventListener('click', () => {
-      showLoginForm();
-      showMessage('');
+      if (cardIsFlipping) return;
+      flipLoginCard(() => {
+        showLoginForm();
+        showMessage('');
+      }, 'left');
     });
 
     $('forgotPasswordForm').addEventListener('submit', async event => {
@@ -395,6 +400,35 @@
     let checkingSession = true;
 
     let cardIsFlipping = false;
+
+    function flipLoginCard(updateContent, direction = 'right') {
+      const card = $('login');
+      const toggle = $('toggleButton');
+      const outClass = direction === 'right' ? 'flip-out-right' : 'flip-out-left';
+      const inClass = direction === 'right' ? 'flip-in-left' : 'flip-in-right';
+      cardIsFlipping = true;
+      toggle.disabled = true;
+      card.classList.remove('flip-in-left', 'flip-in-right', 'flip-out-left', 'flip-out-right');
+      card.classList.add(outClass);
+      const finishFlipOut = event => {
+        if (event.target !== card || !event.animationName.startsWith('flipOut')) return;
+        card.removeEventListener('animationend', finishFlipOut);
+        updateContent();
+        card.classList.remove(outClass);
+        void card.offsetWidth;
+        card.classList.add(inClass);
+        const finishFlipIn = animationEvent => {
+          if (animationEvent.target !== card || !animationEvent.animationName.startsWith('flipIn')) return;
+          card.removeEventListener('animationend', finishFlipIn);
+          card.classList.remove(inClass);
+          cardIsFlipping = false;
+          toggle.disabled = false;
+          if (!$('forgotPasswordForm').classList.contains('hidden')) $('resetEmail').focus();
+        };
+        card.addEventListener('animationend', finishFlipIn);
+      };
+      card.addEventListener('animationend', finishFlipOut);
+    }
 
     $('toggleButton').addEventListener('click', () => {
       if (cardIsFlipping) return;
