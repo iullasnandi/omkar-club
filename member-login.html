@@ -482,13 +482,22 @@
           const { data: phoneLogin, error: phoneLoginError } = await db.functions.invoke('member-login', {
             body: { identifier: normalizedPhone, password }
           });
-          if (phoneLoginError) throw phoneLoginError;
-          if (!phoneLogin?.session?.access_token || !phoneLogin?.session?.refresh_token) {
+          if (phoneLoginError) {
+            // Show the Edge Function's actual error response when available.
+            const details = phoneLoginError.context
+              ? await phoneLoginError.context.json().catch(() => null)
+              : null;
+            throw new Error(details?.error || phoneLoginError.message || 'Phone login failed. Please try again.');
+          }
+
+          // member-login returns access_token and refresh_token at the top level.
+          if (!phoneLogin?.access_token || !phoneLogin?.refresh_token) {
             throw new Error(phoneLogin?.error || 'Phone login failed. Check your number and password.');
           }
+
           const { data: sessionData, error: sessionError } = await db.auth.setSession({
-            access_token: phoneLogin.session.access_token,
-            refresh_token: phoneLogin.session.refresh_token
+            access_token: phoneLogin.access_token,
+            refresh_token: phoneLogin.refresh_token
           });
           if (sessionError) throw sessionError;
           user = sessionData.user || phoneLogin.user || null;
