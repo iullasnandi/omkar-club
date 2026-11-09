@@ -106,6 +106,8 @@
     .success .animation-icon{background:#e8f0df;animation:successPop .45s cubic-bezier(.2,.8,.2,1) both}
     .error-symbol{font-size:40px;font-weight:800;color:#b3263e}
     .error-state .animation-icon{background:#fff0f1;animation:shake .4s ease}
+    .success-shake{animation:successShake .58s cubic-bezier(.36,.07,.19,.97) both}
+    @keyframes successShake{0%,100%{transform:translateX(0)}15%,45%,75%{transform:translateX(-7px)}30%,60%,90%{transform:translateX(7px)}}
     /* 2D postal-delivery animation shown only after a registration request succeeds */
     .postal-scene{position:relative;width:76px;height:76px;display:block;overflow:hidden}
     .postal-mailbox{position:absolute;left:21px;bottom:5px;width:39px;height:44px;border:3px solid #245b38;border-radius:7px 7px 4px 4px;background:linear-gradient(90deg,#39744a,#245b38);box-shadow:inset -5px 0 rgba(0,0,0,.08)}
@@ -455,6 +457,8 @@
           'Registration Submitted!',
           'Your account request was sent successfully. Membership access may require administrator approval. If there is any delay, please contact Ullas Nandi (Publicity Secretary & Administrator)'
         );
+        overlayBox.classList.add('success-shake');
+        await playLoginSuccessSound();
 
       } catch (error) {
         console.error('Registration error:', error);
@@ -514,18 +518,31 @@
           const { data: phoneLogin, error: phoneLoginError } = await db.functions.invoke('member-login', {
             body: { identifier: normalizedPhone, password }
           });
-          if (phoneLoginError) throw phoneLoginError;
+
+          if (phoneLoginError) {
+            let functionError = null;
+            if (phoneLoginError.context && typeof phoneLoginError.context.json === 'function') {
+              try { functionError = await phoneLoginError.context.json(); } catch (_) {}
+            }
+            throw new Error(
+              functionError?.error || phoneLogin?.error || phoneLoginError.message ||
+              'Phone login failed. Please try again.'
+            );
+          }
+
+          // The current Edge Function returns tokens at the top level.
+          // Nested session tokens are also accepted for backward compatibility.
           const accessToken = phoneLogin?.access_token || phoneLogin?.session?.access_token;
-const refreshToken = phoneLogin?.refresh_token || phoneLogin?.session?.refresh_token;
+          const refreshToken = phoneLogin?.refresh_token || phoneLogin?.session?.refresh_token;
 
-if (!accessToken || !refreshToken) {
-  throw new Error(phoneLogin?.error || 'Phone login failed. Check your number and password.');
-}
+          if (!accessToken || !refreshToken) {
+            throw new Error(phoneLogin?.error || 'Phone login failed. Check your number and password.');
+          }
 
-const { data: sessionData, error: sessionError } = await db.auth.setSession({
-  access_token: accessToken,
-  refresh_token: refreshToken
-});
+          const { data: sessionData, error: sessionError } = await db.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken
+          });
           if (sessionError) throw sessionError;
           user = sessionData.user || phoneLogin.user || null;
         }
@@ -557,6 +574,10 @@ const { data: sessionData, error: sessionError } = await db.auth.setSession({
         }
 
         showMessage('Login successful. Opening your dashboard...');
+        const loginCard = $('login');
+        loginCard.classList.remove('success-shake');
+        void loginCard.offsetWidth;
+        loginCard.classList.add('success-shake');
         await playLoginSuccessSound();
         window.location.replace(DASHBOARD_PATH);
 
