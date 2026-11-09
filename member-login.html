@@ -15,6 +15,8 @@
     :root{--orange:#ff8500;--yellow:#ffc400;--red:#c90032;--ink:#303746;--cream:#e9edf3;--green:#245b8f;--green-light:#dce7f3;--muted:#778092;--white:#e9edf3;--border:rgba(255,255,255,.55);--shadow:18px 18px 38px #c7ccd4,-18px -18px 38px #ffffff}
     *{margin:0;padding:0;box-sizing:border-box}
     body{min-height:100vh;display:flex;flex-direction:column;font-family:"DM Sans",sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 18%,#f7f9fc 0,transparent 32%),radial-gradient(circle at 88% 78%,#dce4ee 0,transparent 34%),var(--cream)}
+    body.success-shake{animation:pageSuccessShake .62s cubic-bezier(.36,.07,.19,.97) both}
+    @keyframes pageSuccessShake{0%,100%{transform:translate3d(0,0,0)}12%,36%,60%,84%{transform:translate3d(-7px,0,0)}24%,48%,72%,96%{transform:translate3d(7px,0,0)}}
     a{color:var(--green);text-decoration:none}a:hover{color:var(--red)}
     .leaf-border{height:7px;flex-shrink:0;background:linear-gradient(90deg,var(--green),#72954c,var(--yellow),var(--orange),var(--red),var(--orange),var(--yellow),var(--green))}
     .site-header{position:sticky;top:0;z-index:20;background:rgba(233,237,243,.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.7);box-shadow:0 5px 18px rgba(120,130,148,.08)}
@@ -254,6 +256,69 @@
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL';
     const DASHBOARD_PATH = 'member-dashboard.html';
     const $ = id => document.getElementById(id);
+
+    // Prepare audio directly from the user's submit gesture so browsers allow playback.
+    let successAudioContext = null;
+    function prepareSuccessAudio() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!successAudioContext) successAudioContext = new AudioContextClass();
+        if (successAudioContext.state === 'suspended') successAudioContext.resume().catch(() => {});
+      } catch (error) {
+        console.warn('Success sound is unavailable:', error);
+      }
+    }
+
+    function playSuccessSound() {
+      try {
+        if (!successAudioContext) return;
+        if (successAudioContext.state === 'suspended') successAudioContext.resume().catch(() => {});
+        const ctx = successAudioContext;
+        const now = ctx.currentTime + 0.025;
+        // Original checkout-style confirmation chime (no external audio file).
+        const notes = [659.25, 830.61, 987.77, 1318.51];
+        notes.forEach((frequency, index) => {
+          const start = now + index * 0.105;
+          const oscillator = ctx.createOscillator();
+          const gain = ctx.createGain();
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(frequency, start);
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(index === 3 ? 0.23 : 0.16, start + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.48);
+          oscillator.connect(gain);
+          gain.connect(ctx.destination);
+          oscillator.start(start);
+          oscillator.stop(start + 0.5);
+        });
+        // A short low confirmation thump adds a fuller payment-success feel.
+        const thump = ctx.createOscillator();
+        const thumpGain = ctx.createGain();
+        thump.type = 'sine';
+        thump.frequency.setValueAtTime(115, now);
+        thump.frequency.exponentialRampToValueAtTime(55, now + 0.19);
+        thumpGain.gain.setValueAtTime(0.0001, now);
+        thumpGain.gain.exponentialRampToValueAtTime(0.19, now + 0.012);
+        thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        thump.connect(thumpGain);
+        thumpGain.connect(ctx.destination);
+        thump.start(now);
+        thump.stop(now + 0.23);
+      } catch (error) {
+        console.warn('Could not play success sound:', error);
+      }
+    }
+
+    function celebrateSuccess() {
+      document.body.classList.remove('success-shake');
+      // Force a reflow so the shake can replay for consecutive successful actions.
+      void document.body.offsetWidth;
+      document.body.classList.add('success-shake');
+      playSuccessSound();
+      window.setTimeout(() => document.body.classList.remove('success-shake'), 700);
+    }
+
 
     const menuToggle = $('menuToggle');
     const navLinks = $('navLinks');
@@ -556,6 +621,7 @@
     // REGISTRATION: loading animation, then animated success/error result.
     $('registerForm').addEventListener('submit', async event => {
       event.preventDefault();
+      prepareSuccessAudio();
       if (registering || checkingSession) return;
 
       registering = true;
@@ -589,6 +655,8 @@
         });
 
         if (error) throw error;
+
+        celebrateSuccess();
 
         // If email confirmation is enabled, Supabase usually returns no session.
         // This page reports submission, not admin approval or profile creation.
@@ -624,6 +692,7 @@
     // LOGIN
     $('loginForm').addEventListener('submit', async event => {
       event.preventDefault();
+      prepareSuccessAudio();
       if (loggingIn || checkingSession) return;
 
       loggingIn = true;
@@ -713,6 +782,9 @@
         }
 
         showMessage('Login successful. Opening your dashboard...');
+        celebrateSuccess();
+        // Let the confirmation sound and page-shake finish before changing pages.
+        await new Promise(resolve => window.setTimeout(resolve, 720));
         window.location.replace(DASHBOARD_PATH);
 
       } catch (error) {
