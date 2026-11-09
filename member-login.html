@@ -54,8 +54,6 @@
     #message{margin:16px 0 0;padding:0;color:var(--green);font-size:12px;line-height:1.8;overflow-wrap:anywhere;text-align:center}
     #message:not(:empty){padding:11px 12px;border:1px solid rgba(255,255,255,.7);border-radius:12px;background:#e9edf3;box-shadow:inset 3px 3px 6px #d0d5dd,inset -3px -3px 6px #fff}
     #message.error{border-color:rgba(201,0,50,.17);background:#fff1f1;color:#a52337}
-    .forgot-button{display:block;margin:12px auto 0;padding:5px 8px;border:0;background:transparent;color:var(--green);font-size:12px;font-weight:800;text-decoration:underline;cursor:pointer}.forgot-button:hover{color:var(--red)}
-    .reset-help{margin:8px 0 14px;color:var(--muted);font-size:12px;line-height:1.7;text-align:center}
     .login-links{margin-top:21px;padding-top:18px;border-top:1px solid var(--border);text-align:center;font-size:12px;line-height:1.9}
     .login-links a{color:var(--green);font-weight:800}.login-links a:hover{color:var(--red);text-decoration:underline}
     .page-main{perspective:1400px}
@@ -108,8 +106,6 @@
     .success .animation-icon{background:#e8f0df;animation:successPop .45s cubic-bezier(.2,.8,.2,1) both}
     .error-symbol{font-size:40px;font-weight:800;color:#b3263e}
     .error-state .animation-icon{background:#fff0f1;animation:shake .4s ease}
-    .success-shake{animation:successShake .58s cubic-bezier(.36,.07,.19,.97) both}
-    @keyframes successShake{0%,100%{transform:translateX(0)}15%,45%,75%{transform:translateX(-7px)}30%,60%,90%{transform:translateX(7px)}}
     /* 2D postal-delivery animation shown only after a registration request succeeds */
     .postal-scene{position:relative;width:76px;height:76px;display:block;overflow:hidden}
     .postal-mailbox{position:absolute;left:21px;bottom:5px;width:39px;height:44px;border:3px solid #245b38;border-radius:7px 7px 4px 4px;background:linear-gradient(90deg,#39744a,#245b38);box-shadow:inset -5px 0 rgba(0,0,0,.08)}
@@ -169,14 +165,6 @@
         <label class="field-label" for="password">Password</label>
         <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
         <button id="loginButton" class="primary-button" type="submit">Sign In to Your Account</button>
-      </form>
-      <button id="forgotPasswordButton" class="forgot-button" type="button">Forgot Password?</button>
-      <form id="forgotPasswordForm" class="hidden">
-        <p class="reset-help">Enter the email address linked to your member account. We will send you a password reset link.</p>
-        <label class="field-label" for="resetEmail">Registered email address</label>
-        <input id="resetEmail" type="email" placeholder="Enter your registered email" autocomplete="email" maxlength="254" required>
-        <button id="resetPasswordButton" class="primary-button" type="submit">Send Reset Link</button>
-        <button id="backToLoginButton" class="secondary-button" type="button">Back to Login</button>
       </form>
       <form id="registerForm" class="hidden">
         <label class="field-label" for="fullName">Full name</label>
@@ -286,57 +274,11 @@
 
     function showLoginForm() {
       $('loginForm').classList.remove('hidden');
-      $('forgotPasswordForm').classList.add('hidden');
-      $('forgotPasswordButton').classList.remove('hidden');
       $('registerForm').classList.add('hidden');
       $('pageTitle').textContent = 'Member Login';
       $('loginHeading').textContent = 'OMKAR CLUB';
-      $('toggleButton').classList.remove('hidden');
       $('toggleButton').textContent = 'Create New Account';
     }
-
-    $('forgotPasswordButton').addEventListener('click', () => {
-      if (cardIsFlipping) return;
-      $('resetEmail').value = $('email').value.includes('@') ? $('email').value.trim() : '';
-      flipLoginCard(() => {
-        $('loginForm').classList.add('hidden');
-        $('forgotPasswordButton').classList.add('hidden');
-        $('registerForm').classList.add('hidden');
-        $('forgotPasswordForm').classList.remove('hidden');
-        $('toggleButton').classList.add('hidden');
-        $('pageTitle').textContent = 'Reset Your Password';
-        $('loginHeading').textContent = 'FORGOT PASSWORD';
-        showMessage('');
-      }, 'right');
-    });
-
-    $('backToLoginButton').addEventListener('click', () => {
-      if (cardIsFlipping) return;
-      flipLoginCard(() => {
-        showLoginForm();
-        showMessage('');
-      }, 'left');
-    });
-
-    $('forgotPasswordForm').addEventListener('submit', async event => {
-      event.preventDefault();
-      const email = $('resetEmail').value.trim();
-      if (!email) return showMessage('Enter your registered email address.', true);
-      setBusy($('resetPasswordButton'), true, 'Sending...', 'Send Reset Link');
-      showMessage('Sending password reset link...');
-      try {
-        const { error } = await db.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin + '/reset-password.html'
-        });
-        if (error) throw error;
-        showMessage('If an account exists for this email, a password reset link has been sent. Please check your inbox and spam folder.');
-      } catch (error) {
-        console.error('Password reset error:', error);
-        showMessage(error.message || 'Could not send the reset link. Please try again.', true);
-      } finally {
-        setBusy($('resetPasswordButton'), false, 'Sending...', 'Send Reset Link');
-      }
-    });
 
     function hideOverlay() {
       if (overlayTimer) {
@@ -401,35 +343,6 @@
 
     let cardIsFlipping = false;
 
-    function flipLoginCard(updateContent, direction = 'right') {
-      const card = $('login');
-      const toggle = $('toggleButton');
-      const outClass = direction === 'right' ? 'flip-out-right' : 'flip-out-left';
-      const inClass = direction === 'right' ? 'flip-in-left' : 'flip-in-right';
-      cardIsFlipping = true;
-      toggle.disabled = true;
-      card.classList.remove('flip-in-left', 'flip-in-right', 'flip-out-left', 'flip-out-right');
-      card.classList.add(outClass);
-      const finishFlipOut = event => {
-        if (event.target !== card || !event.animationName.startsWith('flipOut')) return;
-        card.removeEventListener('animationend', finishFlipOut);
-        updateContent();
-        card.classList.remove(outClass);
-        void card.offsetWidth;
-        card.classList.add(inClass);
-        const finishFlipIn = animationEvent => {
-          if (animationEvent.target !== card || !animationEvent.animationName.startsWith('flipIn')) return;
-          card.removeEventListener('animationend', finishFlipIn);
-          card.classList.remove(inClass);
-          cardIsFlipping = false;
-          toggle.disabled = false;
-          if (!$('forgotPasswordForm').classList.contains('hidden')) $('resetEmail').focus();
-        };
-        card.addEventListener('animationend', finishFlipIn);
-      };
-      card.addEventListener('animationend', finishFlipOut);
-    }
-
     $('toggleButton').addEventListener('click', () => {
       if (cardIsFlipping) return;
 
@@ -450,8 +363,6 @@
 
         // Swap the forms only while the card is edge-on.
         $('loginForm').classList.toggle('hidden', showRegister);
-        $('forgotPasswordForm').classList.add('hidden');
-        $('forgotPasswordButton').classList.toggle('hidden', showRegister);
         $('registerForm').classList.toggle('hidden', !showRegister);
         $('pageTitle').textContent = showRegister ? 'Create New Account' : 'Member Login';
         $('loginHeading').textContent = showRegister ? 'Join Our Community' : 'OMKAR CLUB';
@@ -544,8 +455,6 @@
           'Registration Submitted!',
           'Your account request was sent successfully. Membership access may require administrator approval. If there is any delay, please contact Ullas Nandi (Publicity Secretary & Administrator)'
         );
-        overlayBox.classList.add('success-shake');
-        await playLoginSuccessSound();
 
       } catch (error) {
         console.error('Registration error:', error);
@@ -605,30 +514,13 @@
           const { data: phoneLogin, error: phoneLoginError } = await db.functions.invoke('member-login', {
             body: { identifier: normalizedPhone, password }
           });
-
-          if (phoneLoginError) {
-            let functionError = null;
-            if (phoneLoginError.context && typeof phoneLoginError.context.json === 'function') {
-              try { functionError = await phoneLoginError.context.json(); } catch (_) {}
-            }
-            throw new Error(
-              functionError?.error || phoneLogin?.error || phoneLoginError.message ||
-              'Phone login failed. Please try again.'
-            );
-          }
-
-          // The current Edge Function returns tokens at the top level.
-          // Nested session tokens are also accepted for backward compatibility.
-          const accessToken = phoneLogin?.access_token || phoneLogin?.session?.access_token;
-          const refreshToken = phoneLogin?.refresh_token || phoneLogin?.session?.refresh_token;
-
-          if (!accessToken || !refreshToken) {
+          if (phoneLoginError) throw phoneLoginError;
+          if (!phoneLogin?.session?.access_token || !phoneLogin?.session?.refresh_token) {
             throw new Error(phoneLogin?.error || 'Phone login failed. Check your number and password.');
           }
-
           const { data: sessionData, error: sessionError } = await db.auth.setSession({
-            access_token: accessToken,
-            refresh_token: refreshToken
+            access_token: phoneLogin.session.access_token,
+            refresh_token: phoneLogin.session.refresh_token
           });
           if (sessionError) throw sessionError;
           user = sessionData.user || phoneLogin.user || null;
@@ -661,10 +553,6 @@
         }
 
         showMessage('Login successful. Opening your dashboard...');
-        const loginCard = $('login');
-        loginCard.classList.remove('success-shake');
-        void loginCard.offsetWidth;
-        loginCard.classList.add('success-shake');
         await playLoginSuccessSound();
         window.location.replace(DASHBOARD_PATH);
 
