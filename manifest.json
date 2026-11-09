@@ -1,6 +1,6 @@
 {
   "background_color": "#fffaf0",
-  "description": "Welcome to Omkar Club. Explore club activities,\nannouncements, members and upcoming events.",
+  "description": "Welcome to Omkar Club. Explore club activities, announcements, members and upcoming events.",
   "dir": "ltr",
   "display": "standalone",
   "name": "Omkar Club",
@@ -11,17 +11,9 @@
   "theme_color": "#245b38",
   "icons": [
     {
-      "src": "https://omkar-club.vercel.app/omkar-favicon.png",
-      "type": "image/png",
+      "src": "/omkar-favicon.png",
       "sizes": "850x850",
-      "isSquare": true,
-      "isPng": true,
-      "isWebp": false,
-      "isJpg": false,
-      "width": 850,
-      "is512x512": false,
-      "is256x256": false,
-      "is192x192": false
+      "type": "image/png"
     }
   ]
 }
