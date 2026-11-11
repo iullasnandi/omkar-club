@@ -58,14 +58,9 @@ th{color:var(--green);font-weight:800;white-space:nowrap;background:#f8f5eb}
 tbody tr:hover{background:var(--cream)}
 .table-wrap{overflow-x:auto;border:1px solid #eee8dc;border-radius:9px}
 .empty{color:var(--muted);padding:15px 0;line-height:1.7}
+.image-notice-preview{display:none;max-width:100%;max-height:360px;object-fit:contain;border:1px solid #eee5d4;border-radius:10px;margin:12px 0;background:#fff}.image-notice-card{border:1px solid #eee5d4;border-radius:12px;padding:16px;margin:14px 0;background:#fffefa}.image-notice-card img{display:block;width:100%;max-height:340px;object-fit:contain;background:#f8f5eb;border-radius:8px;margin:10px 0}.notice-size{font-size:12px;color:var(--muted);line-height:1.6}
 .notice-item,.event-item{border:1px solid #eee5d4;border-radius:12px;padding:18px;margin:14px 0;background:#fffefa;overflow-wrap:anywhere}
 .notice-body{white-space:pre-wrap;line-height:1.8;margin:12px 0}
-.notice-upload-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,340px);gap:22px;align-items:start}
-.notice-image-preview{width:100%;max-height:360px;object-fit:contain;border:1px dashed #d9d0bd;border-radius:12px;background:#fff;padding:8px;display:none}
-.notice-image-card{border:1px solid #eee5d4;border-radius:12px;padding:14px;margin:14px 0;background:#fffefa}
-.notice-image-card img{width:100%;max-height:440px;object-fit:contain;border-radius:9px;background:#f5f1e8}
-.compression-info{font-size:12px;color:var(--muted);line-height:1.7;background:#f8f5eb;border-radius:8px;padding:10px;margin:10px 0}
-@media(max-width:800px){.notice-upload-grid{grid-template-columns:1fr}}
 .status{display:inline-block;border-radius:30px;padding:6px 11px;font-size:12px;font-weight:800;background:#e5f2df;color:#245b38}
 .status.draft{background:#fff3d2;color:#72531a}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -221,30 +216,21 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
 
     <section id="imageNotices" class="page hidden">
       <div class="panel">
-        <h2>🖼 Image Notice Upload</h2>
-        <p class="muted">নোটিশের ছবি আপলোড করো এবং একটি Title দাও। আপলোডের আগে ছবিটি স্বয়ংক্রিয়ভাবে WebP-তে Convert ও Compress হবে, যাতে Storage কম লাগে।</p>
+        <h2>🖼 Image Notice</h2>
+        <p class="muted">JPG, PNG, WebP, HEIC সহ ছবি আপলোড করো। Upload-এর আগে ছবিটি WebP-তে convert ও compress হবে, যাতে Storage কম লাগে।</p>
         <form id="imageNoticeForm">
           <label for="imageNoticeTitle">Notice Title *</label>
           <input id="imageNoticeTitle" maxlength="180" required placeholder="যেমন: শুক্রবারের Road Show সংক্রান্ত নোটিশ">
-          <div class="notice-upload-grid">
-            <div>
-              <label for="imageNoticeFile">Notice Image *</label>
-              <input id="imageNoticeFile" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.bmp,.avif,.svg" required>
-              <div class="compression-info" id="imageCompressionInfo">Supported: JPG, JPEG, PNG, WebP, HEIC/HEIF, BMP, TIFF, AVIF and other browser-decodable images. Upload processing happens in your browser.</div>
-              <button class="btn primary" type="submit" id="uploadImageNoticeBtn">Compress &amp; Publish Notice</button>
-            </div>
-            <div>
-              <img id="imageNoticePreview" class="notice-image-preview" alt="Notice preview">
-            </div>
-          </div>
+          <label for="imageNoticeFile">Notice Image *</label>
+          <input id="imageNoticeFile" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.bmp,.avif" required>
+          <img id="imageNoticePreview" class="image-notice-preview" alt="Notice preview">
+          <p id="imageNoticeSize" class="notice-size">ছবি নির্বাচন করলে Original ও Compressed Size দেখা যাবে।</p>
+          <button class="btn primary" id="uploadImageNoticeBtn" type="submit">Upload Notice</button>
         </form>
       </div>
       <div class="panel">
-        <div class="section-top">
-          <h2 style="margin:0">Published Image Notices</h2>
-          <button class="btn primary" id="refreshImageNotices" type="button">↻ Refresh</button>
-        </div>
-        <div id="imageNoticeList"><p class="empty">Open this section to load image notices.</p></div>
+        <div class="section-top"><h2 style="margin:0">Uploaded Image Notices</h2><button class="btn primary" id="refreshImageNotices" type="button">↻ Refresh</button></div>
+        <div id="imageNoticeList">Open Notice to load image notices.</div>
       </div>
     </section>
 
@@ -331,10 +317,12 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
 const SUPABASE_URL="https://ckxhvupdrifrzgolnqsw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
 const PHOTO_BUCKET="profile-photos";
+const IMAGE_NOTICE_BUCKET="club-notices";
 const $=id=>document.getElementById(id);
 
-let db,currentUser=null,members=[],busy=false,noticeBusy=false,eventBusy=false,postBusy=false,imageNoticeBusy=false,selectedNoticeFile=null,noticePreviewUrl="";
+let db,currentUser=null,members=[],busy=false,noticeBusy=false,eventBusy=false,postBusy=false;
 let memberDashboardEnabled=true;
+let selectedNoticeBlob=null, imageNoticeBusy=false;
 
 function showMessage(t){
  $("message").textContent=t;
@@ -872,95 +860,6 @@ $("noticeList").addEventListener("click",async e=>{
  }
 });
 
-/* IMAGE NOTICES — separate from the existing text Notice Center */
-const IMAGE_NOTICE_BUCKET="club-notices";
-const IMAGE_NOTICE_TABLE="club_notice_images";
-const noticeFileInput=$("imageNoticeFile");
-const noticePreview=$("imageNoticePreview");
-const noticeInfo=$("imageCompressionInfo");
-
-function formatKB(bytes){return (bytes/1024).toFixed(1)+" KB";}
-function releaseNoticePreview(){if(noticePreviewUrl){URL.revokeObjectURL(noticePreviewUrl);noticePreviewUrl="";}noticePreview.removeAttribute("src");noticePreview.style.display="none";}
-function loadImageElement(blob){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(blob);const img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error("এই ছবিটি ব্রাউজারে পড়া যাচ্ছে না। অন্য ফরম্যাটে Save করে চেষ্টা করো।"))};img.src=url;});}
-async function decodeNoticeFile(file){
- let source=file;
- const ext=(file.name.split(".").pop()||"").toLowerCase();
- if(["heic","heif"].includes(ext)||/image\/hei[cf]/i.test(file.type)){
-  if(typeof window.heic2any!=="function")throw Error("HEIC converter load হয়নি। Internet connection check করে আবার চেষ্টা করো।");
-  const converted=await window.heic2any({blob:file,toType:"image/png",quality:0.92});
-  source=Array.isArray(converted)?converted[0]:converted;
- }
- if(source.type==="image/svg+xml"||ext==="svg"){
-  // SVG is rasterized through a local object URL; no external resources are fetched.
-  source=new Blob([source],{type:"image/svg+xml"});
- }
- return loadImageElement(source);
-}
-async function compressNoticeImage(file){
- const img=await decodeNoticeFile(file);
- const maxSide=2200,scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
- const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
- const ctx=canvas.getContext("2d",{alpha:false});ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
- let quality=0.84,blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
- while(blob&&blob.size>900*1024&&quality>0.52){quality-=0.08;blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));}
- if(!blob)throw Error("WebP conversion failed. Try another image file.");
- return {blob,width:canvas.width,height:canvas.height,quality};
-}
-noticeFileInput.addEventListener("change",async()=>{
- selectedNoticeFile=noticeFileInput.files?.[0]||null;releaseNoticePreview();
- if(!selectedNoticeFile){noticeInfo.textContent="Select an image to preview its compressed size.";return;}
- noticeInfo.textContent="ছবি পরীক্ষা ও Compress করা হচ্ছে…";
- try{
-  const result=await compressNoticeImage(selectedNoticeFile);
-  const previewBlob=result.blob;noticePreviewUrl=URL.createObjectURL(previewBlob);noticePreview.src=noticePreviewUrl;noticePreview.style.display="block";
-  noticeInfo.textContent=`Original: ${formatKB(selectedNoticeFile.size)} · Compressed WebP: ${formatKB(previewBlob.size)} · ${result.width} × ${result.height}px · Quality ${(result.quality*100).toFixed(0)}%`;
- }catch(err){selectedNoticeFile=null;noticeFileInput.value="";noticeInfo.textContent=err.message||"Image processing failed.";showMessage(err.message||"Image processing failed.");}
-});
-async function loadImageNotices(){
- const list=$("imageNoticeList");list.textContent="Loading image notices…";
- const {data,error}=await db.from(IMAGE_NOTICE_TABLE).select("id,title,image_path,created_at,published").order("created_at",{ascending:false}).limit(100);
- if(error){list.textContent="Could not load image notices: "+error.message+". Ensure the Notice SQL setup has been run.";return;}
- if(!data?.length){list.innerHTML="<p class='empty'>No image notices published yet.</p>";return;}
- list.innerHTML=data.map(n=>{const url=db.storage.from(IMAGE_NOTICE_BUCKET).getPublicUrl(n.image_path).data.publicUrl;return `<article class="notice-image-card"><h3>${escapeHTML(n.title||"Untitled Notice")}</h3><img src="${escapeHTML(url)}" alt="${escapeHTML(n.title||"Club notice")}" loading="lazy"><p class="muted"><span class="status ${n.published?"":"draft"}">${n.published?"Published":"Hidden"}</span> &nbsp; ${formatDate(n.created_at)}</p><button class="btn reject" type="button" data-delete-image-notice="${escapeHTML(n.id)}">Delete Notice</button></article>`;}).join("");
-}
-$("imageNoticeForm").addEventListener("submit",async e=>{
- e.preventDefault();if(imageNoticeBusy)return;clearMessage();
- const title=$("imageNoticeTitle").value.trim(),file=selectedNoticeFile;
- if(!title||!file){showMessage("Notice title এবং image—দুটিই দিতে হবে।");return;}
- imageNoticeBusy=true;const btn=$("uploadImageNoticeBtn");setButtonLoading(btn,true,"Compressing & uploading…");showLoading("Compressing notice image…");
- let uploadedPath="";
- try{
-  const {data:auth,error:authErr}=await db.auth.getUser();if(authErr||!auth.user)throw Error("Please sign in again.");
-  const {data:role,error:roleErr}=await db.from("club_roles").select("role").eq("user_id",auth.user.id).maybeSingle();
-  if(roleErr)throw Error("Admin role check failed: "+roleErr.message);if(role?.role!=="admin")throw Error("Only administrators can publish image notices.");
-  const result=await compressNoticeImage(file);
-  const path=`${auth.user.id}/${Date.now()}-${crypto.randomUUID()}.webp`;
-  const {error:uploadError}=await db.storage.from(IMAGE_NOTICE_BUCKET).upload(path,result.blob,{contentType:"image/webp",upsert:false,cacheControl:"31536000"});
-  if(uploadError)throw uploadError;uploadedPath=path;
-  const {error:insertError}=await db.from(IMAGE_NOTICE_TABLE).insert({title,image_path:path,published:true,created_by:auth.user.id});
-  if(insertError)throw insertError;
-  $("imageNoticeForm").reset();selectedNoticeFile=null;releaseNoticePreview();noticeInfo.textContent=`Published successfully. Original ${formatKB(file.size)} → WebP ${formatKB(result.blob.size)}.`;
-  showMessage("Image notice published successfully.");await loadImageNotices();
- }catch(err){
-  if(uploadedPath){try{await db.storage.from(IMAGE_NOTICE_BUCKET).remove([uploadedPath]);}catch(_){}}
-  console.error("Image notice upload failed:",err);showMessage("Could not publish image notice: "+(err.message||"Unknown error"));
- }finally{hideLoading();imageNoticeBusy=false;setButtonLoading(btn,false);}
-});
-$("imageNoticeList").addEventListener("click",async e=>{
- const btn=e.target.closest("[data-delete-image-notice]");if(!btn||imageNoticeBusy||!confirm("Delete this image notice permanently?"))return;
- imageNoticeBusy=true;setButtonLoading(btn,true,"Deleting…");showLoading("Deleting image notice…");
- try{
-  const {data:auth,error:authErr}=await db.auth.getUser();if(authErr||!auth.user)throw Error("Please sign in again.");
-  const {data:role,error:roleErr}=await db.from("club_roles").select("role").eq("user_id",auth.user.id).maybeSingle();if(roleErr)throw roleErr;if(role?.role!=="admin")throw Error("Only administrators can delete image notices.");
-  const {data:row,error:readErr}=await db.from(IMAGE_NOTICE_TABLE).select("id,image_path").eq("id",btn.dataset.deleteImageNotice).maybeSingle();if(readErr)throw readErr;if(!row)throw Error("Notice not found.");
-  const {error:deleteError}=await db.from(IMAGE_NOTICE_TABLE).delete().eq("id",row.id);if(deleteError)throw deleteError;
-  const {error:storageError}=await db.storage.from(IMAGE_NOTICE_BUCKET).remove([row.image_path]);if(storageError)showMessage("Notice record deleted, but storage cleanup failed: "+storageError.message);else showMessage("Image notice deleted successfully.");
-  await loadImageNotices();
- }catch(err){console.error(err);showMessage("Could not delete image notice: "+(err.message||"Unknown error"));}
- finally{hideLoading();imageNoticeBusy=false;}
-});
-$("refreshImageNotices").addEventListener("click",()=>buttonTask("refreshImageNotices","Refreshing…","Loading image notices…",loadImageNotices));
-
 /* EVENTS */
 async function loadAdminEvents(){
  const box=$("adminEventList");
@@ -1130,6 +1029,77 @@ async function loadElection(){
 }
 $("electionList").addEventListener("click",e=>{const b=e.target.closest("[data-remove-candidate]");if(b)removeElectionCandidate(b.dataset.removeCandidate);});
 $("refreshElection").addEventListener("click",loadElection);
+
+/* IMAGE NOTICE: convert selected image to compressed WebP before upload */
+async function fileToNoticeBlob(file){
+ let sourceFile=file;
+ const ext=(file.name.split(".").pop()||"").toLowerCase();
+ if(["heic","heif"].includes(ext)||/heic|heif/i.test(file.type)){
+  if(typeof window.heic2any!=="function")throw Error("HEIC converter did not load. Check internet and try again.");
+  const converted=await window.heic2any({blob:file,toType:"image/jpeg",quality:.88});
+  sourceFile=Array.isArray(converted)?converted[0]:converted;
+ }
+ const bitmap=await createImageBitmap(sourceFile);
+ const maxSide=2200,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement("canvas");
+ canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+ let quality=.82,blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
+ while(blob&&blob.size>900*1024&&quality>.48){quality-=.08;blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));}
+ if(!blob)throw Error("এই ছবিটি WebP-তে convert করা যায়নি। অন্য ছবি চেষ্টা করো।");
+ return blob;
+}
+const imageNoticeFile=$("imageNoticeFile");
+imageNoticeFile.addEventListener("change",async()=>{
+ const file=imageNoticeFile.files?.[0];selectedNoticeBlob=null;
+ const preview=$("imageNoticePreview"),info=$("imageNoticeSize");
+ preview.style.display="none";info.textContent="ছবি প্রস্তুত করা হচ্ছে...";
+ if(!file){info.textContent="ছবি নির্বাচন করলে Original ও Compressed Size দেখা যাবে।";return;}
+ try{
+  const blob=await fileToNoticeBlob(file);selectedNoticeBlob=blob;
+  preview.src=URL.createObjectURL(blob);preview.style.display="block";
+  info.textContent=`Original: ${(file.size/1024).toFixed(1)} KB · Compressed WebP: ${(blob.size/1024).toFixed(1)} KB · ${Math.max(0,(1-blob.size/file.size)*100).toFixed(1)}% smaller`;
+ }catch(err){info.textContent=err.message||"Image conversion failed.";showMessage(info.textContent);imageNoticeFile.value="";}
+});
+async function loadImageNotices(){
+ const box=$("imageNoticeList");box.textContent="Loading image notices...";
+ try{
+  const {data,error}=await db.from("club_notice_images").select("id,title,image_path,created_at,published").order("created_at",{ascending:false}).limit(100);
+  if(error)throw error;
+  if(!data?.length){box.innerHTML="<p class='empty'>No image notices uploaded yet.</p>";return;}
+  box.innerHTML=data.map(n=>{const url=db.storage.from(IMAGE_NOTICE_BUCKET).getPublicUrl(n.image_path).data.publicUrl;return `<article class="image-notice-card"><strong>${escapeHTML(n.title)}</strong><img src="${escapeHTML(url)}" alt="${escapeHTML(n.title)}" loading="lazy"><p class="muted">${formatDate(n.created_at)} · ${n.published?"Published":"Unpublished"}</p><button class="btn reject" type="button" data-delete-image-notice="${escapeHTML(n.id)}" data-path="${escapeHTML(n.image_path)}">Delete Notice</button></article>`;}).join("");
+ }catch(err){console.error(err);box.textContent="Could not load image notices: "+(err.message||"Unknown error");}
+}
+$("imageNoticeForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(imageNoticeBusy)return;
+ const title=$("imageNoticeTitle").value.trim(),blob=selectedNoticeBlob;
+ if(!title){showMessage("Notice Title লিখো।");return;}if(!blob){showMessage("আগে একটি ছবি নির্বাচন করো এবং conversion শেষ হতে দাও।");return;}
+ imageNoticeBusy=true;const btn=$("uploadImageNoticeBtn");setButtonLoading(btn,true,"Uploading...");showLoading("Compressing and uploading notice...");
+ let uploadedPath=null;
+ try{
+  const {data:auth,error:authErr}=await db.auth.getUser();if(authErr||!auth.user)throw Error("Please sign in again.");
+  const {data:role,error:roleErr}=await db.from("club_roles").select("role").eq("user_id",auth.user.id).maybeSingle();
+  if(roleErr)throw Error("Role check failed: "+roleErr.message);if(role?.role!=="admin")throw Error("Only administrators can upload image notices.");
+  const path=`${auth.user.id}/${Date.now()}-${crypto.randomUUID()}.webp`;
+  const {error:upErr}=await db.storage.from(IMAGE_NOTICE_BUCKET).upload(path,blob,{contentType:"image/webp",upsert:false});if(upErr)throw upErr;uploadedPath=path;
+  const {error:dbErr}=await db.from("club_notice_images").insert({title,image_path:path,published:true,created_by:auth.user.id});if(dbErr)throw dbErr;
+  $("imageNoticeForm").reset();selectedNoticeBlob=null;$("imageNoticePreview").style.display="none";$("imageNoticeSize").textContent="ছবি নির্বাচন করলে Original ও Compressed Size দেখা যাবে।";
+  showMessage("Image notice uploaded successfully.");await loadImageNotices();
+ }catch(err){console.error(err);if(uploadedPath)await db.storage.from(IMAGE_NOTICE_BUCKET).remove([uploadedPath]);showMessage("Could not upload image notice: "+(err.message||"Unknown error"));}
+ finally{hideLoading();imageNoticeBusy=false;setButtonLoading(btn,false);}
+});
+$("imageNoticeList").addEventListener("click",async e=>{
+ const btn=e.target.closest("[data-delete-image-notice]");if(!btn||imageNoticeBusy||!confirm("এই image notice delete করতে চাও?"))return;
+ imageNoticeBusy=true;setButtonLoading(btn,true,"Deleting...");showLoading("Deleting image notice...");
+ try{
+  const id=btn.dataset.deleteImageNotice,path=btn.dataset.path;
+  const {error:dbErr}=await db.from("club_notice_images").delete().eq("id",id);if(dbErr)throw dbErr;
+  const {error:stErr}=await db.storage.from(IMAGE_NOTICE_BUCKET).remove([path]);if(stErr)console.warn("Storage cleanup warning:",stErr);
+  showMessage("Image notice deleted.");await loadImageNotices();
+ }catch(err){showMessage("Could not delete image notice: "+(err.message||"Unknown error"));}
+ finally{hideLoading();imageNoticeBusy=false;}
+});
+$("refreshImageNotices").addEventListener("click",loadImageNotices);
 
 /* NAVIGATION */
 function openPage(page){
