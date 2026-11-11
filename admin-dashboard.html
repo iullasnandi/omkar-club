@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fffaf0">
+<meta name="theme-color" content="#245b38">
 <meta name="description" content="Omkar Club administrator dashboard">
 <title>Omkar Club | Admin Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.min.js"></script>
 <style>
 *{box-sizing:border-box}
 :root{--orange:#ff8500;--yellow:#ffc400;--red:#c90032;--ink:#17140e;--cream:#fffaf0;--green:#245b38;--dark:#17442a;--light:#e8f0df;--muted:#706b60;--border:rgba(23,20,14,.12);--shadow:0 10px 30px rgba(54,44,20,.08)}
@@ -22,6 +23,7 @@ body{margin:0;font-family:"DM Sans",Arial,sans-serif;background:radial-gradient(
 aside{width:255px;flex-shrink:0;padding:25px 16px;background:linear-gradient(180deg,var(--dark),var(--green));color:white;box-shadow:5px 0 24px rgba(23,20,14,.07)}
 .brand{display:flex;align-items:center;gap:10px;font:800 22px "Playfair Display",Georgia,serif;padding:8px 9px 22px;margin-bottom:17px;border-bottom:1px solid #ffffff2e}
 .brand-mark{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--yellow));color:var(--green);font:24px Arial}
+.brand-logo{width:43px;height:43px;flex:0 0 43px;display:block;object-fit:contain;border-radius:50%;background:#fff;border:2px solid #ffbd45;padding:3px;box-shadow:0 4px 12px rgba(255,157,0,.18)}
 .nav{display:block;width:100%;border:0;color:#fffd;background:transparent;padding:13px 14px;margin:5px 0;text-align:left;border-radius:8px;cursor:pointer;font:700 13px "DM Sans",Arial;transition:.2s}
 .nav:hover,.nav.active{background:linear-gradient(120deg,var(--orange),var(--yellow));color:var(--ink)}
 main{flex:1;padding:30px;min-width:0}
@@ -45,6 +47,9 @@ h3{font-family:"Playfair Display",Georgia,serif}
 .approve{background:#e5f2df;color:#245b38;border:1px solid #c8dfbc}
 .reject{background:#fff0e9;color:#a52a2a;border:1px solid #f2c8b9}
 .edit-post{background:#fff3d2;color:#72531a;border:1px solid #f2d58c}
+.select-candidate{background:#e6edff;color:#2347a5;border:1px solid #c7d5ff}
+.promote-admin{background:#e9e5ff;color:#4b3196;border:1px solid #d3c8ff}
+.demote-member{background:#fff0e9;color:#a52a2a;border:1px solid #f2c8b9}
 .hidden{display:none!important}
 input,textarea{display:block;padding:13px 14px;border:1px solid #ded8c9;border-radius:8px;margin:8px 0 16px;width:100%;font:14px "DM Sans",Arial;color:var(--ink);background:#fffefa}
 input:focus,textarea:focus{outline:2px solid #ff850040;border-color:var(--orange)}
@@ -58,7 +63,13 @@ th{color:var(--green);font-weight:800;white-space:nowrap;background:#f8f5eb}
 tbody tr:hover{background:var(--cream)}
 .table-wrap{overflow-x:auto;border:1px solid #eee8dc;border-radius:9px}
 .empty{color:var(--muted);padding:15px 0;line-height:1.7}
-.image-notice-preview{display:none;max-width:100%;max-height:360px;object-fit:contain;border:1px solid #eee5d4;border-radius:10px;margin:12px 0;background:#fff}.image-notice-card{border:1px solid #eee5d4;border-radius:12px;padding:16px;margin:14px 0;background:#fffefa}.image-notice-card img{display:block;width:100%;max-height:340px;object-fit:contain;background:#f8f5eb;border-radius:8px;margin:10px 0}.notice-size{font-size:12px;color:var(--muted);line-height:1.6}
+.gallery-admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.gallery-admin-card{border:1px solid #eee5d4;border-radius:12px;overflow:hidden;background:#fffefa;min-width:0}
+.gallery-admin-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#f3eee3}
+.gallery-admin-card .gallery-admin-info{padding:12px}
+.gallery-admin-card .gallery-admin-info p{margin:0 0 10px;overflow-wrap:anywhere}
+.gallery-admin-card .gallery-admin-info .muted{margin-bottom:8px}
+.file-hint{font-size:12px;color:var(--muted);line-height:1.6;margin-top:-8px;margin-bottom:14px}
 .notice-item,.event-item{border:1px solid #eee5d4;border-radius:12px;padding:18px;margin:14px 0;background:#fffefa;overflow-wrap:anywhere}
 .notice-body{white-space:pre-wrap;line-height:1.8;margin:12px 0}
 .status{display:inline-block;border-radius:30px;padding:6px 11px;font-size:12px;font-weight:800;background:#e5f2df;color:#245b38}
@@ -79,11 +90,232 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
 .post-modal-card{width:min(100%,440px);background:var(--cream);border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 20px 60px #0003}
 .post-modal-card h2{margin-bottom:8px}
 .post-modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
-@media(max-width:1050px){.cards{grid-template-columns:repeat(2,minmax(120px,1fr))}aside{width:220px}main{padding:22px}}
-@media(max-width:700px){.layout{display:block}aside{width:100%;padding:13px}.brand{font-size:21px;padding:5px 7px 14px;margin-bottom:10px}.nav{display:inline-block;width:auto;padding:10px 12px;margin:3px 1px}main{padding:18px 12px}h1{font-size:27px}.card,.panel{padding:16px}.form-grid{grid-template-columns:1fr}.cards{gap:10px}.card strong{font-size:29px}}
-@media(max-width:390px){.cards{grid-template-columns:1fr}}
+@media(max-width:1050px){.gallery-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:repeat(2,minmax(120px,1fr))}aside{width:220px}main{padding:22px}}
+@media(max-width:700px){.gallery-admin-grid{grid-template-columns:1fr 1fr}.layout{display:block}aside{width:100%;padding:13px}.brand{font-size:21px;padding:5px 7px 14px;margin-bottom:10px}.nav{display:inline-block;width:auto;padding:10px 12px;margin:3px 1px}main{padding:18px 12px}h1{font-size:27px}.card,.panel{padding:16px}.form-grid{grid-template-columns:1fr}.cards{gap:10px}.card strong{font-size:29px}}
+@media(max-width:390px){.gallery-admin-grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}.spinner{animation-duration:1.8s}}
+
+/* Club Account page and internal navigation */
+.club-account-heading{margin:4px 0 18px;padding:20px 22px;border-radius:18px;background:linear-gradient(120deg,rgba(10,65,39,.94),rgba(24,91,57,.84));color:#fff;border:1px solid rgba(226,185,82,.45);box-shadow:0 10px 28px rgba(0,0,0,.12)}
+.club-account-heading .eyebrow{font-size:11px;letter-spacing:2px;color:#f4cf70;font-weight:800}
+.club-account-heading h2{margin:7px 0 5px;font-size:25px}
+.club-account-heading .muted{color:#e0eadf;margin:0}
+.club-account-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px;padding:10px;border:1px solid rgba(13,78,48,.12);border-radius:14px;background:rgba(255,255,255,.76);box-shadow:0 5px 18px rgba(15,55,35,.06)}
+.club-account-tab{border:1px solid rgba(14,82,49,.16);border-radius:10px;padding:11px 16px;background:rgba(18,83,49,.06);color:#174d31;font:inherit;font-weight:700;cursor:pointer;transition:.2s}
+.club-account-tab:hover{background:rgba(20,92,54,.13);transform:translateY(-1px)}
+.club-account-tab.active{background:linear-gradient(120deg,#145532,#1e7544);border-color:#d6ad42;color:#fff;box-shadow:0 5px 14px rgba(16,78,45,.2)}
+#clubAccount .fund-subpage{display:none!important}
+#clubAccount .fund-subpage.active{display:block!important}
+.fund-subpage.hidden{display:none!important}
+.weekly-member-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:13px}
+.weekly-member-card{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:1px solid #e8e0d1;border-radius:13px;background:#fffefa;text-align:left;cursor:pointer;color:inherit;transition:.18s}
+.weekly-member-card:hover{border-color:#d6ad42;box-shadow:0 8px 20px rgba(36,91,56,.10);transform:translateY(-2px)}
+.weekly-member-card .member-photo{width:48px;height:48px;flex:0 0 48px}
+.weekly-member-card strong{display:block;color:#17442a}
+.weekly-member-card small{display:block;color:#766d5e;margin-top:3px}
+.weekly-member-card .weekly-total{margin-left:auto;text-align:right;font-weight:800;color:#245b38;white-space:nowrap}
+.weekly-modal-card{width:min(100%,620px);max-height:min(90vh,850px);overflow:auto}
+.weekly-modal-profile{display:flex;align-items:center;gap:12px;margin:10px 0 18px;padding:12px;background:#f6f3e9;border-radius:12px}
+.weekly-modal-profile .member-photo{width:54px;height:54px;flex:0 0 54px}
+.weekly-modal-card form{display:grid;gap:10px}
+.weekly-modal-card input{width:100%;padding:11px 12px;border:1px solid #e2d9c8;border-radius:9px;background:#fffefa;font:inherit}
+.weekly-donation-history{margin-top:18px}
+.weekly-donation-history table{min-width:480px}
+.weekly-modal-close{float:right}
+@media(max-width:700px){.club-account-tabs{display:grid;grid-template-columns:1fr 1fr}.club-account-tab{padding:10px 8px;font-size:12px}}
+
+/* Settings expandable sidebar menu */
+.settings-nav-group{width:100%;margin:5px 0}
+.settings-nav-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0}
+.settings-nav-chevron{font-size:17px;line-height:1;transition:transform .2s}
+.settings-nav-toggle[aria-expanded="true"] .settings-nav-chevron{transform:rotate(180deg)}
+.settings-submenu{padding:4px 0 5px 13px;margin:2px 0 4px 10px;border-left:1px solid #ffffff55}
+.settings-submenu.hidden{display:none!important}
+.nav.settings-subnav{font-size:12px;font-weight:600;padding:10px 12px;margin:3px 0;border-radius:7px;color:#f3f6ef;background:transparent}
+.nav.settings-subnav:hover,.nav.settings-subnav.active{background:#ffffff20;color:#fff}
+.nav.settings-nav-toggle.active{background:linear-gradient(120deg,var(--orange),var(--yellow));color:var(--ink)}
+@media(max-width:700px){
+ .settings-nav-group{display:inline-block;width:auto;vertical-align:top}
+ .settings-nav-toggle{width:auto;min-width:145px}
+ .settings-submenu{position:relative;min-width:170px;padding:5px 0 5px 10px;margin:3px 0 5px 8px}
+ .nav.settings-subnav{display:block;width:100%;text-align:left}
+}
+
+/* Club Fund expandable sidebar menu */
+.fund-nav-group{width:100%;margin:5px 0}
+.fund-nav-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0}
+.fund-nav-label{display:inline-flex;align-items:center}
+.fund-nav-chevron{font-size:17px;line-height:1;transition:transform .2s}
+.fund-nav-toggle[aria-expanded="true"] .fund-nav-chevron{transform:rotate(180deg)}
+.fund-submenu{padding:4px 0 5px 13px;margin:2px 0 4px 10px;border-left:1px solid #ffffff55}
+.fund-submenu.hidden{display:none!important}
+.nav.fund-subnav{font-size:12px;font-weight:600;padding:10px 12px;margin:3px 0;border-radius:7px;color:#f3f6ef;background:transparent}
+.nav.fund-subnav:hover,.nav.fund-subnav.active{background:#ffffff20;color:#fff}
+.nav.fund-nav-toggle.active{background:linear-gradient(120deg,var(--orange),var(--yellow));color:var(--ink)}
+@media(max-width:700px){
+ .fund-nav-group{display:inline-block;width:auto;vertical-align:top}
+ .fund-nav-toggle{width:auto;min-width:145px}
+ .fund-submenu{position:relative;min-width:170px;padding:5px 0 5px 10px;margin:3px 0 5px 8px}
+ .nav.fund-subnav{display:block;width:100%;text-align:left}
+}
+
+/* Club Fund Management */
+.fund-hero{background:linear-gradient(125deg,#17442a,#286441 62%,#477c4c);color:#fff;border-radius:18px;padding:24px 26px;margin-bottom:20px;box-shadow:0 14px 32px #17442a24;position:relative;overflow:hidden}
+.fund-hero:after{content:"৳";position:absolute;right:28px;top:-28px;font:900 150px Georgia,serif;color:#ffffff12}
+.fund-hero .eyebrow{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#ffffffb8;font-weight:800}
+.fund-hero strong{display:block;font:600 clamp(32px,5vw,46px) Arial,Helvetica,sans-serif;letter-spacing:0;margin:8px 0}
+.fund-hero p{margin:0;color:#ffffffc9;font-size:13px}
+.fund-stat{border-radius:15px;padding:19px;background:#fff;border:1px solid #17140e10;box-shadow:var(--shadow);margin-bottom:18px}
+.fund-stat .stat-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#e8f0df;color:var(--green);font-size:19px;margin-bottom:12px}
+.fund-stat span{font-size:12px;font-weight:800;color:var(--muted)}
+.fund-stat strong{display:block;font:600 27px Arial,Helvetica,sans-serif;margin-top:7px;color:var(--ink);letter-spacing:0}
+.fund-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.fund-form{max-width:760px}
+.fund-form .form-grid{gap:16px}
+.fund-form select{display:block;padding:13px 14px;border:1px solid #ded8c9;border-radius:8px;margin:8px 0 16px;font:14px "DM Sans",Arial;background:#fffefa;color:var(--ink);width:100%}
+.fund-hint{background:#f5f7ef;border:1px solid #e2ead8;color:#4d6245;border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.7;margin:12px 0 18px}
+.fund-pill{display:inline-flex;align-items:center;gap:5px;border-radius:30px;padding:6px 10px;font-size:11px;font-weight:800}
+.fund-pill.income{background:#e5f2df;color:#245b38}.fund-pill.expense{background:#fff0e9;color:#a52a2a}
+.fund-empty{text-align:center;padding:34px 15px;color:var(--muted)}
+.fund-empty .symbol{font-size:34px;margin-bottom:8px}
+@media(max-width:800px){.fund-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.fund-grid{grid-template-columns:1fr}.fund-hero{padding:21px}.fund-hero:after{right:8px;font-size:110px}}
+
+
+
+/* Premium Add Income form refinement */
+#fundIncome .fund-form{
+  position:relative;max-width:900px;margin:0 auto 26px;padding:30px 32px 28px;
+  overflow:hidden;border:1px solid rgba(255,255,255,.96);
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(242,248,252,.91));
+  box-shadow:0 18px 48px rgba(49,83,108,.12),inset 0 1px 0 rgba(255,255,255,.95);
+}
+#fundIncome .fund-form:before{
+  content:"";position:absolute;inset:0 0 auto;height:5px;
+  background:linear-gradient(90deg,#416d8b,#8fb4cc,#d5e6f0);
+}
+#fundIncome .fund-form:after{
+  content:"৳";position:absolute;right:28px;top:20px;width:48px;height:48px;
+  display:grid;place-items:center;border-radius:15px;
+  color:#4b7897;background:linear-gradient(145deg,#e9f3f8,#d8e8f1);
+  font-size:25px;font-weight:800;box-shadow:inset 0 1px 0 #fff,0 7px 18px rgba(64,103,132,.09);
+}
+#fundIncome .fund-form h2{font-size:24px;margin:0 65px 7px 0;color:#294c65;letter-spacing:-.35px}
+#fundIncome .fund-form>p.muted{font-size:13px;line-height:1.8;margin:0 55px 17px 0;color:#6d8495}
+#fundIncome .fund-hint{
+  position:relative;margin:0 0 23px;padding:13px 16px 13px 43px;
+  border:1px solid #d3e4ee;border-left:4px solid #7da7c2;border-radius:12px;
+  background:linear-gradient(105deg,#edf5f9,#f5f9fb);color:#58768b;
+  font-size:12.5px;line-height:1.8;
+}
+#fundIncome .fund-hint:before{content:"ⓘ";position:absolute;left:15px;top:12px;color:#5d87a4;font-size:16px;font-weight:800}
+#fundIncome #fundIncomeForm{display:flex;flex-direction:column;gap:9px}
+#fundIncome #fundIncomeForm label{display:block;margin:1px 0 7px;color:#3e6079;font-size:13px;font-weight:750;letter-spacing:.1px}
+#fundIncome #fundIncomeForm textarea,
+#fundIncome #fundIncomeForm input{
+  width:100%;min-height:47px;padding:12px 14px;margin:0 0 9px;
+  border:1px solid #cbdde8;border-radius:11px;background:rgba(255,255,255,.96);
+  color:#29485f;font-size:14px;font-family:inherit;box-shadow:0 2px 5px rgba(45,78,101,.025);
+  transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
+}
+#fundIncome #fundIncomeForm textarea{min-height:92px;resize:vertical;line-height:1.65}
+#fundIncome #fundIncomeForm input::placeholder,
+#fundIncome #fundIncomeForm textarea::placeholder{color:#9aaab5}
+#fundIncome #fundIncomeForm input:focus,
+#fundIncome #fundIncomeForm textarea:focus{background:#fff;border-color:#78a5c2;outline:0;box-shadow:0 0 0 4px rgba(112,160,190,.15)}
+#fundIncome #fundIncomeForm .form-grid{gap:16px;margin-top:1px}
+#fundIncome #incomeAmount{font-size:16px;font-weight:700;color:#315c78;background:linear-gradient(110deg,#fff,#f5fafe)}
+#fundIncome #incomeAmount::placeholder{font-size:13px;font-weight:400}
+#fundIncome #saveIncomeBtn{
+  align-self:flex-start;min-height:46px;margin-top:2px;padding:0 22px;border-radius:12px;
+  font-size:13px;font-weight:800;letter-spacing:.1px;
+  box-shadow:0 8px 18px rgba(56,99,130,.2);transition:transform .2s ease,box-shadow .2s ease;
+}
+#fundIncome #saveIncomeBtn:hover{transform:translateY(-2px);box-shadow:0 12px 23px rgba(56,99,130,.25)}
+#fundIncome #saveIncomeBtn:active{transform:translateY(0)}
+@media(max-width:700px){
+  #fundIncome .fund-form{padding:24px 17px 21px;border-radius:15px}
+  #fundIncome .fund-form:after{right:16px;top:17px;width:40px;height:40px;font-size:21px}
+  #fundIncome .fund-form h2{font-size:21px;margin-right:48px}
+  #fundIncome .fund-form>p.muted{margin-right:0}
+  #fundIncome .fund-hint{padding:12px 12px 12px 38px}
+  #fundIncome #fundIncomeForm .form-grid{grid-template-columns:1fr;gap:0}
+  #fundIncome #saveIncomeBtn{width:100%;justify-content:center}
+}
+
+
+
+/* ===== OMKAR LOGIN PAGE MATCHED THEME ===== */
+:root{
+ --orange:#ff9d00;--yellow:#ffd66b;--red:#b94b36;--ink:#19160f;
+ --cream:#fffaf0;--green:#245b38;--dark:#17442a;--light:#e8f0df;
+ --muted:#746b5c;--border:rgba(36,91,56,.15);
+ --shadow:0 14px 38px rgba(75,55,20,.09);
+}
+html{background:#fffaf0}
+body{
+ color:var(--ink);
+ background:radial-gradient(ellipse at 8% 8%,rgba(255,221,112,.42),transparent 34%),
+ radial-gradient(ellipse at 92% 70%,rgba(255,190,120,.25),transparent 34%),
+ linear-gradient(120deg,#fff8e9 0%,#fffdf8 52%,#fff4e6 100%);
+ background-attachment:fixed;
+}
+.leaf-border{height:5px;background:linear-gradient(90deg,#17442a,#477c4c,#ffd66b,#ff9d00,#b94b36,#ff9d00,#ffd66b,#17442a)}
+aside{background:linear-gradient(165deg,#17442a 0%,#245b38 58%,#326b43 100%);color:#fff;box-shadow:6px 0 25px rgba(36,54,30,.10);border-right:1px solid rgba(255,255,255,.18)}
+.brand{border-bottom:1px solid #ffffff35;color:#fff}
+.brand-mark{background:#fff;color:#17442a;border:2px solid #ffb52e;box-shadow:0 5px 16px rgba(255,157,0,.18)}
+.brand-logo{border-color:#ffb52e;box-shadow:0 5px 16px rgba(255,157,0,.18)}
+.nav{color:#f8f6ed;border:1px solid transparent;border-radius:10px}
+.nav:hover,.nav.active{background:linear-gradient(110deg,rgba(255,255,255,.19),rgba(255,255,255,.08));color:#fff;border-color:rgba(255,255,255,.22);box-shadow:inset 3px 0 #ffd66b}
+.nav.settings-nav-toggle.active,.nav.fund-nav-toggle.active{background:linear-gradient(110deg,#ffd66b,#ffb52e);color:#19160f}
+main{background:transparent}
+header{padding:20px 23px;border:1px solid rgba(255,255,255,.82);border-radius:18px;background:rgba(255,255,255,.68);box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+h1,h2,h3{color:#19160f}
+.card,.panel,.fund-stat{background:rgba(255,255,255,.86);border:1px solid rgba(36,91,56,.10);border-radius:16px;box-shadow:var(--shadow)}
+.card{border-top:3px solid #ffb52e;color:#746b5c}
+.card:nth-child(2){border-top-color:#d9bd72}.card:nth-child(3){border-top-color:#477c4c}.card:nth-child(4){border-top-color:#b94b36}
+.card strong,.fund-stat strong{color:#19160f}
+.btn{border-radius:10px}
+.primary{background:linear-gradient(135deg,#245b38,#34764a);color:#fff;box-shadow:0 5px 14px rgba(36,91,56,.15)}
+.primary:hover{background:linear-gradient(135deg,#17442a,#245b38)}
+input,textarea,.fund-form select{background:#fffefa;border:1px solid #e2d9c8;color:#19160f;border-radius:10px}
+input:focus,textarea:focus{outline:3px solid rgba(255,157,0,.16);border-color:#e7a62c}
+label{color:#39352b}
+th{color:#245b38;background:#f8f5eb}th,td{border-bottom:1px solid #eee8dc}tbody tr:hover{background:#fffaf0}
+.table-wrap{border:1px solid #eee5d4;border-radius:12px;background:#fffefa}
+.gallery-admin-card,.notice-item,.event-item{background:#fffefa;border:1px solid #eee5d4;border-radius:14px;box-shadow:0 6px 20px rgba(54,44,20,.05)}
+.status{background:#e5f2df;color:#245b38}.status.draft{background:#fff3d2;color:#72531a}
+#message{background:#fff3d2;color:#72531a;border:1px solid #f2d58c}
+footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b5c}
+.club-account-heading,.fund-hero{background:linear-gradient(125deg,#17442a,#245b38 62%,#477c4c);border:1px solid rgba(255,214,107,.42);box-shadow:0 14px 32px rgba(23,68,42,.15)}
+.club-account-heading .eyebrow{color:#ffd66b}.club-account-heading .muted{color:#e0eadf}
+.club-account-tabs{background:rgba(255,255,255,.78);border-color:rgba(36,91,56,.13);box-shadow:0 5px 18px rgba(15,55,35,.06)}
+.club-account-tab{background:rgba(18,83,49,.06);border-color:rgba(14,82,49,.16);color:#245b38}
+.club-account-tab:hover{background:rgba(20,92,54,.13)}
+.club-account-tab.active{background:linear-gradient(120deg,#245b38,#34764a);border-color:#d6ad42;color:#fff}
+.fund-stat .stat-icon{background:#e8f0df;color:#245b38}.fund-stat span{color:#746b5c}
+.fund-hint{background:#f5f7ef;border-color:#e2ead8;color:#4d6245}
+.fund-pill.income{background:#e5f2df;color:#245b38}.fund-pill.expense{background:#fff0e9;color:#a52a2a}
+.post-modal-card,.loading-box{background:#fffdf8;border:1px solid #eadfca;color:#19160f}
+.loading-overlay,.post-modal{background:rgba(35,43,30,.48)}
+#fundIncome .fund-form{background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(255,250,240,.96));border:1px solid rgba(255,255,255,.98);box-shadow:0 18px 48px rgba(75,55,20,.10),inset 0 1px 0 #fff}
+#fundIncome .fund-form:before{background:linear-gradient(90deg,#17442a,#477c4c,#ffd66b,#ff9d00)}
+#fundIncome .fund-form:after{color:#245b38;background:linear-gradient(145deg,#fff4d8,#f9e6b4);box-shadow:inset 0 1px 0 #fff,0 7px 18px rgba(120,85,20,.09)}
+#fundIncome .fund-form h2{color:#19160f}
+#fundIncome .fund-form>p.muted{color:#746b5c}
+#fundIncome .fund-hint{border-color:#eadfca;border-left-color:#e5ad38;background:linear-gradient(105deg,#fff8e8,#fffdf7);color:#756548}
+#fundIncome .fund-hint:before{color:#b17a19}
+#fundIncome #fundIncomeForm label{color:#39352b}
+#fundIncome #fundIncomeForm textarea,#fundIncome #fundIncomeForm input{border-color:#e2d9c8;background:#fffefa;color:#19160f}
+#fundIncome #fundIncomeForm input:focus,#fundIncome #fundIncomeForm textarea:focus{border-color:#e7a62c;box-shadow:0 0 0 4px rgba(255,157,0,.13)}
+#fundIncome #incomeAmount{color:#245b38;background:linear-gradient(110deg,#fff,#fff8e9)}
+#fundIncome #saveIncomeBtn{background:linear-gradient(135deg,#245b38,#34764a);box-shadow:0 8px 18px rgba(36,91,56,.18)}
+#fundIncome #saveIncomeBtn:hover{background:linear-gradient(135deg,#17442a,#245b38);box-shadow:0 12px 23px rgba(36,91,56,.22)}
+@media(max-width:700px){aside{background:linear-gradient(110deg,#17442a,#245b38)}.nav:hover,.nav.active{box-shadow:inset 0 -2px #ffd66b}}
+@media(prefers-reduced-motion:no-preference){.card,.panel,.fund-stat,.gallery-admin-card,.notice-item,.event-item{transition:transform .22s ease,box-shadow .22s ease}.card:hover,.fund-stat:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(75,55,20,.12)}.panel:hover{box-shadow:0 15px 36px rgba(75,55,20,.11)}}
+
 </style>
+<link rel="icon" type="image/jpeg" href="/omkar-favicon.png">  
 </head>
 <body>
 <div class="leaf-border"></div>
@@ -92,6 +324,31 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
   <div class="loading-box">
     <span class="spinner" aria-hidden="true"></span>
     <p id="loadingText">Please wait...</p>
+  </div>
+</div>
+
+<div id="weeklyDonationModal" class="post-modal hidden" role="dialog" aria-modal="true" aria-labelledby="weeklyDonationModalTitle">
+  <div class="post-modal-card weekly-modal-card">
+    <button type="button" class="btn reject weekly-modal-close" id="closeWeeklyDonationModal">✕ Close</button>
+    <h2 id="weeklyDonationModalTitle">Weekly Donation</h2>
+    <div id="weeklyDonationProfile" class="weekly-modal-profile"></div>
+    <form id="weeklyDonationForm">
+      <input type="hidden" id="weeklyDonationMemberId">
+      <label for="weeklyDonationAmount">কত টাকা দিয়েছে (৳) *</label>
+      <input id="weeklyDonationAmount" type="number" min="0.01" step="0.01" required placeholder="যেমন: 100">
+      <label for="weeklyDonationDate">কোন তারিখে দিয়েছে *</label>
+      <input id="weeklyDonationDate" type="date" required>
+      <label for="weeklyDonationWeeks">কত সপ্তাহের চাঁদা দিয়েছে *</label>
+      <input id="weeklyDonationWeeks" type="number" min="1" step="1" required placeholder="যেমন: 4">
+      <div class="post-modal-actions">
+        <button type="button" class="btn reject" id="cancelWeeklyDonation">Cancel</button>
+        <button type="submit" class="btn primary" id="saveWeeklyDonationBtn">Submit Donation</button>
+      </div>
+    </form>
+    <div class="weekly-donation-history">
+      <h3>আগের চাঁদার হিসাব</h3>
+      <div id="weeklyDonationHistory"><p class="muted">লোড হচ্ছে...</p></div>
+    </div>
   </div>
 </div>
 
@@ -110,25 +367,64 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
     </form>
   </div>
 </div>
+  <div id="candidateModal" class="post-modal hidden"
+     role="dialog" aria-modal="true"
+     aria-labelledby="candidateModalTitle">
+  <div class="post-modal-card">
+    <h2 id="candidateModalTitle">Select E.C. Candidate</h2>
+    <p id="candidateMemberName" class="muted"></p>
+
+    <form id="candidateForm">
+      <input type="hidden" id="candidateMemberId">
+
+      <label for="candidatePosition">Election Position *</label>
+      <input
+        id="candidatePosition"
+        maxlength="100"
+        required
+        placeholder="e.g. Publicity Secretary"
+      >
+
+      <div class="post-modal-actions">
+        <button type="button" class="btn reject" id="cancelCandidate">
+          Cancel
+        </button>
+        <button type="submit" class="btn primary" id="confirmCandidate">
+          Confirm Candidate
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <div id="loading">Checking administrator access...</div>
 
 <div id="app" class="layout hidden">
   <aside>
     <div class="brand">
-      <span class="brand-mark">ॐ</span>
+      <img class="brand-logo" src="omkar-logo.jpg" alt="Omkar Club Logo">
       <span>OMKAR CLUB</span>
     </div>
 
     <button class="nav active" data-page="dashboard">⌂ &nbsp; Dashboard</button>
     <button class="nav" data-page="pending">◷ &nbsp; Pending Requests</button>
     <button class="nav" data-page="active">✓ &nbsp; Active Members</button>
-    <button class="nav" data-page="election">🗳 &nbsp; Election</button>
-    <button class="nav" data-page="rejected">× &nbsp; Rejected Users</button>
-    <button class="nav" data-page="notices">📢 &nbsp; Notice Center</button>
-    <button class="nav" data-page="imageNotices">🖼 &nbsp; Notice</button>
-    <button class="nav" data-page="events">📅 &nbsp; Event Center</button>
-    <button class="nav" data-page="settings">⚙ &nbsp; Settings</button>
+    <button class="nav" data-page="election">🗳️ &nbsp; Election</button>
+    
+    <div class="settings-nav-group" id="settingsNavGroup">
+      <button class="nav settings-nav-toggle" id="settingsNavToggle" type="button"
+              aria-expanded="false" aria-controls="settingsSubmenu">
+        <span>⚙ &nbsp; Settings</span>
+        <span class="settings-nav-chevron" aria-hidden="true">⌄</span>
+      </button>
+      <div class="settings-submenu hidden" id="settingsSubmenu">
+        <button class="nav settings-subnav" data-page="notices" type="button">📢 &nbsp; Notice Center</button>
+        <button class="nav settings-subnav" data-page="events" type="button">📅 &nbsp; Event Center</button>
+        <button class="nav settings-subnav" data-page="gallery" type="button">▧ &nbsp; Gallery</button>
+        <button class="nav settings-subnav" data-page="settings" type="button">⚙ &nbsp; General Settings</button>
+      </div>
+    </div>
+    <button class="nav hidden" id="adminsNav" data-page="admins">♙ &nbsp; Admin's</button>
     <button class="nav" id="logout">↪ &nbsp; Logout</button>
   </aside>
 
@@ -175,9 +471,9 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
     <section id="election" class="page hidden">
       <div class="panel">
         <h2>Executive President Election</h2>
-        <p class="muted">Active Members থেকে “Select to E.C” চাপ দিয়ে প্রার্থী নির্বাচন করো। এখানে ভোটের ফলাফল শুধু Admin দেখতে পারবে।</p>
+        <p class="muted">Only administrators can see vote totals. Removing a candidate also removes votes recorded for that candidate.</p>
         <button class="btn primary" id="refreshElection" type="button">↻ Refresh Election</button>
-        <div id="electionList"><p class="empty">Election খুললে প্রার্থীদের তালিকা দেখা যাবে।</p></div>
+        <div id="electionCandidates" style="margin-top:18px">Open Election to load candidates.</div>
       </div>
     </section>
 
@@ -211,26 +507,6 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
           <button class="btn primary" id="refreshNotices" type="button">↻ Refresh Notices</button>
         </div>
         <div id="noticeList">Open Notice Center to load notices.</div>
-      </div>
-    </section>
-
-    <section id="imageNotices" class="page hidden">
-      <div class="panel">
-        <h2>🖼 Image Notice</h2>
-        <p class="muted">JPG, PNG, WebP, HEIC সহ ছবি আপলোড করো। Upload-এর আগে ছবিটি WebP-তে convert ও compress হবে, যাতে Storage কম লাগে।</p>
-        <form id="imageNoticeForm">
-          <label for="imageNoticeTitle">Notice Title *</label>
-          <input id="imageNoticeTitle" maxlength="180" required placeholder="যেমন: শুক্রবারের Road Show সংক্রান্ত নোটিশ">
-          <label for="imageNoticeFile">Notice Image *</label>
-          <input id="imageNoticeFile" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.bmp,.avif" required>
-          <img id="imageNoticePreview" class="image-notice-preview" alt="Notice preview">
-          <p id="imageNoticeSize" class="notice-size">ছবি নির্বাচন করলে Original ও Compressed Size দেখা যাবে।</p>
-          <button class="btn primary" id="uploadImageNoticeBtn" type="submit">Upload Notice</button>
-        </form>
-      </div>
-      <div class="panel">
-        <div class="section-top"><h2 style="margin:0">Uploaded Image Notices</h2><button class="btn primary" id="refreshImageNotices" type="button">↻ Refresh</button></div>
-        <div id="imageNoticeList">Open Notice to load image notices.</div>
       </div>
     </section>
 
@@ -273,6 +549,29 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
       </div>
     </section>
 
+    <section id="gallery" class="page hidden">
+      <div class="panel">
+        <h2>▧ Gallery Manager</h2>
+        <p class="muted">Upload club photographs here. Published images will automatically appear in the Home Page Gallery.</p>
+        <form id="galleryUploadForm">
+          <label for="galleryImage">Choose Photograph *</label>
+          <input id="galleryImage" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.bmp,.avif" required>
+          <p class="file-hint">Supported: JPG, JPEG, PNG, WEBP, HEIC, HEIF, BMP, TIFF, AVIF and other browser-readable image formats. Large photos are automatically converted to JPEG and compressed to under 8 MB before upload.</p>
+          <p class="file-hint" id="galleryCompressionStatus" aria-live="polite">Original image quality is preserved as much as possible during compression.</p>
+          <label for="galleryCaption">Photo Caption (optional)</label>
+          <input id="galleryCaption" maxlength="180" placeholder="e.g. Durga Puja Celebration 2026">
+          <button class="btn primary" id="uploadGalleryBtn" type="submit">Upload Photograph</button>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="section-top">
+          <h2 style="margin:0">Uploaded Photographs</h2>
+          <button class="btn primary" id="refreshGallery" type="button">↻ Refresh Gallery</button>
+        </div>
+        <div id="adminGalleryList" class="gallery-admin-grid">Open Gallery to load photographs.</div>
+      </div>
+    </section>
+
     <section id="settings" class="page hidden">
       <div class="panel">
         <h2>Settings</h2>
@@ -297,6 +596,72 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
         <button class="btn primary" id="settingsRefresh" type="button">
           Reload Membership Data
         </button>
+
+
+      </div>
+    </section>
+
+    <section id="clubAccount" class="page hidden">
+      <div class="club-account-tabs" role="tablist" aria-label="Club Account sections">
+        <button class="club-account-tab active" type="button" data-fund-tab="fund">▥ &nbsp; Fund Dashboard</button>
+        <button class="club-account-tab" type="button" data-fund-tab="fundIncome">＋ &nbsp; Add Income</button>
+        <button class="club-account-tab" type="button" data-fund-tab="fundExpense">－ &nbsp; Add Expense</button>
+        <button class="club-account-tab" type="button" data-fund-tab="fundHistory">◷ &nbsp; History</button>
+        <button class="club-account-tab" type="button" data-fund-tab="weeklyDonations">▣ &nbsp; Weekly Donation</button>
+      </div>
+    <section id="fund" class="fund-subpage hidden">
+      <div class="fund-hero"><div class="eyebrow">Omkar Club • Accounts</div><strong id="fundBalanceHero">৳0.00</strong><p>বর্তমান ক্লাব ফান্ড ব্যালেন্স</p></div>
+      <div class="fund-grid">
+        <div class="fund-stat"><div class="stat-icon">↗</div><span>মোট আয়</span><strong id="fundTotalIncome">৳0</strong></div>
+        <div class="fund-stat"><div class="stat-icon">↘</div><span>মোট ব্যয়</span><strong id="fundTotalExpense">৳0</strong></div>
+        <div class="fund-stat"><div class="stat-icon">▤</div><span>মোট লেনদেন</span><strong id="fundTransactionCount">0</strong></div>
+      </div>
+      <div class="panel"><div class="section-top"><div><h2 style="margin:0">Club Fund Overview</h2><p class="muted">সব আয় একই ফান্ডে যোগ হবে এবং সব ব্যয় এখান থেকে বাদ যাবে।</p></div><button class="btn primary" id="refreshFund" type="button">↻ Refresh Fund</button></div><div id="fundRecent"><div class="fund-empty">লেনদেন লোড হচ্ছে...</div></div></div>
+    </section>
+
+    <section id="fundIncome" class="fund-subpage hidden">
+      <div class="panel fund-form">
+        <h2>＋ Add Income</h2><p class="muted">সদস্যদের চাঁদা, পূজার চাঁদা অথবা বাইরের মানুষের কাছ থেকে পাওয়া অর্থ—সব আয় এখানে যোগ করুন।</p>
+        <div class="fund-hint">আয়ের বিবরণ, টাকার পরিমাণ ও তারিখ লিখে আয়টি সংরক্ষণ করুন।</div>
+        <form id="fundIncomeForm">
+          <label for="incomeDescription">আয়ের বিবরণ *</label><textarea id="incomeDescription" maxlength="500" required placeholder="যেমন: সাপ্তাহিক চাঁদা / পূজার চাঁদা / এলাকার মানুষের কাছ থেকে সংগ্রহ"></textarea>
+          <div class="form-grid"><div><label for="incomeAmount">টাকার পরিমাণ (৳) *</label><input id="incomeAmount" type="number" min="0.01" step="0.01" required placeholder="যেমন: 500"></div><div><label for="incomeDate">তারিখ *</label><input id="incomeDate" type="date" required></div></div>
+          <button class="btn primary" id="saveIncomeBtn" type="submit">＋ Save Income</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="fundExpense" class="fund-subpage hidden">
+      <div class="panel fund-form">
+        <h2>－ Add Expense</h2><p class="muted">ক্লাবের ফান্ড থেকে হওয়া প্রতিটি খরচ এখানে রেকর্ড করুন।</p>
+        <form id="fundExpenseForm">
+          <label for="expenseCategory">ব্যয়ের খাত *</label><select id="expenseCategory" required><option value="">ব্যয়ের খাত নির্বাচন করুন</option><option>সাজসজ্জা</option><option>পূজার খরচ</option><option>খাবার</option><option>যাতায়াত</option><option>অন্যান্য</option></select>
+          <label for="expenseDescription">খরচের বিবরণ *</label><textarea id="expenseDescription" maxlength="500" required placeholder="যেমন: মণ্ডপ সাজানোর জন্য"></textarea>
+          <div class="form-grid"><div><label for="expenseAmount">টাকার পরিমাণ (৳) *</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required placeholder="যেমন: 2000"></div><div><label for="expenseDate">তারিখ *</label><input id="expenseDate" type="date" required></div></div>
+          <label for="expenseReference">নোট / রেফারেন্স (ঐচ্ছিক)</label><input id="expenseReference" maxlength="160" placeholder="রসিদ নম্বর বা অতিরিক্ত তথ্য">
+          <button class="btn primary" id="saveExpenseBtn" type="submit">－ Save Expense</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="fundHistory" class="fund-subpage hidden"><div class="panel"><div class="section-top"><div><h2 style="margin:0">Transaction History</h2><p class="muted">ক্লাব ফান্ডের সব আয় ও ব্যয়ের হিসাব।</p></div><button class="btn primary" id="refreshFundHistory" type="button">↻ Refresh History</button></div><div id="fundHistoryTable"><div class="fund-empty">লেনদেনের হিসাব লোড হচ্ছে...</div></div></div></section>
+
+    <section id="weeklyDonations" class="fund-subpage hidden">
+      <div class="panel">
+        <div class="section-top">
+          <div><h2 style="margin:0">Weekly Donation</h2><p class="muted">সব Approved / Registered Member-এর সাপ্তাহিক চাঁদার হিসাব। সদস্যের প্রোফাইলে ক্লিক করে নতুন রেকর্ড যোগ করুন।</p></div>
+          <button class="btn primary" id="refreshWeeklyDonations" type="button">↻ Refresh Members</button>
+        </div>
+        <div id="weeklyDonationMembers"><div class="fund-empty">সদস্যদের তথ্য লোড হচ্ছে...</div></div>
+      </div>
+    </section>
+    </section>
+
+
+    <section id="admins" class="page hidden">
+      <div class="panel">
+        <div class="section-top"><div><h2 style="margin:0">Admin's</h2><p class="muted"></p></div><button class="btn primary" id="refreshAdmins" type="button">↻ Refresh Admins</button></div>
+        <div id="adminsTable">Loading administrators...</div>
       </div>
     </section>
   </main>
@@ -317,12 +682,15 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
 const SUPABASE_URL="https://ckxhvupdrifrzgolnqsw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
 const PHOTO_BUCKET="profile-photos";
-const IMAGE_NOTICE_BUCKET="club-notices";
+const GALLERY_BUCKET="club-gallery";
+const MAX_GALLERY_FILE_SIZE=8*1024*1024;
+const MAIN_ADMIN_USER_ID="4fce8dd7-c42e-42a5-9c3e-c85d70f7a1b5";
 const $=id=>document.getElementById(id);
 
-let db,currentUser=null,members=[],busy=false,noticeBusy=false,eventBusy=false,postBusy=false;
+let db,currentUser=null,members=[],busy=false,noticeBusy=false,eventBusy=false,postBusy=false,electionBusy=false,galleryBusy=false;
+let electionMemberIds=new Set();
+let adminUserIds=new Set();
 let memberDashboardEnabled=true;
-let selectedNoticeBlob=null, imageNoticeBusy=false;
 
 function showMessage(t){
  $("message").textContent=t;
@@ -523,7 +891,7 @@ function identityHTML(m){
 
  return `<div class="member-identity">
  ${url
-  ?`<img class="member-photo" src="${escapeHTML(url)}" alt="">`
+  ?`<img class="member-photo" src="${escapeHTML(url)}" alt="" onerror="this.outerHTML='<span class=&quot;member-photo&quot; style=&quot;display:grid;place-items:center&quot;>${escapeHTML(initials(name))}</span>'">`
   :`<span class="member-photo" style="display:grid;place-items:center">${escapeHTML(initials(name))}</span>`
  }
  <strong>${escapeHTML(name)}</strong>
@@ -550,7 +918,11 @@ function memberTable(rows,actions=false,photos=false,canEditPost=false){
   ?`<button class="btn approve" data-action="approve" data-id="${escapeHTML(m.id)}">Approve</button>
     <button class="btn reject" data-action="reject" data-id="${escapeHTML(m.id)}">Reject</button>`
   :canEditPost&&m.status==="approved"
-   ?`<button class="btn edit-post" data-edit-post="${escapeHTML(m.id)}">Edit Post</button>`
+   ?`${electionMemberIds.has(String(m.id))
+      ?`<span class="status">E.C Candidate</span>`
+      :`<button class="btn select-candidate" data-select-candidate="${escapeHTML(m.id)}">Select to E.C</button>`}
+     <button class="btn edit-post" data-edit-post="${escapeHTML(m.id)}">Edit Post</button>
+     ${(!adminUserIds.has(String(m.id)) && String(m.id)!==MAIN_ADMIN_USER_ID)?`<button class="btn promote-admin" data-promote-admin="${escapeHTML(m.id)}">P to A</button>`:""}`
    :"—"}
  </td>
  </tr>`).join("")}
@@ -584,7 +956,14 @@ async function loadMembers(){
  }
 
  members=data||[];
+ await loadElectionMemberIds();
  renderMembers();
+}
+
+async function loadElectionMemberIds(){
+ const {data,error}=await db.from("election_candidates").select("member_id");
+ if(error){console.warn("Could not load election candidate IDs:",error.message);electionMemberIds=new Set();return;}
+ electionMemberIds=new Set((data||[]).map(row=>String(row.member_id)));
 }
 
 /* EDIT MEMBER POST */
@@ -609,9 +988,155 @@ function closePostEditor(){
  $("postEditForm").reset();
 }
 
-$("activeTable").addEventListener("click",e=>{
- const b=e.target.closest("[data-edit-post]");
- if(b)openPostEditor(b.dataset.editPost);
+/* SELECT E.C. CANDIDATE WITH POSITION POPUP */
+
+function openCandidateModal(id){
+  const member = members.find(m => String(m.id) === String(id));
+
+  if(!member || member.status !== "approved"){
+    showMessage("Only approved members can be candidates.");
+    return;
+  }
+
+  if(electionMemberIds.has(String(id))){
+    showMessage("This member is already an E.C. candidate.");
+    return;
+  }
+
+  $("candidateMemberId").value = member.id;
+  $("candidateMemberName").textContent =
+    (member.full_name || member.email || "Member") +
+    " — Enter the election position.";
+
+  $("candidatePosition").value = "";
+  $("candidateModal").classList.remove("hidden");
+  setTimeout(() => $("candidatePosition").focus(), 0);
+}
+
+function closeCandidateModal(){
+  $("candidateModal").classList.add("hidden");
+  $("candidateForm").reset();
+}
+
+$("activeTable").addEventListener("click", async e => {
+  const promoteButton=e.target.closest("[data-promote-admin]");
+  if(promoteButton){
+    const member=members.find(m=>String(m.id)===String(promoteButton.dataset.promoteAdmin));
+    
+    if(!member||member.status!=="approved"){showMessage("Only active members can become administrators.");return;}
+    if(!confirm(`Make ${member.full_name||member.email||"this member"} an administrator? Their existing email and password will remain unchanged.`))return;
+    await changeMemberAdminRole(member,"promote",promoteButton);return;
+  }
+  const editButton = e.target.closest("[data-edit-post]");
+
+  if(editButton){
+    openPostEditor(editButton.dataset.editPost);
+    return;
+  }
+
+  const btn = e.target.closest("[data-select-candidate]");
+  if(!btn || electionBusy) return;
+
+  openCandidateModal(btn.dataset.selectCandidate);
+});
+
+$("cancelCandidate").addEventListener("click", closeCandidateModal);
+
+$("candidateModal").addEventListener("click", e => {
+  if(e.target === $("candidateModal") && !electionBusy){
+    closeCandidateModal();
+  }
+});
+
+$("candidateForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  if(electionBusy) return;
+
+  const id = $("candidateMemberId").value;
+  const position = $("candidatePosition").value.trim();
+  const member = members.find(m => String(m.id) === String(id));
+
+  if(!member || member.status !== "approved"){
+    showMessage("Only approved members can be candidates.");
+    return;
+  }
+
+  if(!position){
+    showMessage("Please enter the election position.");
+    $("candidatePosition").focus();
+    return;
+  }
+
+  if(electionMemberIds.has(String(id))){
+    showMessage("This member is already a candidate.");
+    closeCandidateModal();
+    return;
+  }
+
+  electionBusy = true;
+  const btn = $("confirmCandidate");
+
+  setButtonLoading(btn, true, "Saving...");
+  showLoading("Saving election candidate...");
+
+  try{
+    const {data:auth, error:authError} = await db.auth.getUser();
+
+    if(authError || !auth.user){
+      throw Error("Please sign in again.");
+    }
+
+    const {data:role, error:roleError} = await db
+      .from("club_roles")
+      .select("role")
+      .eq("user_id", auth.user.id)
+      .maybeSingle();
+
+    if(roleError){
+      throw Error("Admin role check failed: " + roleError.message);
+    }
+
+    if(role?.role !== "admin"){
+      throw Error("Only administrators can select candidates.");
+    }
+
+    const {error} = await db
+      .from("election_candidates")
+      .insert({
+        member_id: id,
+        position: position
+      });
+
+    if(error){
+      if(error.code === "23505"){
+        throw Error("This member is already a candidate.");
+      }
+      throw error;
+    }
+
+    electionMemberIds.add(String(id));
+    closeCandidateModal();
+    renderMembers();
+
+    showMessage(
+      (member.full_name || member.email || "Member") +
+      " selected as " + position + "."
+    );
+
+    await loadElection();
+
+  }catch(err){
+    console.error("Candidate selection failed:", err);
+    showMessage(
+      "Could not select candidate: " +
+      (err.message || "Unknown error")
+    );
+  }finally{
+    hideLoading();
+    electionBusy = false;
+    setButtonLoading(btn, false);
+  }
 });
 $("cancelPostEdit").addEventListener("click",closePostEditor);
 $("postModal").addEventListener("click",e=>{
@@ -724,7 +1249,21 @@ async function memberAction(id,action,clicked){
 
    if(error)throw error;
    if(!data?.length)throw Error("No row updated. Check member_profiles UPDATE RLS policy.");
-   showMessage("Membership approved.");
+
+   // Keep the approval even if the SMS provider is temporarily unavailable.
+   let approvalMessage="Membership approved.";
+   try{
+    const {data:smsData,error:smsError}=await db.functions.invoke("send-sms",{
+     body:{user_id:id}
+    });
+    if(smsError)throw smsError;
+    if(!smsData?.success)throw Error(smsData?.error||"SMS was not confirmed by the server.");
+    approvalMessage+=" SMS request sent to the member.";
+   }catch(smsError){
+    console.error("Membership approved, but SMS failed:",smsError);
+    approvalMessage+=" SMS could not be sent: "+(smsError.message||"Unknown error");
+   }
+   showMessage(approvalMessage);
   }
 
   await loadMembers();
@@ -976,130 +1515,467 @@ $("adminEventList").addEventListener("click",async e=>{
  }
 });
 
-/* EXECUTIVE PRESIDENT ELECTION */
-let electionBusy=false;
-async function addElectionCandidate(memberId,button){
- if(electionBusy)return;
- const member=members.find(m=>String(m.id)===String(memberId));
- if(!member||member.status!=="approved"){showMessage("Only approved active members can be candidates.");return;}
- if(!confirm("Select "+(member.full_name||member.email)+" as an Executive President candidate?"))return;
- electionBusy=true; setButtonLoading(button,true,"Selecting..."); showLoading("Adding election candidate...");
- try{
-  const {data:auth,error:authError}=await db.auth.getUser();
-  if(authError||!auth.user)throw Error("Please sign in again.");
-  const {data:role,error:roleError}=await db.from("club_roles").select("role").eq("user_id",auth.user.id).maybeSingle();
-  if(roleError)throw roleError;
-  if(role?.role!=="admin")throw Error("Only administrators can select candidates.");
-  const {error}=await db.from("election_candidates").insert({member_id:memberId});
-  if(error){if(error.code==="23505")throw Error("This member is already a candidate.");throw error;}
-  showMessage("Candidate selected successfully.");
-  await loadElection();
- }catch(err){console.error(err);showMessage("Could not select candidate: "+(err.message||"Unknown error"));}
- finally{hideLoading();electionBusy=false;setButtonLoading(button,false);}
+/* GALLERY MANAGER */
+async function verifyGalleryAdmin(){
+ const {data:auth,error:authError}=await db.auth.getUser();
+ if(authError||!auth.user)throw Error("Please sign in again.");
+ const {data:role,error:roleError}=await db.from("club_roles")
+  .select("role").eq("user_id",auth.user.id).maybeSingle();
+ if(roleError)throw Error("Admin role check failed: "+roleError.message);
+ if(role?.role!=="admin")throw Error("Only administrators can manage the gallery.");
+ return auth.user;
 }
-async function removeElectionCandidate(candidateId){
- if(electionBusy||!confirm("Remove this candidate? Existing votes for this candidate will also be deleted."))return;
- electionBusy=true;showLoading("Removing candidate...");
- try{
-  const {data:auth,error:authError}=await db.auth.getUser();
-  if(authError||!auth.user)throw Error("Please sign in again.");
-  const {data:role,error:roleError}=await db.from("club_roles").select("role").eq("user_id",auth.user.id).maybeSingle();
-  if(roleError)throw roleError;if(role?.role!=="admin")throw Error("Only administrators can remove candidates.");
-  const {error}=await db.from("election_candidates").delete().eq("id",candidateId);
-  if(error)throw error;
-  showMessage("Candidate removed.");await loadElection();
- }catch(err){showMessage("Could not remove candidate: "+(err.message||"Unknown error"));}
- finally{hideLoading();electionBusy=false;}
-}
-async function loadElection(){
- const box=$("electionList");box.textContent="Loading candidates and vote totals...";
- try{
-  const {data:candidates,error:cError}=await db.from("election_candidates").select("id,member_id,created_at").order("created_at",{ascending:true});
-  if(cError)throw cError;
-  const {data:votes,error:vError}=await db.from("election_votes").select("candidate_id");
-  if(vError)throw vError;
-  const countByCandidate={};(votes||[]).forEach(v=>{countByCandidate[v.candidate_id]=(countByCandidate[v.candidate_id]||0)+1;});
-  const profileIds=(candidates||[]).map(c=>c.member_id);
-  let profiles=[];
-  if(profileIds.length){const {data,error}=await db.from("member_profiles").select("id,full_name,email,mobile,post,status").in("id",profileIds);if(error)throw error;profiles=data||[];}
-  const profileMap={};profiles.forEach(m=>profileMap[m.id]=m);
-  if(!candidates?.length){box.innerHTML="<p class='empty'>এখনও কোনো প্রার্থী নির্বাচন করা হয়নি। Active Members থেকে প্রার্থী নির্বাচন করো।</p>";return;}
-  box.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Candidate</th><th>Email</th><th>Current Post</th><th>Votes</th><th>Selected</th><th>Action</th></tr></thead><tbody>${candidates.map(c=>{const m=profileMap[c.member_id]||{};return `<tr><td><strong>${escapeHTML(m.full_name||"Unknown member")}</strong></td><td>${escapeHTML(m.email||"—")}</td><td>${escapeHTML(m.post||"—")}</td><td><strong>${countByCandidate[c.id]||0}</strong></td><td>${formatDate(c.created_at)}</td><td><button class="btn reject" data-remove-candidate="${escapeHTML(c.id)}">Remove</button></td></tr>`;}).join("")}</tbody></table></div><p class="muted">Total votes: ${(votes||[]).length}. Vote totals are visible only in this admin view.</p>`;
- }catch(err){console.error("Election load failed:",err);box.textContent="Could not load election data: "+(err.message||"Unknown error")+". Check election table permissions and schema.";}
-}
-$("electionList").addEventListener("click",e=>{const b=e.target.closest("[data-remove-candidate]");if(b)removeElectionCandidate(b.dataset.removeCandidate);});
-$("refreshElection").addEventListener("click",loadElection);
 
-/* IMAGE NOTICE: convert selected image to compressed WebP before upload */
-async function fileToNoticeBlob(file){
- let sourceFile=file;
- const ext=(file.name.split(".").pop()||"").toLowerCase();
- if(["heic","heif"].includes(ext)||/heic|heif/i.test(file.type)){
-  if(typeof window.heic2any!=="function")throw Error("HEIC converter did not load. Check internet and try again.");
-  const converted=await window.heic2any({blob:file,toType:"image/jpeg",quality:.88});
-  sourceFile=Array.isArray(converted)?converted[0]:converted;
- }
- const bitmap=await createImageBitmap(sourceFile);
- const maxSide=2200,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
- const canvas=document.createElement("canvas");
- canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
- const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
- let quality=.82,blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
- while(blob&&blob.size>900*1024&&quality>.48){quality-=.08;blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));}
- if(!blob)throw Error("এই ছবিটি WebP-তে convert করা যায়নি। অন্য ছবি চেষ্টা করো।");
- return blob;
-}
-const imageNoticeFile=$("imageNoticeFile");
-imageNoticeFile.addEventListener("change",async()=>{
- const file=imageNoticeFile.files?.[0];selectedNoticeBlob=null;
- const preview=$("imageNoticePreview"),info=$("imageNoticeSize");
- preview.style.display="none";info.textContent="ছবি প্রস্তুত করা হচ্ছে...";
- if(!file){info.textContent="ছবি নির্বাচন করলে Original ও Compressed Size দেখা যাবে।";return;}
+async function loadAdminGallery(){
+ const box=$("adminGalleryList");
+ box.textContent="Loading gallery photographs...";
  try{
-  const blob=await fileToNoticeBlob(file);selectedNoticeBlob=blob;
-  preview.src=URL.createObjectURL(blob);preview.style.display="block";
-  info.textContent=`Original: ${(file.size/1024).toFixed(1)} KB · Compressed WebP: ${(blob.size/1024).toFixed(1)} KB · ${Math.max(0,(1-blob.size/file.size)*100).toFixed(1)}% smaller`;
- }catch(err){info.textContent=err.message||"Image conversion failed.";showMessage(info.textContent);imageNoticeFile.value="";}
-});
-async function loadImageNotices(){
- const box=$("imageNoticeList");box.textContent="Loading image notices...";
- try{
-  const {data,error}=await db.from("club_notice_images").select("id,title,image_path,created_at,published").order("created_at",{ascending:false}).limit(100);
+  const {data,error}=await db.from("club_gallery")
+   .select("id,image_path,caption,created_at")
+   .order("created_at",{ascending:false});
   if(error)throw error;
-  if(!data?.length){box.innerHTML="<p class='empty'>No image notices uploaded yet.</p>";return;}
-  box.innerHTML=data.map(n=>{const url=db.storage.from(IMAGE_NOTICE_BUCKET).getPublicUrl(n.image_path).data.publicUrl;return `<article class="image-notice-card"><strong>${escapeHTML(n.title)}</strong><img src="${escapeHTML(url)}" alt="${escapeHTML(n.title)}" loading="lazy"><p class="muted">${formatDate(n.created_at)} · ${n.published?"Published":"Unpublished"}</p><button class="btn reject" type="button" data-delete-image-notice="${escapeHTML(n.id)}" data-path="${escapeHTML(n.image_path)}">Delete Notice</button></article>`;}).join("");
- }catch(err){console.error(err);box.textContent="Could not load image notices: "+(err.message||"Unknown error");}
+  if(!data?.length){box.innerHTML="<p class='empty'>No photographs uploaded yet.</p>";return;}
+  box.innerHTML=data.map(item=>{
+   const url=db.storage.from(GALLERY_BUCKET).getPublicUrl(item.image_path).data.publicUrl;
+   return `<article class="gallery-admin-card">
+    <img src="${escapeHTML(url)}" alt="${escapeHTML(item.caption||"Omkar Club photograph")}" loading="lazy">
+    <div class="gallery-admin-info">
+     <p><strong>${escapeHTML(item.caption||"Omkar Club photograph")}</strong></p>
+     <p class="muted">${formatDate(item.created_at)}</p>
+     <button class="btn reject" type="button" data-delete-gallery="${escapeHTML(item.id)}" data-image-path="${escapeHTML(item.image_path)}">Delete Photo</button>
+    </div>
+   </article>`;
+  }).join("");
+ }catch(err){
+  console.error("Gallery loading failed:",err);
+  box.textContent="Could not load gallery: "+(err.message||"Unknown error");
+ }
 }
-$("imageNoticeForm").addEventListener("submit",async e=>{
- e.preventDefault();if(imageNoticeBusy)return;
- const title=$("imageNoticeTitle").value.trim(),blob=selectedNoticeBlob;
- if(!title){showMessage("Notice Title লিখো।");return;}if(!blob){showMessage("আগে একটি ছবি নির্বাচন করো এবং conversion শেষ হতে দাও।");return;}
- imageNoticeBusy=true;const btn=$("uploadImageNoticeBtn");setButtonLoading(btn,true,"Uploading...");showLoading("Compressing and uploading notice...");
+
+/* Convert common image formats to an optimized JPEG under the Storage limit. */
+const GALLERY_TARGET_BYTES=7.8*1024*1024;
+function canvasBlob(canvas,quality){
+ return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error("This image format could not be converted by the browser.")),"image/jpeg",quality));
+}
+async function decodeGalleryImage(file){
+ const ext=(file.name.split(".").pop()||"").toLowerCase();
+ let source=file;
+ if(["heic","heif"].includes(ext)||/image\/(heic|heif)/i.test(file.type)){
+  if(typeof window.heic2any!=="function")throw Error("HEIC converter could not load. Refresh the page and try again.");
+  source=await window.heic2any({blob:file,toType:"image/jpeg",quality:0.94});
+  if(Array.isArray(source))source=source[0];
+ }
+ if(["tif","tiff"].includes(ext)||/image\/(tiff)/i.test(file.type)){
+  if(!window.UTIF)throw Error("TIFF converter could not load. Refresh the page and try again.");
+  const buffer=await source.arrayBuffer();
+  const ifds=window.UTIF.decode(buffer);
+  if(!ifds?.length)throw Error("This TIFF image could not be decoded.");
+  window.UTIF.decodeImage(buffer,ifds[0]);
+  const rgba=window.UTIF.toRGBA8(ifds[0]);
+  const canvas=document.createElement("canvas");
+  canvas.width=ifds[0].width;canvas.height=ifds[0].height;
+  const ctx=canvas.getContext("2d");
+  const imageData=ctx.createImageData(canvas.width,canvas.height);
+  imageData.data.set(rgba);ctx.putImageData(imageData,0,0);
+  return canvas;
+ }
+ if("createImageBitmap" in window){
+  try{return await createImageBitmap(source);}catch(_){/* Try HTML image decoding below. */}
+ }
+ const url=URL.createObjectURL(source);
+ try{
+  return await new Promise((resolve,reject)=>{
+   const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error("Unsupported or damaged image. Try converting it to JPG or PNG first."));img.src=url;
+  });
+ }finally{URL.revokeObjectURL(url);}
+}
+async function compressGalleryImage(file){
+ const decoded=await decodeGalleryImage(file);
+ let width=decoded.width,height=decoded.height;
+ const maxDimension=2800;
+ if(Math.max(width,height)>maxDimension){const scale=maxDimension/Math.max(width,height);width=Math.round(width*scale);height=Math.round(height*scale);}
+ const canvas=document.createElement("canvas");
+ const ctx=canvas.getContext("2d",{alpha:false});
+ let blob=null;
+ for(let resizePass=0;resizePass<7;resizePass++){
+  canvas.width=width;canvas.height=height;
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,width,height);
+  ctx.drawImage(decoded,0,0,width,height);
+  for(let quality=0.9;quality>=0.42;quality-=0.08){
+   blob=await canvasBlob(canvas,quality);
+   if(blob.size<=GALLERY_TARGET_BYTES){
+    if(decoded.close)decoded.close();
+    return new File([blob],(file.name.replace(/\.[^.]+$/,"" )||"omkar-photo")+".jpg",{type:"image/jpeg",lastModified:Date.now()});
+   }
+  }
+  width=Math.max(1,Math.round(width*0.82));height=Math.max(1,Math.round(height*0.82));
+ }
+ if(decoded.close)decoded.close();
+ throw Error("Could not compress this image below 8 MB. Please choose a smaller or lower-resolution photo.");
+}
+
+$("galleryUploadForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(galleryBusy)return;
+ const file=$("galleryImage").files?.[0];
+ const caption=$("galleryCaption").value.trim();
+ if(!file){showMessage("Please choose an image to upload.");return;}
+ if(!file.type.startsWith("image/")&&!/\.(heic|heif|tif|tiff|bmp|avif)$/i.test(file.name)){
+  showMessage("Please choose an image file.");return;
+ }
+ galleryBusy=true;
+ const btn=$("uploadGalleryBtn");
+ setButtonLoading(btn,true,"Preparing photo...");
+ showLoading("Converting and compressing photograph...");
  let uploadedPath=null;
  try{
-  const {data:auth,error:authErr}=await db.auth.getUser();if(authErr||!auth.user)throw Error("Please sign in again.");
-  const {data:role,error:roleErr}=await db.from("club_roles").select("role").eq("user_id",auth.user.id).maybeSingle();
-  if(roleErr)throw Error("Role check failed: "+roleErr.message);if(role?.role!=="admin")throw Error("Only administrators can upload image notices.");
-  const path=`${auth.user.id}/${Date.now()}-${crypto.randomUUID()}.webp`;
-  const {error:upErr}=await db.storage.from(IMAGE_NOTICE_BUCKET).upload(path,blob,{contentType:"image/webp",upsert:false});if(upErr)throw upErr;uploadedPath=path;
-  const {error:dbErr}=await db.from("club_notice_images").insert({title,image_path:path,published:true,created_by:auth.user.id});if(dbErr)throw dbErr;
-  $("imageNoticeForm").reset();selectedNoticeBlob=null;$("imageNoticePreview").style.display="none";$("imageNoticeSize").textContent="ছবি নির্বাচন করলে Original ও Compressed Size দেখা যাবে।";
-  showMessage("Image notice uploaded successfully.");await loadImageNotices();
- }catch(err){console.error(err);if(uploadedPath)await db.storage.from(IMAGE_NOTICE_BUCKET).remove([uploadedPath]);showMessage("Could not upload image notice: "+(err.message||"Unknown error"));}
- finally{hideLoading();imageNoticeBusy=false;setButtonLoading(btn,false);}
+  const user=await verifyGalleryAdmin();
+  $("galleryCompressionStatus").textContent="Converting "+file.name+" ("+(file.size/1024/1024).toFixed(2)+" MB) to an optimized JPEG...";
+  const optimizedFile=await compressGalleryImage(file);
+  if(optimizedFile.size>MAX_GALLERY_FILE_SIZE)throw Error("The converted image is still larger than 8 MB.");
+  $("galleryCompressionStatus").textContent="Ready to upload: "+(optimizedFile.size/1024/1024).toFixed(2)+" MB JPEG";
+  setButtonLoading(btn,true,"Uploading...");
+  showLoading("Uploading optimized photograph...");
+  const path=`${user.id}/${Date.now()}-${crypto.randomUUID()}.jpg`;
+  const {error:uploadError}=await db.storage.from(GALLERY_BUCKET).upload(path,optimizedFile,{
+   cacheControl:"3600",upsert:false,contentType:"image/jpeg"
+  });
+  if(uploadError)throw uploadError;
+  uploadedPath=path;
+  const {error:insertError}=await db.from("club_gallery").insert({
+   image_path:path,caption:caption||null,uploaded_by:user.id
+  });
+  if(insertError){await db.storage.from(GALLERY_BUCKET).remove([path]);uploadedPath=null;throw insertError;}
+  $("galleryUploadForm").reset();
+  $("galleryCompressionStatus").textContent="Photo optimized and uploaded: "+(optimizedFile.size/1024/1024).toFixed(2)+" MB";
+  showMessage("Photograph uploaded successfully. Original format converted to JPEG and optimized to "+(optimizedFile.size/1024/1024).toFixed(2)+" MB. It is now available in the Gallery.");
+  await loadAdminGallery();
+ }catch(err){
+  console.error("Gallery upload failed:",err);
+  $("galleryCompressionStatus").textContent="Could not prepare this image.";
+  showMessage("Could not upload photograph: "+(err.message||"Unknown error")+". Check the Gallery SQL setup and Storage policies.");
+ }finally{
+  hideLoading();galleryBusy=false;setButtonLoading(btn,false);
+ }
 });
-$("imageNoticeList").addEventListener("click",async e=>{
- const btn=e.target.closest("[data-delete-image-notice]");if(!btn||imageNoticeBusy||!confirm("এই image notice delete করতে চাও?"))return;
- imageNoticeBusy=true;setButtonLoading(btn,true,"Deleting...");showLoading("Deleting image notice...");
+
+$("adminGalleryList").addEventListener("click",async e=>{
+ const btn=e.target.closest("[data-delete-gallery]");
+ if(!btn||galleryBusy||!confirm("Delete this photograph from the club gallery?"))return;
+ galleryBusy=true;
+ setButtonLoading(btn,true,"Deleting...");
+ showLoading("Deleting gallery photograph...");
  try{
-  const id=btn.dataset.deleteImageNotice,path=btn.dataset.path;
-  const {error:dbErr}=await db.from("club_notice_images").delete().eq("id",id);if(dbErr)throw dbErr;
-  const {error:stErr}=await db.storage.from(IMAGE_NOTICE_BUCKET).remove([path]);if(stErr)console.warn("Storage cleanup warning:",stErr);
-  showMessage("Image notice deleted.");await loadImageNotices();
- }catch(err){showMessage("Could not delete image notice: "+(err.message||"Unknown error"));}
- finally{hideLoading();imageNoticeBusy=false;}
+  await verifyGalleryAdmin();
+  const {data,error}=await db.from("club_gallery").delete()
+   .eq("id",btn.dataset.deleteGallery).select("id,image_path");
+  if(error)throw error;
+  if(!data?.length)throw Error("No gallery record deleted. Check the table DELETE policy.");
+  const path=data[0].image_path||btn.dataset.imagePath;
+  const {error:storageError}=await db.storage.from(GALLERY_BUCKET).remove([path]);
+  if(storageError)throw Error("Photo record deleted, but storage cleanup failed: "+storageError.message);
+  showMessage("Photograph deleted from the gallery.");
+  await loadAdminGallery();
+ }catch(err){
+  console.error("Gallery deletion failed:",err);
+  showMessage("Could not delete photograph: "+(err.message||"Unknown error"));
+ }finally{hideLoading();galleryBusy=false;}
 });
-$("refreshImageNotices").addEventListener("click",loadImageNotices);
+
+/* EXECUTIVE PRESIDENT ELECTION */
+async function loadElection(){
+  const box=$("electionCandidates");
+  box.textContent="Loading election candidates and results...";
+  try{
+    const {data,error}=await db.from("election_candidates")
+      .select("id,member_id,position,member_profiles(id,full_name,email,post,profile_photo_path),election_votes(id)");
+    if(error)throw error;
+    if(!data?.length){
+      box.innerHTML="<p class='empty'>No candidates selected yet. Open Active Members and choose Select to E.C.</p>";
+      return;
+    }
+    box.innerHTML=`<div class="table-wrap"><table>
+      <thead><tr><th>Candidate</th><th>Email</th><th>Current Post</th><th>Election Position</th><th>Total Votes</th><th>Action</th></tr></thead>
+      <tbody>${data.map(c=>{
+        const profile=Array.isArray(c.member_profiles)?c.member_profiles[0]:c.member_profiles;
+        const votes=Array.isArray(c.election_votes)?c.election_votes.length:0;
+        return `<tr>
+          <td>${identityHTML(profile||{full_name:"Unknown member"})}</td>
+          <td>${escapeHTML(profile?.email||"—")}</td>
+          <td>${escapeHTML(profile?.post||"—")}</td>
+          <td>${escapeHTML(c.position||"—")}</td>
+          <td><strong>${votes}</strong></td>
+          <td><button class="btn reject" type="button" data-remove-candidate="${escapeHTML(c.id)}">Remove</button></td>
+        </tr>`;
+      }).join("")}</tbody></table></div>`;
+  }catch(err){
+    console.error("Election loading failed:",err);
+    box.textContent="Could not load election data: "+(err.message||"Unknown error");
+  }
+}
+
+$("refreshElection").addEventListener("click",async()=>{
+  const btn=$("refreshElection");
+  setButtonLoading(btn,true,"Refreshing...");
+  try{await loadElection();await loadElectionMemberIds();renderMembers();}
+  finally{setButtonLoading(btn,false);}
+});
+
+$("electionCandidates").addEventListener("click",async e=>{
+  const btn=e.target.closest("[data-remove-candidate]");
+  if(!btn||electionBusy)return;
+  if(!confirm("Remove this candidate? Votes recorded for this candidate will also be deleted."))return;
+  electionBusy=true;
+  setButtonLoading(btn,true,"Removing...");
+  showLoading("Removing election candidate...");
+  try{
+    const {data:auth,error:authError}=await db.auth.getUser();
+    if(authError||!auth.user)throw Error("Please sign in again.");
+    const {data:role,error:roleError}=await db.from("club_roles")
+      .select("role").eq("user_id",auth.user.id).maybeSingle();
+    if(roleError)throw Error("Admin role check failed: "+roleError.message);
+    if(role?.role!=="admin")throw Error("Only administrators can remove candidates.");
+    const {error}=await db.from("election_candidates").delete().eq("id",btn.dataset.removeCandidate);
+    if(error)throw error;
+    await loadElectionMemberIds();
+    renderMembers();
+    await loadElection();
+    showMessage("Candidate removed. Their recorded votes were also deleted.");
+  }catch(err){
+    console.error("Candidate removal failed:",err);
+    showMessage("Could not remove candidate: "+(err.message||"Unknown error"));
+  }finally{hideLoading();electionBusy=false;}
+});
+
+/* MAIN ADMIN ONLY: ADMIN ROLE MANAGEMENT */
+async function callAdminRoleFunction(body){
+ const {data,error}=await db.functions.invoke("manage-member-admin",{body});
+ if(error){let detail=error.message||"Edge Function request failed.";try{const r=error.context;if(r&&typeof r.json==="function"){const x=await r.json();if(x?.error)detail=x.error;}}catch(_){}throw Error(detail);}
+ if(data?.error)throw Error(data.error);return data;
+}
+async function changeMemberAdminRole(member,action,button){
+ 
+ setButtonLoading(button,true,action==="promote"?"Promoting...":"Updating...");showLoading(action==="promote"?"Making member an administrator...":"Returning administrator to member...");
+ try{const result=await callAdminRoleFunction({action,user_id:member.id});showMessage(result.message||"Role updated successfully.");await loadMembers();await loadAdmins();}
+ catch(err){console.error(err);showMessage("Could not change role: "+(err.message||"Unknown error"));}
+ finally{hideLoading();setButtonLoading(button,false);}
+}
+async function loadAdmins(){
+ const box=$("adminsTable");box.textContent="Loading administrators...";
+ try{const result=await callAdminRoleFunction({action:"list"});const rows=result.admins||[];adminUserIds=new Set(rows.map(a=>String(a.user_id)));if(!rows.length){box.innerHTML="<p class='empty'>No additional administrators yet.</p>";return;}
+ box.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Profile</th><th>Name</th><th>Email</th><th>Role</th><th>Action</th></tr></thead><tbody>${rows.map(a=>`<tr><td>${a.profile_photo_path?`<img class="member-photo" src="${escapeHTML(photoURL(a.profile_photo_path))}" alt="Profile photo" onerror="this.style.display='none'">`:`<span class="member-photo" style="display:grid;place-items:center">${escapeHTML(initials(a.full_name))}</span>`}</td><td>${escapeHTML(a.full_name||"—")}</td><td>${escapeHTML(a.email||"—")}</td><td><span class="status">Admin</span></td><td><button class="btn demote-member" type="button" data-demote-admin="${escapeHTML(a.user_id)}">D to M</button></td></tr>`).join("")}</tbody></table></div>`;
+ }catch(err){console.error(err);box.textContent="Could not load administrators: "+(err.message||"Unknown error");}
+}
+$("adminsTable").addEventListener("click",async e=>{const b=e.target.closest("[data-demote-admin]");if(!b)return;const id=b.dataset.demoteAdmin;const name=b.closest("tr")?.querySelector("td")?.textContent||"this administrator";if(id===MAIN_ADMIN_USER_ID)return;if(!confirm(`Change ${name} back to a Member?`))return;await changeMemberAdminRole({id,full_name:name},"demote",b);});
+
+
+/* CLUB FUND MANAGEMENT */
+let fundTransactions=[];
+function taka(value){return "৳"+Number(value||0).toLocaleString("en-BD",{minimumFractionDigits:0,maximumFractionDigits:2});}
+function localISODate(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
+function fundTransactionHTML(t){
+ const income=t.transaction_type==="income";
+ return `<tr><td>${formatDate(t.transaction_date)}</td><td><span class="fund-pill ${income?"income":"expense"}">${income?"আয়":"ব্যয়"}</span></td><td>${escapeHTML(t.description||"—")}${t.category?`<div class="muted">${escapeHTML(t.category)}</div>`:""}${t.people_count?`<div class="muted">${escapeHTML(t.people_count)} জনের কাছ থেকে</div>`:""}</td><td style="font-weight:500;color:${income?"#245b38":"#a52a2a"};font-family:Arial,Helvetica,sans-serif">${income?"+":"−"}${taka(t.amount)}</td><td>${escapeHTML(t.recorded_by_name||t.recorded_by_email||"নাম পাওয়া যায়নি")}</td></tr>`;
+}
+function renderFund(){
+ const income=fundTransactions.filter(x=>x.transaction_type==="income").reduce((s,x)=>s+Number(x.amount||0),0);
+ const expense=fundTransactions.filter(x=>x.transaction_type==="expense").reduce((s,x)=>s+Number(x.amount||0),0);
+ $("fundBalanceHero").textContent=taka(income-expense);
+ $("fundTotalIncome").textContent=taka(income);
+ $("fundTotalExpense").textContent=taka(expense);
+ $("fundTransactionCount").textContent=String(fundTransactions.length);
+ const recent=fundTransactions.slice(0,6);
+ $("fundRecent").innerHTML=recent.length?`<div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>পরিমাণ</th><th>রেকর্ড করেছেন</th></tr></thead><tbody>${recent.map(fundTransactionHTML).join("")}</tbody></table></div>`:`<div class="fund-empty"><div class="symbol">৳</div>এখনো কোনো লেনদেন যোগ করা হয়নি।</div>`;
+ $("fundHistoryTable").innerHTML=fundTransactions.length?`<div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>পরিমাণ</th><th>রেকর্ড করেছেন</th></tr></thead><tbody>${fundTransactions.map(fundTransactionHTML).join("")}</tbody></table></div>`:`<div class="fund-empty">এখনো কোনো লেনদেনের তথ্য নেই।</div>`;
+}
+async function loadFundData(){
+ const {data,error}=await db.from("club_fund_transactions").select("*").order("transaction_date",{ascending:false}).order("created_at",{ascending:false});
+ if(error)throw Error("Fund data load failed: "+error.message);
+ fundTransactions=data||[];
+ // Resolve recorder names by profile ID. For the currently signed-in admin,
+ // also fall back to the profile email in case their member_profiles.id differs
+ // from the Supabase Auth user ID.
+ const recorderIds=[...new Set(fundTransactions.map(t=>t.recorded_by).filter(Boolean))];
+ const nameById=new Map();
+ if(recorderIds.length){
+  const {data:profiles,error:profileError}=await db.from("member_profiles")
+   .select("id,full_name,email").in("id",recorderIds);
+  if(profileError)console.warn("Could not resolve fund recorder names by ID:",profileError.message);
+  (profiles||[]).forEach(p=>{if(p.id&&p.full_name)nameById.set(String(p.id),p.full_name);});
+ }
+ let currentAdminName="";
+ if(currentUser?.id && recorderIds.includes(currentUser.id) && !nameById.has(String(currentUser.id))){
+  if(currentUser.email){
+   const {data:ownProfile,error:ownProfileError}=await db.from("member_profiles")
+    .select("id,full_name,email").eq("email",currentUser.email).maybeSingle();
+   if(ownProfileError)console.warn("Could not resolve current admin profile by email:",ownProfileError.message);
+   if(ownProfile?.full_name)currentAdminName=ownProfile.full_name;
+  }
+  currentAdminName=currentAdminName
+   ||currentUser.user_metadata?.full_name
+   ||currentUser.user_metadata?.name
+   ||currentUser.user_metadata?.display_name
+   ||"";
+  if(currentAdminName)nameById.set(String(currentUser.id),currentAdminName);
+ }
+ fundTransactions=fundTransactions.map(t=>({
+  ...t,
+  recorded_by_name:nameById.get(String(t.recorded_by))||t.recorded_by_email||"নাম পাওয়া যায়নি"
+ }));
+ renderFund();
+}
+async function saveFundTransaction(payload,formId,buttonId){
+ const button=$(buttonId);setButtonLoading(button,true,"Saving...");showLoading("Saving fund transaction...");
+ try{
+  const {error}=await db.from("club_fund_transactions").insert({...payload,recorded_by:currentUser.id});
+  if(error)throw error;
+  $(formId).reset();
+  $(formId==="fundIncomeForm"?"incomeDate":"expenseDate").value=localISODate();
+  await loadFundData();
+  showMessage(payload.transaction_type==="income"?"Income successfully added to club fund.":"Expense successfully recorded.");
+ }catch(err){console.error("Fund transaction save failed:",err);showMessage("Could not save transaction: "+(err.message||"Unknown error"));}
+ finally{hideLoading();setButtonLoading(button,false);}
+}
+$("fundIncomeForm").addEventListener("submit",async e=>{
+ e.preventDefault();const amount=Number($("incomeAmount").value);
+ if(!Number.isFinite(amount)||amount<=0){showMessage("সঠিক টাকার পরিমাণ লিখুন।");return;}
+ await saveFundTransaction({transaction_type:"income",category:"আয়",description:$("incomeDescription").value.trim(),amount,transaction_date:$("incomeDate").value},"fundIncomeForm","saveIncomeBtn");
+});
+$("fundExpenseForm").addEventListener("submit",async e=>{
+ e.preventDefault();const amount=Number($("expenseAmount").value);
+ if(!Number.isFinite(amount)||amount<=0){showMessage("সঠিক টাকার পরিমাণ লিখুন।");return;}
+ await saveFundTransaction({transaction_type:"expense",category:$("expenseCategory").value,description:$("expenseDescription").value.trim(),amount,people_count:null,transaction_date:$("expenseDate").value,reference_note:$("expenseReference").value.trim()||null},"fundExpenseForm","saveExpenseBtn");
+});
+$("refreshFund").addEventListener("click",()=>buttonTask("refreshFund","Refreshing...","Loading club fund...",loadFundData));
+$("refreshFundHistory").addEventListener("click",()=>buttonTask("refreshFundHistory","Refreshing...","Loading transaction history...",loadFundData));
+$("incomeDate").value=localISODate();$("expenseDate").value=localISODate();
+
+/* WEEKLY DONATION MANAGEMENT */
+let weeklyDonationRows=[];
+let weeklyDonationBusy=false;
+
+function renderWeeklyDonationMembers(){
+ const box=$("weeklyDonationMembers");
+ const approved=members.filter(m=>m.status==="approved");
+ if(!approved.length){
+  box.innerHTML="<p class='empty'>এখনো কোনো Approved Member পাওয়া যায়নি।</p>";
+  return;
+ }
+ const totals=new Map();
+ weeklyDonationRows.forEach(row=>{
+  const key=String(row.member_id);
+  const current=totals.get(key)||{amount:0,weeks:0};
+  current.amount+=Number(row.amount||0);
+  current.weeks+=Number(row.weeks_count||0);
+  totals.set(key,current);
+ });
+ box.innerHTML=`<div class="weekly-member-grid">${approved.map(m=>{
+  const total=totals.get(String(m.id))||{amount:0,weeks:0};
+  const photo=photoURL(m.profile_photo_path);
+  const avatar=photo
+   ?`<img class="member-photo" src="${escapeHTML(photo)}" alt="" onerror="this.outerHTML='<span class=&quot;member-photo&quot; style=&quot;display:grid;place-items:center&quot;>${escapeHTML(initials(m.full_name))}</span>'">`
+   :`<span class="member-photo" style="display:grid;place-items:center">${escapeHTML(initials(m.full_name))}</span>`;
+  return `<button type="button" class="weekly-member-card" data-weekly-member="${escapeHTML(m.id)}">
+   ${avatar}<span style="min-width:0;flex:1"><strong>${escapeHTML(m.full_name||"Unnamed Member")}</strong><small>${escapeHTML(m.mobile||m.email||"Member")}</small><small>${total.weeks} সপ্তাহ জমা</small></span>
+   <span class="weekly-total">${taka(total.amount)}</span>
+  </button>`;
+ }).join("")}</div>`;
+}
+
+async function loadWeeklyDonationData(){
+ const box=$("weeklyDonationMembers");
+ box.innerHTML="<div class='fund-empty'>সদস্যদের চাঁদার হিসাব লোড হচ্ছে...</div>";
+ if(!members.length) await loadMembers();
+ const {data,error}=await db.from("weekly_donations")
+  .select("id,member_id,amount,donation_date,weeks_count,recorded_by,created_at")
+  .order("donation_date",{ascending:false})
+  .order("created_at",{ascending:false});
+ if(error)throw Error("Weekly donation data load failed: "+error.message);
+ weeklyDonationRows=data||[];
+ renderWeeklyDonationMembers();
+}
+
+function weeklyDonationHistoryHTML(rows){
+ if(!rows.length)return "<p class='muted'>এই সদস্যের কোনো চাঁদার রেকর্ড এখনো নেই।</p>";
+ return `<div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>টাকা</th><th>সপ্তাহ</th></tr></thead><tbody>${rows.map(row=>`<tr><td>${formatDate(row.donation_date)}</td><td>${taka(row.amount)}</td><td>${Number(row.weeks_count||0)} সপ্তাহ</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+async function openWeeklyDonationModal(memberId){
+ const member=members.find(m=>String(m.id)===String(memberId));
+ if(!member)return;
+ $("weeklyDonationMemberId").value=member.id;
+ $("weeklyDonationAmount").value="";
+ $("weeklyDonationDate").value=localISODate();
+ $("weeklyDonationWeeks").value="1";
+ const photo=photoURL(member.profile_photo_path);
+ $("weeklyDonationProfile").innerHTML=`${photo?`<img class="member-photo" src="${escapeHTML(photo)}" alt="">`:`<span class="member-photo" style="display:grid;place-items:center">${escapeHTML(initials(member.full_name))}</span>`}<div><strong>${escapeHTML(member.full_name||"Unnamed Member")}</strong><div class="muted">${escapeHTML(member.email||"")}${member.mobile?" · "+escapeHTML(member.mobile):""}</div></div>`;
+ $("weeklyDonationHistory").innerHTML="<p class='muted'>চাঁদার হিসাব লোড হচ্ছে...</p>";
+ $("weeklyDonationModal").classList.remove("hidden");
+ const {data,error}=await db.from("weekly_donations")
+  .select("id,amount,donation_date,weeks_count")
+  .eq("member_id",member.id)
+  .order("donation_date",{ascending:false})
+  .order("created_at",{ascending:false});
+ if(error){
+  $("weeklyDonationHistory").innerHTML=`<p class="empty">ইতিহাস লোড করা যায়নি: ${escapeHTML(error.message)}</p>`;
+  return;
+ }
+ $("weeklyDonationHistory").innerHTML=weeklyDonationHistoryHTML(data||[]);
+}
+
+function closeWeeklyDonationModal(){
+ $("weeklyDonationModal").classList.add("hidden");
+}
+$("weeklyDonationMembers").addEventListener("click",e=>{
+ const card=e.target.closest("[data-weekly-member]");
+ if(card)openWeeklyDonationModal(card.dataset.weeklyMember);
+});
+$("closeWeeklyDonationModal").addEventListener("click",closeWeeklyDonationModal);
+$("cancelWeeklyDonation").addEventListener("click",closeWeeklyDonationModal);
+$("weeklyDonationModal").addEventListener("click",e=>{
+ if(e.target===$("weeklyDonationModal"))closeWeeklyDonationModal();
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&!$("weeklyDonationModal").classList.contains("hidden"))closeWeeklyDonationModal();
+});
+$("weeklyDonationForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(weeklyDonationBusy)return;
+ const memberId=$("weeklyDonationMemberId").value;
+ const amount=Number($("weeklyDonationAmount").value);
+ const weeks=Number($("weeklyDonationWeeks").value);
+ const date=$("weeklyDonationDate").value;
+ if(!memberId||!Number.isFinite(amount)||amount<=0||!Number.isInteger(weeks)||weeks<1||!date){
+  showMessage("সঠিক টাকা, তারিখ এবং সপ্তাহের সংখ্যা লিখুন।");
+  return;
+ }
+ weeklyDonationBusy=true;
+ const button=$("saveWeeklyDonationBtn");
+ setButtonLoading(button,true,"Saving...");
+ showLoading("Saving weekly donation...");
+ try{
+  const {error}=await db.from("weekly_donations").insert({
+   member_id:memberId,
+   amount,
+   donation_date:date,
+   weeks:weeks,
+   weeks_count:weeks,
+   recorded_by:currentUser.id
+  });
+  if(error)throw error;
+  await loadWeeklyDonationData();
+  await openWeeklyDonationModal(memberId);
+  showMessage("সাপ্তাহিক চাঁদার তথ্য সফলভাবে সংরক্ষণ হয়েছে।");
+ }catch(err){
+  console.error("Weekly donation save failed:",err);
+  showMessage("চাঁদার তথ্য সংরক্ষণ করা যায়নি: "+(err.message||"Unknown error"));
+ }finally{
+  hideLoading();
+  setButtonLoading(button,false);
+  weeklyDonationBusy=false;
+ }
+});
+$("refreshWeeklyDonations").addEventListener("click",()=>buttonTask("refreshWeeklyDonations","Refreshing...","Loading weekly donation members...",loadWeeklyDonationData));
 
 /* NAVIGATION */
 function openPage(page){
@@ -1110,28 +1986,77 @@ function openPage(page){
   b.classList.toggle("active",b.dataset.page===page);
  });
 
+ const isSettingsPage=["notices","events","gallery","settings"].includes(page);
+ const settingsToggle=$("settingsNavToggle");
+ const settingsSubmenu=$("settingsSubmenu");
+ if(isSettingsPage){
+  settingsSubmenu.classList.remove("hidden");
+  settingsToggle.setAttribute("aria-expanded","true");
+  settingsToggle.classList.add("active");
+ }else{
+  settingsToggle.classList.remove("active");
+ }
+
  const titles={
   dashboard:"Dashboard",
   pending:"Pending Requests",
   active:"Active Members",
+  election:"Executive President Election",
   rejected:"Rejected Users",
   notices:"Notice Center",
-  imageNotices:"Image Notice",
   events:"Event Center",
-  settings:"Settings"
+  settings:"Settings",
+  gallery:"Gallery",
+  admins:"Admin's",
+  clubAccount:"Club Account"
  };
 
  $("pageTitle").textContent=titles[page]||"Dashboard";
  clearMessage();
 
  if(page==="notices")loadNotices();
- if(page==="imageNotices")loadImageNotices();
  if(page==="events")loadAdminEvents();
+ if(page==="gallery")loadAdminGallery();
+ if(page==="election")loadElection();
  if(page==="settings")loadDashboardSetting();
+ if(page==="admins")loadAdmins();
+ if(page==="clubAccount"){
+  openFundTab("fund");
+  loadFundData();
+ }
 }
 
 document.querySelectorAll(".nav[data-page]").forEach(b=>{
  b.addEventListener("click",()=>openPage(b.dataset.page));
+});
+
+function openFundTab(tab){
+ const allowed=["fund","fundIncome","fundExpense","fundHistory","weeklyDonations"];
+ if(!allowed.includes(tab)) return;
+ allowed.forEach(id=>{
+  const section=$(id);
+  section.classList.toggle("hidden",id!==tab);
+  section.classList.toggle("active",id===tab);
+ });
+ document.querySelectorAll("[data-fund-tab]").forEach(b=>{
+  b.classList.toggle("active",b.dataset.fundTab===tab);
+ });
+ if(tab==="fund"||tab==="fundHistory") loadFundData();
+ if(tab==="weeklyDonations") loadWeeklyDonationData().catch(err=>{console.error(err);$("weeklyDonationMembers").innerHTML=`<p class="empty">Weekly Donation লোড করা যায়নি: ${escapeHTML(err.message||"Unknown error")}</p>`;});
+}
+document.querySelectorAll("[data-fund-tab]").forEach(b=>{
+ b.addEventListener("click",()=>openFundTab(b.dataset.fundTab));
+});
+
+$("settingsNavToggle").addEventListener("click",()=>{
+ const submenu=$("settingsSubmenu");
+ const isOpen=!submenu.classList.contains("hidden");
+ submenu.classList.toggle("hidden",isOpen);
+ $("settingsNavToggle").setAttribute("aria-expanded",String(!isOpen));
+ if(!isOpen)$("settingsNavToggle").classList.add("active");
+ else if(!["notices","events","gallery","settings"].some(id=>!$(id).classList.contains("hidden"))){
+  $("settingsNavToggle").classList.remove("active");
+ }
 });
 
 async function buttonTask(id,label,text,task){
@@ -1162,6 +2087,10 @@ $("refreshEvents").addEventListener("click",()=>{
  buttonTask("refreshEvents","Refreshing...","Refreshing events...",loadAdminEvents);
 });
 
+$("refreshGallery").addEventListener("click",()=>{
+ buttonTask("refreshGallery","Refreshing...","Refreshing gallery...",loadAdminGallery);
+});
+
 $("logout").addEventListener("click",async()=>{
  const b=$("logout");
  setButtonLoading(b,true,"Logging out...");
@@ -1179,6 +2108,8 @@ $("logout").addEventListener("click",async()=>{
 });
 
 /* INITIALIZATION */
+$("refreshAdmins").addEventListener("click",loadAdmins);
+
 async function init(){
  if(!window.supabase){
   $("loading").textContent="Supabase library failed to load. Check your internet connection.";
@@ -1195,8 +2126,10 @@ async function init(){
   $("app").classList.remove("hidden");
   $("adminEmail").textContent=currentUser.email||"Signed-in administrator";
   $("welcome").textContent="Signed in as "+(currentUser.email||"administrator");
+  $("adminsNav").classList.remove("hidden");
 
   await loadMembers();
+  await loadAdmins();
   await loadDashboardSetting();
 
  }catch(err){
