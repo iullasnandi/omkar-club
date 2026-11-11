@@ -718,9 +718,19 @@ href="https://omkar-club.vercel.app/">
     }
     #omkarIntro.intro-leave { opacity: 0; visibility: hidden; pointer-events: none; }
     #omkarIntro .morph-stage {
-      display:flex; align-items:center; justify-content:center;
+      position:relative; z-index:2; display:flex; align-items:center; justify-content:center;
       gap:clamp(7px,1.5vw,18px); padding:24px; white-space:nowrap;
       transform:translateY(-2vh);
+    }
+    /* Club logo rises out from behind the completed title */
+    #omkarIntro .intro-logo {
+      position:absolute; z-index:1; left:50%; top:calc(50% - 145px);
+      width:clamp(76px,10vw,118px); height:clamp(76px,10vw,118px);
+      object-fit:contain; opacity:0; filter:blur(14px) drop-shadow(0 8px 14px rgba(0,0,0,.16));
+      transform:translate(-50%, 105px) scale(.12) rotate(-18deg);
+      transform-origin:center;
+      animation:logoComeForward 1.15s cubic-bezier(.16,.84,.22,1) 2.55s forwards;
+      pointer-events:none;
     }
     #omkarIntro .morph-word {
       display:inline-flex; align-items:center; gap:.015em;
@@ -769,6 +779,11 @@ href="https://omkar-club.vercel.app/">
     }
     @keyframes clubSettle { to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
     @keyframes orangeReveal { to { transform:scaleX(1); } }
+    @keyframes logoComeForward {
+      0% { opacity:0; filter:blur(14px) drop-shadow(0 8px 14px rgba(0,0,0,.16)); transform:translate(-50%, 105px) scale(.12) rotate(-18deg); }
+      58% { opacity:1; filter:blur(1px) drop-shadow(0 12px 18px rgba(0,0,0,.18)); }
+      100% { opacity:1; filter:blur(0) drop-shadow(0 8px 14px rgba(0,0,0,.16)); transform:translate(-50%, 0) scale(1) rotate(0); }
+    }
     @keyframes captionAppear { to { opacity:1; } }
     @keyframes dustFloat {
       0% { opacity:0; transform:translate(0,0) scale(.2) rotate(0); }
@@ -777,12 +792,14 @@ href="https://omkar-club.vercel.app/">
     }
     @media(max-width:520px) {
       #omkarIntro .morph-stage { gap:4px; padding:12px; }
+      #omkarIntro .intro-logo { top:calc(50% - 112px); width:76px; height:76px; }
       #omkarIntro .morph-word { font-size:clamp(35px,10vw,54px); }
       #omkarIntro .club-mark { font-size:clamp(29px,8.5vw,46px); }
       #omkarIntro .morph-caption { top:calc(50% + 48px); font-size:8px; letter-spacing:.22em; }
     }
     @media(prefers-reduced-motion:reduce) {
       #omkarIntro .morph-letter, #omkarIntro .club-mark { animation:none; opacity:1; filter:none; transform:none; }
+      #omkarIntro .intro-logo { animation:none; opacity:1; filter:none; transform:translateX(-50%); }
       #omkarIntro .club-mark::before { animation:none; transform:scaleX(1); }
       #omkarIntro .morph-caption { animation:none; opacity:1; }
       #omkarIntro .morph-dust { display:none; }
@@ -804,6 +821,7 @@ href="https://omkar-club.vercel.app/">
     <div class="morph-dust dust-one"></div>
     <div class="morph-dust dust-two"></div>
     <div class="morph-dust dust-three"></div>
+    <img class="intro-logo" src="omkar-logo.jpg" alt="" aria-hidden="true">
     <div class="morph-stage" aria-hidden="true">
       <span class="morph-word">
         <span class="morph-letter" style="--i:0;--x:-38px;--y:-52px;--r:-38deg">O</span>
