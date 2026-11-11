@@ -708,66 +708,84 @@ href="https://omkar-club.vercel.app/">
       .data-card { transition: none; }
     }
 
-    /* OMKAR CLUB PAINTING INTRO */
+    /* OMKAR CLUB MORPHING TYPOGRAPHY INTRO */
     body.intro-active { overflow: hidden; }
     #omkarIntro {
       position: fixed; inset: 0; z-index: 99999; display: grid;
-      place-items: center; overflow: hidden; background: #eee5d5;
-      opacity: 1; visibility: visible; transition: opacity .9s ease, visibility .9s ease;
+      place-items: center; overflow: hidden; background: #fff;
+      opacity: 1; visibility: visible;
+      transition: opacity .85s ease, visibility .85s ease;
     }
     #omkarIntro.intro-leave { opacity: 0; visibility: hidden; pointer-events: none; }
-    #omkarIntro .intro-wall {
-      position: absolute; inset: 0;
-      background:
-        radial-gradient(ellipse at 50% 42%, #fffdf5 0%, #f5eddf 65%, #e8dcc9 100%);
-    }
-    #omkarIntro .wall-grain {
-      position:absolute; inset:0; opacity:.18; pointer-events:none;
-      background-image: repeating-linear-gradient(0deg,transparent 0 4px,#b8a88e 5px,transparent 6px 10px);
-      mix-blend-mode:multiply;
-    }
-    #omkarIntro .intro-scene {
-      position:relative; width:min(1000px,96vw); height:min(650px,88vh);
+    #omkarIntro .morph-stage {
       display:flex; align-items:center; justify-content:center;
+      gap:clamp(7px,1.5vw,18px); padding:24px; white-space:nowrap;
+      transform:translateY(-2vh);
     }
-    #omkarIntro svg { width:100%; height:100%; overflow:visible; }
-    #omkarIntro .paint-text {
-      font-family:"Playfair Display",Georgia,serif; font-size:88px; font-weight:800;
-      fill:#b51e36; stroke:#b51e36; stroke-width:1.3; stroke-linejoin:round;
-      paint-order:stroke fill; opacity:.98;
+    #omkarIntro .morph-word {
+      display:inline-flex; align-items:center; gap:.015em;
+      color:#171717; font-family:"DM Sans",Arial,sans-serif;
+      font-size:clamp(42px,8.2vw,104px); font-weight:800;
+      letter-spacing:-.075em; line-height:1;
     }
-    #omkarIntro .paint-reveal {
-      clip-path: inset(0 100% 0 0);
-      animation: paintReveal 4.3s cubic-bezier(.55,.02,.35,1) .65s forwards;
+    #omkarIntro .morph-letter {
+      display:inline-block; opacity:0; filter:blur(12px);
+      transform:translate3d(var(--x),var(--y),0) rotate(var(--r)) scale(.25);
+      animation:letterSettle .95s cubic-bezier(.18,.82,.22,1) forwards;
+      animation-delay:calc(.75s + var(--i)*.095s);
     }
-    #omkarIntro .paint-shadow { fill:none; stroke:#8d172c; stroke-width:5; opacity:.12; }
-    #omkarIntro .brush {
-      transform-box:fill-box; transform-origin:center;
-      offset-path:path("M 300 320 C 390 250 470 250 540 320 S 680 390 760 315");
-      animation: brushMove 4.3s cubic-bezier(.55,.02,.35,1) .65s forwards;
+    #omkarIntro .club-mark {
+      position:relative; isolation:isolate; display:inline-flex;
+      align-items:center; margin-left:.12em; padding:.08em .19em .12em;
+      color:#171717; font-size:clamp(34px,6.8vw,86px); font-weight:800;
+      letter-spacing:-.065em; line-height:1; opacity:0;
+      transform:translateY(24px) scale(.72); filter:blur(10px);
+      animation:clubSettle .85s cubic-bezier(.18,.82,.22,1) 1.65s forwards;
     }
-    #omkarIntro .intro-subtitle {
-      position:absolute; left:50%; bottom:7%; transform:translateX(-50%);
-      color:#765d43; font:600 12px "DM Sans",sans-serif; letter-spacing:5px;
-      text-transform:uppercase; white-space:nowrap; opacity:0;
-      animation: introSubtitle .7s ease 4.6s forwards;
+    #omkarIntro .club-mark::before {
+      content:""; position:absolute; z-index:-1; inset:0;
+      background:#ff8500; border-radius:3px;
+      transform:scaleX(0); transform-origin:left center;
+      animation:orangeReveal .7s cubic-bezier(.2,.8,.2,1) 1.78s forwards;
     }
-    #omkarIntro .intro-spark {
-      fill:#d69b38; opacity:0; animation:sparkIn .6s ease 4.55s forwards;
+    #omkarIntro .morph-caption {
+      position:absolute; left:50%; top:calc(50% + clamp(55px,8vw,100px));
+      transform:translateX(-50%); color:#858585;
+      font:600 10px "DM Sans",sans-serif; letter-spacing:.34em;
+      text-transform:uppercase; opacity:0;
+      animation:captionAppear .6s ease 2.5s forwards;
     }
-    @keyframes paintReveal { to { clip-path:inset(0 0 0 0); } }
-    @keyframes brushMove { from { offset-distance:0%; } to { offset-distance:100%; } }
-    @keyframes introSubtitle { to { opacity:1; } }
-    @keyframes sparkIn { to { opacity:1; } }
-    @media(max-width:650px) {
-      #omkarIntro .intro-scene { width:100vw; height:58vh; }
-      #omkarIntro .paint-text { font-size:74px; }
-      #omkarIntro .intro-subtitle { font-size:9px; letter-spacing:3px; bottom:17%; }
+    #omkarIntro .morph-dust {
+      position:absolute; width:7px; height:7px; border-radius:2px;
+      background:#ff8500; opacity:0; animation:dustFloat 1.3s ease-out forwards;
+    }
+    #omkarIntro .dust-one { left:23%; top:38%; --dx:34px; --dy:-42px; animation-delay:.35s; }
+    #omkarIntro .dust-two { right:24%; top:58%; --dx:-28px; --dy:35px; animation-delay:.65s; }
+    #omkarIntro .dust-three { left:36%; bottom:32%; --dx:-20px; --dy:28px; animation-delay:.8s; }
+    @keyframes letterSettle {
+      0% { opacity:0; filter:blur(12px); transform:translate3d(var(--x),var(--y),0) rotate(var(--r)) scale(.25); }
+      70% { opacity:1; filter:blur(0); }
+      100% { opacity:1; filter:blur(0); transform:translate3d(0,0,0) rotate(0) scale(1); }
+    }
+    @keyframes clubSettle { to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
+    @keyframes orangeReveal { to { transform:scaleX(1); } }
+    @keyframes captionAppear { to { opacity:1; } }
+    @keyframes dustFloat {
+      0% { opacity:0; transform:translate(0,0) scale(.2) rotate(0); }
+      25% { opacity:.85; }
+      100% { opacity:0; transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(90deg); }
+    }
+    @media(max-width:520px) {
+      #omkarIntro .morph-stage { gap:4px; padding:12px; }
+      #omkarIntro .morph-word { font-size:clamp(35px,10vw,54px); }
+      #omkarIntro .club-mark { font-size:clamp(29px,8.5vw,46px); }
+      #omkarIntro .morph-caption { top:calc(50% + 48px); font-size:8px; letter-spacing:.22em; }
     }
     @media(prefers-reduced-motion:reduce) {
-      #omkarIntro .paint-reveal { animation-duration:.01ms; animation-delay:0s; }
-      #omkarIntro .brush { display:none; }
-      #omkarIntro .intro-subtitle { animation-delay:.1s; }
+      #omkarIntro .morph-letter, #omkarIntro .club-mark { animation:none; opacity:1; filter:none; transform:none; }
+      #omkarIntro .club-mark::before { animation:none; transform:scaleX(1); }
+      #omkarIntro .morph-caption { animation:none; opacity:1; }
+      #omkarIntro .morph-dust { display:none; }
     }
 
   </style>
@@ -782,52 +800,21 @@ href="https://omkar-club.vercel.app/">
 
 <body class="intro-active">
 
-  <div id="omkarIntro" role="status" aria-label="Omkar Club intro animation">
-    <div class="intro-wall"></div>
-    <div class="wall-grain"></div>
-    <div class="intro-scene" aria-hidden="true">
-      <svg viewBox="0 0 1000 650" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <filter id="paintRough"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="2" seed="8"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
-          <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4a23b"/><stop offset="1" stop-color="#c85a26"/></linearGradient>
-          <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#39241c"/><stop offset="1" stop-color="#70452b"/></linearGradient>
-        </defs>
-        <!-- subtle wall frame -->
-        <path d="M95 105 Q500 72 905 105 L905 525 Q500 550 95 525Z" fill="none" stroke="#d9cbb5" stroke-width="3" opacity=".55"/>
-        <!-- lettering -->
-        <g filter="url(#paintRough)">
-          <text class="paint-text" x="500" y="305" text-anchor="middle">Omkar Club</text>
-        </g>
-        <!-- little paint flecks -->
-        <circle class="intro-spark" cx="755" cy="250" r="5"/>
-        <circle class="intro-spark" cx="270" cy="350" r="3"/>
-        <!-- child, side view, holding brush toward lettering -->
-        <g transform="translate(110 255)">
-          <ellipse cx="105" cy="295" rx="100" ry="17" fill="#786b5c" opacity=".13"/>
-          <path d="M48 205 Q5 255 18 330 L5 365 Q85 395 177 363 L161 270 Q148 222 105 207Z" fill="url(#shirt)" stroke="#874524" stroke-width="4"/>
-          <path d="M53 239 Q88 260 132 239" fill="none" stroke="#ffd08a" stroke-width="5" opacity=".7"/>
-          <path d="M40 333 L25 390 M145 333 L165 390" stroke="#35445a" stroke-width="23" stroke-linecap="round"/>
-          <path d="M24 389 Q5 404 28 411 L67 411 Q76 400 57 389Z M150 389 Q138 404 160 411 L202 411 Q211 399 187 389Z" fill="#f1eee6" stroke="#b7a997" stroke-width="3"/>
-          <path d="M45 100 Q35 35 97 22 Q163 20 177 85 Q186 126 145 158 L72 151Z" fill="url(#hair)" stroke="#2d1c17" stroke-width="4"/>
-          <ellipse cx="112" cy="111" rx="61" ry="72" fill="#c98254" stroke="#8f563d" stroke-width="4"/>
-          <path d="M54 88 Q54 30 111 32 Q160 31 174 82 Q145 61 123 66 Q91 78 54 88Z" fill="url(#hair)"/>
-          <path d="M158 113 Q181 105 181 127 Q177 145 157 140" fill="#c98254" stroke="#8f563d" stroke-width="3"/>
-          <circle cx="144" cy="107" r="5" fill="#2b211d"/>
-          <path d="M140 137 Q151 146 163 137" fill="none" stroke="#7e3e32" stroke-width="3" stroke-linecap="round"/>
-          <path d="M60 185 Q110 212 151 179" fill="none" stroke="#8f563d" stroke-width="4"/>
-          <!-- raised arm -->
-          <path d="M139 225 Q190 205 215 150" fill="none" stroke="#c98254" stroke-width="25" stroke-linecap="round"/>
-          <circle cx="217" cy="148" r="13" fill="#c98254"/>
-          <!-- brush -->
-          <g class="brush">
-            <path d="M0 0 L-6 -90" stroke="#a66a35" stroke-width="9" stroke-linecap="round"/>
-            <path d="M-6 -90 L-10 -110 L-2 -128 L5 -110 L2 -90Z" fill="#b51e36"/>
-            <path d="M-8 -126 Q-3 -139 3 -126" fill="none" stroke="#8d172c" stroke-width="3"/>
-          </g>
-        </g>
-      </svg>
+  <div id="omkarIntro" role="status" aria-label="Omkar Club logo animation">
+    <div class="morph-dust dust-one"></div>
+    <div class="morph-dust dust-two"></div>
+    <div class="morph-dust dust-three"></div>
+    <div class="morph-stage" aria-hidden="true">
+      <span class="morph-word">
+        <span class="morph-letter" style="--i:0;--x:-38px;--y:-52px;--r:-38deg">O</span>
+        <span class="morph-letter" style="--i:1;--x:24px;--y:42px;--r:28deg">M</span>
+        <span class="morph-letter" style="--i:2;--x:-26px;--y:35px;--r:-24deg">K</span>
+        <span class="morph-letter" style="--i:3;--x:42px;--y:-38px;--r:32deg">A</span>
+        <span class="morph-letter" style="--i:4;--x:-30px;--y:-45px;--r:-30deg">R</span>
+      </span>
+      <span class="club-mark">CLUB</span>
     </div>
-    <div class="intro-subtitle">Culture · Tradition · Community</div>
+    <div class="morph-caption">Culture · Tradition · Community</div>
   </div>
 
   <section class="hero" id="home">
@@ -1041,12 +1028,12 @@ href="https://omkar-club.vercel.app/">
   <script>
     "use strict";
 
-    /* INTRO: reveal the existing homepage after the painting finishes */
+    /* INTRO: reveal the existing homepage after the logo morph completes */
     (() => {
       const intro = document.getElementById("omkarIntro");
       if (!intro) return;
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const duration = reducedMotion ? 900 : 5900;
+      const duration = reducedMotion ? 900 : 4300;
       window.setTimeout(() => {
         intro.classList.add("intro-leave");
         document.body.classList.remove("intro-active");
