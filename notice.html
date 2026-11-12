@@ -323,85 +323,60 @@ footer{
 
 <script>
 
-function openNotice(event){
 
+<script>
+function openNotice(event) {
   event.preventDefault();
 
-  const popup = document.getElementById("passwordOverlay");
-
   document.getElementById("noticePassword").value = "";
-
   document.getElementById("passwordError").textContent = "";
 
-  popup.classList.add("show");
+  document.getElementById("passwordOverlay").classList.add("show");
 
-  setTimeout(()=>{
+  setTimeout(() => {
     document.getElementById("noticePassword").focus();
-  },100);
+  }, 100);
 
   return false;
 }
 
-
-function closeNotice(){
-
-  document.getElementById("passwordOverlay")
-    .classList.remove("show");
-
+function closeNotice() {
+  document.getElementById("passwordOverlay").classList.remove("show");
 }
 
+function checkNoticePassword() {
+  const password = document
+    .getElementById("noticePassword")
+    .value.trim();
 
-function checkNoticePassword(){
-
-  const password =
-    document.getElementById("noticePassword").value;
-
-  if(password === "2003"){
-
-    window.location.href = "notice.html";
-
-  }else{
-
-    document.getElementById("passwordError")
-      .textContent = "ভুল Password! আবার চেষ্টা করুন।";
+  if (password === "2003") {
+    window.location.assign("./notice.html");
+  } else {
+    document.getElementById("passwordError").textContent =
+      "ভুল Password! আবার চেষ্টা করুন।";
 
     document.getElementById("noticePassword").value = "";
-
     document.getElementById("noticePassword").focus();
-
   }
-
 }
 
-
-/* Enter চাপলে Password যাচাই */
-
 document.getElementById("noticePassword")
-.addEventListener("keydown",function(event){
-
-  if(event.key === "Enter"){
-    checkNoticePassword();
-  }
-
-  if(event.key === "Escape"){
-    closeNotice();
-  }
-
-});
-
-
-/* Popup-এর বাইরে ক্লিক করলে বন্ধ হবে */
+  .addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+      checkNoticePassword();
+    }
+    if (event.key === "Escape") {
+      closeNotice();
+    }
+  });
 
 document.getElementById("passwordOverlay")
-.addEventListener("click",function(event){
-
-  if(event.target === this){
-    closeNotice();
-  }
-
-});
-
+  .addEventListener("click", function(event) {
+    if (event.target === this) closeNotice();
+  });
 </script>
+
+
 
 </body>
 </html>
