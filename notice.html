@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -121,9 +120,15 @@ main{
 
 .notice-info{padding:9px 10px}
 
+/* Admin-এর দেওয়া Notice Title: formal, clean sans-serif typography */
 .notice h2{
- font:700 14px "Playfair Display",Georgia,serif;
- margin:0 0 5px;
+ font-family:"DM Sans",Arial,sans-serif;
+ font-size:14px;
+ font-weight:700;
+ line-height:1.5;
+ letter-spacing:-.2px;
+ color:#24352a;
+ margin:0 0 6px;
  overflow-wrap:anywhere;
 }
 
@@ -239,7 +244,10 @@ footer{
  }
 
  .notice-info{padding:7px}
- .notice h2{font-size:12px}
+ .notice h2{
+  font-size:12px;
+  line-height:1.45;
+ }
  .date{font-size:10px}
 
  .viewer{padding:8px}
@@ -261,7 +269,6 @@ footer{
 
  <section class="hero">
   <h1>📢 Club Notices</h1>
-  <p>ক্লাবের পক্ষ থেকে প্রকাশিত সকল গুরুত্বপূর্ণ নোটিশ এখানে দেখুন।</p>
  </section>
 
  <div id="noticeState" class="state" role="status">
@@ -308,7 +315,7 @@ footer{
 
  const SUPABASE_URL="https://ckxhvupdrifrzgolnqsw.supabase.co";
 
- const SUPABASE_PUBLISHABLE_KEY="sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_LiMYNM7y4x9qm97I4T-wxKp2IHL";
 
  const NOTICE_BUCKET="club-notices";
 
