@@ -539,6 +539,51 @@ body.dark-mode .dashboard-search input{color:#f0ebfa}
 body.dark-mode .dashboard-search input::placeholder{color:#aaa2b8}
 body.dark-mode .sidebar .nav button.active{background:linear-gradient(100deg,#a77ce8,#7540c9);color:#fff}
 
+
+/* Contribute page — custom photo picker */
+#page-contribute #contributionFiles{
+ display:block;width:100%;min-height:76px;box-sizing:border-box;
+ padding:17px 18px;border:1.5px dashed #cbb9f1;border-radius:14px;
+ background:linear-gradient(135deg,#fbf9ff 0%,#f5f0ff 100%);
+ color:#756b88;font-size:12px;line-height:38px;cursor:pointer;
+ transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+#page-contribute #contributionFiles:hover{
+ border-color:#9870e8;background:linear-gradient(135deg,#f8f3ff,#eee6ff);
+}
+#page-contribute #contributionFiles:focus-visible{
+ outline:3px solid #a78bfa55;outline-offset:2px;border-color:#8753df;
+}
+#page-contribute #contributionFiles::file-selector-button{
+ appearance:none;border:0;border-radius:9px;margin:0 13px 0 0;
+ padding:11px 17px;background:linear-gradient(110deg,#a987ee,#8050dc);
+ color:#fff;font:700 11px Inter,Arial,sans-serif;letter-spacing:.1px;
+ cursor:pointer;box-shadow:0 4px 10px rgba(128,80,220,.18);
+ transition:filter .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+#page-contribute #contributionFiles::file-selector-button:hover{
+ filter:brightness(1.06);transform:translateY(-1px);
+ box-shadow:0 6px 14px rgba(128,80,220,.24);
+}
+#page-contribute #contributionFiles::-webkit-file-upload-button{
+ border:0;border-radius:9px;margin:0 13px 0 0;padding:11px 17px;
+ background:linear-gradient(110deg,#a987ee,#8050dc);color:#fff;
+ font:700 11px Inter,Arial,sans-serif;cursor:pointer;
+}
+#page-contribute .field:has(#contributionFiles)>p{
+ margin-top:10px!important;padding-left:2px;font-size:10px!important;
+ color:#8b829c!important;line-height:1.7!important;
+}
+body.dark-mode #page-contribute #contributionFiles{
+ background:linear-gradient(135deg,#282238,#302642);
+ border-color:#68518b;color:#d0c4e2;
+}
+body.dark-mode #page-contribute .field:has(#contributionFiles)>p{color:#aaa0bb!important}
+@media(max-width:600px){
+ #page-contribute #contributionFiles{padding:13px;min-height:68px;font-size:11px}
+ #page-contribute #contributionFiles::file-selector-button{padding:10px 13px;margin-right:8px}
+}
+
 </style>
 </head>
 <body>
