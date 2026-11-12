@@ -137,6 +137,24 @@ main{
  color:var(--muted);
 }
 
+.notice-download{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:6px;
+ width:100%;
+ margin-top:9px;
+ padding:8px 10px;
+ border:0;
+ border-radius:7px;
+ background:var(--green);
+ color:#fff;
+ font:700 12px "DM Sans",Arial,sans-serif;
+ cursor:pointer;
+}
+.notice-download:hover{background:var(--dark)}
+.notice-download:disabled{opacity:.65;cursor:wait}
+
 /* বড় করে দেখার পপআপ */
 .viewer{
  position:fixed;
@@ -294,6 +312,7 @@ footer{
    <button type="button" id="zoomOut">−</button>
    <button type="button" id="zoomIn">＋</button>
    <button type="button" id="zoomReset">100%</button>
+   <button type="button" id="viewerDownload">⬇ Download</button>
    <button type="button" id="viewerClose">✕</button>
   </div>
 
@@ -394,6 +413,12 @@ footer{
       <div class="notice-info">
        <h2>${esc(n.title)}</h2>
        <div class="date">${date(n.created_at)}</div>
+       <button
+        type="button"
+        class="notice-download"
+        data-download-src="${esc(src)}"
+        data-download-title="${esc(n.title)}"
+       >⬇ Download</button>
       </div>
 
      </article>
@@ -410,6 +435,61 @@ footer{
   }
  }
 
+ /* IMAGE DOWNLOAD: downloads the original uploaded image */
+
+ async function downloadImage(src,title,button){
+
+  const originalText=button?button.textContent:"";
+
+  try{
+
+   if(button){
+    button.disabled=true;
+    button.textContent="Downloading...";
+   }
+
+   const response=await fetch(src);
+
+   if(!response.ok){
+    throw new Error("ছবিটি ডাউনলোড করা যায়নি");
+   }
+
+   const blob=await response.blob();
+   const objectUrl=URL.createObjectURL(blob);
+
+   const safeName=String(title||"club-notice")
+    .replace(/[\\\\/:*?"<>|]+/g,"-")
+    .trim()
+    .slice(0,100)||"club-notice";
+
+   const extension=(blob.type.split("/")[1]||"jpg")
+    .replace("jpeg","jpg")
+    .split("+")[0];
+
+   const link=document.createElement("a");
+   link.href=objectUrl;
+   link.download=safeName+"."+extension;
+   document.body.appendChild(link);
+   link.click();
+   link.remove();
+
+   setTimeout(()=>URL.revokeObjectURL(objectUrl),1500);
+
+  }catch(error){
+
+   console.error("Image download failed:",error);
+   alert("ছবিটি ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।");
+
+  }finally{
+
+   if(button){
+    button.disabled=false;
+    button.textContent=originalText;
+   }
+
+  }
+ }
+
  /* IMAGE VIEWER */
 
  const viewer=document.getElementById("noticeViewer");
@@ -417,6 +497,7 @@ footer{
  const viewerTitle=document.getElementById("viewerTitle");
 
  let zoom=1;
+ let currentViewerSrc="";
 
  function setZoom(value){
 
@@ -430,6 +511,7 @@ footer{
 
  function openViewer(src,title){
 
+  currentViewerSrc=src;
   viewerImage.src=src;
   viewerImage.alt=title;
   viewerTitle.textContent=title;
@@ -448,11 +530,32 @@ footer{
   document.body.style.overflow="";
 
   viewerImage.removeAttribute("src");
+  currentViewerSrc="";
  }
 
- /* নোটিশে ক্লিক করলে বড় হবে */
+ document.getElementById("viewerDownload")
+  .addEventListener("click",()=>{
+   if(currentViewerSrc){
+    downloadImage(currentViewerSrc,viewerTitle.textContent);
+   }
+  });
+
+ /* নোটিশে ক্লিক করলে বড় হবে; Download button আলাদা কাজ করবে */
 
  grid.addEventListener("click",e=>{
+
+  const downloadButton=e.target.closest(".notice-download");
+
+  if(downloadButton){
+   e.preventDefault();
+   e.stopPropagation();
+   downloadImage(
+    downloadButton.dataset.downloadSrc,
+    downloadButton.dataset.downloadTitle,
+    downloadButton
+   );
+   return;
+  }
 
   const card=e.target.closest(".notice");
 
