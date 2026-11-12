@@ -718,7 +718,27 @@
         transition-duration: .01ms !important;
       }
     }
-  </style>
+  
+/* Member photo loading: stable layout + subtle reveal */
+.photo-wrap{
+  overflow:hidden;
+  contain:layout paint;
+  background:linear-gradient(135deg,#e8f0df,#fff3d7);
+}
+.member-photo{
+  opacity:0;
+  transition:opacity .22s ease;
+  image-rendering:auto;
+}
+.member-photo.loaded{opacity:1}
+.initials{
+  position:absolute;
+  inset:5px;
+  z-index:1;
+  pointer-events:none;
+}
+
+</style>
   <link rel="icon" type="image/jpeg" href="/omkar-favicon.png">
 </head>
 
@@ -889,18 +909,36 @@
         .toUpperCase() || "M";
     }
 
-    function getPhotoUrl(path) {
+    function getPhotoSources(path) {
       if (!path) return null;
 
+      // External image URLs cannot use Supabase transformations.
       if (/^https?:\/\//i.test(path)) {
-        return path;
+        return { optimized: path, original: path };
       }
 
-      const { data } = supabaseClient.storage
-        .from(PHOTO_BUCKET)
-        .getPublicUrl(path);
+      // Request a small square thumbnail instead of downloading the
+      // original full-resolution profile photo for every member card.
+      const storage = supabaseClient.storage.from(PHOTO_BUCKET);
 
-      return data?.publicUrl || null;
+      const optimizedResult = storage.getPublicUrl(path, {
+        transform: {
+          width: 260,
+          height: 260,
+          resize: "cover",
+          quality: 65,
+          format: "webp"
+        }
+      });
+
+      // Keep the original URL as a safe fallback in case image
+      // transformations are unavailable for this Supabase project.
+      const originalResult = storage.getPublicUrl(path);
+
+      return {
+        optimized: optimizedResult.data?.publicUrl || originalResult.data?.publicUrl || null,
+        original: originalResult.data?.publicUrl || null
+      };
     }
 
     function createMemberCard(member) {
@@ -919,25 +957,48 @@
       initials.textContent = getInitials(member.full_name);
       photoWrap.appendChild(initials);
 
-      const photoUrl = getPhotoUrl(member.profile_photo_path);
+      const photoSources = getPhotoSources(member.profile_photo_path);
 
-      if (photoUrl) {
+      if (photoSources?.optimized) {
         const img = document.createElement("img");
         img.className = "member-photo";
         img.alt = member.full_name
           ? member.full_name + " profile photo"
           : "Member profile photo";
-        img.loading = "lazy";
-        img.src = photoUrl;
+
+        // Load only the first few visible photos immediately.
+        // Remaining photos are fetched as the visitor scrolls.
+        const memberIndex = membersGrid.children.length;
+        const loadImmediately = memberIndex < 3;
+
+        img.loading = loadImmediately ? "eager" : "lazy";
+        img.decoding = "async";
+        img.fetchPriority = loadImmediately ? "high" : "low";
+        img.width = 122;
+        img.height = 122;
+
+        let usingOriginalFallback = false;
 
         img.addEventListener("load", () => {
           initials.remove();
-        });
+          img.classList.add("loaded");
+        }, { once: true });
 
         img.addEventListener("error", () => {
+          // If Supabase image transformation is unavailable, retry
+          // the same photo using its original public URL once.
+          if (!usingOriginalFallback &&
+              photoSources.original &&
+              photoSources.original !== img.src) {
+            usingOriginalFallback = true;
+            img.src = photoSources.original;
+            return;
+          }
+
           img.remove();
         });
 
+        img.src = photoSources.optimized;
         photoWrap.appendChild(img);
       }
 
