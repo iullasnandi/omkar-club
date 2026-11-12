@@ -418,7 +418,7 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
         <span class="settings-nav-chevron" aria-hidden="true">⌄</span>
       </button>
       <div class="settings-submenu hidden" id="settingsSubmenu">
-        <button class="nav settings-subnav" data-page="notices" type="button">📢 &nbsp; Notice Center</button>
+        <button class="nav settings-subnav" data-page="notices" type="button">📢 &nbsp; Notice</button>
         <button class="nav settings-subnav" data-page="events" type="button">📅 &nbsp; Event Center</button>
         <button class="nav settings-subnav" data-page="gallery" type="button">▧ &nbsp; Gallery</button>
         <button class="nav settings-subnav" data-page="settings" type="button">⚙ &nbsp; General Settings</button>
@@ -487,26 +487,24 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
 
     <section id="notices" class="page hidden">
       <div class="panel">
-        <h2>📢 Notice Center</h2>
-        <p class="muted">এখান থেকে ক্লাবের গুরুত্বপূর্ণ ঘোষণা লিখে প্রকাশ করতে পারবে।</p>
-
-        <form id="noticeForm">
-          <label for="noticeTitle">Notice Title *</label>
-          <input id="noticeTitle" maxlength="150" required placeholder="Omkar Club’s New Website Is Live!">
-
-          <label for="noticeBody">Notice Description *</label>
-          <textarea id="noticeBody" maxlength="10000" required placeholder="Write your club announcement here..."></textarea>
-
-          <button class="btn primary" type="submit" id="publishNoticeBtn">Publish Notice</button>
+        <h2>📢 Image Notice Manager</h2>
+        <p class="muted">Notice-এর ছবি আপলোড করুন, একটি শিরোনাম দিন এবং Publish করুন। ছবি স্বয়ংক্রিয়ভাবে JPEG-এ রূপান্তর ও কমপ্রেস হবে।</p>
+        <form id="noticeImageForm">
+          <label for="noticeImageTitle">Notice Title *</label>
+          <input id="noticeImageTitle" maxlength="180" required placeholder="যেমন: Omkar Club-এর বিশেষ ঘোষণা">
+          <label for="noticeImageFile">Notice Image *</label>
+          <input id="noticeImageFile" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.bmp,.avif" required>
+          <p class="file-hint">JPG, JPEG, PNG, WEBP, HEIC, HEIF, TIFF, BMP, AVIF এবং browser-readable image formats গ্রহণ করা হবে। আপলোডের আগে ছবি JPEG-এ রূপান্তর ও 8 MB-এর নিচে কমপ্রেস হবে।</p>
+          <p class="file-hint" id="noticeImageCompressionStatus" aria-live="polite">ছবির মান যতটা সম্ভব বজায় রেখে ফাইলের সাইজ কমানো হবে।</p>
+          <button class="btn primary" type="submit" id="publishNoticeImageBtn">Publish Notice</button>
         </form>
       </div>
-
       <div class="panel">
         <div class="section-top">
-          <h2 style="margin:0">Published Notices</h2>
+          <h2 style="margin:0">Published Image Notices</h2>
           <button class="btn primary" id="refreshNotices" type="button">↻ Refresh Notices</button>
         </div>
-        <div id="noticeList">Open Notice Center to load notices.</div>
+        <div id="noticeList" class="gallery-admin-grid">Open Notice to load published images.</div>
       </div>
     </section>
 
@@ -1284,118 +1282,98 @@ document.addEventListener("click",e=>{
  if(b)memberAction(b.dataset.id,b.dataset.action,b);
 });
 
-/* NOTICES */
+/* IMAGE NOTICES */
+const NOTICE_BUCKET="club-notices";
+const NOTICE_TARGET_BYTES=7.8*1024*1024;
+
 async function loadNotices(){
  const list=$("noticeList");
- list.textContent="Loading notices...";
-
- const {data,error}=await db.from("club_announcements")
-  .select("id,title,body,published,created_at")
-  .eq("published",true)
-  .order("created_at",{ascending:false})
-  .limit(20);
-
- if(error){
-  list.textContent="Could not load notices: "+error.message;
-  return;
- }
-
- if(!data?.length){
-  list.innerHTML="<p class='empty'>No published notices yet.</p>";
-  return;
- }
-
- list.innerHTML=data.map(n=>`
- <article class="notice-item">
- <h3>${escapeHTML(n.title||"Club Announcement")}</h3>
- <div class="notice-body">${escapeHTML(n.body||"")}</div>
- <p class="muted"><span class="status">Published</span> &nbsp; ${formatDate(n.created_at)}</p>
- <button class="btn reject" type="button" data-delete-notice="${escapeHTML(n.id)}">Delete Notice</button>
- </article>`).join("");
+ list.textContent="Loading published image notices...";
+ const {data,error}=await db.from("club_notice_images")
+  .select("id,title,image_path,created_at")
+  .order("created_at",{ascending:false}).limit(100);
+ if(error){list.textContent="Could not load image notices: "+error.message;return;}
+ if(!data?.length){list.innerHTML="<p class='empty'>No published image notices yet.</p>";return;}
+ list.innerHTML=data.map(n=>{
+  const url=db.storage.from(NOTICE_BUCKET).getPublicUrl(n.image_path).data.publicUrl;
+  return `<article class="gallery-admin-card">
+   <img src="${escapeHTML(url)}" alt="${escapeHTML(n.title)}" loading="lazy">
+   <div class="gallery-admin-info">
+    <p><strong>${escapeHTML(n.title)}</strong></p>
+    <p class="muted">${formatDate(n.created_at)} · <span class="status">Published</span></p>
+    <button class="btn reject" type="button" data-delete-image-notice="${escapeHTML(n.id)}" data-image-path="${escapeHTML(n.image_path)}">Delete Notice</button>
+   </div>
+  </article>`;
+ }).join("");
 }
 
-$("noticeForm").addEventListener("submit",async e=>{
+$("noticeImageForm").addEventListener("submit",async e=>{
  e.preventDefault();
  if(noticeBusy)return;
- clearMessage();
-
- const title=$("noticeTitle").value.trim();
- const body=$("noticeBody").value.trim();
-
- if(!title||!body){
-  showMessage("Please enter both the notice title and description.");
-  return;
+ const title=$("noticeImageTitle").value.trim();
+ const file=$("noticeImageFile").files?.[0];
+ if(!title||!file){showMessage("Notice title and image are required.");return;}
+ if(!file.type.startsWith("image/")&&!/\.(heic|heif|tif|tiff|bmp|avif)$/i.test(file.name)){
+  showMessage("Please choose a valid image file.");return;
  }
-
  noticeBusy=true;
- const btn=$("publishNoticeBtn");
- setButtonLoading(btn,true,"Publishing...");
- showLoading("Publishing notice...");
-
+ const btn=$("publishNoticeImageBtn");
+ setButtonLoading(btn,true,"Preparing image...");
+ showLoading("Converting and compressing notice image...");
+ let uploadedPath=null;
  try{
-  const {data:auth,error:authErr}=await db.auth.getUser();
-  if(authErr||!auth.user)throw Error("Please sign in again.");
-
-  const user=auth.user;
-  const {data:role,error:roleErr}=await db.from("club_roles")
-   .select("role").eq("user_id",user.id).maybeSingle();
-
-  if(roleErr)throw Error("Role check failed: "+roleErr.message);
-  if(role?.role!=="admin")throw Error("Only administrators can publish notices.");
-
-  const {error}=await db.from("club_announcements").insert({
-   title,body,published:true,created_by:user.id
+  const user=await verifyGalleryAdmin();
+  $("noticeImageCompressionStatus").textContent="Converting "+file.name+" ("+(file.size/1024/1024).toFixed(2)+" MB) to optimized JPEG...";
+  const optimizedFile=await compressGalleryImage(file);
+  if(optimizedFile.size>MAX_GALLERY_FILE_SIZE)throw Error("The converted image is still larger than 8 MB.");
+  $("noticeImageCompressionStatus").textContent="Ready to upload: "+(optimizedFile.size/1024/1024).toFixed(2)+" MB JPEG";
+  setButtonLoading(btn,true,"Uploading...");
+  showLoading("Uploading image notice...");
+  const path=`${user.id}/${Date.now()}-${crypto.randomUUID()}.jpg`;
+  const {error:uploadError}=await db.storage.from(NOTICE_BUCKET).upload(path,optimizedFile,{
+   cacheControl:"3600",upsert:false,contentType:"image/jpeg"
   });
-
-  if(error)throw error;
-
-  $("noticeForm").reset();
-  showMessage("Notice published successfully.");
+  if(uploadError)throw uploadError;
+  uploadedPath=path;
+  const {error:insertError}=await db.from("club_notice_images").insert({
+   title,image_path:path,uploaded_by:user.id
+  });
+  if(insertError){await db.storage.from(NOTICE_BUCKET).remove([path]);uploadedPath=null;throw insertError;}
+  $("noticeImageForm").reset();
+  $("noticeImageCompressionStatus").textContent="Published successfully · "+(optimizedFile.size/1024/1024).toFixed(2)+" MB";
+  showMessage("Image notice published successfully.");
   await loadNotices();
-
  }catch(err){
-  console.error("Notice publish failed:",err);
-  showMessage("Could not publish notice: "+(err.message||"Unknown error"));
+  console.error("Image notice publish failed:",err);
+  $("noticeImageCompressionStatus").textContent="Could not prepare or upload this image.";
+  showMessage("Could not publish image notice: "+(err.message||"Unknown error")+". Check the Notice SQL setup and Storage policies.");
  }finally{
-  hideLoading();
-  noticeBusy=false;
-  setButtonLoading(btn,false);
+  hideLoading();noticeBusy=false;setButtonLoading(btn,false);
  }
 });
 
 $("noticeList").addEventListener("click",async e=>{
- const btn=e.target.closest("[data-delete-notice]");
- if(!btn||noticeBusy||!confirm("Are you sure you want to delete this notice?"))return;
-
+ const btn=e.target.closest("[data-delete-image-notice]");
+ if(!btn||noticeBusy||!confirm("Delete this image notice?"))return;
  noticeBusy=true;
  setButtonLoading(btn,true,"Deleting...");
- showLoading("Deleting notice...");
-
+ showLoading("Deleting image notice...");
  try{
-  const {data:auth,error:authErr}=await db.auth.getUser();
-  if(authErr||!auth.user)throw Error("Please sign in again.");
-
-  const {data:role,error:roleErr}=await db.from("club_roles")
-   .select("role").eq("user_id",auth.user.id).maybeSingle();
-
-  if(roleErr)throw Error("Role check failed: "+roleErr.message);
-  if(role?.role!=="admin")throw Error("Only administrators can delete notices.");
-
-  const {data,error}=await db.from("club_announcements")
-   .delete().eq("id",btn.dataset.deleteNotice).select("id");
-
+  await verifyGalleryAdmin();
+  const {data,error}=await db.from("club_notice_images").delete()
+   .eq("id",btn.dataset.deleteImageNotice).select("id,image_path");
   if(error)throw error;
-  if(!data?.length)throw Error("No notice deleted. Check DELETE RLS policy.");
-
-  showMessage("Notice deleted successfully.");
+  if(!data?.length)throw Error("No notice record deleted. Check the table DELETE policy.");
+  const path=data[0].image_path||btn.dataset.imagePath;
+  const {error:storageError}=await db.storage.from(NOTICE_BUCKET).remove([path]);
+  if(storageError)throw Error("Notice record deleted, but image cleanup failed: "+storageError.message);
+  showMessage("Image notice deleted successfully.");
   await loadNotices();
-
  }catch(err){
-  console.error("Notice deletion failed:",err);
-  showMessage("Could not delete notice: "+(err.message||"Unknown error"));
+  console.error("Image notice deletion failed:",err);
+  showMessage("Could not delete image notice: "+(err.message||"Unknown error"));
  }finally{
-  hideLoading();
-  noticeBusy=false;
+  hideLoading();noticeBusy=false;
  }
 });
 
@@ -2003,7 +1981,7 @@ function openPage(page){
   active:"Active Members",
   election:"Executive President Election",
   rejected:"Rejected Users",
-  notices:"Notice Center",
+  notices:"Image Notice",
   events:"Event Center",
   settings:"Settings",
   gallery:"Gallery",
