@@ -868,8 +868,7 @@ href="https://omkar-club.vercel.app/">
         <span>⌖ &nbsp; Culture | Tradition | Community  ⌖</span>
         <div class="topbar-links">
           <a href="#about">About Us</a>
-          <a href="#events">Events</a>
-          <a href="members.html">Our Members</a>
+            <a href="members.html">Our Members</a>
         </div>
       </div>
     </div>
@@ -892,9 +891,7 @@ href="https://omkar-club.vercel.app/">
         <div class="nav-links" id="navLinks">
           <a href="index.html" style="color:#c90032">Home</a>
           <a href="#about">About Us</a>
-          <a href="#announcements">Announcements</a>
-          <a href="#events">Events</a>
-          <a href="members.html">Members</a>
+              <a href="members.html">Members</a>
           <a href="gallery.html">Gallery</a>
           <a href="notice.html">Notice</a>
           <a href="member-login.html" class="nav-button">Member Login</a>
@@ -979,35 +976,7 @@ href="https://omkar-club.vercel.app/">
     </div>
   </section>
 
-  <section class="section alt" id="announcements">
-    <div class="container">
-      <div class="section-heading">
-        <div class="eyebrow">Stay informed</div>
-        <h2>Latest Announcements</h2>
-        <p>Read the latest club notices and updates.</p>
-      </div>
-
-      <div class="data-grid" id="announcementGrid" aria-live="polite">
-        <div class="empty-state">Loading announcements...</div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="events">
-    <div class="container">
-      <div class="section-heading">
-        <div class="eyebrow">Save the date</div>
-        <h2>Upcoming Club Events</h2>
-        <p>Check the latest events published by the club.</p>
-      </div>
-
-      <div class="data-grid" id="eventGrid" aria-live="polite">
-        <div class="empty-state">Loading events...</div>
-      </div>
-    </div>
-  </section>
-
-  <section class="join-section">
+<section class="join-section">
     <div class="container">
       <div class="eyebrow">Be part of our journey</div>
       <h2>Come Together. Celebrate Together.</h2>
@@ -1034,8 +1003,6 @@ href="https://omkar-club.vercel.app/">
       <div>
         <h3>Member Area</h3>
         <a href="member-login.html">Member Login</a>
-        <a href="#announcements">Announcements</a>
-        <a href="#events">Events</a>
       </div>
     </div>
 
@@ -1083,230 +1050,6 @@ href="https://omkar-club.vercel.app/">
     /* SUPABASE CONFIG */
     const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
     const SUPABASE_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
-
-    function emptyState(containerId, message) {
-      const container = document.getElementById(containerId);
-      if (!container) return;
-
-      container.replaceChildren();
-
-      const box = document.createElement("div");
-      box.className = "empty-state";
-      box.textContent = message;
-      container.appendChild(box);
-    }
-
-    function makeCard(label, title, description, date) {
-      const card = document.createElement("article");
-      card.className = "data-card";
-
-      const labelElement = document.createElement("small");
-      labelElement.textContent = label;
-      card.appendChild(labelElement);
-
-      const heading = document.createElement("h3");
-      heading.textContent = title || "Club Update";
-      card.appendChild(heading);
-
-      if (date) {
-        const dateElement = document.createElement("p");
-        dateElement.textContent = date;
-        card.appendChild(dateElement);
-      }
-
-      const descriptionElement = document.createElement("p");
-      descriptionElement.textContent =
-        description || "More details coming soon.";
-      card.appendChild(descriptionElement);
-
-      return card;
-    }
-
-    function formatDate(value) {
-      if (!value) return "";
-
-      const raw = String(value);
-
-      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
-        const [year, month, day] = raw.split("-").map(Number);
-        return new Date(year, month - 1, day).toLocaleDateString("en-GB", {
-          day: "numeric",
-          month: "short",
-          year: "numeric"
-        });
-      }
-
-      const parsed = new Date(raw);
-      if (Number.isNaN(parsed.getTime())) return raw;
-
-      return parsed.toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "short",
-        year: "numeric"
-      });
-    }
-
-    function showLoadError(containerId, label, error) {
-      console.error("Omkar Club: " + label + " load failed:", error);
-      emptyState(
-        containerId,
-        "Unable to load " + label.toLowerCase() +
-        ". Please check Supabase table columns and public SELECT permissions."
-      );
-    }
-
-    async function loadAnnouncements(db) {
-      const grid = document.getElementById("announcementGrid");
-
-      try {
-        const { data, error } = await db
-          .from("club_announcements")
-          .select("*")
-          .eq("published", true)
-          .order("created_at", { ascending: false })
-          .limit(6);
-
-        if (error) throw error;
-
-        grid.replaceChildren();
-
-        if (!data || data.length === 0) {
-          emptyState("announcementGrid", "No announcements published yet.");
-          return;
-        }
-
-        data.forEach(item => {
-          const title =
-            item.title || item.heading || item.name || "Club Announcement";
-
-          const description =
-            item.body || item.content || item.message ||
-            item.description || item.details || "";
-
-          const date = formatDate(
-            item.created_at || item.date || item.published_at
-          );
-
-          grid.appendChild(
-            makeCard("Club Notice", title, description, date)
-          );
-        });
-      } catch (error) {
-        showLoadError("announcementGrid", "Announcements", error);
-      }
-    }
-
-    async function loadEvents(db) {
-      const grid = document.getElementById("eventGrid");
-
-      try {
-        const { data, error } = await db
-          .from("club_events")
-          .select("*")
-          .eq("published", true)
-          .limit(30);
-
-        if (error) throw error;
-
-        grid.replaceChildren();
-
-        if (!data || data.length === 0) {
-          emptyState("eventGrid", "No published events found yet.");
-          return;
-        }
-
-        const sortedEvents = [...data].sort((a, b) => {
-          const dateA = new Date(
-            a.event_date || a.date || a.start_date || "9999-12-31"
-          ).getTime();
-
-          const dateB = new Date(
-            b.event_date || b.date || b.start_date || "9999-12-31"
-          ).getTime();
-
-          return dateA - dateB;
-        }).slice(0, 6);
-
-        sortedEvents.forEach(event => {
-          const card = document.createElement("article");
-          card.className = "data-card";
-
-          const label = document.createElement("small");
-          label.textContent = "CLUB EVENT";
-          card.appendChild(label);
-
-          const title = document.createElement("h3");
-          title.textContent =
-            event.title || event.name || event.event_name || "Club Event";
-          card.appendChild(title);
-
-          const eventDate = formatDate(
-            event.event_date || event.date || event.start_date
-          );
-
-          const date = document.createElement("p");
-          date.textContent = "Date: " + (eventDate || "To be announced");
-          card.appendChild(date);
-
-          const eventTime =
-            event.event_time || event.time || event.start_time;
-
-          if (eventTime) {
-            const time = document.createElement("p");
-            time.textContent = "Time: " + eventTime;
-            card.appendChild(time);
-          }
-
-          const eventLocation = event.location || event.venue;
-
-          if (eventLocation) {
-            const location = document.createElement("p");
-            location.textContent = "Location: " + eventLocation;
-            card.appendChild(location);
-          }
-
-          const description = document.createElement("p");
-          description.textContent =
-            event.description || event.details || event.body ||
-            "More details coming soon.";
-          card.appendChild(description);
-
-          grid.appendChild(card);
-        });
-      } catch (error) {
-        showLoadError("eventGrid", "Events", error);
-      }
-    }
-
-    async function loadPublicSections() {
-      if (!window.supabase) {
-        emptyState(
-          "announcementGrid",
-          "Supabase could not be loaded. Check your internet connection."
-        );
-        emptyState(
-          "eventGrid",
-          "Supabase could not be loaded. Check your internet connection."
-        );
-        return;
-      }
-
-      try {
-        const db = window.supabase.createClient(
-          SUPABASE_URL,
-          SUPABASE_KEY
-        );
-
-        await Promise.allSettled([
-          loadAnnouncements(db),
-          loadEvents(db)
-        ]);
-      } catch (error) {
-        console.error("Supabase initialization error:", error);
-        emptyState("announcementGrid", "Could not connect to the database.");
-        emptyState("eventGrid", "Could not connect to the database.");
-      }
-    }
 
     /* HOME PAGE GALLERY SLIDESHOW */
     async function loadHomeGallery(){
@@ -1358,7 +1101,6 @@ href="https://omkar-club.vercel.app/">
       });
     }
 
-    loadPublicSections();
     loadHomeGallery();
   </script>
   
