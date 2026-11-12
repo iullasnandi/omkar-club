@@ -4,243 +4,230 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>OMKAR CLUB</title>
 
 <style>
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-body{
-  font-family:Arial,sans-serif;
-  background:#f6f8f5;
-  color:#173e29;
-  min-height:100vh;
+body {
+  font-family: Arial, sans-serif;
+  background: #f6f8f5;
+  color: #173e29;
+  min-height: 100vh;
 }
 
-/* Header */
-
-header{
-  width:100%;
-  height:96px;
-  background:#17452e;
-  color:white;
-  text-align:center;
-  padding:18px 10px;
+header {
+  width: 100%;
+  height: 96px;
+  background: #17452e;
+  color: white;
+  text-align: center;
+  padding: 18px 10px;
 }
 
-header h1{
-  font-size:28px;
-  font-weight:700;
+header h1 {
+  font-size: 28px;
+  font-weight: 700;
 }
 
-header p{
-  font-size:16px;
-  margin-top:7px;
+header p {
+  font-size: 16px;
+  margin-top: 7px;
 }
 
-/* Main */
-
-main{
-  max-width:860px;
-  margin:55px auto 0;
-  padding:0 0 30px;
+main {
+  max-width: 860px;
+  margin: 55px auto 0;
+  padding: 0 0 30px;
 }
 
-/* Welcome */
-
-.welcome{
-  background:white;
-  border-radius:16px;
-  padding:35px 20px;
-  text-align:center;
-  box-shadow:0 5px 20px rgba(0,0,0,.04);
+.welcome {
+  background: white;
+  border-radius: 16px;
+  padding: 35px 20px;
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(0,0,0,.04);
 }
 
-.welcome h2{
-  font-size:25px;
-  margin-bottom:12px;
+.welcome h2 {
+  font-size: 25px;
+  margin-bottom: 12px;
 }
 
-.welcome p{
-  color:#52645a;
-  font-size:16px;
-  line-height:1.7;
+.welcome p {
+  color: #52645a;
+  font-size: 16px;
+  line-height: 1.7;
 }
 
-/* Menu */
-
-.menu{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:15px;
-  margin-top:25px;
+.menu {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-top: 25px;
 }
 
-.menu a{
-  min-height:123px;
-  background:white;
-  border:1px solid #e0e7df;
-  border-radius:13px;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  text-decoration:none;
-  color:#17452e;
-  font-size:18px;
-  font-weight:bold;
-  box-shadow:0 4px 12px rgba(0,0,0,.04);
-  transition:.2s;
+.menu a {
+  min-height: 123px;
+  background: white;
+  border: 1px solid #e0e7df;
+  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-decoration: none;
+  color: #17452e;
+  font-size: 18px;
+  font-weight: bold;
+  box-shadow: 0 4px 12px rgba(0,0,0,.04);
+  transition: .2s;
+  cursor: pointer;
 }
 
-.menu a:hover{
-  transform:translateY(-3px);
-  box-shadow:0 7px 18px rgba(0,0,0,.09);
+.menu a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 18px rgba(0,0,0,.09);
 }
 
-.menu .icon{
-  font-size:34px;
-  margin-bottom:10px;
+.menu .icon {
+  font-size: 34px;
+  margin-bottom: 10px;
 }
 
-/* Footer */
-
-footer{
-  max-width:860px;
-  margin:45px auto 0;
-  padding:20px;
-  text-align:center;
-  color:#63766a;
-  font-size:13px;
+footer {
+  max-width: 860px;
+  margin: 45px auto 0;
+  padding: 20px;
+  text-align: center;
+  color: #63766a;
+  font-size: 13px;
 }
 
-/* Password popup */
+/* Password Popup */
 
-.password-overlay{
-  display:none;
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,.65);
-  z-index:9999;
-  justify-content:center;
-  align-items:center;
-  padding:20px;
+.password-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.65);
+  z-index: 99999;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
 }
 
-.password-overlay.show{
-  display:flex;
+.password-overlay.show {
+  display: flex;
 }
 
-.password-box{
-  background:white;
-  width:100%;
-  max-width:350px;
-  padding:28px 22px;
-  border-radius:15px;
-  text-align:center;
-  box-shadow:0 15px 40px rgba(0,0,0,.25);
+.password-box {
+  background: white;
+  width: 100%;
+  max-width: 350px;
+  padding: 28px 22px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(0,0,0,.25);
 }
 
-.password-box h2{
-  font-size:22px;
-  margin-bottom:10px;
-  color:#17452e;
+.password-box h2 {
+  font-size: 22px;
+  margin-bottom: 10px;
+  color: #17452e;
 }
 
-.password-box p{
-  color:#666;
-  font-size:14px;
-  margin-bottom:18px;
+.password-box p {
+  color: #666;
+  font-size: 14px;
+  margin-bottom: 18px;
 }
 
-.password-box input{
-  width:100%;
-  padding:13px;
-  border:1px solid #ccc;
-  border-radius:8px;
-  font-size:18px;
-  text-align:center;
-  outline:none;
+.password-box input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 18px;
+  text-align: center;
+  outline: none;
 }
 
-.password-box input:focus{
-  border-color:#17452e;
+.password-box input:focus {
+  border-color: #17452e;
 }
 
-.buttons{
-  display:flex;
-  gap:10px;
-  margin-top:15px;
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
 }
 
-.buttons button{
-  flex:1;
-  padding:12px;
-  border:0;
-  border-radius:8px;
-  cursor:pointer;
-  font-size:15px;
-  font-weight:bold;
+.buttons button {
+  flex: 1;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: bold;
 }
 
-.cancel{
-  background:#e9ece9;
-  color:#333;
+.cancel {
+  background: #e9ece9;
+  color: #333;
 }
 
-.submit{
-  background:#17452e;
-  color:white;
+.submit {
+  background: #17452e;
+  color: white;
 }
 
-.error{
-  color:#d32f2f;
-  font-size:13px;
-  margin-top:12px;
-  min-height:17px;
+.error {
+  color: #d32f2f;
+  font-size: 13px;
+  margin-top: 12px;
+  min-height: 17px;
 }
 
-/* Mobile */
-
-@media(max-width:600px){
-
-  main{
-    margin:30px auto 0;
-    padding:0 15px;
+@media(max-width:600px) {
+  main {
+    margin: 30px auto 0;
+    padding: 0 15px;
   }
 
-  .welcome{
-    padding:25px 15px;
+  .welcome {
+    padding: 25px 15px;
   }
 
-  .welcome h2{
-    font-size:22px;
+  .welcome h2 {
+    font-size: 22px;
   }
 
-  .welcome p{
-    font-size:14px;
+  .welcome p {
+    font-size: 14px;
   }
 
-  .menu{
-    grid-template-columns:repeat(2,1fr);
-    gap:12px;
+  .menu {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
   }
 
-  .menu a{
-    min-height:110px;
-    font-size:16px;
+  .menu a {
+    min-height: 110px;
+    font-size: 16px;
   }
 
-  .menu .icon{
-    font-size:30px;
+  .menu .icon {
+    font-size: 30px;
   }
 
-  footer{
-    margin-top:30px;
+  footer {
+    margin-top: 30px;
   }
 }
 </style>
@@ -257,7 +244,6 @@ footer{
 
   <section class="welcome">
     <h2>স্বাগতম</h2>
-
     <p>
       Omkar Club-এর অফিসিয়াল ওয়েবসাইটে আপনাকে স্বাগতম।
       ক্লাবের সকল কার্যক্রম ও গুরুত্বপূর্ণ তথ্য এখানে পাবেন।
@@ -266,16 +252,26 @@ footer{
 
   <section class="menu">
 
-    <!-- Notice: Password protected -->
-    <a href="notice.html" onclick="return openNotice(event)">
+    <a href="notice.html" onclick="return openNotice()">
       <span class="icon">📢</span>
       Notice
     </a>
 
-    <!-- Other buttons unchanged -->
-    
+    <a href="members.html">
+      <span class="icon">👥</span>
+      Members
+    </a>
 
-    
+    <a href="about.html">
+      <span class="icon">ℹ️</span>
+      About Us
+    </a>
+
+    <a href="contact.html">
+      <span class="icon">☎️</span>
+      Contact
+    </a>
+
   </section>
 
 </main>
@@ -283,7 +279,6 @@ footer{
 <footer>
   © 2026 Omkar Club. All Rights Reserved.
 </footer>
-
 
 <!-- Notice Password Popup -->
 
@@ -320,20 +315,15 @@ footer{
 
 </div>
 
-
 <script>
 
-
-<script>
-function openNotice(event) {
-  event.preventDefault();
-
+function openNotice() {
   document.getElementById("noticePassword").value = "";
   document.getElementById("passwordError").textContent = "";
 
   document.getElementById("passwordOverlay").classList.add("show");
 
-  setTimeout(() => {
+  setTimeout(function() {
     document.getElementById("noticePassword").focus();
   }, 100);
 
@@ -345,38 +335,41 @@ function closeNotice() {
 }
 
 function checkNoticePassword() {
-  const password = document
-    .getElementById("noticePassword")
-    .value.trim();
+
+  const password = document.getElementById("noticePassword").value.trim();
 
   if (password === "2003") {
-    window.location.assign("./notice.html");
+
+    window.location.href = new URL("notice.html", window.location.href).href;
+
   } else {
+
     document.getElementById("passwordError").textContent =
       "ভুল Password! আবার চেষ্টা করুন।";
 
     document.getElementById("noticePassword").value = "";
     document.getElementById("noticePassword").focus();
+
   }
 }
 
-document.getElementById("noticePassword")
-  .addEventListener("keydown", function(event) {
-    if (event.key === "Enter") {
-      checkNoticePassword();
-    }
-    if (event.key === "Escape") {
-      closeNotice();
-    }
-  });
+document.getElementById("noticePassword").addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    checkNoticePassword();
+  }
 
-document.getElementById("passwordOverlay")
-  .addEventListener("click", function(event) {
-    if (event.target === this) closeNotice();
-  });
+  if (event.key === "Escape") {
+    closeNotice();
+  }
+});
+
+document.getElementById("passwordOverlay").addEventListener("click", function(event) {
+  if (event.target === this) {
+    closeNotice();
+  }
+});
+
 </script>
-
-
 
 </body>
 </html>
