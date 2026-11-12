@@ -1,66 +1,530 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#245b38">
-<meta name="description" content="Official image notices from Omkar Club">
 <title>Omkar Club | Notices</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box} :root{--green:#245b38;--dark:#17442a;--cream:#fffaf0;--ink:#19160f;--muted:#746b5c}
-body{margin:0;color:var(--ink);font-family:"DM Sans",Arial,sans-serif;background:radial-gradient(ellipse at 8% 8%,rgba(255,221,112,.35),transparent 34%),linear-gradient(120deg,#fff8e9,#fffdf8 52%,#fff4e6);min-height:100vh}
-.leaf{height:6px;background:linear-gradient(90deg,#17442a,#477c4c,#ffd66b,#ff9d00,#b94b36,#ff9d00,#ffd66b,#17442a)}
-header{padding:25px max(18px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.brand{font:800 25px "Playfair Display",Georgia,serif;color:var(--dark)}
-a{color:var(--green);font-weight:700;text-decoration:none}a:hover{text-decoration:underline}
-main{max-width:1100px;margin:0 auto;padding:15px 18px 55px}
-.hero{padding:26px;border-radius:18px;background:linear-gradient(125deg,#17442a,#245b38 62%,#477c4c);color:white;margin-bottom:24px;box-shadow:0 14px 32px #17442a24}
-.hero h1{font:800 clamp(28px,5vw,40px) "Playfair Display",Georgia,serif;margin:0 0 8px}.hero p{margin:0;color:#e0eadf;line-height:1.7}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px}
-.notice{background:#fff;border:1px solid #eee5d4;border-radius:15px;overflow:hidden;box-shadow:0 8px 24px #362c1410}
-.notice img{display:block;width:100%;height:auto;max-height:650px;object-fit:contain;background:#f6f2e8}
-.notice-info{padding:15px 17px}.notice h2{font:700 19px "Playfair Display",Georgia,serif;margin:0 0 7px;overflow-wrap:anywhere}.date{font-size:12px;color:var(--muted)}
-.state{padding:30px 18px;text-align:center;color:var(--muted);background:#ffffffb8;border:1px solid #eee5d4;border-radius:14px;line-height:1.7}
-footer{text-align:center;padding:22px;color:var(--muted);font-size:12px;border-top:1px solid #eadfca;background:#ffffffa8}
-@media(max-width:600px){header{padding:18px}.hero{padding:21px}main{padding:10px 13px 35px}}
+*{box-sizing:border-box}
+
+:root{
+ --green:#245b38;
+ --dark:#17442a;
+ --cream:#fffaf0;
+ --ink:#19160f;
+ --muted:#746b5c;
+}
+
+body{
+ margin:0;
+ color:var(--ink);
+ font-family:"DM Sans",Arial,sans-serif;
+ background:radial-gradient(ellipse at 8% 8%,rgba(255,221,112,.35),transparent 34%),
+ linear-gradient(120deg,#fff8e9,#fffdf8 52%,#fff4e6);
+ min-height:100vh;
+}
+
+.leaf{
+ height:6px;
+ background:linear-gradient(90deg,#17442a,#477c4c,#ffd66b,#ff9d00,#b94b36,#ff9d00,#ffd66b,#17442a);
+}
+
+header{
+ padding:22px max(18px,calc((100% - 1100px)/2));
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:15px;
+ flex-wrap:wrap;
+}
+
+.brand{
+ font:800 25px "Playfair Display",Georgia,serif;
+ color:var(--dark);
+}
+
+a{
+ color:var(--green);
+ font-weight:700;
+ text-decoration:none;
+}
+
+a:hover{text-decoration:underline}
+
+main{
+ max-width:1100px;
+ margin:0 auto;
+ padding:15px 18px 55px;
+}
+
+.hero{
+ padding:26px;
+ border-radius:18px;
+ background:linear-gradient(125deg,#17442a,#245b38 62%,#477c4c);
+ color:white;
+ margin-bottom:24px;
+ box-shadow:0 14px 32px #17442a24;
+}
+
+.hero h1{
+ font:800 clamp(28px,5vw,40px) "Playfair Display",Georgia,serif;
+ margin:0 0 8px;
+}
+
+.hero p{
+ margin:0;
+ color:#e0eadf;
+ line-height:1.7;
+}
+
+/* ছোট A4 নোটিশ গ্যালারি */
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
+ gap:14px;
+ align-items:start;
+}
+
+.notice{
+ background:#fff;
+ border:1px solid #eee5d4;
+ border-radius:10px;
+ overflow:hidden;
+ box-shadow:0 5px 16px #362c1410;
+ cursor:zoom-in;
+ transition:transform .18s,box-shadow .18s;
+}
+
+.notice:hover{
+ transform:translateY(-3px);
+ box-shadow:0 10px 22px #362c1420;
+}
+
+/* A4 কাগজের অনুপাত */
+.notice img{
+ display:block;
+ width:100%;
+ aspect-ratio:210/297;
+ height:auto;
+ object-fit:contain;
+ background:#f6f2e8;
+}
+
+.notice-info{padding:9px 10px}
+
+.notice h2{
+ font:700 14px "Playfair Display",Georgia,serif;
+ margin:0 0 5px;
+ overflow-wrap:anywhere;
+}
+
+.date{
+ font-size:11px;
+ color:var(--muted);
+}
+
+/* বড় করে দেখার পপআপ */
+.viewer{
+ position:fixed;
+ inset:0;
+ z-index:1000;
+ background:#10130fee;
+ display:none;
+ flex-direction:column;
+ align-items:center;
+ padding:12px;
+ overflow:auto;
+}
+
+.viewer.open{display:flex}
+
+.viewer-top{
+ width:min(100%,1100px);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ color:#fff;
+ padding:4px 0 12px;
+ position:sticky;
+ top:0;
+ z-index:2;
+}
+
+.viewer-title{
+ font-weight:700;
+ overflow-wrap:anywhere;
+}
+
+.viewer-actions{
+ display:flex;
+ gap:7px;
+ flex-shrink:0;
+}
+
+.viewer button{
+ border:1px solid #ffffff55;
+ background:#ffffff1c;
+ color:#fff;
+ border-radius:8px;
+ padding:8px 12px;
+ font-size:16px;
+ cursor:pointer;
+}
+
+.viewer button:hover{background:#ffffff35}
+
+.viewer-stage{
+ width:100%;
+ display:flex;
+ justify-content:center;
+ align-items:flex-start;
+ overflow:auto;
+}
+
+.viewer-image{
+ display:block;
+ width:auto;
+ height:auto;
+ max-width:min(100%,900px);
+ max-height:calc(100vh - 95px);
+ object-fit:contain;
+ background:#fff;
+ transform-origin:top center;
+ transition:transform .15s;
+}
+
+.viewer-hint{
+ color:#ddd;
+ font-size:12px;
+ padding:9px;
+}
+
+.state{
+ padding:30px 18px;
+ text-align:center;
+ color:var(--muted);
+ background:#ffffffb8;
+ border:1px solid #eee5d4;
+ border-radius:14px;
+ line-height:1.7;
+}
+
+footer{
+ text-align:center;
+ padding:22px;
+ color:var(--muted);
+ font-size:12px;
+ border-top:1px solid #eadfca;
+ background:#ffffffa8;
+}
+
+@media(max-width:600px){
+ header{padding:18px}
+ .hero{padding:21px}
+ main{padding:10px 13px 35px}
+
+ .grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+ }
+
+ .notice-info{padding:7px}
+ .notice h2{font-size:12px}
+ .date{font-size:10px}
+
+ .viewer{padding:8px}
+ .viewer button{padding:7px 9px}
+}
 </style>
 </head>
+
 <body>
+
 <div class="leaf"></div>
-<header><div class="brand">OMKAR CLUB</div><a href="index.html">← Back to Home</a></header>
+
+<header>
+ <div class="brand">OMKAR CLUB</div>
+ <a href="index.html">← Back to Home</a>
+</header>
+
 <main>
- <section class="hero"><h1>📢 Club Notices</h1><p>ক্লাবের পক্ষ থেকে প্রকাশিত সকল গুরুত্বপূর্ণ নোটিশ এখানে দেখুন।</p></section>
- <div id="noticeState" class="state" role="status" aria-live="polite">নোটিশ লোড হচ্ছে...</div>
+
+ <section class="hero">
+  <h1>📢 Club Notices</h1>
+  <p>ক্লাবের পক্ষ থেকে প্রকাশিত সকল গুরুত্বপূর্ণ নোটিশ এখানে দেখুন।</p>
+ </section>
+
+ <div id="noticeState" class="state" role="status">
+  নোটিশ লোড হচ্ছে...
+ </div>
+
  <section id="noticeGrid" class="grid" aria-label="Published notices"></section>
+
 </main>
-<footer>© 2026 Omkar Club · Made with care for the community.</footer>
+
+<footer>
+ © 2026 Omkar Club · Made with care for the community.
+</footer>
+
+<!-- বড় নোটিশ দেখার পপআপ -->
+<div class="viewer" id="noticeViewer" role="dialog" aria-modal="true">
+
+ <div class="viewer-top">
+
+  <div class="viewer-title" id="viewerTitle">Notice</div>
+
+  <div class="viewer-actions">
+   <button type="button" id="zoomOut">−</button>
+   <button type="button" id="zoomIn">＋</button>
+   <button type="button" id="zoomReset">100%</button>
+   <button type="button" id="viewerClose">✕</button>
+  </div>
+
+ </div>
+
+ <div class="viewer-stage">
+  <img class="viewer-image" id="viewerImage" alt="">
+ </div>
+
+ <div class="viewer-hint">
+  বড় বা ছোট করতে + / − চাপুন। বন্ধ করতে বাইরে ক্লিক করুন অথবা Esc চাপুন।
+ </div>
+
+</div>
+
 <script>
 (()=>{
  "use strict";
+
  const SUPABASE_URL="https://ckxhvupdrifrzgolnqsw.supabase.co";
- const SUPABASE_PUBLISHABLE_KEY="sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+
+ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_LiMYNM7y4x9qm97I4T-wxKp2IHL";
+
  const NOTICE_BUCKET="club-notices";
- const state=document.getElementById("noticeState"),grid=document.getElementById("noticeGrid");
- const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const date=v=>{const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});};
+
+ const state=document.getElementById("noticeState");
+ const grid=document.getElementById("noticeGrid");
+
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+
+ const date=v=>{
+  const d=new Date(v);
+  return Number.isNaN(d.getTime())?"":
+   d.toLocaleDateString("en-GB",{
+    day:"2-digit",
+    month:"short",
+    year:"numeric"
+   });
+ };
+
  async function load(){
-  if(!window.supabase){state.textContent="Supabase library load হয়নি। Internet connection পরীক্ষা করুন।";return;}
-  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-  const {data,error}=await db.from("club_notice_images").select("id,title,image_path,created_at").order("created_at",{ascending:false}).limit(100);
-  if(error){state.textContent="নোটিশ লোড করা যায়নি: "+error.message;return;}
-  if(!data?.length){state.textContent="এখনো কোনো নোটিশ প্রকাশ করা হয়নি।";return;}
-  state.hidden=true;
-  grid.innerHTML=data.map(n=>{
-   const src=db.storage.from(NOTICE_BUCKET).getPublicUrl(n.image_path).data.publicUrl;
-   return `<article class="notice"><img src="${esc(src)}" alt="${esc(n.title)}" loading="lazy"><div class="notice-info"><h2>${esc(n.title)}</h2><div class="date">${date(n.created_at)}</div></div></article>`;
-  }).join("");
+
+  if(!window.supabase){
+   state.textContent="Supabase library load হয়নি। Internet connection পরীক্ষা করুন।";
+   return;
+  }
+
+  const db=window.supabase.createClient(
+   SUPABASE_URL,
+   SUPABASE_PUBLISHABLE_KEY
+  );
+
+  try{
+
+   const {data,error}=await db
+    .from("club_notice_images")
+    .select("id,title,image_path,created_at")
+    .order("created_at",{ascending:false})
+    .limit(100);
+
+   if(error)throw error;
+
+   if(!data?.length){
+    state.textContent="এখনো কোনো নোটিশ প্রকাশ করা হয়নি।";
+    return;
+   }
+
+   state.hidden=true;
+
+   grid.innerHTML=data.map(n=>{
+
+    const src=db.storage
+     .from(NOTICE_BUCKET)
+     .getPublicUrl(n.image_path).data.publicUrl;
+
+    return `
+     <article
+      class="notice"
+      tabindex="0"
+      role="button"
+      aria-label="বড় করে দেখুন: ${esc(n.title)}"
+      data-src="${esc(src)}"
+      data-title="${esc(n.title)}"
+     >
+
+      <img
+       src="${esc(src)}"
+       alt="${esc(n.title)}"
+       loading="lazy"
+      >
+
+      <div class="notice-info">
+       <h2>${esc(n.title)}</h2>
+       <div class="date">${date(n.created_at)}</div>
+      </div>
+
+     </article>
+    `;
+
+   }).join("");
+
+  }catch(error){
+
+   console.error("Notice loading failed:",error);
+
+   state.textContent="নোটিশ লোড করা যায়নি: "+error.message;
+
+  }
  }
+
+ /* IMAGE VIEWER */
+
+ const viewer=document.getElementById("noticeViewer");
+ const viewerImage=document.getElementById("viewerImage");
+ const viewerTitle=document.getElementById("viewerTitle");
+
+ let zoom=1;
+
+ function setZoom(value){
+
+  zoom=Math.max(1,Math.min(3,value));
+
+  viewerImage.style.transform=`scale(${zoom})`;
+
+  document.getElementById("zoomReset").textContent=
+   Math.round(zoom*100)+"%";
+ }
+
+ function openViewer(src,title){
+
+  viewerImage.src=src;
+  viewerImage.alt=title;
+  viewerTitle.textContent=title;
+
+  zoom=1;
+  setZoom(1);
+
+  viewer.classList.add("open");
+  document.body.style.overflow="hidden";
+ }
+
+ function closeViewer(){
+
+  viewer.classList.remove("open");
+
+  document.body.style.overflow="";
+
+  viewerImage.removeAttribute("src");
+ }
+
+ /* নোটিশে ক্লিক করলে বড় হবে */
+
+ grid.addEventListener("click",e=>{
+
+  const card=e.target.closest(".notice");
+
+  if(card){
+   openViewer(card.dataset.src,card.dataset.title);
+  }
+
+ });
+
+ /* Keyboard support */
+
+ grid.addEventListener("keydown",e=>{
+
+  if(
+   (e.key==="Enter"||e.key===" ") &&
+   e.target.matches(".notice")
+  ){
+
+   e.preventDefault();
+
+   openViewer(
+    e.target.dataset.src,
+    e.target.dataset.title
+   );
+
+  }
+
+ });
+
+ /* Zoom buttons */
+
+ document.getElementById("zoomIn")
+  .addEventListener("click",()=>setZoom(zoom+.25));
+
+ document.getElementById("zoomOut")
+  .addEventListener("click",()=>setZoom(zoom-.25));
+
+ document.getElementById("zoomReset")
+  .addEventListener("click",()=>setZoom(1));
+
+ /* ছবিতে ক্লিক করেও জুম হবে */
+
+ viewerImage.addEventListener("click",()=>{
+
+  setZoom(zoom===1?1.5:Math.min(3,zoom+.5));
+
+ });
+
+ /* Close buttons */
+
+ document.getElementById("viewerClose")
+  .addEventListener("click",closeViewer);
+
+ viewer.addEventListener("click",e=>{
+
+  if(
+   e.target===viewer ||
+   e.target.classList.contains("viewer-stage")
+  ){
+   closeViewer();
+  }
+
+ });
+
+ document.addEventListener("keydown",e=>{
+
+  if(
+   e.key==="Escape" &&
+   viewer.classList.contains("open")
+  ){
+   closeViewer();
+  }
+
+ });
+
  load();
+
 })();
 </script>
+
 </body>
 </html>
