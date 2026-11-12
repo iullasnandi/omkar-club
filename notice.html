@@ -1,24 +1,66 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fffaf0">
-<title>Notice Board | Omkar Club</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#245b38">
+<meta name="description" content="Official image notices from Omkar Club">
+<title>Omkar Club | Notices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--green:#245b38;--dark:#17442a;--orange:#ff8500;--red:#c90032;--cream:#fffaf0;--ink:#17140e;--muted:#706b60}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:"DM Sans",Arial,sans-serif}.top{background:linear-gradient(120deg,var(--dark),var(--green));color:#fff;padding:24px 4%;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.top h1{font:800 clamp(25px,4vw,38px) "Playfair Display",serif;margin:0}.top a{color:white;text-decoration:none;font-weight:800}.wrap{width:min(1100px,92%);margin:36px auto 70px}.intro{margin-bottom:24px}.intro p{color:var(--muted);line-height:1.7}.notice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px}.notice-card{background:#fff;border:1px solid #eee5d4;border-radius:15px;overflow:hidden;box-shadow:0 10px 30px #362c1410}.notice-card h2{font:700 20px/1.4 "Playfair Display",serif;margin:0;padding:18px 20px 10px}.notice-card img{display:block;width:100%;height:auto;max-height:680px;object-fit:contain;background:#f6f1e7}.notice-card time{display:block;padding:12px 20px 17px;color:var(--muted);font-size:12px}.state{padding:30px;text-align:center;background:#fff;border-radius:12px;color:var(--muted);line-height:1.7}.foot{text-align:center;color:var(--muted);font-size:12px;padding:22px;border-top:1px solid #e9e0d0}@media(max-width:560px){.top{padding:20px}.wrap{margin-top:24px}.notice-grid{grid-template-columns:1fr}}
-</style></head><body>
-<header class="top"><h1>Omkar Club · Notice Board</h1><a href="index.html">← Back to Home</a></header>
-<main class="wrap"><div class="intro"><h2>Official Notices</h2><p>Omkar Club-এর প্রকাশিত গুরুত্বপূর্ণ নোটিশগুলো এখানে ছবি আকারে দেখতে পারবে।</p></div><div id="noticeGrid" class="notice-grid"><div class="state">Loading notices...</div></div></main>
-<footer class="foot">© 2026 Omkar Club · Culture · Tradition · Community</footer>
+*{box-sizing:border-box} :root{--green:#245b38;--dark:#17442a;--cream:#fffaf0;--ink:#19160f;--muted:#746b5c}
+body{margin:0;color:var(--ink);font-family:"DM Sans",Arial,sans-serif;background:radial-gradient(ellipse at 8% 8%,rgba(255,221,112,.35),transparent 34%),linear-gradient(120deg,#fff8e9,#fffdf8 52%,#fff4e6);min-height:100vh}
+.leaf{height:6px;background:linear-gradient(90deg,#17442a,#477c4c,#ffd66b,#ff9d00,#b94b36,#ff9d00,#ffd66b,#17442a)}
+header{padding:25px max(18px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.brand{font:800 25px "Playfair Display",Georgia,serif;color:var(--dark)}
+a{color:var(--green);font-weight:700;text-decoration:none}a:hover{text-decoration:underline}
+main{max-width:1100px;margin:0 auto;padding:15px 18px 55px}
+.hero{padding:26px;border-radius:18px;background:linear-gradient(125deg,#17442a,#245b38 62%,#477c4c);color:white;margin-bottom:24px;box-shadow:0 14px 32px #17442a24}
+.hero h1{font:800 clamp(28px,5vw,40px) "Playfair Display",Georgia,serif;margin:0 0 8px}.hero p{margin:0;color:#e0eadf;line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px}
+.notice{background:#fff;border:1px solid #eee5d4;border-radius:15px;overflow:hidden;box-shadow:0 8px 24px #362c1410}
+.notice img{display:block;width:100%;height:auto;max-height:650px;object-fit:contain;background:#f6f2e8}
+.notice-info{padding:15px 17px}.notice h2{font:700 19px "Playfair Display",Georgia,serif;margin:0 0 7px;overflow-wrap:anywhere}.date{font-size:12px;color:var(--muted)}
+.state{padding:30px 18px;text-align:center;color:var(--muted);background:#ffffffb8;border:1px solid #eee5d4;border-radius:14px;line-height:1.7}
+footer{text-align:center;padding:22px;color:var(--muted);font-size:12px;border-top:1px solid #eadfca;background:#ffffffa8}
+@media(max-width:600px){header{padding:18px}.hero{padding:21px}main{padding:10px 13px 35px}}
+</style>
+</head>
+<body>
+<div class="leaf"></div>
+<header><div class="brand">OMKAR CLUB</div><a href="index.html">← Back to Home</a></header>
+<main>
+ <section class="hero"><h1>📢 Club Notices</h1><p>ক্লাবের পক্ষ থেকে প্রকাশিত সকল গুরুত্বপূর্ণ নোটিশ এখানে দেখুন।</p></section>
+ <div id="noticeState" class="state" role="status" aria-live="polite">নোটিশ লোড হচ্ছে...</div>
+ <section id="noticeGrid" class="grid" aria-label="Published notices"></section>
+</main>
+<footer>© 2026 Omkar Club · Made with care for the community.</footer>
 <script>
-const SUPABASE_URL="https://ckxhvupdrifrzgolnqsw.supabase.co";
-const SUPABASE_KEY="sb_publishable_LiMYNM7y4x9qm97I4T-wxKp2IHL";
-const BUCKET="club-notices",TABLE="club_image_notices";
-const box=document.getElementById("noticeGrid");
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function date(v){const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"});}
-async function load(){try{if(!window.supabase)throw Error("Supabase library could not load.");const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);const {data,error}=await db.from(TABLE).select("id,title,image_path,created_at").eq("published",true).order("created_at",{ascending:false});if(error)throw error;if(!data?.length){box.innerHTML='<div class="state">এখনো কোনো নোটিশ প্রকাশ করা হয়নি।</div>';return;}box.innerHTML=data.map(n=>{const url=db.storage.from(BUCKET).getPublicUrl(n.image_path).data.publicUrl;return `<article class="notice-card"><h2>${esc(n.title)}</h2><a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="${esc(n.title)}" loading="lazy"></a><time>${date(n.created_at)}</time></article>`;}).join("");}catch(e){console.error(e);box.innerHTML=`<div class="state">নোটিশ লোড করা যাচ্ছে না।<br>${esc(e.message||"Please try again later.")}</div>`;}}
-load();
-</script></body></html>
+(()=>{
+ "use strict";
+ const SUPABASE_URL="https://ckxhvupdrifrzgolnqsw.supabase.co";
+ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+ const NOTICE_BUCKET="club-notices";
+ const state=document.getElementById("noticeState"),grid=document.getElementById("noticeGrid");
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const date=v=>{const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});};
+ async function load(){
+  if(!window.supabase){state.textContent="Supabase library load হয়নি। Internet connection পরীক্ষা করুন।";return;}
+  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  const {data,error}=await db.from("club_notice_images").select("id,title,image_path,created_at").order("created_at",{ascending:false}).limit(100);
+  if(error){state.textContent="নোটিশ লোড করা যায়নি: "+error.message;return;}
+  if(!data?.length){state.textContent="এখনো কোনো নোটিশ প্রকাশ করা হয়নি।";return;}
+  state.hidden=true;
+  grid.innerHTML=data.map(n=>{
+   const src=db.storage.from(NOTICE_BUCKET).getPublicUrl(n.image_path).data.publicUrl;
+   return `<article class="notice"><img src="${esc(src)}" alt="${esc(n.title)}" loading="lazy"><div class="notice-info"><h2>${esc(n.title)}</h2><div class="date">${date(n.created_at)}</div></div></article>`;
+  }).join("");
+ }
+ load();
+})();
+</script>
+</body>
+</html>
