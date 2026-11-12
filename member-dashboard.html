@@ -312,6 +312,170 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 @media(prefers-reduced-motion:reduce){.vote-again-overlay,.vote-again-overlay *{animation-duration:.01ms!important;animation-delay:0ms!important;transition:none!important}.vote-again-overlay.show .vote-again-badge{opacity:1;transform:scale(1)}}
 
 
+
+/* =========================================================
+   OMKAR CLUB MEMBER DASHBOARD — LEXRON-INSPIRED UI REFRESH
+   Visual-only overrides; existing feature styles and IDs remain.
+   ========================================================= */
+:root{
+ --orange:#8b5cf6;--gold:#a78bfa;--red:#7044d6;--red-dark:#4c2a9b;
+ --green:#6d4bc3;--cream:#f4f3fb;--white:#fff;--text:#211b32;
+ --muted:#817b91;--border:#e9e5f2;--shadow:0 8px 28px rgba(54,35,95,.055);
+}
+body{background:#f5f4fa;color:#211b32;font-family:Inter,Arial,sans-serif}
+.site-nav{display:none!important}
+.app-layout{grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+.sidebar{
+ position:sticky;top:0;height:100vh;overflow-y:auto;
+ background:#fff;border-right:1px solid #ebe8f2;
+ padding:24px 17px 20px;box-shadow:4px 0 22px rgba(41,27,75,.025);
+}
+.sidebar-brand{display:flex;align-items:center;gap:11px;padding:0 10px 30px}
+.sidebar-brand img{width:39px;height:39px;object-fit:contain;border-radius:50%;background:#f3edff;padding:5px}
+.sidebar-brand strong{display:block;color:#8b5cf6;font-size:19px;font-weight:800;letter-spacing:-.5px}
+.sidebar-brand small{display:block;margin-top:3px;color:#91899f;font-size:10px}
+.sidebar-label{color:#9a94a7;font-size:10px;letter-spacing:1.4px;font-weight:700;padding:10px 12px 12px}
+.sidebar .nav{gap:6px}
+.sidebar .nav button{
+ min-height:44px;padding:9px 11px;border-radius:12px;color:#625c70;
+ font-size:12px;font-weight:600;gap:11px;border:1px solid transparent;
+}
+.sidebar .nav button::before{display:none}
+.sidebar .nav button:hover{background:#f7f4ff;color:#7044d6;border-color:#eee7ff;transform:none}
+.sidebar .nav button.active{
+ color:#7044d6;background:linear-gradient(105deg,#f0e9ff,#f8f5ff);
+ border-color:#e4d7ff;box-shadow:0 4px 13px rgba(117,76,205,.08)
+}
+.sidebar .nav-icon{
+ flex:0 0 29px;width:29px;height:29px;border-radius:50%;
+ background:#f5f2fa;color:#716981;font-size:15px
+}
+.sidebar .nav button:hover .nav-icon{background:#ece3ff;color:#7044d6;transform:none}
+.sidebar .nav button.active .nav-icon{background:#8b5cf6;color:#fff}
+.sidebar .sidebar-bottom{padding-top:22px}
+.sidebar-note{background:#f7f4ff;border:1px solid #eee7ff;border-radius:13px}
+.sidebar-note strong{color:#7044d6}
+.sidebar-note p{color:#81778f}
+.main{padding:30px clamp(18px,3vw,42px) 45px;min-width:0}
+.topbar{align-items:center;margin-bottom:27px;gap:20px}
+.topbar-heading{display:flex;align-items:center;gap:13px;min-width:190px}
+.topbar h1{font-size:25px;letter-spacing:-.8px;color:#211b32;font-weight:800}
+.topbar p{font-size:11px;color:#8c8699;margin-top:6px}
+.topbar-tools{display:flex;align-items:center;gap:11px;min-width:0}
+.dashboard-search{
+ width:min(310px,28vw);height:42px;display:flex;align-items:center;gap:10px;
+ padding:0 14px;background:#fff;border:1px solid #eeeaf4;border-radius:24px;
+ box-shadow:0 3px 12px rgba(47,34,76,.025);color:#91899f
+}
+.dashboard-search span{font-size:22px;line-height:1}
+.dashboard-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#302a3c;font-size:11px}
+.dashboard-search input::placeholder{color:#aaa4b4}
+.tool-button{width:40px;height:40px;flex:0 0 40px;border:1px solid #eeeaf4;border-radius:50%;background:#fff;color:#5c5669;font-size:18px;box-shadow:0 3px 12px rgba(47,34,76,.025)}
+.tool-button:hover{background:#f5f0ff;color:#7044d6;border-color:#e5d9ff}
+.header-member{display:flex;align-items:center;gap:9px;margin-left:4px}
+.header-member-copy{max-width:135px;min-width:0}
+.header-member-copy strong{display:block;font-size:11px;color:#302a3c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.header-member-copy small{display:block;margin-top:4px;font-size:9px;color:#9992a5}
+.header-member .avatar{width:39px;height:39px;background:#eee7ff;color:#7044d6;border:2px solid #fff;box-shadow:0 0 0 1px #e7def5}
+.notice{border-radius:12px}
+.notice.info{background:#f2edff;color:#6341a8}
+.notice.success{background:#eaf7ef;color:#23734a}
+.page{animation:memberPageIn .22s ease both}
+@keyframes memberPageIn{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.welcome{
+ position:relative;overflow:hidden;padding:29px 31px;
+ background:linear-gradient(112deg,#8b5cf6 0%,#a78bfa 58%,#c4b5fd 100%);
+ color:#fff;border:0;border-radius:18px;box-shadow:0 12px 28px rgba(123,82,211,.17)
+}
+.welcome:after{content:"";position:absolute;width:210px;height:210px;right:7%;top:-105px;border:1px solid #ffffff35;border-radius:50%;box-shadow:0 0 0 24px #ffffff0c,0 0 0 49px #ffffff0a}
+.welcome small{color:#f2eaff;font-size:10px;letter-spacing:1.5px}
+.welcome h2{position:relative;z-index:1;color:#fff;font-size:25px}
+.welcome p{position:relative;z-index:1;color:#f5efff;font-size:11px}
+.card{background:#fff;border:1px solid #eeeaf4;border-radius:16px;padding:21px;box-shadow:0 7px 24px rgba(45,31,76,.045)}
+.stats{gap:15px}
+.stat-card{min-height:91px}
+.stat-icon{width:43px;height:43px;border-radius:13px;background:#f0eaff;color:#8052d9;font-size:19px}
+.stat-card h3{color:#302a3c;font-size:20px}
+.stat-card small{color:#928b9e}
+.section-heading h2{font-size:13px;color:#302a3c}
+.section-heading button{color:#8052d9}
+.list-item{border-bottom-color:#f0edf5}
+.list-item strong{color:#332d40}
+.list-item p{color:#817b8e}
+.list-item time{color:#a29bac}
+.empty{color:#918a9c}
+.page-title{color:#302a3c}
+.page-description{color:#8b8498}
+.profile-card{border-top:0}
+.profile-big{width:96px;height:96px;background:#f0eaff;color:#7044d6;box-shadow:0 0 0 5px #faf8ff}
+.pill{background:#eee8ff;color:#7044d6}
+.btn{border-radius:10px;padding:11px 16px;font-size:11px;transition:transform .18s,box-shadow .18s,background .18s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:#8052dc;color:#fff;box-shadow:0 5px 13px rgba(128,82,220,.16)}
+.btn-primary:hover{background:#7044c8}
+.btn-light{background:#fff;color:#7044d6;border-color:#e5dcf4}
+.btn-light:hover{background:#f7f3ff}
+.btn-danger{background:#fff0f1;color:#b34250}
+.field label{color:#4b4459}
+.field input,.field textarea{border:1px solid #e9e5f0;border-radius:10px;background:#fff;color:#302a3c}
+.field input:focus,.field textarea:focus{border-color:#b99cf5;outline:3px solid #a78bfa22}
+.field input[readonly]{background:#f8f6fb;color:#8b8498}
+.settings-row{border-bottom-color:#eeeaf4}
+.settings-row strong{color:#373044}
+.settings-row p{color:#898295}
+.notice-image{border-color:#eeeaf4;border-radius:12px;background:#faf9fc}
+#contributionGalleryPreview .contribution-thumb{border-color:#eeeaf4;border-radius:12px}
+.footer{border-top-color:#eae6f0;color:#918a9d}
+.footer strong{color:#7044d6}
+.candidate-card{border:1px solid #eee8f5;border-radius:17px;box-shadow:0 7px 22px rgba(45,31,76,.05)}
+.candidate-card .candidate-avatar{border-color:#e9ddff;background:#f7f3ff;color:#7044d6}
+.candidate-card .candidate-name{color:#342d43}
+.candidate-card .candidate-position{background:#f1ebff;color:#7044a9;border-radius:10px}
+.candidate-card .vote-btn{background:#8052dc;border-radius:10px}
+.candidate-card .vote-btn:hover{background:#7044c8}
+.vote-success-panel,.vote-again-panel{border-radius:20px}
+@media(max-width:1050px){
+ .app-layout{grid-template-columns:230px minmax(0,1fr)}
+ .header-member-copy{display:none}
+ .topbar-tools{gap:8px}
+}
+@media(max-width:760px){
+ .app-layout{display:block}
+ .sidebar{position:fixed;z-index:30;left:0;top:0;bottom:0;width:270px;height:100vh;max-width:85vw;overflow-y:auto;transform:translateX(-105%);transition:transform .25s;box-shadow:none;padding:25px 16px 20px;border-radius:0 18px 18px 0}
+ .sidebar.open{transform:translateX(0);box-shadow:12px 0 35px #30204430}
+ .main{padding:18px 13px 28px}
+ .topbar{align-items:flex-start;flex-wrap:wrap;margin-bottom:20px}
+ .topbar-heading{min-width:0;flex:1}
+ .topbar h1{font-size:20px}
+ .topbar-tools{width:100%;justify-content:flex-end;flex-wrap:wrap}
+ .dashboard-search{width:min(100%,260px);flex:1}
+ .header-member{margin-left:auto}
+ .welcome{padding:23px 19px}
+ .welcome h2{font-size:21px}
+ .stats{grid-template-columns:1fr;gap:10px}
+ .two-col,.profile-layout{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+ .topbar-tools{gap:7px}
+ .dashboard-search{order:2;flex-basis:100%;width:100%}
+ .header-member{margin-left:auto}
+}
+body.dark-mode{background:#171521;color:#eeeaf7}
+body.dark-mode .sidebar,body.dark-mode .card,body.dark-mode .dashboard-search,body.dark-mode .tool-button{background:#211e2d;border-color:#343044}
+body.dark-mode .sidebar{box-shadow:4px 0 22px #0002}
+body.dark-mode .sidebar-brand strong,body.dark-mode .topbar h1,body.dark-mode .section-heading h2,body.dark-mode .list-item strong,body.dark-mode .stat-card h3,body.dark-mode .settings-row strong{color:#f0ebfa}
+body.dark-mode .sidebar .nav button{color:#c5bed3}
+body.dark-mode .sidebar .nav button.active{background:#35294c;color:#d9c7ff;border-color:#51406e}
+body.dark-mode .sidebar .nav-icon{background:#302b3d;color:#c8b7ec}
+body.dark-mode .sidebar .nav button.active .nav-icon{background:#8b5cf6;color:#fff}
+body.dark-mode .sidebar-note{background:#29243a;border-color:#403653}
+body.dark-mode .sidebar-note p,body.dark-mode .topbar p,body.dark-mode .page-description,body.dark-mode .list-item p,body.dark-mode .settings-row p,body.dark-mode .stat-card small{color:#aaa2b8}
+body.dark-mode .dashboard-search input{color:#f0ebfa}
+body.dark-mode .field input,body.dark-mode .field textarea{background:#211e2d;border-color:#403a50;color:#eeeaf7}
+body.dark-mode .field input[readonly]{background:#292538}
+body.dark-mode .footer{border-color:#343044;color:#aaa2b8}
+body.dark-mode .list-item{border-color:#343044}
+
 </style>
 </head>
 <body>
@@ -329,7 +493,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <div class="mobile-overlay" id="mobileOverlay"></div>
 <div class="app-layout">
 <aside class="sidebar" id="sidebar">
- <div class="sidebar-label">MEMBER WORKSPACE</div>
+ <div class="sidebar-brand">
+  <img src="omkar-logo.jpg" alt="Omkar Club Logo" onerror="this.style.display='none'">
+  <div><strong>OMKAR CLUB</strong><small>Member Workspace</small></div>
+ </div>
+ <div class="sidebar-label">GENERAL</div>
  <nav class="nav">
   <button type="button" class="active" data-page="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
   <button type="button" data-page="profile"><span class="nav-icon">♙</span>My Profile</button>
@@ -353,9 +521,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 
 <main class="main">
  <header class="topbar">
-  <div style="display:flex;align-items:flex-start;gap:12px">
+  <div class="topbar-heading">
    <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
-   <div><h1 id="pageHeading">Dashboard</h1><p>Welcome to your Omkar Club member portal.</p></div>
+   <div><h1 id="pageHeading">Welcome! 👋</h1><p>Welcome to your Omkar Club member portal.</p></div>
+  </div>
+  <div class="topbar-tools">
+   <div class="dashboard-search">
+    <span aria-hidden="true">⌕</span>
+    <input id="dashboardSearch" type="search" placeholder="Search dashboard..." aria-label="Search dashboard">
+   </div>
+   <button type="button" class="tool-button" id="notificationButton" aria-label="View notifications" title="Notifications">♧</button>
+   <button type="button" class="tool-button" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">☼</button>
+   <div class="header-member">
+    <div class="header-member-copy"><strong id="headerMemberName">Member</strong><small>Club Member</small></div>
+    <div class="avatar" id="headerAvatar"><span>M</span></div>
+   </div>
   </div>
  </header>
  <div class="notice" id="notice" role="status" aria-live="polite"></div>
@@ -580,6 +760,30 @@ async function checkMemberDashboardAccess(){
  }
 }
 
+/* Dashboard shell controls */
+const dashboardSearch=$('dashboardSearch');
+if(dashboardSearch){
+ dashboardSearch.addEventListener('keydown',event=>{
+  if(event.key!=='Enter')return;
+  const query=dashboardSearch.value.trim().toLowerCase();
+  if(!query)return;
+  const match=Array.from(document.querySelectorAll('.sidebar [data-page]'))
+   .find(button=>button.textContent.trim().toLowerCase().includes(query));
+  if(match){showPage(match.dataset.page);dashboardSearch.value='';}
+  else showNotice('No matching dashboard section found. Try Dashboard, Profile, Events or Contribute.','info');
+ });
+}
+$('notificationButton')?.addEventListener('click',()=>{
+ const notice=$('notice');
+ if(notice.classList.contains('show'))notice.scrollIntoView({behavior:'smooth',block:'center'});
+ else showNotice('You are all caught up. Check the Announcements and Events sections for club updates.','info');
+});
+$('themeToggle')?.addEventListener('click',()=>{
+ document.body.classList.toggle('dark-mode');
+ $('themeToggle').textContent=document.body.classList.contains('dark-mode')?'☾':'☼';
+ $('themeToggle').setAttribute('aria-label',document.body.classList.contains('dark-mode')?'Switch to light mode':'Switch to dark mode');
+});
+
 /* Navigation */
 function showPage(pageName){
  if(!PAGE_TITLES[pageName])pageName='dashboard';
@@ -620,6 +824,7 @@ async function loadProfile(){
 
  $('welcomeName').textContent=name.trim().split(/\s+/)[0]||'Member';
  $('topName').textContent=name;$('topEmail').textContent=email;
+  if($('headerMemberName'))$('headerMemberName').textContent=name;
  $('profileName').textContent=name;$('profileEmail').textContent=email;
  $('profileStatus').textContent=status;$('statStatus').textContent=status;
  $('settingsEmail').textContent=email;$('settingsStatus').textContent=status;
@@ -627,6 +832,7 @@ async function loadProfile(){
  $('email').value=email;$('mobile').value=memberProfile.mobile||'';
  $('address').value=memberProfile.address||'';
  updateAvatar(name,photo);
+  if($('headerAvatar'))setAvatar('headerAvatar',name,photo);
 
  const approved=['active','approved'].includes(String(status).toLowerCase());
  $('profileStatus').style.background=approved?'#e7f5ec':'#fff1d6';
