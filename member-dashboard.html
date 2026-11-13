@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#ffb900">
+<meta name="theme-color" content="#8b5cf6">
 <title>Member Dashboard | Omkar Club</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <!-- Popup shown when this account has already voted -->
@@ -582,6 +582,48 @@ body.dark-mode #page-contribute .field:has(#contributionFiles)>p{color:#aaa0bb!i
 @media(max-width:600px){
  #page-contribute #contributionFiles{padding:13px;min-height:68px;font-size:11px}
  #page-contribute #contributionFiles::file-selector-button{padding:10px 13px;margin-right:8px}
+}
+
+
+/* Final violet-theme consistency pass */
+:root{
+  --orange:#8b5cf6;
+  --gold:#a78bfa;
+  --red:#7044d6;
+  --red-dark:#4c2a9b;
+  --green:#6d4bc3;
+  --cream:#f5f3fb;
+  --text:#211b32;
+  --muted:#817b91;
+  --border:#e9e5f2;
+  --shadow:0 8px 28px rgba(54,35,95,.055);
+}
+button:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:3px solid #a78bfa66;
+  outline-offset:2px;
+}
+.profile-card{border-top-color:#a78bfa}
+.vote-success-panel{
+  background:#fff;
+  border-color:#e9e1fa;
+}
+.vote-box-lid{background:#8052dc;border-color:#5934a8}
+.vote-box-slot{background:#392064}
+.vote-box-body{
+  background:#7044c8;
+  border-color:#5934a8;
+  box-shadow:inset -12px 0 #603bb0;
+}
+.vote-box-body:after{color:#f5efff}
+.vote-success-title{color:#4c2a9b}
+.vote-success-close{background:#8052dc}
+.vote-success-close:hover{background:#7044c8}
+.vote-check{background:#f0eaff;border-color:#8b5cf6;color:#7044d6}
+.vote-again-panel{background:#fff;border-color:#eee5fa}
+.vote-again-paper{border-color:#c9b7ed}
+.candidate-card .vote-btn{box-shadow:0 5px 13px rgba(128,82,220,.14)}
+@media(prefers-reduced-motion:reduce){
+  .page{animation:none!important}
 }
 
 </style>
