@@ -107,6 +107,21 @@ footer{padding:22px 15px;background:white;border-top:1px solid var(--border);col
 #clubAccount .fund-subpage{display:none!important}
 #clubAccount .fund-subpage.active{display:block!important}
 .fund-subpage.hidden{display:none!important}
+.weekly-member-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:13px}
+.weekly-member-card{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:1px solid #e8e0d1;border-radius:13px;background:#fffefa;text-align:left;cursor:pointer;color:inherit;transition:.18s}
+.weekly-member-card:hover{border-color:#d6ad42;box-shadow:0 8px 20px rgba(36,91,56,.10);transform:translateY(-2px)}
+.weekly-member-card .member-photo{width:48px;height:48px;flex:0 0 48px}
+.weekly-member-card strong{display:block;color:#17442a}
+.weekly-member-card small{display:block;color:#766d5e;margin-top:3px}
+.weekly-member-card .weekly-total{margin-left:auto;text-align:right;font-weight:800;color:#245b38;white-space:nowrap}
+.weekly-modal-card{width:min(100%,620px);max-height:min(90vh,850px);overflow:auto}
+.weekly-modal-profile{display:flex;align-items:center;gap:12px;margin:10px 0 18px;padding:12px;background:#f6f3e9;border-radius:12px}
+.weekly-modal-profile .member-photo{width:54px;height:54px;flex:0 0 54px}
+.weekly-modal-card form{display:grid;gap:10px}
+.weekly-modal-card input{width:100%;padding:11px 12px;border:1px solid #e2d9c8;border-radius:9px;background:#fffefa;font:inherit}
+.weekly-donation-history{margin-top:18px}
+.weekly-donation-history table{min-width:480px}
+.weekly-modal-close{float:right}
 @media(max-width:700px){.club-account-tabs{display:grid;grid-template-columns:1fr 1fr}.club-account-tab{padding:10px 8px;font-size:12px}}
 
 /* Settings expandable sidebar menu */
@@ -312,6 +327,31 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
   </div>
 </div>
 
+<div id="weeklyDonationModal" class="post-modal hidden" role="dialog" aria-modal="true" aria-labelledby="weeklyDonationModalTitle">
+  <div class="post-modal-card weekly-modal-card">
+    <button type="button" class="btn reject weekly-modal-close" id="closeWeeklyDonationModal">✕ Close</button>
+    <h2 id="weeklyDonationModalTitle">Weekly Donation</h2>
+    <div id="weeklyDonationProfile" class="weekly-modal-profile"></div>
+    <form id="weeklyDonationForm">
+      <input type="hidden" id="weeklyDonationMemberId">
+      <label for="weeklyDonationAmount">কত টাকা দিয়েছে (৳) *</label>
+      <input id="weeklyDonationAmount" type="number" min="0.01" step="0.01" required placeholder="যেমন: 100">
+      <label for="weeklyDonationDate">কোন তারিখে দিয়েছে *</label>
+      <input id="weeklyDonationDate" type="date" required>
+      <label for="weeklyDonationWeeks">কত সপ্তাহের চাঁদা দিয়েছে *</label>
+      <input id="weeklyDonationWeeks" type="number" min="1" step="1" required placeholder="যেমন: 4">
+      <div class="post-modal-actions">
+        <button type="button" class="btn reject" id="cancelWeeklyDonation">Cancel</button>
+        <button type="submit" class="btn primary" id="saveWeeklyDonationBtn">Submit Donation</button>
+      </div>
+    </form>
+    <div class="weekly-donation-history">
+      <h3>আগের চাঁদার হিসাব</h3>
+      <div id="weeklyDonationHistory"><p class="muted">লোড হচ্ছে...</p></div>
+    </div>
+  </div>
+</div>
+
 <div id="postModal" class="post-modal hidden" role="dialog" aria-modal="true" aria-labelledby="postModalTitle">
   <div class="post-modal-card">
     <h2 id="postModalTitle">Edit Member Post</h2>
@@ -370,9 +410,8 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
     <button class="nav" data-page="pending">◷ &nbsp; Pending Requests</button>
     <button class="nav" data-page="active">✓ &nbsp; Active Members</button>
     <button class="nav" data-page="election">🗳️ &nbsp; Election</button>
-    <button class="nav" data-page="rejected">× &nbsp; Rejected Users</button>
     <button class="nav" data-page="messages" type="button">✉ &nbsp; Messages</button>
-    <button class="nav" data-page="clubAccount" type="button">▣ &nbsp; Club Account</button>
+    
     <div class="settings-nav-group" id="settingsNavGroup">
       <button class="nav settings-nav-toggle" id="settingsNavToggle" type="button"
               aria-expanded="false" aria-controls="settingsSubmenu">
@@ -380,7 +419,7 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
         <span class="settings-nav-chevron" aria-hidden="true">⌄</span>
       </button>
       <div class="settings-submenu hidden" id="settingsSubmenu">
-        <button class="nav settings-subnav" data-page="notices" type="button">📢 &nbsp; Notice Center</button>
+        <button class="nav settings-subnav" data-page="notices" type="button">📢 &nbsp; Notice</button>
         <button class="nav settings-subnav" data-page="events" type="button">📅 &nbsp; Event Center</button>
         <button class="nav settings-subnav" data-page="gallery" type="button">▧ &nbsp; Gallery</button>
         <button class="nav settings-subnav" data-page="settings" type="button">⚙ &nbsp; General Settings</button>
@@ -439,6 +478,14 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
       </div>
     </section>
 
+    <section id="rejected" class="page hidden">
+      <div class="panel">
+        <h2>Rejected Users</h2>
+        <p class="muted">Accounts deleted after rejection will not appear here.</p>
+        <div id="rejectedTable"></div>
+      </div>
+    </section>
+
     <section id="messages" class="page hidden">
       <div class="panel">
         <div class="section-top"><div><h2 style="margin:0">Member Messages</h2><p class="muted">একজন সদস্যকে অথবা সব সদস্যকে মেসেজ ও ফাইল পাঠান।</p></div><button class="btn primary" id="refreshMessages" type="button">↻ Refresh</button></div>
@@ -458,36 +505,27 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
       <div class="panel"><h2>Sent Messages</h2><div id="adminMessagesList" class="empty">Loading messages...</div></div>
     </section>
 
-    <section id="rejected" class="page hidden">
-      <div class="panel">
-        <h2>Rejected Users</h2>
-        <p class="muted">Accounts deleted after rejection will not appear here.</p>
-        <div id="rejectedTable"></div>
-      </div>
-    </section>
 
     <section id="notices" class="page hidden">
       <div class="panel">
-        <h2>📢 Notice Center</h2>
-        <p class="muted">এখান থেকে ক্লাবের গুরুত্বপূর্ণ ঘোষণা লিখে প্রকাশ করতে পারবে।</p>
-
-        <form id="noticeForm">
-          <label for="noticeTitle">Notice Title *</label>
-          <input id="noticeTitle" maxlength="150" required placeholder="Omkar Club’s New Website Is Live!">
-
-          <label for="noticeBody">Notice Description *</label>
-          <textarea id="noticeBody" maxlength="10000" required placeholder="Write your club announcement here..."></textarea>
-
-          <button class="btn primary" type="submit" id="publishNoticeBtn">Publish Notice</button>
+        <h2>📢 Image Notice Manager</h2>
+        <p class="muted">Notice-এর ছবি আপলোড করুন, একটি শিরোনাম দিন এবং Publish করুন। ছবি স্বয়ংক্রিয়ভাবে JPEG-এ রূপান্তর ও কমপ্রেস হবে।</p>
+        <form id="noticeImageForm">
+          <label for="noticeImageTitle">Notice Title *</label>
+          <input id="noticeImageTitle" maxlength="180" required placeholder="যেমন: Omkar Club-এর বিশেষ ঘোষণা">
+          <label for="noticeImageFile">Notice Image *</label>
+          <input id="noticeImageFile" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.bmp,.avif" required>
+          <p class="file-hint">JPG, JPEG, PNG, WEBP, HEIC, HEIF, TIFF, BMP, AVIF এবং browser-readable image formats গ্রহণ করা হবে। আপলোডের আগে ছবি JPEG-এ রূপান্তর ও 8 MB-এর নিচে কমপ্রেস হবে।</p>
+          <p class="file-hint" id="noticeImageCompressionStatus" aria-live="polite">ছবির মান যতটা সম্ভব বজায় রেখে ফাইলের সাইজ কমানো হবে।</p>
+          <button class="btn primary" type="submit" id="publishNoticeImageBtn">Publish Notice</button>
         </form>
       </div>
-
       <div class="panel">
         <div class="section-top">
-          <h2 style="margin:0">Published Notices</h2>
+          <h2 style="margin:0">Published Image Notices</h2>
           <button class="btn primary" id="refreshNotices" type="button">↻ Refresh Notices</button>
         </div>
-        <div id="noticeList">Open Notice Center to load notices.</div>
+        <div id="noticeList" class="gallery-admin-grid">Open Notice to load published images.</div>
       </div>
     </section>
 
@@ -588,6 +626,7 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
         <button class="club-account-tab" type="button" data-fund-tab="fundIncome">＋ &nbsp; Add Income</button>
         <button class="club-account-tab" type="button" data-fund-tab="fundExpense">－ &nbsp; Add Expense</button>
         <button class="club-account-tab" type="button" data-fund-tab="fundHistory">◷ &nbsp; History</button>
+        <button class="club-account-tab" type="button" data-fund-tab="weeklyDonations">▣ &nbsp; Weekly Donation</button>
       </div>
     <section id="fund" class="fund-subpage hidden">
       <div class="fund-hero"><div class="eyebrow">Omkar Club • Accounts</div><strong id="fundBalanceHero">৳0.00</strong><p>বর্তমান ক্লাব ফান্ড ব্যালেন্স</p></div>
@@ -625,12 +664,22 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
     </section>
 
     <section id="fundHistory" class="fund-subpage hidden"><div class="panel"><div class="section-top"><div><h2 style="margin:0">Transaction History</h2><p class="muted">ক্লাব ফান্ডের সব আয় ও ব্যয়ের হিসাব।</p></div><button class="btn primary" id="refreshFundHistory" type="button">↻ Refresh History</button></div><div id="fundHistoryTable"><div class="fund-empty">লেনদেনের হিসাব লোড হচ্ছে...</div></div></div></section>
+
+    <section id="weeklyDonations" class="fund-subpage hidden">
+      <div class="panel">
+        <div class="section-top">
+          <div><h2 style="margin:0">Weekly Donation</h2><p class="muted">সব Approved / Registered Member-এর সাপ্তাহিক চাঁদার হিসাব। সদস্যের প্রোফাইলে ক্লিক করে নতুন রেকর্ড যোগ করুন।</p></div>
+          <button class="btn primary" id="refreshWeeklyDonations" type="button">↻ Refresh Members</button>
+        </div>
+        <div id="weeklyDonationMembers"><div class="fund-empty">সদস্যদের তথ্য লোড হচ্ছে...</div></div>
+      </div>
+    </section>
     </section>
 
 
     <section id="admins" class="page hidden">
       <div class="panel">
-        <div class="section-top"><div><h2 style="margin:0">Admin's</h2><p class="muted">সব Admin এখানে নতুন Admin-দের তথ্য দেখতে এবং প্রয়োজন হলে Member-এ ফিরিয়ে দিতে পারবে।</p></div><button class="btn primary" id="refreshAdmins" type="button">↻ Refresh Admins</button></div>
+        <div class="section-top"><div><h2 style="margin:0">Admin's</h2><p class="muted"></p></div><button class="btn primary" id="refreshAdmins" type="button">↻ Refresh Admins</button></div>
         <div id="adminsTable">Loading administrators...</div>
       </div>
     </section>
@@ -778,7 +827,6 @@ $("dashboardToggle").addEventListener("click",async()=>{
 
  if(button.dataset.retry==="true"){
   await loadDashboardSetting();
-  await loadMessageRecipients();
   return;
  }
  if(button.disabled)return;
@@ -1220,7 +1268,21 @@ async function memberAction(id,action,clicked){
 
    if(error)throw error;
    if(!data?.length)throw Error("No row updated. Check member_profiles UPDATE RLS policy.");
-   showMessage("Membership approved.");
+
+   // Keep the approval even if the SMS provider is temporarily unavailable.
+   let approvalMessage="Membership approved.";
+   try{
+    const {data:smsData,error:smsError}=await db.functions.invoke("send-sms",{
+     body:{user_id:id}
+    });
+    if(smsError)throw smsError;
+    if(!smsData?.success)throw Error(smsData?.error||"SMS was not confirmed by the server.");
+    approvalMessage+=" SMS request sent to the member.";
+   }catch(smsError){
+    console.error("Membership approved, but SMS failed:",smsError);
+    approvalMessage+=" SMS could not be sent: "+(smsError.message||"Unknown error");
+   }
+   showMessage(approvalMessage);
   }
 
   await loadMembers();
@@ -1241,118 +1303,98 @@ document.addEventListener("click",e=>{
  if(b)memberAction(b.dataset.id,b.dataset.action,b);
 });
 
-/* NOTICES */
+/* IMAGE NOTICES */
+const NOTICE_BUCKET="club-notices";
+const NOTICE_TARGET_BYTES=7.8*1024*1024;
+
 async function loadNotices(){
  const list=$("noticeList");
- list.textContent="Loading notices...";
-
- const {data,error}=await db.from("club_announcements")
-  .select("id,title,body,published,created_at")
-  .eq("published",true)
-  .order("created_at",{ascending:false})
-  .limit(20);
-
- if(error){
-  list.textContent="Could not load notices: "+error.message;
-  return;
- }
-
- if(!data?.length){
-  list.innerHTML="<p class='empty'>No published notices yet.</p>";
-  return;
- }
-
- list.innerHTML=data.map(n=>`
- <article class="notice-item">
- <h3>${escapeHTML(n.title||"Club Announcement")}</h3>
- <div class="notice-body">${escapeHTML(n.body||"")}</div>
- <p class="muted"><span class="status">Published</span> &nbsp; ${formatDate(n.created_at)}</p>
- <button class="btn reject" type="button" data-delete-notice="${escapeHTML(n.id)}">Delete Notice</button>
- </article>`).join("");
+ list.textContent="Loading published image notices...";
+ const {data,error}=await db.from("club_notice_images")
+  .select("id,title,image_path,created_at")
+  .order("created_at",{ascending:false}).limit(100);
+ if(error){list.textContent="Could not load image notices: "+error.message;return;}
+ if(!data?.length){list.innerHTML="<p class='empty'>No published image notices yet.</p>";return;}
+ list.innerHTML=data.map(n=>{
+  const url=db.storage.from(NOTICE_BUCKET).getPublicUrl(n.image_path).data.publicUrl;
+  return `<article class="gallery-admin-card">
+   <img src="${escapeHTML(url)}" alt="${escapeHTML(n.title)}" loading="lazy">
+   <div class="gallery-admin-info">
+    <p><strong>${escapeHTML(n.title)}</strong></p>
+    <p class="muted">${formatDate(n.created_at)} · <span class="status">Published</span></p>
+    <button class="btn reject" type="button" data-delete-image-notice="${escapeHTML(n.id)}" data-image-path="${escapeHTML(n.image_path)}">Delete Notice</button>
+   </div>
+  </article>`;
+ }).join("");
 }
 
-$("noticeForm").addEventListener("submit",async e=>{
+$("noticeImageForm").addEventListener("submit",async e=>{
  e.preventDefault();
  if(noticeBusy)return;
- clearMessage();
-
- const title=$("noticeTitle").value.trim();
- const body=$("noticeBody").value.trim();
-
- if(!title||!body){
-  showMessage("Please enter both the notice title and description.");
-  return;
+ const title=$("noticeImageTitle").value.trim();
+ const file=$("noticeImageFile").files?.[0];
+ if(!title||!file){showMessage("Notice title and image are required.");return;}
+ if(!file.type.startsWith("image/")&&!/\.(heic|heif|tif|tiff|bmp|avif)$/i.test(file.name)){
+  showMessage("Please choose a valid image file.");return;
  }
-
  noticeBusy=true;
- const btn=$("publishNoticeBtn");
- setButtonLoading(btn,true,"Publishing...");
- showLoading("Publishing notice...");
-
+ const btn=$("publishNoticeImageBtn");
+ setButtonLoading(btn,true,"Preparing image...");
+ showLoading("Converting and compressing notice image...");
+ let uploadedPath=null;
  try{
-  const {data:auth,error:authErr}=await db.auth.getUser();
-  if(authErr||!auth.user)throw Error("Please sign in again.");
-
-  const user=auth.user;
-  const {data:role,error:roleErr}=await db.from("club_roles")
-   .select("role").eq("user_id",user.id).maybeSingle();
-
-  if(roleErr)throw Error("Role check failed: "+roleErr.message);
-  if(role?.role!=="admin")throw Error("Only administrators can publish notices.");
-
-  const {error}=await db.from("club_announcements").insert({
-   title,body,published:true,created_by:user.id
+  const user=await verifyGalleryAdmin();
+  $("noticeImageCompressionStatus").textContent="Converting "+file.name+" ("+(file.size/1024/1024).toFixed(2)+" MB) to optimized JPEG...";
+  const optimizedFile=await compressGalleryImage(file);
+  if(optimizedFile.size>MAX_GALLERY_FILE_SIZE)throw Error("The converted image is still larger than 8 MB.");
+  $("noticeImageCompressionStatus").textContent="Ready to upload: "+(optimizedFile.size/1024/1024).toFixed(2)+" MB JPEG";
+  setButtonLoading(btn,true,"Uploading...");
+  showLoading("Uploading image notice...");
+  const path=`${user.id}/${Date.now()}-${crypto.randomUUID()}.jpg`;
+  const {error:uploadError}=await db.storage.from(NOTICE_BUCKET).upload(path,optimizedFile,{
+   cacheControl:"3600",upsert:false,contentType:"image/jpeg"
   });
-
-  if(error)throw error;
-
-  $("noticeForm").reset();
-  showMessage("Notice published successfully.");
+  if(uploadError)throw uploadError;
+  uploadedPath=path;
+  const {error:insertError}=await db.from("club_notice_images").insert({
+   title,image_path:path,uploaded_by:user.id
+  });
+  if(insertError){await db.storage.from(NOTICE_BUCKET).remove([path]);uploadedPath=null;throw insertError;}
+  $("noticeImageForm").reset();
+  $("noticeImageCompressionStatus").textContent="Published successfully · "+(optimizedFile.size/1024/1024).toFixed(2)+" MB";
+  showMessage("Image notice published successfully.");
   await loadNotices();
-
  }catch(err){
-  console.error("Notice publish failed:",err);
-  showMessage("Could not publish notice: "+(err.message||"Unknown error"));
+  console.error("Image notice publish failed:",err);
+  $("noticeImageCompressionStatus").textContent="Could not prepare or upload this image.";
+  showMessage("Could not publish image notice: "+(err.message||"Unknown error")+". Check the Notice SQL setup and Storage policies.");
  }finally{
-  hideLoading();
-  noticeBusy=false;
-  setButtonLoading(btn,false);
+  hideLoading();noticeBusy=false;setButtonLoading(btn,false);
  }
 });
 
 $("noticeList").addEventListener("click",async e=>{
- const btn=e.target.closest("[data-delete-notice]");
- if(!btn||noticeBusy||!confirm("Are you sure you want to delete this notice?"))return;
-
+ const btn=e.target.closest("[data-delete-image-notice]");
+ if(!btn||noticeBusy||!confirm("Delete this image notice?"))return;
  noticeBusy=true;
  setButtonLoading(btn,true,"Deleting...");
- showLoading("Deleting notice...");
-
+ showLoading("Deleting image notice...");
  try{
-  const {data:auth,error:authErr}=await db.auth.getUser();
-  if(authErr||!auth.user)throw Error("Please sign in again.");
-
-  const {data:role,error:roleErr}=await db.from("club_roles")
-   .select("role").eq("user_id",auth.user.id).maybeSingle();
-
-  if(roleErr)throw Error("Role check failed: "+roleErr.message);
-  if(role?.role!=="admin")throw Error("Only administrators can delete notices.");
-
-  const {data,error}=await db.from("club_announcements")
-   .delete().eq("id",btn.dataset.deleteNotice).select("id");
-
+  await verifyGalleryAdmin();
+  const {data,error}=await db.from("club_notice_images").delete()
+   .eq("id",btn.dataset.deleteImageNotice).select("id,image_path");
   if(error)throw error;
-  if(!data?.length)throw Error("No notice deleted. Check DELETE RLS policy.");
-
-  showMessage("Notice deleted successfully.");
+  if(!data?.length)throw Error("No notice record deleted. Check the table DELETE policy.");
+  const path=data[0].image_path||btn.dataset.imagePath;
+  const {error:storageError}=await db.storage.from(NOTICE_BUCKET).remove([path]);
+  if(storageError)throw Error("Notice record deleted, but image cleanup failed: "+storageError.message);
+  showMessage("Image notice deleted successfully.");
   await loadNotices();
-
  }catch(err){
-  console.error("Notice deletion failed:",err);
-  showMessage("Could not delete notice: "+(err.message||"Unknown error"));
+  console.error("Image notice deletion failed:",err);
+  showMessage("Could not delete image notice: "+(err.message||"Unknown error"));
  }finally{
-  hideLoading();
-  noticeBusy=false;
+  hideLoading();noticeBusy=false;
  }
 });
 
@@ -1749,14 +1791,36 @@ async function loadFundData(){
  const {data,error}=await db.from("club_fund_transactions").select("*").order("transaction_date",{ascending:false}).order("created_at",{ascending:false});
  if(error)throw Error("Fund data load failed: "+error.message);
  fundTransactions=data||[];
- // Resolve the administrator's real name from member_profiles using the recorded user ID.
+ // Resolve recorder names by profile ID. For the currently signed-in admin,
+ // also fall back to the profile email in case their member_profiles.id differs
+ // from the Supabase Auth user ID.
  const recorderIds=[...new Set(fundTransactions.map(t=>t.recorded_by).filter(Boolean))];
+ const nameById=new Map();
  if(recorderIds.length){
-  const {data:profiles,error:profileError}=await db.from("member_profiles").select("id,full_name").in("id",recorderIds);
-  if(profileError)console.warn("Could not resolve fund recorder names:",profileError.message);
-  const nameById=new Map((profiles||[]).map(p=>[p.id,p.full_name]));
-  fundTransactions=fundTransactions.map(t=>({...t,recorded_by_name:nameById.get(t.recorded_by)||t.recorded_by_email||"নাম পাওয়া যায়নি"}));
+  const {data:profiles,error:profileError}=await db.from("member_profiles")
+   .select("id,full_name,email").in("id",recorderIds);
+  if(profileError)console.warn("Could not resolve fund recorder names by ID:",profileError.message);
+  (profiles||[]).forEach(p=>{if(p.id&&p.full_name)nameById.set(String(p.id),p.full_name);});
  }
+ let currentAdminName="";
+ if(currentUser?.id && recorderIds.includes(currentUser.id) && !nameById.has(String(currentUser.id))){
+  if(currentUser.email){
+   const {data:ownProfile,error:ownProfileError}=await db.from("member_profiles")
+    .select("id,full_name,email").eq("email",currentUser.email).maybeSingle();
+   if(ownProfileError)console.warn("Could not resolve current admin profile by email:",ownProfileError.message);
+   if(ownProfile?.full_name)currentAdminName=ownProfile.full_name;
+  }
+  currentAdminName=currentAdminName
+   ||currentUser.user_metadata?.full_name
+   ||currentUser.user_metadata?.name
+   ||currentUser.user_metadata?.display_name
+   ||"";
+  if(currentAdminName)nameById.set(String(currentUser.id),currentAdminName);
+ }
+ fundTransactions=fundTransactions.map(t=>({
+  ...t,
+  recorded_by_name:nameById.get(String(t.recorded_by))||t.recorded_by_email||"নাম পাওয়া যায়নি"
+ }));
  renderFund();
 }
 async function saveFundTransaction(payload,formId,buttonId){
@@ -1784,6 +1848,133 @@ $("fundExpenseForm").addEventListener("submit",async e=>{
 $("refreshFund").addEventListener("click",()=>buttonTask("refreshFund","Refreshing...","Loading club fund...",loadFundData));
 $("refreshFundHistory").addEventListener("click",()=>buttonTask("refreshFundHistory","Refreshing...","Loading transaction history...",loadFundData));
 $("incomeDate").value=localISODate();$("expenseDate").value=localISODate();
+
+/* WEEKLY DONATION MANAGEMENT */
+let weeklyDonationRows=[];
+let weeklyDonationBusy=false;
+
+function renderWeeklyDonationMembers(){
+ const box=$("weeklyDonationMembers");
+ const approved=members.filter(m=>m.status==="approved");
+ if(!approved.length){
+  box.innerHTML="<p class='empty'>এখনো কোনো Approved Member পাওয়া যায়নি।</p>";
+  return;
+ }
+ const totals=new Map();
+ weeklyDonationRows.forEach(row=>{
+  const key=String(row.member_id);
+  const current=totals.get(key)||{amount:0,weeks:0};
+  current.amount+=Number(row.amount||0);
+  current.weeks+=Number(row.weeks_count||0);
+  totals.set(key,current);
+ });
+ box.innerHTML=`<div class="weekly-member-grid">${approved.map(m=>{
+  const total=totals.get(String(m.id))||{amount:0,weeks:0};
+  const photo=photoURL(m.profile_photo_path);
+  const avatar=photo
+   ?`<img class="member-photo" src="${escapeHTML(photo)}" alt="" onerror="this.outerHTML='<span class=&quot;member-photo&quot; style=&quot;display:grid;place-items:center&quot;>${escapeHTML(initials(m.full_name))}</span>'">`
+   :`<span class="member-photo" style="display:grid;place-items:center">${escapeHTML(initials(m.full_name))}</span>`;
+  return `<button type="button" class="weekly-member-card" data-weekly-member="${escapeHTML(m.id)}">
+   ${avatar}<span style="min-width:0;flex:1"><strong>${escapeHTML(m.full_name||"Unnamed Member")}</strong><small>${escapeHTML(m.mobile||m.email||"Member")}</small><small>${total.weeks} সপ্তাহ জমা</small></span>
+   <span class="weekly-total">${taka(total.amount)}</span>
+  </button>`;
+ }).join("")}</div>`;
+}
+
+async function loadWeeklyDonationData(){
+ const box=$("weeklyDonationMembers");
+ box.innerHTML="<div class='fund-empty'>সদস্যদের চাঁদার হিসাব লোড হচ্ছে...</div>";
+ if(!members.length) await loadMembers();
+ const {data,error}=await db.from("weekly_donations")
+  .select("id,member_id,amount,donation_date,weeks_count,recorded_by,created_at")
+  .order("donation_date",{ascending:false})
+  .order("created_at",{ascending:false});
+ if(error)throw Error("Weekly donation data load failed: "+error.message);
+ weeklyDonationRows=data||[];
+ renderWeeklyDonationMembers();
+}
+
+function weeklyDonationHistoryHTML(rows){
+ if(!rows.length)return "<p class='muted'>এই সদস্যের কোনো চাঁদার রেকর্ড এখনো নেই।</p>";
+ return `<div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>টাকা</th><th>সপ্তাহ</th></tr></thead><tbody>${rows.map(row=>`<tr><td>${formatDate(row.donation_date)}</td><td>${taka(row.amount)}</td><td>${Number(row.weeks_count||0)} সপ্তাহ</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+async function openWeeklyDonationModal(memberId){
+ const member=members.find(m=>String(m.id)===String(memberId));
+ if(!member)return;
+ $("weeklyDonationMemberId").value=member.id;
+ $("weeklyDonationAmount").value="";
+ $("weeklyDonationDate").value=localISODate();
+ $("weeklyDonationWeeks").value="1";
+ const photo=photoURL(member.profile_photo_path);
+ $("weeklyDonationProfile").innerHTML=`${photo?`<img class="member-photo" src="${escapeHTML(photo)}" alt="">`:`<span class="member-photo" style="display:grid;place-items:center">${escapeHTML(initials(member.full_name))}</span>`}<div><strong>${escapeHTML(member.full_name||"Unnamed Member")}</strong><div class="muted">${escapeHTML(member.email||"")}${member.mobile?" · "+escapeHTML(member.mobile):""}</div></div>`;
+ $("weeklyDonationHistory").innerHTML="<p class='muted'>চাঁদার হিসাব লোড হচ্ছে...</p>";
+ $("weeklyDonationModal").classList.remove("hidden");
+ const {data,error}=await db.from("weekly_donations")
+  .select("id,amount,donation_date,weeks_count")
+  .eq("member_id",member.id)
+  .order("donation_date",{ascending:false})
+  .order("created_at",{ascending:false});
+ if(error){
+  $("weeklyDonationHistory").innerHTML=`<p class="empty">ইতিহাস লোড করা যায়নি: ${escapeHTML(error.message)}</p>`;
+  return;
+ }
+ $("weeklyDonationHistory").innerHTML=weeklyDonationHistoryHTML(data||[]);
+}
+
+function closeWeeklyDonationModal(){
+ $("weeklyDonationModal").classList.add("hidden");
+}
+$("weeklyDonationMembers").addEventListener("click",e=>{
+ const card=e.target.closest("[data-weekly-member]");
+ if(card)openWeeklyDonationModal(card.dataset.weeklyMember);
+});
+$("closeWeeklyDonationModal").addEventListener("click",closeWeeklyDonationModal);
+$("cancelWeeklyDonation").addEventListener("click",closeWeeklyDonationModal);
+$("weeklyDonationModal").addEventListener("click",e=>{
+ if(e.target===$("weeklyDonationModal"))closeWeeklyDonationModal();
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&!$("weeklyDonationModal").classList.contains("hidden"))closeWeeklyDonationModal();
+});
+$("weeklyDonationForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(weeklyDonationBusy)return;
+ const memberId=$("weeklyDonationMemberId").value;
+ const amount=Number($("weeklyDonationAmount").value);
+ const weeks=Number($("weeklyDonationWeeks").value);
+ const date=$("weeklyDonationDate").value;
+ if(!memberId||!Number.isFinite(amount)||amount<=0||!Number.isInteger(weeks)||weeks<1||!date){
+  showMessage("সঠিক টাকা, তারিখ এবং সপ্তাহের সংখ্যা লিখুন।");
+  return;
+ }
+ weeklyDonationBusy=true;
+ const button=$("saveWeeklyDonationBtn");
+ setButtonLoading(button,true,"Saving...");
+ showLoading("Saving weekly donation...");
+ try{
+  const {error}=await db.from("weekly_donations").insert({
+   member_id:memberId,
+   amount,
+   donation_date:date,
+   weeks:weeks,
+   weeks_count:weeks,
+   recorded_by:currentUser.id
+  });
+  if(error)throw error;
+  await loadWeeklyDonationData();
+  await openWeeklyDonationModal(memberId);
+  showMessage("সাপ্তাহিক চাঁদার তথ্য সফলভাবে সংরক্ষণ হয়েছে।");
+ }catch(err){
+  console.error("Weekly donation save failed:",err);
+  showMessage("চাঁদার তথ্য সংরক্ষণ করা যায়নি: "+(err.message||"Unknown error"));
+ }finally{
+  hideLoading();
+  setButtonLoading(button,false);
+  weeklyDonationBusy=false;
+ }
+});
+$("refreshWeeklyDonations").addEventListener("click",()=>buttonTask("refreshWeeklyDonations","Refreshing...","Loading weekly donation members...",loadWeeklyDonationData));
 
 /* ADMIN MEMBER MESSAGING */
 const MESSAGE_BUCKET="club-message-attachments";
@@ -1825,6 +2016,7 @@ $("adminMessageForm").addEventListener("submit",async e=>{
 });
 $("refreshMessages").addEventListener("click",async()=>{try{await loadMessageRecipients();await loadAdminMessages();}catch(e){showMessage(e.message);}});
 
+
 /* NAVIGATION */
 function openPage(page){
  document.querySelectorAll(".page").forEach(s=>{
@@ -1851,11 +2043,12 @@ function openPage(page){
   active:"Active Members",
   election:"Executive President Election",
   rejected:"Rejected Users",
-  notices:"Notice Center",
+  notices:"Image Notice",
   events:"Event Center",
   settings:"Settings",
   gallery:"Gallery",
   admins:"Admin's",
+  messages:"Messages",
   clubAccount:"Club Account"
  };
 
@@ -1868,7 +2061,7 @@ function openPage(page){
  if(page==="election")loadElection();
  if(page==="settings")loadDashboardSetting();
  if(page==="admins")loadAdmins();
- if(page==="messages")loadAdminMessages();
+ if(page==="messages"){loadMessageRecipients().then(loadAdminMessages).catch(err=>showMessage("মেসেজ অপশন লোড করা যায়নি: "+err.message));}
  if(page==="clubAccount"){
   openFundTab("fund");
   loadFundData();
@@ -1880,7 +2073,7 @@ document.querySelectorAll(".nav[data-page]").forEach(b=>{
 });
 
 function openFundTab(tab){
- const allowed=["fund","fundIncome","fundExpense","fundHistory"];
+ const allowed=["fund","fundIncome","fundExpense","fundHistory","weeklyDonations"];
  if(!allowed.includes(tab)) return;
  allowed.forEach(id=>{
   const section=$(id);
@@ -1891,6 +2084,7 @@ function openFundTab(tab){
   b.classList.toggle("active",b.dataset.fundTab===tab);
  });
  if(tab==="fund"||tab==="fundHistory") loadFundData();
+ if(tab==="weeklyDonations") loadWeeklyDonationData().catch(err=>{console.error(err);$("weeklyDonationMembers").innerHTML=`<p class="empty">Weekly Donation লোড করা যায়নি: ${escapeHTML(err.message||"Unknown error")}</p>`;});
 }
 document.querySelectorAll("[data-fund-tab]").forEach(b=>{
  b.addEventListener("click",()=>openFundTab(b.dataset.fundTab));
