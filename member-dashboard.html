@@ -715,6 +715,67 @@ body{background:#f3f7f3;color:#173326}
 @media(max-width:760px){.sidebar.open{box-shadow:12px 0 35px rgba(20,83,45,.2)}}
 </style>
 
+
+<style id="omkar-premium-header">
+/* Premium compact member-dashboard header */
+.topbar{
+  position:relative;display:flex;align-items:center;justify-content:space-between;
+  gap:22px;margin:0 0 25px;padding:16px 19px;min-height:82px;
+  background:linear-gradient(135deg,#ffffff 0%,#f8fbf8 100%);
+  border:1px solid #dce8df;border-radius:18px;
+  box-shadow:0 9px 26px rgba(20,83,45,.075),0 2px 5px rgba(20,83,45,.035);
+}
+.topbar:before{content:"";position:absolute;left:0;top:15px;bottom:15px;width:4px;border-radius:0 5px 5px 0;background:linear-gradient(180deg,#176238,#b4232f)}
+.topbar-heading{min-width:0;gap:12px;padding-left:4px}
+.topbar h1{font-size:24px;letter-spacing:-.75px;line-height:1.15;color:#173326}
+.topbar p{margin-top:5px;font-size:11px;color:#718078}
+.topbar-tools{gap:9px;padding:5px 6px 5px 9px;background:#eef4ef;border:1px solid #e1ebe3;border-radius:15px}
+/* Theme control first, then search, notifications and member profile */
+#themeToggle{order:1;width:38px;height:38px;flex-basis:38px;border-radius:11px;background:#174d30;color:#fff;border:1px solid #174d30;box-shadow:0 4px 10px rgba(20,83,45,.15);font-size:18px}
+#themeToggle:hover{background:#23643e;transform:translateY(-1px)}
+.dashboard-search{order:2;width:235px;height:38px;border-radius:11px;background:#fff;border:1px solid #dce8df;box-shadow:inset 0 1px 2px rgba(20,83,45,.025);padding:0 12px}
+.dashboard-search input{font-size:11px}
+.dashboard-search:focus-within{border-color:#4b8b61;box-shadow:0 0 0 3px rgba(23,98,56,.10)}
+#notificationButton{order:3;width:38px;height:38px;flex-basis:38px;border-radius:11px;background:#fff;border:1px solid #dce8df;color:#315d40}
+#notificationButton:hover{background:#e5f0e7;color:#14532d}
+.header-member{order:4;margin-left:2px;padding-left:12px;border-left:1px solid #d9e5dc;gap:9px}
+.header-member-copy strong{color:#173326;font-size:11px}
+.header-member-copy small{color:#718078}
+.header-member .avatar{width:38px;height:38px;border:2px solid #fff;box-shadow:0 0 0 1px #cbded0,0 3px 9px rgba(20,83,45,.12)}
+body.dark-mode .topbar{background:linear-gradient(135deg,#202b24,#1b2820);border-color:#34483a;box-shadow:0 9px 26px rgba(0,0,0,.22)}
+body.dark-mode .topbar h1{color:#f0f7f1}
+body.dark-mode .topbar p{color:#a7b9ac}
+body.dark-mode .topbar-tools{background:#17251c;border-color:#34483a}
+body.dark-mode #themeToggle{background:#b4232f;border-color:#b4232f;color:#fff}
+body.dark-mode .dashboard-search{background:#202b24;border-color:#405b48}
+body.dark-mode .dashboard-search input{color:#f0f7f1}
+body.dark-mode .dashboard-search input::placeholder{color:#9eafa2}
+body.dark-mode #notificationButton{background:#202b24;border-color:#405b48;color:#d7e7da}
+body.dark-mode .header-member{border-left-color:#405b48}
+body.dark-mode .header-member-copy strong{color:#f0f7f1}
+body.dark-mode .header-member-copy small{color:#a7b9ac}
+body.dark-mode .header-member .avatar{border-color:#26392c;box-shadow:0 0 0 1px #52705a}
+@media(max-width:1050px){
+ .topbar{gap:12px;padding:14px 15px}
+ .topbar-tools{gap:7px}
+ .dashboard-search{width:190px}
+}
+@media(max-width:760px){
+ .topbar{padding:13px 13px 14px;gap:12px;border-radius:15px}
+ .topbar-tools{width:100%;justify-content:flex-end;flex-wrap:nowrap;padding:5px}
+ .dashboard-search{width:auto;flex:1;min-width:80px}
+ .header-member{margin-left:0;padding-left:8px}
+}
+@media(max-width:420px){
+ .topbar{align-items:stretch}
+ .topbar-heading{flex:1}
+ .topbar-tools{gap:6px}
+ .dashboard-search{order:2;flex:1 1 auto;width:auto}
+ #themeToggle{order:1}
+ #notificationButton{order:3}
+ .header-member{order:4}
+}
+</style>
 </head>
 <body>
 <header class="site-nav">
@@ -810,9 +871,9 @@ body{background:#f3f7f3;color:#173326}
  </section>
 
  <section class="page" id="page-activities"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Announcements</h2></div><div class="list" id="allAnnouncements"><div class="empty">Loading announcements...</div></div></div></section>
- <section class="page" id="page-messages"><h2 class="page-title">Messages</h2><p class="page-description">Messages and attachments from Omkar Club administrators.</p><div class="card"><div class="section-heading"><h2>Inbox</h2><button type="button" id="refreshMemberMessages">↻ Refresh</button></div><div id="memberMessagesList" class="list"><div class="empty">Loading messages...</div></div></div></section>
- <section class="page" id="page-documents"><h2 class="page-title">Documents</h2><p class="page-description">Your club documents area.</p><div class="card"><div class="empty">No documents are available here yet.</div></div></section>
- <section class="page" id="page-events"><h2 class="page-title">Club Events</h2><p class="page-description">Browse upcoming club events.</p><div class="card"><div class="section-heading"><h2>Events</h2></div><div class="list" id="allEvents"><div class="empty">Loading events...</div></div></div></section>
+ <section class="page" id="page-messages"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Inbox</h2><button type="button" id="refreshMemberMessages">↻ Refresh</button></div><div id="memberMessagesList" class="list"><div class="empty">Loading messages...</div></div></div></section>
+ <section class="page" id="page-documents"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="empty">No documents are available here yet.</div></div></section>
+ <section class="page" id="page-events"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Events</h2></div><div class="list" id="allEvents"><div class="empty">Loading events...</div></div></div></section>
  <section class="page" id="page-contribute">
   <h2 class="page-title"></h2>
   <p class="page-description"></p>
@@ -1502,7 +1563,7 @@ async function loadMemberMessages(){
      attachments.push(`<div class="message-attachment"><a class="btn btn-light" href="${escapeHTML(signed.data.signedUrl)}" target="_blank" rel="noopener noreferrer">📎 ${fileName} (${sizeLabel})</a><a class="message-download" href="${escapeHTML(downloadURL)}" target="_blank" rel="noopener noreferrer" download="${fileName}">⬇ Download</a></div>`);
     }
    }
-   cards.push(`<article class="list-item"><div class="section-heading"><strong>Omkar Club Admin</strong><small>${escapeHTML(new Date(row.created_at).toLocaleString())}</small></div>${row.body?`<p style="white-space:pre-wrap;line-height:1.7">${escapeHTML(row.body)}</p>`:""}${attachments.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${attachments.join("")}</div>`:""}</article>`);
+   cards.push(`<article class="list-item"><div class="section-heading"><strong>Omkar Club Administrator Panel</strong><small>${escapeHTML(new Date(row.created_at).toLocaleString())}</small></div>${row.body?`<p style="white-space:pre-wrap;line-height:1.7">${escapeHTML(row.body)}</p>`:""}${attachments.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${attachments.join("")}</div>`:""}</article>`);
   }
   box.innerHTML=cards.join("");
  }catch(e){console.error("Member messages load failed:",e);box.innerHTML=`<div class="empty">Could not load messages: ${escapeHTML(e.message)}</div>`;}
