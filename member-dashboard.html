@@ -630,7 +630,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
 /* WhatsApp-inspired member chat */
 .wa-chat-card{border:1px solid #dce8df;border-radius:18px;overflow:hidden;background:#efeae2;box-shadow:0 12px 32px rgba(20,83,45,.09)}
 .wa-chat-head{display:flex;align-items:center;gap:12px;padding:14px 18px;background:#14532d;color:#fff}
-.wa-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#14532d;font-weight:800;letter-spacing:.5px;border:2px solid #d1e7d7}
+.wa-avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffffff,#e9f5ed);color:#14532d;border:2px solid #b9ddc5;box-shadow:0 2px 8px rgba(0,0,0,.16);flex:0 0 46px}.wa-avatar svg{width:29px;height:29px;display:block}
 .wa-head-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.wa-head-copy strong{font-size:15px}.wa-head-copy span{font-size:11px;color:#d7eadc}.wa-head-copy i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8ee6a6;margin-right:5px}
 .wa-refresh{margin-left:auto;border:1px solid #ffffff55;border-radius:9px;background:#ffffff18;color:#fff;padding:8px 12px;font-weight:700;cursor:pointer}
 .wa-chat-body{padding:22px clamp(12px,3vw,28px);min-height:310px;max-height:68vh;overflow:auto;background-color:#efeae2;background-image:radial-gradient(#d8d0c4 0.7px,transparent .7px);background-size:17px 17px;display:flex;flex-direction:column;gap:13px}
@@ -884,9 +884,9 @@ body.dark-mode .header-member .avatar{border-color:#26392c;box-shadow:0 0 0 1px 
  </section>
 
  <section class="page" id="page-activities"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Announcements</h2></div><div class="list" id="allAnnouncements"><div class="empty">Loading announcements...</div></div></div></section>
- <section class="page" id="page-messages"><h2 class="page-title">Messages</h2><p class="page-description">Omkar Club Admin-এর সঙ্গে আপনার মেসেজ।</p><div class="wa-chat-card"><div class="wa-chat-head"><div class="wa-avatar">OC</div><div class="wa-head-copy"><strong>Omkar Club Admin</strong><span><i></i> Club messages</span></div><button type="button" id="refreshMemberMessages" class="wa-refresh">↻ Refresh</button></div><div id="memberMessagesList" class="wa-chat-body"><div class="empty">Loading messages...</div></div><div class="wa-chat-foot">🔒 আপনার মেসেজ শুধু অনুমোদিত অ্যাকাউন্ট থেকেই দেখা যাবে</div></div></section>
- <section class="page" id="page-documents"><h2 class="page-title">Documents</h2><p class="page-description">Your club documents area.</p><div class="card"><div class="empty">No documents are available here yet.</div></div></section>
- <section class="page" id="page-events"><h2 class="page-title">Club Events</h2><p class="page-description">Browse upcoming club events.</p><div class="card"><div class="section-heading"><h2>Events</h2></div><div class="list" id="allEvents"><div class="empty">Loading events...</div></div></div></section>
+ <section class="page" id="page-messages"><h2 class="page-title"></h2><p class="page-description"></p><div class="wa-chat-card"><div class="wa-chat-head"><div class="wa-avatar" role="img" aria-label="Omkar Club AI Chatbot"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 5v5" stroke="#14532d" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="4" r="2.5" fill="#d94848"/><rect x="8" y="12" width="32" height="27" rx="9" fill="#14532d"/><path d="M8 22H4m40 0h-4" stroke="#14532d" stroke-width="3" stroke-linecap="round"/><rect x="13" y="18" width="22" height="14" rx="5" fill="#f8fff9"/><circle cx="19" cy="25" r="2.2" fill="#d94848"/><circle cx="29" cy="25" r="2.2" fill="#d94848"/><path d="M19 35h10" stroke="#cce8d3" stroke-width="2.5" stroke-linecap="round"/><path d="M16 43l2-4m14 4-2-4" stroke="#14532d" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="wa-head-copy"><strong>Omkar Club Administrator</strong><span><i></i> Club messages</span></div><button type="button" id="refreshMemberMessages" class="wa-refresh">↻ Refresh</button></div><div id="memberMessagesList" class="wa-chat-body"><div class="empty">Loading messages...</div></div><div class="wa-chat-foot">🔒 Your message will be visible only from the approved accountে</div></div></section>
+ <section class="page" id="page-documents"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="empty">No documents are available here yet.</div></div></section>
+ <section class="page" id="page-events"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Events</h2></div><div class="list" id="allEvents"><div class="empty">Loading events...</div></div></div></section>
  <section class="page" id="page-contribute">
   <h2 class="page-title"></h2>
   <p class="page-description"></p>
@@ -1562,7 +1562,7 @@ async function loadMemberMessages(){
    const attachments=[];
    for(const f of row.club_message_attachments||[]){
     const signed=await db.storage.from(MESSAGE_BUCKET).createSignedUrl(f.bucket_path,3600);
-    if(signed.error){attachments.push(`<div class="muted">📎 ${escapeHTML(f.file_name)} — ফাইলটি এখন দেখানো/ডাউনলোড করা যাচ্ছে না</div>`);continue;}
+    if(signed.error){attachments.push(`<div class="muted">📎 ${escapeHTML(f.file_name)} — The file is not showing/downloading</div>`);continue;}
     const fileName=escapeHTML(f.file_name||'attachment');
     const mime=String(f.mime_type||'').toLowerCase();
     const isImage=mime.startsWith('image/')||/\.(png|jpe?g|gif|webp|bmp|svg|avif|heic|heif|tiff?)$/i.test(f.file_name||'');
@@ -1616,7 +1616,7 @@ init();
  <img id="messageImageViewerImg" alt="Message attachment">
  <div class="image-viewer-actions">
   <a id="messageImageViewerDownload" href="#" download>⬇ High quality download</a>
-  <button type="button" id="messageImageViewerClose">বন্ধ করুন ✕</button>
+  <button type="button" id="messageImageViewerClose"></button>
  </div>
 </div>
 <script>
@@ -1642,3 +1642,4 @@ init();
 </script>
 </body>
 </html>
+
