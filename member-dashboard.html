@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -627,6 +626,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
   .page{animation:none!important}
 }
 
+/* Tap an attachment image to open its full-size preview and download action */
+.message-attachments{display:grid;gap:12px;margin-top:12px}
+.message-attachment{display:inline-flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:100%;padding:10px;border:1px solid #e5eadf;border-radius:12px;background:#fbfdf9}
+.message-image-tap{display:block;padding:0;border:0;background:transparent;cursor:zoom-in;max-width:min(100%,560px);border-radius:10px;overflow:hidden}
+.message-image-preview{display:block;max-width:100%;max-height:560px;width:auto;height:auto;object-fit:contain;background:#f0f2ed}
+.message-download{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border:0;border-radius:9px;background:var(--green);color:#fff;font-size:13px;font-weight:700;text-decoration:none}
+.message-download:hover{filter:brightness(.94)}
+.image-viewer{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:18px;background:rgba(10,16,12,.94)}
+.image-viewer.open{display:flex}
+.image-viewer img{display:block;max-width:min(96vw,1200px);max-height:calc(100vh - 125px);width:auto;height:auto;object-fit:contain;background:#fff;border-radius:8px}
+.image-viewer-actions{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.image-viewer-actions button,.image-viewer-actions a{border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;text-decoration:none}
+.image-viewer-actions button{background:#fff;color:#183d29}
+.image-viewer-actions a{background:#27834a;color:#fff}
 </style>
 </head>
 <body>
@@ -723,7 +736,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
  </section>
 
  <section class="page" id="page-activities"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Announcements</h2></div><div class="list" id="allAnnouncements"><div class="empty">Loading announcements...</div></div></div></section>
- <section class="page" id="page-messages"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Inbox</h2><button type="button" id="refreshMemberMessages">↻ Refresh</button></div><div id="memberMessagesList" class="list"><div class="empty">Loading messages...</div></div></div></section>
+ <section class="page" id="page-messages"><h2 class="page-title">Messages</h2><p class="page-description">Messages and attachments from Omkar Club administrators.</p><div class="card"><div class="section-heading"><h2>Inbox</h2><button type="button" id="refreshMemberMessages">↻ Refresh</button></div><div id="memberMessagesList" class="list"><div class="empty">Loading messages...</div></div></div></section>
  <section class="page" id="page-documents"><h2 class="page-title">Documents</h2><p class="page-description">Your club documents area.</p><div class="card"><div class="empty">No documents are available here yet.</div></div></section>
  <section class="page" id="page-events"><h2 class="page-title">Club Events</h2><p class="page-description">Browse upcoming club events.</p><div class="card"><div class="section-heading"><h2>Events</h2></div><div class="list" id="allEvents"><div class="empty">Loading events...</div></div></div></section>
  <section class="page" id="page-contribute">
@@ -1400,10 +1413,22 @@ async function loadMemberMessages(){
    const attachments=[];
    for(const f of row.club_message_attachments||[]){
     const signed=await db.storage.from(MESSAGE_BUCKET).createSignedUrl(f.bucket_path,3600);
-    if(signed.error){attachments.push(`<div class="muted">📎 ${escapeHTML(f.file_name)} — Download unavailable</div>`);continue;}
-    attachments.push(`<a class="btn btn-light" href="${escapeHTML(signed.data.signedUrl)}" target="_blank" rel="noopener noreferrer" download="${escapeHTML(f.file_name)}">⬇ ${escapeHTML(f.file_name)} (${Math.ceil((f.size_bytes||0)/1024)} KB)</a>`);
+    if(signed.error){attachments.push(`<div class="muted">📎 ${escapeHTML(f.file_name)} — ফাইলটি এখন দেখানো/ডাউনলোড করা যাচ্ছে না</div>`);continue;}
+    const fileName=escapeHTML(f.file_name||'attachment');
+    const mime=String(f.mime_type||'').toLowerCase();
+    const isImage=mime.startsWith('image/')||/\.(png|jpe?g|gif|webp|bmp|svg|avif|heic|heif|tiff?)$/i.test(f.file_name||'');
+    const sizeLabel=Math.max(1,Math.ceil((f.size_bytes||0)/1024))+' KB';
+    if(isImage){
+     const downloadSigned=await db.storage.from(MESSAGE_BUCKET).createSignedUrl(f.bucket_path,3600,{download:f.file_name||true});
+     const downloadURL=downloadSigned.error?signed.data.signedUrl:downloadSigned.data.signedUrl;
+     attachments.push(`<div class="message-attachment"><button type="button" class="message-image-tap" data-full-image="${escapeHTML(signed.data.signedUrl)}" data-download-url="${escapeHTML(downloadURL)}" data-image-name="${fileName}" aria-label="ছবিতে ট্যাপ করে বড় করে দেখুন"><img class="message-image-preview" src="${escapeHTML(signed.data.signedUrl)}" alt="${fileName}" loading="lazy"></button><a class="message-download" href="${escapeHTML(downloadURL)}" target="_blank" rel="noopener noreferrer" download="${fileName}">⬇ High quality download · ${sizeLabel}</a></div>`);
+    }else{
+     const downloadSigned=await db.storage.from(MESSAGE_BUCKET).createSignedUrl(f.bucket_path,3600,{download:f.file_name||true});
+     const downloadURL=downloadSigned.error?signed.data.signedUrl:downloadSigned.data.signedUrl;
+     attachments.push(`<div class="message-attachment"><a class="btn btn-light" href="${escapeHTML(signed.data.signedUrl)}" target="_blank" rel="noopener noreferrer">📎 ${fileName} (${sizeLabel})</a><a class="message-download" href="${escapeHTML(downloadURL)}" target="_blank" rel="noopener noreferrer" download="${fileName}">⬇ Download</a></div>`);
+    }
    }
-   cards.push(`<article class="list-item"><div class="section-heading"><strong>Omkar Club Administrator Panel</strong><small>${escapeHTML(new Date(row.created_at).toLocaleString())}</small></div>${row.body?`<p style="white-space:pre-wrap;line-height:1.7">${escapeHTML(row.body)}</p>`:""}${attachments.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${attachments.join("")}</div>`:""}</article>`);
+   cards.push(`<article class="list-item"><div class="section-heading"><strong>Omkar Club Admin</strong><small>${escapeHTML(new Date(row.created_at).toLocaleString())}</small></div>${row.body?`<p style="white-space:pre-wrap;line-height:1.7">${escapeHTML(row.body)}</p>`:""}${attachments.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${attachments.join("")}</div>`:""}</article>`);
   }
   box.innerHTML=cards.join("");
  }catch(e){console.error("Member messages load failed:",e);box.innerHTML=`<div class="empty">Could not load messages: ${escapeHTML(e.message)}</div>`;}
@@ -1435,6 +1460,34 @@ db.auth.onAuthStateChange((event,session)=>{
 });
 
 init();
+})();
+</script>
+<div class="image-viewer" id="messageImageViewer" role="dialog" aria-modal="true" aria-label="ছবি বড় করে দেখুন">
+ <img id="messageImageViewerImg" alt="Message attachment">
+ <div class="image-viewer-actions">
+  <a id="messageImageViewerDownload" href="#" download>⬇ High quality download</a>
+  <button type="button" id="messageImageViewerClose">বন্ধ করুন ✕</button>
+ </div>
+</div>
+<script>
+(function(){
+ const viewer=document.getElementById('messageImageViewer');
+ const viewerImg=document.getElementById('messageImageViewerImg');
+ const download=document.getElementById('messageImageViewerDownload');
+ const close=()=>{viewer.classList.remove('open');viewerImg.removeAttribute('src');download.href='#';document.body.style.overflow='';};
+ document.addEventListener('click',function(e){
+  const trigger=e.target.closest('.message-image-tap');
+  if(trigger){
+   viewerImg.src=trigger.dataset.fullImage;
+   viewerImg.alt=trigger.dataset.imageName||'Message attachment';
+   download.href=trigger.dataset.downloadUrl;
+   download.setAttribute('download',trigger.dataset.imageName||'image');
+   viewer.classList.add('open');document.body.style.overflow='hidden';
+  }
+ });
+ document.getElementById('messageImageViewerClose').addEventListener('click',close);
+ viewer.addEventListener('click',e=>{if(e.target===viewer)close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer.classList.contains('open'))close();});
 })();
 </script>
 </body>
