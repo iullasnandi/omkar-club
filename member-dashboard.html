@@ -627,13 +627,26 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
 }
 
 /* Tap an attachment image to open its full-size preview and download action */
+/* WhatsApp-inspired member chat */
+.wa-chat-card{border:1px solid #dce8df;border-radius:18px;overflow:hidden;background:#efeae2;box-shadow:0 12px 32px rgba(20,83,45,.09)}
+.wa-chat-head{display:flex;align-items:center;gap:12px;padding:14px 18px;background:#14532d;color:#fff}
+.wa-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#14532d;font-weight:800;letter-spacing:.5px;border:2px solid #d1e7d7}
+.wa-head-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.wa-head-copy strong{font-size:15px}.wa-head-copy span{font-size:11px;color:#d7eadc}.wa-head-copy i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8ee6a6;margin-right:5px}
+.wa-refresh{margin-left:auto;border:1px solid #ffffff55;border-radius:9px;background:#ffffff18;color:#fff;padding:8px 12px;font-weight:700;cursor:pointer}
+.wa-chat-body{padding:22px clamp(12px,3vw,28px);min-height:310px;max-height:68vh;overflow:auto;background-color:#efeae2;background-image:radial-gradient(#d8d0c4 0.7px,transparent .7px);background-size:17px 17px;display:flex;flex-direction:column;gap:13px}
+.wa-message{align-self:flex-start;width:fit-content;max-width:min(78%,620px);padding:11px 13px 8px;border-radius:4px 14px 14px 14px;background:#fff;color:#26352c;box-shadow:0 1px 2px #00000012;overflow-wrap:anywhere}
+.wa-message-text{font-size:15px;line-height:1.65;white-space:pre-wrap;color:#26352c}.wa-message-meta{display:flex;justify-content:flex-end;margin-top:5px;color:#7d8b80;font-size:10px}
+.wa-chat-foot{padding:10px 14px;text-align:center;background:#f7f5ef;color:#718078;font-size:11px;border-top:1px solid #e2ddd3}
+body.dark-mode .wa-chat-card{border-color:#345440}body.dark-mode .wa-chat-head{background:#103d26}body.dark-mode .wa-chat-body{background-color:#17271e;background-image:radial-gradient(#2b4033 .7px,transparent .7px)}body.dark-mode .wa-message{background:#243b2d;color:#edf5ee}body.dark-mode .wa-message-text{color:#edf5ee}body.dark-mode .wa-chat-foot{background:#17271e;color:#b4c6b8;border-color:#345440}
+@media(max-width:600px){.wa-chat-body{min-height:260px;padding:14px 10px}.wa-message{max-width:90%}.wa-chat-head{padding:12px}.wa-head-copy strong{font-size:13px}}
 .message-attachments{display:grid;gap:12px;margin-top:12px}
-.message-attachment{display:inline-flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:100%;padding:10px;border:1px solid #e5eadf;border-radius:12px;background:#fbfdf9}
+.message-attachment{display:inline-flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:100%;padding:8px;border:1px solid #e5eadf;border-radius:12px;background:#fbfdf9}
 .message-image-tap{display:block;padding:0;border:0;background:transparent;cursor:zoom-in;width:min(100%,240px);max-width:240px;border-radius:10px;overflow:hidden}
 .message-image-preview{display:block;width:100%;max-width:240px;max-height:300px;height:auto;object-fit:contain;background:#f0f2ed}
 @media(max-width:600px){.message-image-tap{width:min(100%,190px);max-width:190px}.message-image-preview{max-width:190px;max-height:240px}}
 .message-download{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border:0;border-radius:9px;background:var(--green);color:#fff;font-size:13px;font-weight:700;text-decoration:none}
 .message-download:hover{filter:brightness(.94)}
+.wa-message .message-attachment{background:#f7faf7;border-color:#e1ebe3}.wa-message .message-download{font-size:11px;padding:7px 10px}
 .image-viewer{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:18px;background:rgba(10,16,12,.94)}
 .image-viewer.open{display:flex}
 .image-viewer img{display:block;max-width:min(96vw,1200px);max-height:calc(100vh - 125px);width:auto;height:auto;object-fit:contain;background:#fff;border-radius:8px}
@@ -871,9 +884,9 @@ body.dark-mode .header-member .avatar{border-color:#26392c;box-shadow:0 0 0 1px 
  </section>
 
  <section class="page" id="page-activities"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Announcements</h2></div><div class="list" id="allAnnouncements"><div class="empty">Loading announcements...</div></div></div></section>
- <section class="page" id="page-messages"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Inbox</h2><button type="button" id="refreshMemberMessages">↻ Refresh</button></div><div id="memberMessagesList" class="list"><div class="empty">Loading messages...</div></div></div></section>
- <section class="page" id="page-documents"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="empty">No documents are available here yet.</div></div></section>
- <section class="page" id="page-events"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Events</h2></div><div class="list" id="allEvents"><div class="empty">Loading events...</div></div></div></section>
+ <section class="page" id="page-messages"><h2 class="page-title">Messages</h2><p class="page-description">Omkar Club Admin-এর সঙ্গে আপনার মেসেজ।</p><div class="wa-chat-card"><div class="wa-chat-head"><div class="wa-avatar">OC</div><div class="wa-head-copy"><strong>Omkar Club Admin</strong><span><i></i> Club messages</span></div><button type="button" id="refreshMemberMessages" class="wa-refresh">↻ Refresh</button></div><div id="memberMessagesList" class="wa-chat-body"><div class="empty">Loading messages...</div></div><div class="wa-chat-foot">🔒 আপনার মেসেজ শুধু অনুমোদিত অ্যাকাউন্ট থেকেই দেখা যাবে</div></div></section>
+ <section class="page" id="page-documents"><h2 class="page-title">Documents</h2><p class="page-description">Your club documents area.</p><div class="card"><div class="empty">No documents are available here yet.</div></div></section>
+ <section class="page" id="page-events"><h2 class="page-title">Club Events</h2><p class="page-description">Browse upcoming club events.</p><div class="card"><div class="section-heading"><h2>Events</h2></div><div class="list" id="allEvents"><div class="empty">Loading events...</div></div></div></section>
  <section class="page" id="page-contribute">
   <h2 class="page-title"></h2>
   <p class="page-description"></p>
@@ -1544,6 +1557,7 @@ async function loadMemberMessages(){
   if(error)throw error;
   if(!data?.length){box.innerHTML='<div class="empty">There are no messages in your inbox yet.</div>';return;}
   const cards=[];
+  data.reverse();
   for(const row of data){
    const attachments=[];
    for(const f of row.club_message_attachments||[]){
@@ -1563,9 +1577,10 @@ async function loadMemberMessages(){
      attachments.push(`<div class="message-attachment"><a class="btn btn-light" href="${escapeHTML(signed.data.signedUrl)}" target="_blank" rel="noopener noreferrer">📎 ${fileName} (${sizeLabel})</a><a class="message-download" href="${escapeHTML(downloadURL)}" target="_blank" rel="noopener noreferrer" download="${fileName}">⬇ Download</a></div>`);
     }
    }
-   cards.push(`<article class="list-item"><div class="section-heading"><strong>Omkar Club Administrator Panel</strong><small>${escapeHTML(new Date(row.created_at).toLocaleString())}</small></div>${row.body?`<p style="white-space:pre-wrap;line-height:1.7">${escapeHTML(row.body)}</p>`:""}${attachments.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${attachments.join("")}</div>`:""}</article>`);
+   cards.push(`<article class="wa-message"><div class="wa-message-text">${row.body?escapeHTML(row.body):""}</div>${attachments.length?`<div class="message-attachments">${attachments.join("")}</div>`:""}<div class="wa-message-meta">${escapeHTML(new Date(row.created_at).toLocaleString())}</div></article>`);
   }
   box.innerHTML=cards.join("");
+  box.scrollTop=box.scrollHeight;
  }catch(e){console.error("Member messages load failed:",e);box.innerHTML=`<div class="empty">Could not load messages: ${escapeHTML(e.message)}</div>`;}
 }
 $("refreshMemberMessages")?.addEventListener("click",loadMemberMessages);
