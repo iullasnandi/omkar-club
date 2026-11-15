@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -315,6 +314,22 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
 @media(max-width:700px){aside{background:linear-gradient(110deg,#17442a,#245b38)}.nav:hover,.nav.active{box-shadow:inset 0 -2px #ffd66b}}
 @media(prefers-reduced-motion:no-preference){.card,.panel,.fund-stat,.gallery-admin-card,.notice-item,.event-item{transition:transform .22s ease,box-shadow .22s ease}.card:hover,.fund-stat:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(75,55,20,.12)}.panel:hover{box-shadow:0 15px 36px rgba(75,55,20,.11)}}
 
+
+/* WhatsApp-inspired admin message composer and history */
+.wa-admin-panel{border:1px solid #dce8df;border-radius:18px;overflow:hidden;background:#f5f8f4}
+.wa-admin-head{display:flex;align-items:center;gap:12px;padding:15px 18px;background:#14532d;color:#fff;border-radius:12px}
+.wa-admin-head .muted{color:#d6e6da!important}.wa-admin-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#14532d;font-weight:800;border:2px solid #d1e7d7}
+.wa-admin-head button{margin-left:auto}
+.wa-admin-compose{display:grid;gap:9px;padding:18px;background:#f3f7f3}
+.wa-admin-compose label{font-weight:700;color:#173326;font-size:13px;margin-top:4px}
+.wa-admin-compose select,.wa-admin-compose textarea,.wa-admin-compose input[type=file]{width:100%;padding:12px;border:1px solid #d5e3d8;border-radius:11px;background:#fff;color:#173326;font:14px inherit}
+.wa-admin-compose textarea{min-height:105px;resize:vertical;line-height:1.6}
+.wa-admin-compose button{justify-self:end;border-radius:11px;padding:12px 20px}
+.wa-admin-history{display:flex;flex-direction:column;gap:12px;padding:15px;background:#efeae2;border-radius:12px}
+.wa-admin-history .notice-item{max-width:min(85%,680px);align-self:flex-end;background:#d9fdd3;border:1px solid #c6edbd;border-radius:14px 4px 14px 14px;padding:13px 15px;color:#203528;box-shadow:0 1px 2px #00000012}
+.wa-admin-history .notice-item .muted{font-size:11px;color:#607866;margin:5px 0}
+.wa-admin-history .notice-body{white-space:pre-wrap;line-height:1.65;font-size:14px;color:#203528;margin-top:7px}
+@media(max-width:600px){.wa-admin-head{padding:12px;gap:8px}.wa-admin-compose{padding:12px}.wa-admin-history .notice-item{max-width:96%}}
 </style>
 <link rel="icon" type="image/jpeg" href="/omkar-favicon.png">  
 </head>
@@ -488,22 +503,20 @@ footer{background:rgba(255,255,255,.78);border-top:1px solid #eadfca;color:#746b
     </section>
 
     <section id="messages" class="page hidden">
-      <div class="panel">
-        <div class="section-top"><div><h2 style="margin:0">Member Messages</h2><p class="muted">একজন সদস্যকে অথবা সব সদস্যকে মেসেজ ও ফাইল পাঠান।</p></div><button class="btn primary" id="refreshMessages" type="button">↻ Refresh</button></div>
-        <form id="adminMessageForm">
-          <label for="messageRecipient">প্রাপক</label>
-          <select id="messageRecipient" required style="display:block;width:100%;padding:13px;border:1px solid #ded8c9;border-radius:8px;margin:8px 0 16px;background:#fffefa;font:14px 'DM Sans',Arial">
-            <option value="">সদস্য লোড হচ্ছে...</option>
-          </select>
-          <label for="adminMessageBody">মেসেজ</label>
-          <textarea id="adminMessageBody" maxlength="20000" placeholder="আপনার মেসেজ লিখুন..."></textarea>
-          <label for="adminMessageFiles">Attachment (একাধিক ফাইল নির্বাচন করা যাবে)</label>
+      <div class="panel wa-admin-panel">
+        <div class="wa-admin-head"><div class="wa-admin-avatar">OC</div><div><h2 style="margin:0">Omkar Club Messages</h2><p class="muted" style="margin:3px 0 0">WhatsApp-style member messaging</p></div><button class="btn primary" id="refreshMessages" type="button">↻ Refresh</button></div>
+        <form id="adminMessageForm" class="wa-admin-compose">
+          <label for="messageRecipient">প্রাপক নির্বাচন করুন</label>
+          <select id="messageRecipient" required><option value="">সদস্য লোড হচ্ছে...</option></select>
+          <label for="adminMessageBody">আপনার মেসেজ</label>
+          <textarea id="adminMessageBody" maxlength="20000" placeholder="এখানে মেসেজ লিখুন..."></textarea>
+          <label for="adminMessageFiles">📎 ছবি বা ফাইল যুক্ত করুন</label>
           <input id="adminMessageFiles" type="file" multiple>
-          <p class="file-hint">ফাইলের সংখ্যা বা আকারে এই ফর্মে আলাদা সীমা নেই। তবে Supabase Project/Plan-এর Storage ও upload limit প্রযোজ্য হবে।</p>
-          <button class="btn primary" id="sendAdminMessage" type="submit">➤ Send Message</button>
+          <p class="file-hint">একাধিক ফাইল যুক্ত করা যাবে। Supabase Project/Plan-এর Storage ও upload limit প্রযোজ্য হবে।</p>
+          <button class="btn primary" id="sendAdminMessage" type="submit">➤ মেসেজ পাঠান</button>
         </form>
       </div>
-      <div class="panel"><h2>Sent Messages</h2><div id="adminMessagesList" class="empty">Loading messages...</div></div>
+      <div class="panel"><div class="wa-admin-head"><h2 style="margin:0">পাঠানো মেসেজ</h2></div><div id="adminMessagesList" class="wa-admin-history"><div class="empty">Loading messages...</div></div></div>
     </section>
 
 
@@ -1993,7 +2006,7 @@ async function loadAdminMessages(){
   const {data,error}=await db.from("club_messages").select("id,recipient_id,body,created_at,club_message_attachments(id,file_name,bucket_path,mime_type,size_bytes)").order("created_at",{ascending:false}).limit(100);
   if(error)throw error;
   if(!data?.length){box.innerHTML='<div class="empty">এখনো কোনো মেসেজ পাঠানো হয়নি।</div>';return;}
-  box.innerHTML=data.map(row=>`<article class="notice-item"><strong>${row.recipient_id?"Individual message":"All members"}</strong><div class="muted">${escapeHTML(new Date(row.created_at).toLocaleString())}</div><div class="notice-body">${escapeHTML(row.body||"")}</div>${(row.club_message_attachments||[]).map(f=>`<div>📎 ${escapeHTML(f.file_name)} · ${Math.ceil((f.size_bytes||0)/1024)} KB</div>`).join("")}</article>`).join("");
+  box.innerHTML=data.map(row=>`<article class="notice-item"><strong>✓ ${row.recipient_id?"একজন সদস্যকে পাঠানো":"সব সদস্যকে পাঠানো"}</strong><div class="muted">${escapeHTML(new Date(row.created_at).toLocaleString())}</div><div class="notice-body">${escapeHTML(row.body||"")}</div>${(row.club_message_attachments||[]).map(f=>`<div style="margin-top:7px;padding:8px 10px;background:#ffffff99;border-radius:8px;font-size:12px">📎 ${escapeHTML(f.file_name)} · ${Math.ceil((f.size_bytes||0)/1024)} KB</div>`).join("")}</article>`).join("");
  }catch(e){box.textContent="Could not load messages: "+e.message;}
 }
 $("adminMessageForm").addEventListener("submit",async e=>{
