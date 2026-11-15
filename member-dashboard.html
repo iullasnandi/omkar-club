@@ -723,7 +723,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
  </section>
 
  <section class="page" id="page-activities"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Announcements</h2></div><div class="list" id="allAnnouncements"><div class="empty">Loading announcements...</div></div></div></section>
- <section class="page" id="page-messages"><h2 class="page-title">Messages</h2><p class="page-description">Messages and attachments from Omkar Club administrators.</p><div class="card"><div class="section-heading"><h2>Inbox</h2><button type="button" id="refreshMemberMessages">↻ Refresh</button></div><div id="memberMessagesList" class="list"><div class="empty">Loading messages...</div></div></div></section>
+ <section class="page" id="page-messages"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Inbox</h2><button type="button" id="refreshMemberMessages">↻ Refresh</button></div><div id="memberMessagesList" class="list"><div class="empty">Loading messages...</div></div></div></section>
  <section class="page" id="page-documents"><h2 class="page-title">Documents</h2><p class="page-description">Your club documents area.</p><div class="card"><div class="empty">No documents are available here yet.</div></div></section>
  <section class="page" id="page-events"><h2 class="page-title">Club Events</h2><p class="page-description">Browse upcoming club events.</p><div class="card"><div class="section-heading"><h2>Events</h2></div><div class="list" id="allEvents"><div class="empty">Loading events...</div></div></div></section>
  <section class="page" id="page-contribute">
@@ -1403,7 +1403,7 @@ async function loadMemberMessages(){
     if(signed.error){attachments.push(`<div class="muted">📎 ${escapeHTML(f.file_name)} — Download unavailable</div>`);continue;}
     attachments.push(`<a class="btn btn-light" href="${escapeHTML(signed.data.signedUrl)}" target="_blank" rel="noopener noreferrer" download="${escapeHTML(f.file_name)}">⬇ ${escapeHTML(f.file_name)} (${Math.ceil((f.size_bytes||0)/1024)} KB)</a>`);
    }
-   cards.push(`<article class="list-item"><div class="section-heading"><strong>Omkar Club Admin</strong><small>${escapeHTML(new Date(row.created_at).toLocaleString())}</small></div>${row.body?`<p style="white-space:pre-wrap;line-height:1.7">${escapeHTML(row.body)}</p>`:""}${attachments.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${attachments.join("")}</div>`:""}</article>`);
+   cards.push(`<article class="list-item"><div class="section-heading"><strong>Omkar Club Administrator Panel</strong><small>${escapeHTML(new Date(row.created_at).toLocaleString())}</small></div>${row.body?`<p style="white-space:pre-wrap;line-height:1.7">${escapeHTML(row.body)}</p>`:""}${attachments.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${attachments.join("")}</div>`:""}</article>`);
   }
   box.innerHTML=cards.join("");
  }catch(e){console.error("Member messages load failed:",e);box.innerHTML=`<div class="empty">Could not load messages: ${escapeHTML(e.message)}</div>`;}
