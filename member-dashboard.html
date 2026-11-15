@@ -722,7 +722,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
  </section>
 
  <section class="page" id="page-activities"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Announcements</h2></div><div class="list" id="allAnnouncements"><div class="empty">Loading announcements...</div></div></div></section>
- <section class="page" id="page-messages"><h2 class="page-title">Messages</h2><p class="page-description">Your member messages area.</p><div class="card"><div class="empty">There is no message inbox connected to this page yet.</div></div></section>
+ <section class="page" id="page-messages"><h2 class="page-title">Messages</h2><p class="page-description">Messages and attachments from Omkar Club administrators.</p><div class="card"><div class="section-heading"><h2>Inbox</h2><button type="button" id="refreshMemberMessages">↻ Refresh</button></div><div id="memberMessagesList" class="list"><div class="empty">Loading messages...</div></div></div></section>
  <section class="page" id="page-documents"><h2 class="page-title">Documents</h2><p class="page-description">Your club documents area.</p><div class="card"><div class="empty">No documents are available here yet.</div></div></section>
  <section class="page" id="page-events"><h2 class="page-title">Club Events</h2><p class="page-description">Browse upcoming club events.</p><div class="card"><div class="section-heading"><h2>Events</h2></div><div class="list" id="allEvents"><div class="empty">Loading events...</div></div></div></section>
  <section class="page" id="page-contribute">
@@ -938,6 +938,7 @@ $('themeToggle')?.addEventListener('click',()=>{
 function showPage(pageName){
  if(!PAGE_TITLES[pageName])pageName='dashboard';
  if(pageName==='contribute')loadContributionGallery().catch(error=>console.error('Gallery preview error:',error));
+ if(pageName==='messages')loadMemberMessages();
  document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id==='page-'+pageName));
  document.querySelectorAll('[data-page]').forEach(button=>button.classList.toggle('active',button.dataset.page===pageName));
  $('pageHeading').textContent=PAGE_TITLES[pageName];
@@ -1385,6 +1386,29 @@ async function signOut(){
 $('signOutBtn').addEventListener('click',signOut);
 $('settingsSignOutBtn').addEventListener('click',signOut);
 
+/* MEMBER MESSAGE INBOX */
+const MESSAGE_BUCKET="club-message-attachments";
+async function loadMemberMessages(){
+ const box=$("memberMessagesList");if(!currentUser||!box)return;box.innerHTML='<div class="empty">Loading messages...</div>';
+ try{
+  const {data,error}=await db.from("club_messages").select("id,sender_id,recipient_id,body,created_at,club_message_attachments(id,file_name,bucket_path,mime_type,size_bytes)").or(`recipient_id.eq.${currentUser.id},recipient_id.is.null`).order("created_at",{ascending:false}).limit(100);
+  if(error)throw error;
+  if(!data?.length){box.innerHTML='<div class="empty">There are no messages in your inbox yet.</div>';return;}
+  const cards=[];
+  for(const row of data){
+   const attachments=[];
+   for(const f of row.club_message_attachments||[]){
+    const signed=await db.storage.from(MESSAGE_BUCKET).createSignedUrl(f.bucket_path,3600);
+    if(signed.error){attachments.push(`<div class="muted">📎 ${escapeHTML(f.file_name)} — Download unavailable</div>`);continue;}
+    attachments.push(`<a class="btn btn-light" href="${escapeHTML(signed.data.signedUrl)}" target="_blank" rel="noopener noreferrer" download="${escapeHTML(f.file_name)}">⬇ ${escapeHTML(f.file_name)} (${Math.ceil((f.size_bytes||0)/1024)} KB)</a>`);
+   }
+   cards.push(`<article class="list-item"><div class="section-heading"><strong>Omkar Club Admin</strong><small>${escapeHTML(new Date(row.created_at).toLocaleString())}</small></div>${row.body?`<p style="white-space:pre-wrap;line-height:1.7">${escapeHTML(row.body)}</p>`:""}${attachments.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${attachments.join("")}</div>`:""}</article>`);
+  }
+  box.innerHTML=cards.join("");
+ }catch(e){console.error("Member messages load failed:",e);box.innerHTML=`<div class="empty">Could not load messages: ${escapeHTML(e.message)}</div>`;}
+}
+$("refreshMemberMessages")?.addEventListener("click",loadMemberMessages);
+
 /* Initialize */
 async function init(){
  try{
@@ -1398,7 +1422,7 @@ async function init(){
   if(!dashboardAllowed)return;
 
   await loadProfile();
-  await Promise.all([loadAnnouncements(),loadEvents(),loadElection()]);
+  await Promise.all([loadAnnouncements(),loadEvents(),loadElection(),loadMemberMessages()]);
  }catch(error){
   console.error('Dashboard initialization error:',error);
   showNotice('Dashboard could not initialize: '+error.message,'error');
