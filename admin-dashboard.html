@@ -6,13 +6,17 @@
 <meta name="theme-color" content="#133e26">
 <meta name="description" content="Omkar Club administrator dashboard">
 <title>Omkar Club | Admin Dashboard</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.min.js"></script>
 <style>
+@font-face{
+  font-family:"Rosemary";
+  src:url("./Rosemary 400.ttf") format("truetype");
+  font-style:normal;
+  font-weight:100 900;
+  font-display:swap;
+}
 *,*::before,*::after{box-sizing:border-box}
 
 :root{
@@ -40,7 +44,7 @@
 html{min-height:100%;scroll-behavior:smooth}
 body{
   margin:0;
-  font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;
+  font-family:"Rosemary",system-ui,-apple-system,sans-serif;
   background:var(--bg-main);
   color:var(--ink-primary);
   line-height:1.6;
@@ -77,7 +81,7 @@ aside{
   border-bottom:1px solid rgba(255,255,255,.08);
 }
 .brand span{
-  font-family:"Playfair Display",serif;
+  font-family:"Rosemary",sans-serif;
   font-weight:700;
   font-size:19px;
   letter-spacing:.5px;
@@ -106,7 +110,7 @@ aside{
   text-align:left;
   border-radius:var(--radius-sm);
   cursor:pointer;
-  font:600 13.5px "Plus Jakarta Sans",sans-serif;
+  font:600 13.5px "Rosemary",sans-serif;
   transition:all .2s ease;
 }
 .nav:hover{
@@ -144,7 +148,7 @@ header,.section-top{
   margin-bottom:28px;
 }
 h1{
-  font-family:"Playfair Display",Georgia,serif;
+  font-family:"Rosemary",sans-serif;
   font-size:30px;
   font-weight:700;
   letter-spacing:-.4px;
@@ -152,13 +156,13 @@ h1{
   color:var(--ink-primary);
 }
 h2{
-  font-family:"Playfair Display",Georgia,serif;
+  font-family:"Rosemary",sans-serif;
   font-size:20px;
   font-weight:700;
   margin:0 0 16px;
   color:var(--ink-primary);
 }
-h3{font-family:"Playfair Display",Georgia,serif}
+h3{font-family:"Rosemary",sans-serif}
 .muted{color:var(--ink-secondary);font-size:13px;line-height:1.6}
 
 /* Metric Cards */
@@ -222,7 +226,7 @@ h3{font-family:"Playfair Display",Georgia,serif}
   border-radius:var(--radius-sm);
   border:1px solid transparent;
   cursor:pointer;
-  font:600 13px "Plus Jakarta Sans",sans-serif;
+  font:600 13px "Rosemary",sans-serif;
   transition:all .2s ease;
   outline:none;
   margin:2px;
