@@ -22,20 +22,19 @@
   --accent-gold:#f59e0b;
   --accent-glow:rgba(217,119,6,.15);
   --dark-sidebar:#091e13;
-  --dark-sidebar-sub:#122b1d;
-  --bg-main:#f8faf8;
+  --bg-main:#f8fafc;
   --card-bg:#ffffff;
   --ink-primary:#0f172a;
   --ink-secondary:#475569;
   --ink-muted:#94a3b8;
-  --border-subtle:rgba(15,23,42,.06);
-  --border-strong:rgba(15,23,42,.12);
+  --border-subtle:rgba(15,23,42,.08);
+  --border-strong:rgba(15,23,42,.14);
   --shadow-sm:0 1px 3px rgba(0,0,0,.04),0 1px 2px rgba(0,0,0,.02);
-  --shadow-md:0 6px 16px -2px rgba(0,0,0,.05),0 3px 6px -3px rgba(0,0,0,.03);
-  --shadow-xl:0 20px 30px -8px rgba(0,0,0,.08);
+  --shadow-md:0 10px 25px -3px rgba(0,0,0,.06),0 4px 6px -4px rgba(0,0,0,.03);
+  --shadow-xl:0 20px 35px -5px rgba(0,0,0,.1);
   --radius-sm:8px;
-  --radius-md:12px;
-  --radius-lg:18px;
+  --radius-md:14px;
+  --radius-lg:20px;
 }
 
 html{min-height:100%;scroll-behavior:smooth}
@@ -57,7 +56,7 @@ body{
 
 .layout{display:flex;min-height:calc(100vh - 4px)}
 
-/* Premium Sidebar */
+/* Sidebar */
 aside{
   width:260px;
   flex-shrink:0;
@@ -133,7 +132,7 @@ aside{
 .settings-submenu.hidden{display:none!important}
 .nav.settings-subnav{font-size:12.5px;padding:9px 12px;margin:2px 0}
 
-/* Main Dashboard Area */
+/* Main Area */
 main{flex:1;padding:36px 40px;min-width:0}
 header{
   display:flex;
@@ -198,7 +197,7 @@ h2{
   letter-spacing:-.5px;
 }
 
-/* Panel Containers */
+/* Panels */
 .panel{
   background:var(--card-bg);
   border:1px solid var(--border-subtle);
@@ -208,17 +207,17 @@ h2{
   margin-bottom:28px;
 }
 
-/* Modern Buttons */
+/* Premium Buttons */
 .btn{
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  gap:6px;
-  padding:9px 16px;
+  gap:8px;
+  padding:10px 18px;
   border-radius:var(--radius-sm);
   border:1px solid transparent;
   cursor:pointer;
-  font:600 13px "Plus Jakarta Sans",sans-serif;
+  font:600 13.5px "Plus Jakarta Sans",sans-serif;
   transition:all .2s ease;
   outline:none;
 }
@@ -272,7 +271,7 @@ td{
 tbody tr:hover{background:#f8faf8}
 tbody tr:last-child td{border-bottom:none}
 
-/* Form Controls */
+/* Forms */
 label{
   display:block;
   font-size:13px;
@@ -282,7 +281,7 @@ label{
 }
 input,textarea,select{
   width:100%;
-  padding:11px 14px;
+  padding:12px 14px;
   border:1px solid #cbd5e1;
   border-radius:var(--radius-sm);
   background:#fff;
@@ -299,7 +298,7 @@ input:focus,textarea:focus,select:focus{
 }
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 
-/* Avatars & Badges */
+/* Members & Status */
 .member-identity{display:flex;align-items:center;gap:12px}
 .member-photo{
   width:40px;height:40px;
@@ -323,58 +322,140 @@ input:focus,textarea:focus,select:focus{
 }
 .status.draft{background:#fffbeb;color:#92400e}
 
-/* Fund Hero Section */
-.fund-hero{
-  background:linear-gradient(135deg,#0a2416 0%,#133e26 50%,#1b5e37 100%);
-  color:#fff;
-  border-radius:var(--radius-lg);
-  padding:32px 36px;
-  margin-bottom:24px;
-  box-shadow:var(--shadow-md);
-  position:relative;
-  overflow:hidden;
-}
-.fund-hero::after{
-  content:"৳";
-  position:absolute;
-  right:30px;top:-20px;
-  font-size:160px;
-  font-family:Georgia,serif;
-  color:rgba(255,255,255,.05);
-  pointer-events:none;
-}
-.fund-hero .eyebrow{
-  font-size:11.5px;
-  letter-spacing:1px;
-  text-transform:uppercase;
-  color:#fbbf24;
-  font-weight:700;
-}
-.fund-hero strong{
-  display:block;
-  font-size:42px;
-  font-weight:800;
-  letter-spacing:-1px;
-  margin:10px 0 4px;
-}
-.fund-hero p{margin:0;color:#94a3b8;font-size:13.5px}
-
-.fund-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
-.fund-stat{
-  background:#fff;
+/* ========================================================
+   HIGH-END MESSAGES SECTION REDESIGN
+   ======================================================== */
+.wa-admin-panel{
   border:1px solid var(--border-subtle);
-  border-radius:var(--radius-md);
-  padding:20px 24px;
-  box-shadow:var(--shadow-sm);
+  border-radius:var(--radius-lg);
+  overflow:hidden;
+  background:#ffffff;
+  box-shadow:var(--shadow-md);
+  margin-bottom:28px;
 }
-.fund-stat span{font-size:12.5px;font-weight:600;color:var(--ink-secondary)}
-.fund-stat strong{display:block;font-size:26px;font-weight:800;color:var(--ink-primary);margin-top:4px}
-.fund-stat .stat-icon{
-  width:36px;height:36px;
-  border-radius:8px;
-  display:grid;place-items:center;
-  background:#ecfdf5;color:#059669;
-  font-size:17px;margin-bottom:12px;
+.wa-admin-head{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:20px 26px;
+  background:linear-gradient(135deg, #091e13 0%, #153c26 100%);
+  color:#fff;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.wa-admin-head h2{color:#fff;margin:0;font-size:19px;letter-spacing:-.2px}
+.wa-admin-head .muted{color:#94a3b8!important;font-size:12.5px;margin-top:2px}
+.wa-admin-avatar{
+  width:44px;
+  height:44px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
+  color:#fbbf24;
+  font-weight:800;
+  font-size:15px;
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2);
+}
+.wa-admin-compose{
+  display:grid;
+  gap:16px;
+  padding:28px;
+  background:#ffffff;
+}
+.wa-admin-compose label{
+  font-weight:700;
+  color:#1e293b;
+  font-size:13px;
+  margin-bottom:2px;
+}
+.wa-admin-compose select,
+.wa-admin-compose textarea{
+  border-radius:10px;
+  border:1px solid #e2e8f0;
+  background:#f8fafc;
+  transition:all .2s;
+}
+.wa-admin-compose select:focus,
+.wa-admin-compose textarea:focus{
+  background:#fff;
+  border-color:#133e26;
+  box-shadow:0 0 0 3px rgba(19,62,38,.1);
+}
+.wa-admin-compose input[type=file]{
+  border:1px dashed #cbd5e1;
+  background:#f8fafc;
+  padding:14px;
+  border-radius:10px;
+  cursor:pointer;
+}
+.file-hint{
+  font-size:12px;
+  color:#64748b;
+  margin:-6px 0 8px;
+}
+.wa-admin-compose button{
+  justify-self:start;
+  padding:12px 28px;
+  border-radius:10px;
+  font-weight:700;
+  letter-spacing:.2px;
+}
+
+/* Sent Messages History Box */
+.wa-history-panel{
+  border:1px solid var(--border-subtle);
+  border-radius:var(--radius-lg);
+  background:#fff;
+  box-shadow:var(--shadow-sm);
+  padding:28px;
+}
+.wa-history-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--border-subtle);
+}
+.wa-history-head h2{margin:0;font-size:18px}
+.wa-admin-history{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  padding:8px 0;
+}
+.wa-admin-history .notice-item{
+  max-width:min(90%,700px);
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  border-left:4px solid #133e26;
+  border-radius:12px;
+  padding:16px 20px;
+  color:#1e293b;
+  box-shadow:var(--shadow-sm);
+  transition:transform .2s ease;
+}
+.wa-admin-history .notice-item:hover{
+  transform:translateY(-1px);
+  box-shadow:var(--shadow-md);
+}
+.wa-admin-history .notice-item strong{
+  color:#0f172a;
+  font-size:13.5px;
+  display:inline-block;
+  margin-bottom:3px;
+}
+.wa-admin-history .notice-item .muted{
+  font-size:12px;
+  color:#64748b;
+  margin-bottom:8px;
+}
+.wa-admin-history .notice-body{
+  white-space:pre-wrap;
+  line-height:1.6;
+  font-size:14px;
+  color:#334155;
 }
 
 /* Modals */
@@ -394,7 +475,7 @@ input:focus,textarea:focus,select:focus{
 }
 .post-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
 
-/* Global Polish */
+/* Global Elements */
 .hidden{display:none!important}
 #message{
   padding:14px 18px;
@@ -425,7 +506,7 @@ input:focus,textarea:focus,select:focus{
   aside{width:100%;padding:16px}
   .cards{grid-template-columns:1fr}
   .form-grid{grid-template-columns:1fr}
-  .fund-grid{grid-template-columns:1fr}
+  .wa-admin-compose{padding:20px}
 }
 </style>
 <link rel="icon" type="image/jpeg" href="/omkar-favicon.png">  
@@ -443,24 +524,24 @@ input:focus,textarea:focus,select:focus{
 <div id="weeklyDonationModal" class="post-modal hidden" role="dialog" aria-modal="true" aria-labelledby="weeklyDonationModalTitle">
   <div class="post-modal-card weekly-modal-card">
     <button type="button" class="btn reject weekly-modal-close" id="closeWeeklyDonationModal">✕ Close</button>
-    <h2 id="weeklyDonationModalTitle">Weekly Donation</h2>
+    <h2 id="weeklyDonationModalTitle">Weekly Contribution</h2>
     <div id="weeklyDonationProfile" class="weekly-modal-profile"></div>
     <form id="weeklyDonationForm">
       <input type="hidden" id="weeklyDonationMemberId">
-      <label for="weeklyDonationAmount">কত টাকা দিয়েছে (৳) *</label>
-      <input id="weeklyDonationAmount" type="number" min="0.01" step="0.01" required placeholder="যেমন: 100">
-      <label for="weeklyDonationDate">কোন তারিখে দিয়েছে *</label>
+      <label for="weeklyDonationAmount">Amount Contributed (৳) *</label>
+      <input id="weeklyDonationAmount" type="number" min="0.01" step="0.01" required placeholder="e.g. 100">
+      <label for="weeklyDonationDate">Contribution Date *</label>
       <input id="weeklyDonationDate" type="date" required>
-      <label for="weeklyDonationWeeks">কত সপ্তাহের চাঁদা দিয়েছে *</label>
-      <input id="weeklyDonationWeeks" type="number" min="1" step="1" required placeholder="যেমন: 4">
+      <label for="weeklyDonationWeeks">Number of Weeks Paid *</label>
+      <input id="weeklyDonationWeeks" type="number" min="1" step="1" required placeholder="e.g. 4">
       <div class="post-modal-actions">
         <button type="button" class="btn reject" id="cancelWeeklyDonation">Cancel</button>
-        <button type="submit" class="btn primary" id="saveWeeklyDonationBtn">Submit Donation</button>
+        <button type="submit" class="btn primary" id="saveWeeklyDonationBtn">Submit Contribution</button>
       </div>
     </form>
-    <div class="weekly-donation-history">
-      <h3>আগের চাঁদার হিসাব</h3>
-      <div id="weeklyDonationHistory"><p class="muted">লোড হচ্ছে...</p></div>
+    <div class="weekly-donation-history" style="margin-top:20px;">
+      <h3>Contribution History</h3>
+      <div id="weeklyDonationHistory"><p class="muted">Loading records...</p></div>
     </div>
   </div>
 </div>
@@ -471,11 +552,11 @@ input:focus,textarea:focus,select:focus{
     <p id="postMemberName" class="muted"></p>
     <form id="postEditForm">
       <input type="hidden" id="postMemberId">
-      <label for="newMemberPost">Member Post *</label>
+      <label for="newMemberPost">Designation / Role *</label>
       <input id="newMemberPost" maxlength="100" required placeholder="e.g. Executive Member">
       <div class="post-modal-actions">
         <button type="button" class="btn reject" id="cancelPostEdit">Cancel</button>
-        <button type="submit" class="btn primary" id="savePostBtn">Save Post</button>
+        <button type="submit" class="btn primary" id="savePostBtn">Save Changes</button>
       </div>
     </form>
   </div>
@@ -497,7 +578,7 @@ input:focus,textarea:focus,select:focus{
   </div>
 </div>
 
-<div id="loading">Checking administrator access...</div>
+<div id="loading">Checking administrator privileges...</div>
 
 <div id="app" class="layout hidden">
   <aside>
@@ -518,28 +599,76 @@ input:focus,textarea:focus,select:focus{
         <span class="settings-nav-chevron" aria-hidden="true">⌄</span>
       </button>
       <div class="settings-submenu hidden" id="settingsSubmenu">
-        <button class="nav settings-subnav" data-page="notices" type="button">📢 &nbsp; Notice</button>
-        <button class="nav settings-subnav" data-page="events" type="button">📅 &nbsp; Event Center</button>
-        <button class="nav settings-subnav" data-page="gallery" type="button">▧ &nbsp; Gallery</button>
-        <button class="nav settings-subnav" data-page="settings" type="button">⚙ &nbsp; General Settings</button>
+        <button class="nav settings-subnav" data-page="notices" type="button">📢 &nbsp; Announcements</button>
+        <button class="nav settings-subnav" data-page="events" type="button">📅 &nbsp; Event Hub</button>
+        <button class="nav settings-subnav" data-page="gallery" type="button">▧ &nbsp; Photo Gallery</button>
+        <button class="nav settings-subnav" data-page="settings" type="button">⚙ &nbsp; General Preferences</button>
       </div>
     </div>
-    <button class="nav hidden" id="adminsNav" data-page="admins">♙ &nbsp; Admin's</button>
+    <button class="nav hidden" id="adminsNav" data-page="admins">♙ &nbsp; Administrators</button>
     <button class="nav" id="logout">↪ &nbsp; Logout</button>
   </aside>
 
   <main>
     <header>
       <div>
-        <h1 id="pageTitle">Dashboard</h1>
-        <div class="muted" id="welcome">Membership management</div>
+        <h1 id="pageTitle">Messages</h1>
+        <div class="muted" id="welcome">Membership communication hub</div>
       </div>
       <button class="btn primary" id="refresh" type="button">↻ Refresh Data</button>
     </header>
 
     <div id="message" role="status" aria-live="polite"></div>
 
-    <section id="dashboard" class="page">
+    <!-- MESSAGES PAGE -->
+    <section id="messages" class="page">
+      <div class="wa-admin-panel">
+        <div class="wa-admin-head">
+          <div class="wa-admin-avatar">OC</div>
+          <div>
+            <h2>Omkar Club Direct Messenger</h2>
+            <p class="muted">Compose direct messages & official notices for club members</p>
+          </div>
+          <button class="btn primary" id="refreshMessages" type="button" style="margin-left:auto;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)">↻ Refresh List</button>
+        </div>
+        
+        <form id="adminMessageForm" class="wa-admin-compose">
+          <div>
+            <label for="messageRecipient">Select Recipient *</label>
+            <select id="messageRecipient" required>
+              <option value="">Loading members...</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="adminMessageBody">Message Content *</label>
+            <textarea id="adminMessageBody" maxlength="20000" rows="5" placeholder="Type your announcement or message here..."></textarea>
+          </div>
+
+          <div>
+            <label for="adminMessageFiles">📎 Attach Images or Documents</label>
+            <input id="adminMessageFiles" type="file" multiple>
+            <p class="file-hint">Attach one or multiple files. Supabase standard storage limits apply.</p>
+          </div>
+
+          <button class="btn primary" id="sendAdminMessage" type="submit">
+            ➤ Dispatch Message
+          </button>
+        </form>
+      </div>
+
+      <div class="wa-history-panel">
+        <div class="wa-history-head">
+          <h2>Outbox & Dispatch History</h2>
+        </div>
+        <div id="adminMessagesList" class="wa-admin-history">
+          <div class="muted">Loading dispatch history...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="page hidden">
       <div class="cards">
         <div class="card">Total Members<strong id="total">0</strong></div>
         <div class="card">Pending Requests<strong id="pendingCount">0</strong></div>
@@ -553,6 +682,7 @@ input:focus,textarea:focus,select:focus{
       </div>
     </section>
 
+    <!-- PENDING -->
     <section id="pending" class="page hidden">
       <div class="panel">
         <h2>Pending Requests</h2>
@@ -560,239 +690,153 @@ input:focus,textarea:focus,select:focus{
       </div>
     </section>
 
+    <!-- ACTIVE -->
     <section id="active" class="page hidden">
       <div class="panel">
-        <h2>Active Members</h2>
+        <h2>Active Club Members</h2>
         <div id="activeTable"></div>
       </div>
     </section>
 
+    <!-- ELECTION -->
     <section id="election" class="page hidden">
       <div class="panel">
-        <h2>Executive President Election</h2>
-        <p class="muted">Only administrators can see vote totals. Removing a candidate also removes votes recorded for that candidate.</p>
-        <button class="btn primary" id="refreshElection" type="button">↻ Refresh Election</button>
-        <div id="electionCandidates" style="margin-top:18px">Open Election to load candidates.</div>
+        <h2>Executive Council Elections</h2>
+        <p class="muted">Only administrators can view vote tallies. Removing a candidate clears their cast votes.</p>
+        <button class="btn primary" id="refreshElection" type="button">↻ Refresh Polls</button>
+        <div id="electionCandidates" style="margin-top:18px">Open Election tab to fetch records.</div>
       </div>
     </section>
 
+    <!-- REJECTED -->
     <section id="rejected" class="page hidden">
       <div class="panel">
-        <h2>Rejected Users</h2>
-        <p class="muted">Accounts deleted after rejection will not appear here.</p>
+        <h2>Declined Applications</h2>
+        <p class="muted">Purged accounts will not appear in this archive.</p>
         <div id="rejectedTable"></div>
       </div>
     </section>
 
-    <section id="messages" class="page hidden">
-      <div class="panel wa-admin-panel">
-        <div class="wa-admin-head"><div class="wa-admin-avatar">OC</div><div><h2 style="margin:0">Omkar Club Messages</h2><p class="muted" style="margin:3px 0 0">WhatsApp-style member messaging</p></div><button class="btn primary" id="refreshMessages" type="button">↻ Refresh</button></div>
-        <form id="adminMessageForm" class="wa-admin-compose">
-          <label for="messageRecipient">প্রাপক নির্বাচন করুন</label>
-          <select id="messageRecipient" required><option value="">সদস্য লোড হচ্ছে...</option></select>
-          <label for="adminMessageBody">আপনার মেসেজ</label>
-          <textarea id="adminMessageBody" maxlength="20000" placeholder="এখানে মেসেজ লিখুন..."></textarea>
-          <label for="adminMessageFiles">📎 ছবি বা ফাইল যুক্ত করুন</label>
-          <input id="adminMessageFiles" type="file" multiple>
-          <p class="file-hint">একাধিক ফাইল যুক্ত করা যাবে। Supabase Storage সীমা প্রযোজ্য।</p>
-          <button class="btn primary" id="sendAdminMessage" type="submit">➤ মেসেজ পাঠান</button>
-        </form>
-      </div>
-      <div class="panel"><div class="wa-admin-head"><h2 style="margin:0">পাঠানো মেসেজ</h2></div><div id="adminMessagesList" class="wa-admin-history"><div class="empty">Loading messages...</div></div></div>
-    </section>
-
+    <!-- NOTICES -->
     <section id="notices" class="page hidden">
       <div class="panel">
-        <h2>📢 Image Notice Manager</h2>
-        <p class="muted">Notice-এর ছবি আপলোড করুন, একটি শিরোনাম দিন এবং Publish করুন।</p>
+        <h2>📢 Notice Board Publisher</h2>
+        <p class="muted">Upload official notices as image banners for members.</p>
         <form id="noticeImageForm">
-          <label for="noticeImageTitle">Notice Title *</label>
-          <input id="noticeImageTitle" maxlength="180" required placeholder="যেমন: Omkar Club-এর বিশেষ ঘোষণা">
-          <label for="noticeImageFile">Notice Image *</label>
+          <label for="noticeImageTitle">Notice Heading *</label>
+          <input id="noticeImageTitle" maxlength="180" required placeholder="e.g. Annual General Meeting Circular">
+          <label for="noticeImageFile">Notice Document / Image *</label>
           <input id="noticeImageFile" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.bmp,.avif" required>
           <button class="btn primary" type="submit" id="publishNoticeImageBtn">Publish Notice</button>
         </form>
       </div>
       <div class="panel">
         <div class="section-top">
-          <h2 style="margin:0">Published Image Notices</h2>
+          <h2 style="margin:0">Active Notices</h2>
           <button class="btn primary" id="refreshNotices" type="button">↻ Refresh Notices</button>
         </div>
-        <div id="noticeList" class="gallery-admin-grid">Open Notice to load published images.</div>
+        <div id="noticeList" class="gallery-admin-grid">Loading published notices...</div>
       </div>
     </section>
 
+    <!-- EVENTS -->
     <section id="events" class="page hidden">
       <div class="panel">
-        <h2>📅 Publish Upcoming Event</h2>
+        <h2>📅 Schedule Club Event</h2>
         <form id="eventForm">
-          <label for="eventTitle">Event Title *</label>
-          <input id="eventTitle" maxlength="150" required>
-          <label for="eventDescription">Description</label>
-          <textarea id="eventDescription" maxlength="5000"></textarea>
+          <label for="eventTitle">Event Name *</label>
+          <input id="eventTitle" maxlength="150" required placeholder="e.g. Cultural Gala Night">
+          <label for="eventDescription">Event Details</label>
+          <textarea id="eventDescription" maxlength="5000" placeholder="Provide schedule and dress code..."></textarea>
           <div class="form-grid">
             <div>
-              <label for="eventDate">Event Date *</label>
+              <label for="eventDate">Date *</label>
               <input id="eventDate" type="date" required>
             </div>
             <div>
-              <label for="eventTime">Event Time</label>
-              <input id="eventTime" maxlength="80" placeholder="5:00 PM">
+              <label for="eventTime">Time</label>
+              <input id="eventTime" maxlength="80" placeholder="6:00 PM">
             </div>
           </div>
-          <label for="eventLocation">Location</label>
-          <input id="eventLocation" maxlength="250">
-          <button class="btn primary" id="publishEventBtn" type="submit">Publish Event</button>
+          <label for="eventLocation">Venue / Location</label>
+          <input id="eventLocation" maxlength="250" placeholder="Club Auditorium">
+          <button class="btn primary" id="publishEventBtn" type="submit">Schedule Event</button>
         </form>
       </div>
       <div class="panel">
         <div class="section-top">
-          <h2 style="margin:0">Manage Events</h2>
-          <button class="btn primary" id="refreshEvents" type="button">Refresh Events</button>
+          <h2 style="margin:0">Upcoming Events</h2>
+          <button class="btn primary" id="refreshEvents" type="button">↻ Refresh Events</button>
         </div>
         <div id="adminEventList"></div>
       </div>
     </section>
 
+    <!-- GALLERY -->
     <section id="gallery" class="page hidden">
       <div class="panel">
-        <h2>▧ Gallery Manager</h2>
+        <h2>▧ Club Visual Gallery</h2>
         <form id="galleryUploadForm">
-          <label for="galleryImage">Choose Photograph *</label>
+          <label for="galleryImage">Select Photograph *</label>
           <input id="galleryImage" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.bmp,.avif" required>
-          <label for="galleryCaption">Photo Caption (optional)</label>
-          <input id="galleryCaption" maxlength="180" placeholder="e.g. Durga Puja Celebration 2026">
-          <button class="btn primary" id="uploadGalleryBtn" type="submit">Upload Photograph</button>
+          <label for="galleryCaption">Caption (Optional)</label>
+          <input id="galleryCaption" maxlength="180" placeholder="e.g. Community Gathering 2026">
+          <button class="btn primary" id="uploadGalleryBtn" type="submit">Upload Image</button>
         </form>
       </div>
       <div class="panel">
         <div class="section-top">
-          <h2 style="margin:0">Uploaded Photographs</h2>
+          <h2 style="margin:0">Photo Archive</h2>
           <button class="btn primary" id="refreshGallery" type="button">↻ Refresh Gallery</button>
         </div>
-        <div id="adminGalleryList" class="gallery-admin-grid">Open Gallery to load photographs.</div>
+        <div id="adminGalleryList" class="gallery-admin-grid">Loading photo archive...</div>
       </div>
     </section>
 
+    <!-- SETTINGS -->
     <section id="settings" class="page hidden">
       <div class="panel">
-        <h2>Settings</h2>
-        <p class="muted">Signed-in administrator:</p>
-        <p id="adminEmail"></p>
-        <hr style="border:0;border-top:1px solid var(--border-subtle);margin:20px 0">
-        <h2>Member Dashboard Control</h2>
-        <p id="dashboardControlStatus" class="status">Loading dashboard status…</p><br><br>
+        <h2>System Configuration</h2>
+        <p class="muted">Active Session Identity:</p>
+        <p id="adminEmail" style="font-weight:700"></p>
+        <hr style="border:0;border-top:1px solid var(--border-subtle);margin:24px 0">
+        <h2>Member Dashboard Access Control</h2>
+        <p class="muted">Toggle member dashboard availability for maintenance or review.</p>
+        <p id="dashboardControlStatus" class="status">Checking status…</p><br><br>
         <button class="btn primary" id="dashboardToggle" type="button" disabled>Loading…</button>
         <p id="dashboardControlMessage" class="muted" role="status" aria-live="polite"></p>
       </div>
     </section>
 
-    <section id="clubAccount" class="page hidden">
-      <div class="club-account-tabs" role="tablist">
-        <button class="club-account-tab active" type="button" data-fund-tab="fund">▥ &nbsp; Fund Dashboard</button>
-        <button class="club-account-tab" type="button" data-fund-tab="fundIncome">＋ &nbsp; Add Income</button>
-        <button class="club-account-tab" type="button" data-fund-tab="fundExpense">－ &nbsp; Add Expense</button>
-        <button class="club-account-tab" type="button" data-fund-tab="fundHistory">◷ &nbsp; History</button>
-        <button class="club-account-tab" type="button" data-fund-tab="weeklyDonations">▣ &nbsp; Weekly Donation</button>
-      </div>
-      
-      <section id="fund" class="fund-subpage hidden">
-        <div class="fund-hero">
-          <div class="eyebrow">Omkar Club • Accounts</div>
-          <strong id="fundBalanceHero">৳0.00</strong>
-          <p>বর্তমান ক্লাব ফান্ড ব্যালেন্স</p>
-        </div>
-        <div class="fund-grid">
-          <div class="fund-stat"><div class="stat-icon">↗</div><span>মোট আয়</span><strong id="fundTotalIncome">৳0</strong></div>
-          <div class="fund-stat"><div class="stat-icon" style="background:#fef2f2;color:#ef4444">↘</div><span>মোট ব্যয়</span><strong id="fundTotalExpense">৳0</strong></div>
-          <div class="fund-stat"><div class="stat-icon" style="background:#eff6ff;color:#3b82f6">▤</div><span>মোট লেনদেন</span><strong id="fundTransactionCount">0</strong></div>
-        </div>
-        <div class="panel">
-          <div class="section-top">
-            <div><h2 style="margin:0">Club Fund Overview</h2></div>
-            <button class="btn primary" id="refreshFund" type="button">↻ Refresh Fund</button>
-          </div>
-          <div id="fundRecent"></div>
-        </div>
-      </section>
-
-      <section id="fundIncome" class="fund-subpage hidden">
-        <div class="panel">
-          <h2>＋ Add Income</h2>
-          <form id="fundIncomeForm">
-            <label for="incomeDescription">আয়ের বিবরণ *</label>
-            <textarea id="incomeDescription" maxlength="500" required></textarea>
-            <div class="form-grid">
-              <div><label for="incomeAmount">টাকার পরিমাণ (৳) *</label><input id="incomeAmount" type="number" min="0.01" step="0.01" required></div>
-              <div><label for="incomeDate">তারিখ *</label><input id="incomeDate" type="date" required></div>
-            </div>
-            <button class="btn primary" id="saveIncomeBtn" type="submit">＋ Save Income</button>
-          </form>
-        </div>
-      </section>
-
-      <section id="fundExpense" class="fund-subpage hidden">
-        <div class="panel">
-          <h2>－ Add Expense</h2>
-          <form id="fundExpenseForm">
-            <label for="expenseCategory">ব্যয়ের খাত *</label>
-            <select id="expenseCategory" required>
-              <option value="">ব্যয়ের খাত নির্বাচন করুন</option>
-              <option>সাজসজ্জা</option><option>পূজার খরচ</option><option>খাবার</option><option>যাতায়াত</option><option>অন্যান্য</option>
-            </select>
-            <label for="expenseDescription">খরচের বিবরণ *</label>
-            <textarea id="expenseDescription" maxlength="500" required></textarea>
-            <div class="form-grid">
-              <div><label for="expenseAmount">টাকার পরিমাণ (৳) *</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required></div>
-              <div><label for="expenseDate">তারিখ *</label><input id="expenseDate" type="date" required></div>
-            </div>
-            <label for="expenseReference">নোট / রেফারেন্স (ঐচ্ছিক)</label>
-            <input id="expenseReference" maxlength="160">
-            <button class="btn primary" id="saveExpenseBtn" type="submit">－ Save Expense</button>
-          </form>
-        </div>
-      </section>
-
-      <section id="fundHistory" class="fund-subpage hidden">
-        <div class="panel">
-          <div class="section-top"><h2>Transaction History</h2><button class="btn primary" id="refreshFundHistory" type="button">↻ Refresh History</button></div>
-          <div id="fundHistoryTable"></div>
-        </div>
-      </section>
-
-      <section id="weeklyDonations" class="fund-subpage hidden">
-        <div class="panel">
-          <div class="section-top"><h2>Weekly Donation</h2><button class="btn primary" id="refreshWeeklyDonations" type="button">↻ Refresh Members</button></div>
-          <div id="weeklyDonationMembers"></div>
-        </div>
-      </section>
-    </section>
-
+    <!-- ADMINS -->
     <section id="admins" class="page hidden">
       <div class="panel">
-        <div class="section-top"><h2>Administrators</h2><button class="btn primary" id="refreshAdmins" type="button">↻ Refresh Admins</button></div>
-        <div id="adminsTable">Loading administrators...</div>
+        <div class="section-top">
+          <h2>Administrative Roster</h2>
+          <button class="btn primary" id="refreshAdmins" type="button">↻ Refresh Administrators</button>
+        </div>
+        <div id="adminsTable">Loading administrative roster...</div>
       </div>
     </section>
   </main>
 </div>
 
-<footer>
+<footer style="padding:24px;text-align:center;font-size:12px;color:var(--ink-secondary);border-top:1px solid var(--border-subtle);background:#fff">
   <p>© 2026 PothChobi Web Development Co. All Rights Reserved.</p>
-  <p>Made with care for the Omkar Club community.</p>
-  <a href="index.html">Back to Home ↗</a>
+  <p>Engineered for the Omkar Club Executive Administration.</p>
 </footer>
 
 <div class="leaf-border"></div>
 
 <script>
-  (()=>{
+(()=>{
 "use strict";
 
 const SUPABASE_URL="https://ckxhvupdrifrzgolnqsw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
 const PHOTO_BUCKET="profile-photos";
 const GALLERY_BUCKET="club-gallery";
+const MESSAGE_BUCKET="club-message-attachments";
 const MAX_GALLERY_FILE_SIZE=8*1024*1024;
 const MAIN_ADMIN_USER_ID="4fce8dd7-c42e-42a5-9c3e-c85d70f7a1b5";
 const $=id=>document.getElementById(id);
@@ -811,20 +855,16 @@ function clearMessage(){
  $("message").style.display="none";
 }
 function escapeHTML(v){
- return String(v??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 function setButtonLoading(btn,on,text="Processing..."){
  if(!btn)return;
  if(on){
   if(!btn.dataset.originalHtml)btn.dataset.originalHtml=btn.innerHTML;
   btn.disabled=true;
-  btn.classList.add("btn-loading");
-  btn.innerHTML=`<span class="spinner" aria-hidden="true"></span>${escapeHTML(text)}`;
+  btn.innerHTML=`<span class="spinner" aria-hidden="true"></span> ${escapeHTML(text)}`;
  }else{
   btn.disabled=false;
-  btn.classList.remove("btn-loading");
   if(btn.dataset.originalHtml){
    btn.innerHTML=btn.dataset.originalHtml;
    delete btn.dataset.originalHtml;
@@ -852,435 +892,200 @@ function initials(n){
 function photoURL(p){
  if(!p)return"";
  if(/^https?:\/\//i.test(p))return p;
- return db.storage.from(PHOTO_BUCKET).getPublicUrl(
-  String(p).replace(/^\/+/,"")
- ).data.publicUrl;
+ return db.storage.from(PHOTO_BUCKET).getPublicUrl(String(p).replace(/^\/+/,"")).data.publicUrl;
 }
 
-/* MEMBER DASHBOARD ON/OFF */
-async function loadDashboardSetting(){
- const status=$("dashboardControlStatus");
- const button=$("dashboardToggle");
- const message=$("dashboardControlMessage");
-
- button.disabled=true;
- status.textContent="Loading dashboard status…";
- message.textContent="";
-
- const {data,error}=await db.from("club_settings")
-  .select("setting_value")
-  .eq("setting_key","member_dashboard")
-  .maybeSingle();
-
- if(error){
-  status.textContent="Could not load dashboard setting.";
-  message.textContent=error.message;
-  button.textContent="Retry loading";
-  button.disabled=false;
-  button.dataset.retry="true";
-  return;
- }
-
- if(!data){
-  status.textContent="Dashboard setting record was not found.";
-  message.textContent="Check the member_dashboard row in club_settings.";
-  button.textContent="Setting missing";
-  return;
- }
-
- memberDashboardEnabled=data.setting_value?.enabled!==false;
- renderDashboardSetting();
+/* MEMBER MESSAGING LOGIC */
+function messageFileName(name){
+  return String(name||"attachment").replace(/[\\/\\\\]/g,"_").replace(/[^\w.() -]/g,"_").slice(-160)||"attachment";
 }
 
-function renderDashboardSetting(){
- const status=$("dashboardControlStatus");
- const button=$("dashboardToggle");
-
- status.textContent=memberDashboardEnabled
-  ?"Member Dashboard is ON"
-  :"Member Dashboard is OFF";
-
- status.style.background=memberDashboardEnabled?"#ecfdf5":"#fef2f2";
- status.style.color=memberDashboardEnabled?"#065f46":"#991b1b";
-
- button.textContent=memberDashboardEnabled
-  ?"Turn Dashboard OFF"
-  :"Turn Dashboard ON";
-
- button.style.background=memberDashboardEnabled?"#991b1b":"#065f46";
- button.disabled=false;
- delete button.dataset.retry;
-}
-
-$("dashboardToggle").addEventListener("click",async()=>{
- const button=$("dashboardToggle");
- const message=$("dashboardControlMessage");
-
- if(button.dataset.retry==="true"){
-  await loadDashboardSetting();
-  return;
- }
- if(button.disabled)return;
-
- const nextValue=!memberDashboardEnabled;
- button.disabled=true;
- message.textContent="Saving setting…";
- showLoading("Updating member dashboard setting…");
-
- try{
-  const {data:auth,error:authError}=await db.auth.getUser();
-  if(authError||!auth.user)throw Error("Please sign in again.");
-
-  const {data:role,error:roleError}=await db.from("club_roles")
-   .select("role")
-   .eq("user_id",auth.user.id)
-   .maybeSingle();
-
-  if(roleError)throw Error("Admin role check failed: "+roleError.message);
-  if(role?.role!=="admin")throw Error("Only administrators can change this setting.");
-
-  const {data,error}=await db.from("club_settings")
-   .update({
-    setting_value:{enabled:nextValue},
-    updated_at:new Date().toISOString(),
-    updated_by:auth.user.id
-   })
-   .eq("setting_key","member_dashboard")
-   .select("setting_key,setting_value");
-
-  if(error)throw error;
-  if(!data?.length)throw Error("No setting updated. Check club_settings UPDATE policy.");
-
-  memberDashboardEnabled=data[0].setting_value?.enabled!==false;
-  renderDashboardSetting();
-
-  message.textContent=memberDashboardEnabled
-   ?"Dashboard is ON in settings. The member pages must also check this setting."
-   :"Dashboard is OFF in settings. The member pages must also check this setting.";
-
- }catch(error){
-  console.error("Dashboard setting update failed:",error);
-  message.textContent="Could not update setting: "+(error.message||"Unknown error");
-  button.disabled=false;
- }finally{
-  hideLoading();
- }
-});
-
-/* ADMIN ACCESS */
-async function requireAdmin(){
- const {data,error}=await db.auth.getUser();
-
- if(error||!data.user){
-  window.location.replace("admin-login.html");
-  return false;
- }
-
- currentUser=data.user;
-
- const r=await db.from("club_roles")
-  .select("role")
-  .eq("user_id",currentUser.id)
-  .maybeSingle();
-
- if(r.error)throw Error("Could not read club_roles: "+r.error.message);
-
- if(r.data?.role!=="admin"){
-  await db.auth.signOut();
-  window.location.replace("admin-login.html");
-  return false;
- }
-
- return true;
-}
-
-/* MEMBER TABLES */
-function identityHTML(m){
- const url=photoURL(m.profile_photo_path);
- const name=m.full_name||"Unnamed Member";
-
- return `<div class="member-identity">
- ${url
-  ?`<img class="member-photo" src="${escapeHTML(url)}" alt="" onerror="this.outerHTML='<span class=&quot;member-photo&quot; style=&quot;display:grid;place-items:center&quot;>${escapeHTML(initials(name))}</span>'">`
-  :`<span class="member-photo" style="display:grid;place-items:center">${escapeHTML(initials(name))}</span>`
- }
- <strong>${escapeHTML(name)}</strong>
- </div>`;
-}
-
-function memberTable(rows,actions=false,photos=false,canEditPost=false){
- if(!rows.length)return"<p class='muted'>No members found.</p>";
-
- return `<div class="table-wrap"><table>
- <thead><tr>
- <th>Name</th><th>Email</th><th>Mobile</th><th>Post</th>
- <th>Status</th><th>Created</th><th>Action</th>
- </tr></thead><tbody>
- ${rows.map(m=>`<tr>
- <td>${photos?identityHTML(m):escapeHTML(m.full_name||"—")}</td>
- <td>${escapeHTML(m.email||"—")}</td>
- <td>${escapeHTML(m.mobile||"—")}</td>
- <td>${escapeHTML(m.post||"—")}</td>
- <td><span class="status ${m.status==="pending"?"draft":""}">${escapeHTML(m.status||"unknown")}</span></td>
- <td>${formatDate(m.created_at)}</td>
- <td>
- ${actions&&m.status==="pending"
-  ?`<button class="btn approve" data-action="approve" data-id="${escapeHTML(m.id)}">Approve</button>
-    <button class="btn reject" data-action="reject" data-id="${escapeHTML(m.id)}">Reject</button>`
-  :canEditPost&&m.status==="approved"
-   ?`${electionMemberIds.has(String(m.id))
-      ?`<span class="status">E.C Candidate</span>`
-      :`<button class="btn select-candidate" data-select-candidate="${escapeHTML(m.id)}">Select to E.C</button>`}
-     <button class="btn edit-post" data-edit-post="${escapeHTML(m.id)}">Edit Post</button>
-     ${(!adminUserIds.has(String(m.id)) && String(m.id)!==MAIN_ADMIN_USER_ID)?`<button class="btn promote-admin" data-promote-admin="${escapeHTML(m.id)}">P to A</button>`:""}`
-   :"—"}
- </td>
- </tr>`).join("")}
- </tbody></table></div>`;
-}
-
-function renderMembers(){
- const p=members.filter(m=>m.status==="pending");
- const a=members.filter(m=>m.status==="approved");
- const r=members.filter(m=>m.status==="rejected");
-
- $("total").textContent=members.length;
- $("pendingCount").textContent=p.length;
- $("activeCount").textContent=a.length;
- $("rejectedCount").textContent=r.length;
-
- $("pendingTable").innerHTML=memberTable(p,true);
- $("activeTable").innerHTML=memberTable(a,false,true,true);
- $("rejectedTable").innerHTML=memberTable(r);
- $("recent").innerHTML=memberTable(members.slice(0,5),true);
-}
-
-async function loadMembers(){
- const {data,error}=await db.from("member_profiles")
-  .select("id,full_name,email,mobile,post,status,created_at,profile_photo_path")
-  .order("created_at",{ascending:false});
-
- if(error){
-  showMessage("Could not load members: "+error.message);
-  return;
- }
-
- members=data||[];
- await loadElectionMemberIds();
- renderMembers();
-}
-
-async function loadElectionMemberIds(){
- const {data,error}=await db.from("election_candidates").select("member_id");
- if(error){console.warn("Could not load election candidate IDs:",error.message);electionMemberIds=new Set();return;}
- electionMemberIds=new Set((data||[]).map(row=>String(row.member_id)));
-}
-
-function openPostEditor(id){
- const m=members.find(x=>String(x.id)===String(id));
- if(!m){showMessage("Could not find this member.");return;}
- $("postMemberId").value=m.id;
- $("postMemberName").textContent=(m.full_name||"Unnamed Member")+" · Current: "+(m.post||"Not set");
- $("newMemberPost").value=m.post||"";
- $("postModal").classList.remove("hidden");
- setTimeout(()=>$("newMemberPost").focus(),0);
-}
-
-function closePostEditor(){
- $("postModal").classList.add("hidden");
- $("postEditForm").reset();
-}
-
-function openCandidateModal(id){
-  const member = members.find(m => String(m.id) === String(id));
-  if(!member || member.status !== "approved"){
-    showMessage("Only approved members can be candidates.");
-    return;
+async function loadMessageRecipients(){
+  const select=$("messageRecipient");
+  const {data,error}=await db.from("member_profiles").select("id,full_name,email,status").order("full_name");
+  if(error){
+    select.innerHTML='<option value="">Could not load members</option>';
+    throw error;
   }
-  if(electionMemberIds.has(String(id))){
-    showMessage("This member is already an E.C. candidate.");
-    return;
-  }
-  $("candidateMemberId").value = member.id;
-  $("candidateMemberName").textContent = (member.full_name || member.email || "Member");
-  $("candidatePosition").value = "";
-  $("candidateModal").classList.remove("hidden");
-  setTimeout(() => $("candidatePosition").focus(), 0);
+  const approved=(data||[]).filter(x=>["approved","active"].includes(String(x.status||"").toLowerCase()));
+  select.innerHTML='<option value="">Choose a recipient</option><option value="all">📢 Broadcast to All Active Members</option>'+
+    approved.map(x=>`<option value="${escapeHTML(x.id)}">${escapeHTML(x.full_name||x.email||"Member")} (${escapeHTML(x.email||"")})</option>`).join("");
 }
 
-function closeCandidateModal(){
-  $("candidateModal").classList.add("hidden");
-  $("candidateForm").reset();
-}
-
-$("activeTable").addEventListener("click", async e => {
-  const promoteButton=e.target.closest("[data-promote-admin]");
-  if(promoteButton){
-    const member=members.find(m=>String(m.id)===String(promoteButton.dataset.promoteAdmin));
-    if(!member||member.status!=="approved"){showMessage("Only active members can become administrators.");return;}
-    if(!confirm(`Make ${member.full_name||member.email||"this member"} an administrator?`))return;
-    await changeMemberAdminRole(member,"promote",promoteButton);return;
-  }
-  const editButton = e.target.closest("[data-edit-post]");
-  if(editButton){
-    openPostEditor(editButton.dataset.editPost);
-    return;
-  }
-  const btn = e.target.closest("[data-select-candidate]");
-  if(!btn || electionBusy) return;
-  openCandidateModal(btn.dataset.selectCandidate);
-});
-
-$("cancelCandidate").addEventListener("click", closeCandidateModal);
-$("candidateModal").addEventListener("click", e => {
-  if(e.target === $("candidateModal") && !electionBusy) closeCandidateModal();
-});
-
-$("candidateForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  if(electionBusy) return;
-  const id = $("candidateMemberId").value;
-  const position = $("candidatePosition").value.trim();
-  const member = members.find(m => String(m.id) === String(id));
-  if(!member || member.status !== "approved") return;
-  if(!position){$("candidatePosition").focus();return;}
-  electionBusy = true;
-  const btn = $("confirmCandidate");
-  setButtonLoading(btn, true, "Saving...");
-  showLoading("Saving election candidate...");
+async function loadAdminMessages(){
+  const box=$("adminMessagesList");
+  box.innerHTML='<div class="muted">Loading messages...</div>';
   try{
-    const {data:auth, error:authError} = await db.auth.getUser();
-    if(authError || !auth.user) throw Error("Please sign in again.");
-    const {data:role, error:roleError} = await db.from("club_roles").select("role").eq("user_id", auth.user.id).maybeSingle();
-    if(roleError || role?.role !== "admin") throw Error("Unauthorized.");
-    const {error} = await db.from("election_candidates").insert({member_id: id, position: position});
-    if(error) throw error;
-    electionMemberIds.add(String(id));
-    closeCandidateModal();
-    renderMembers();
-    showMessage("Candidate selected successfully.");
-    await loadElection();
+    const {data,error}=await db.from("club_messages")
+      .select("id,recipient_id,body,created_at,club_message_attachments(id,file_name,bucket_path,mime_type,size_bytes)")
+      .order("created_at",{ascending:false})
+      .limit(100);
+      
+    if(error)throw error;
+    if(!data?.length){
+      box.innerHTML='<div class="muted" style="padding:12px 0">No direct messages have been dispatched yet.</div>';
+      return;
+    }
+    
+    box.innerHTML=data.map(row=>`
+      <article class="notice-item">
+        <strong>${row.recipient_id ? "✉ Direct Member Dispatch" : "📢 Broadcast Announcement"}</strong>
+        <div class="muted">Sent on: ${escapeHTML(new Date(row.created_at).toLocaleString())}</div>
+        <div class="notice-body">${escapeHTML(row.body||"")}</div>
+        ${(row.club_message_attachments||[]).map(f=>`
+          <div style="margin-top:10px;padding:8px 12px;background:#ffffff;border:1px solid #e2e8f0;border-radius:6px;font-size:12.5px;display:inline-flex;align-items:center;gap:6px">
+            📎 <span style="font-weight:600">${escapeHTML(f.file_name)}</span> · <span style="color:#64748b">${Math.ceil((f.size_bytes||0)/1024)} KB</span>
+          </div>
+        `).join("")}
+      </article>
+    `).join("");
+  }catch(e){
+    box.innerHTML='<div class="muted">Unable to load messages: '+escapeHTML(e.message)+'</div>';
+  }
+}
+
+$("adminMessageForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const recipient=$("messageRecipient").value;
+  const body=$("adminMessageBody").value.trim();
+  const files=Array.from($("adminMessageFiles").files||[]);
+  
+  if(!recipient){
+    showMessage("Please select a specific member or 'Broadcast to All'.");
+    return;
+  }
+  if(!body && !files.length){
+    showMessage("Please write a message or attach at least one file.");
+    return;
+  }
+  
+  const btn=$("sendAdminMessage");
+  setButtonLoading(btn,true,"Dispatching...");
+  showLoading("Transmitting message to members...");
+  
+  try{
+    const {data:msg,error}=await db.from("club_messages").insert({
+      sender_id:currentUser.id,
+      recipient_id:recipient==="all"?null:recipient,
+      body:body||null
+    }).select("id").single();
+    
+    if(error)throw error;
+    
+    for(const file of files){
+      const path=msg.id+"/"+crypto.randomUUID()+"-"+messageFileName(file.name);
+      const up=await db.storage.from(MESSAGE_BUCKET).upload(path,file,{
+        upsert:false,contentType:file.type||"application/octet-stream"
+      });
+      if(up.error)throw up.error;
+      const saved=await db.from("club_message_attachments").insert({
+        message_id:msg.id,bucket_path:path,file_name:file.name,
+        mime_type:file.type||"application/octet-stream",size_bytes:file.size
+      });
+      if(saved.error)throw saved.error;
+    }
+    
+    $("adminMessageBody").value="";
+    $("adminMessageFiles").value="";
+    showMessage("Message successfully dispatched.");
+    await loadAdminMessages();
   }catch(err){
-    showMessage("Could not select candidate: "+err.message);
+    console.error(err);
+    showMessage("Failed to dispatch message: "+err.message);
   }finally{
     hideLoading();
-    electionBusy = false;
-    setButtonLoading(btn, false);
+    setButtonLoading(btn,false);
   }
 });
 
-$("cancelPostEdit").addEventListener("click",closePostEditor);
-$("postModal").addEventListener("click",e=>{if(e.target===$("postModal")&&!postBusy)closePostEditor();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!postBusy)closePostEditor();});
-
-$("postEditForm").addEventListener("submit",async e=>{
- e.preventDefault();
- if(postBusy)return;
- clearMessage();
- const id=$("postMemberId").value;
- const newPost=$("newMemberPost").value.trim();
- if(!id||!newPost)return;
- postBusy=true;
- const btn=$("savePostBtn");
- setButtonLoading(btn,true,"Saving...");
- showLoading("Updating member post...");
- try{
-  const {error}=await db.from("member_profiles").update({post:newPost}).eq("id",id);
-  if(error)throw error;
-  members=members.map(m=>String(m.id)===String(id)?{...m,post:newPost}:m);
-  renderMembers();
-  closePostEditor();
-  showMessage("Member post updated successfully.");
- }catch(err){
-  showMessage("Could not update member post: "+err.message);
- }finally{
-  hideLoading();
-  postBusy=false;
-  setButtonLoading(btn,false);
- }
+$("refreshMessages").addEventListener("click",async()=>{
+  try{
+    await loadMessageRecipients();
+    await loadAdminMessages();
+    showMessage("Message feed synchronized.");
+  }catch(e){
+    showMessage(e.message);
+  }
 });
 
-async function memberAction(id,action,clicked){
- if(busy)return;
- if(action==="reject"&&!confirm("Reject this request?"))return;
- busy=true;
- document.querySelectorAll("[data-action]").forEach(b=>b.disabled=true);
- setButtonLoading(clicked,true,action==="approve"?"Approving...":"Rejecting...");
- showLoading(action==="approve"?"Approving membership...":"Rejecting membership...");
- try{
-  if(action==="reject"){
-   const {error}=await db.functions.invoke("reject-member",{body:{user_id:id}});
-   if(error)throw error;
-   showMessage("Member rejected.");
-  }else{
-   const {error}=await db.from("member_profiles").update({status:"approved"}).eq("id",id);
-   if(error)throw error;
-   showMessage("Membership approved.");
+/* AUTH & INITIAL SETUP */
+async function requireAdmin(){
+  const {data,error}=await db.auth.getUser();
+  if(error||!data.user){
+    window.location.replace("admin-login.html");
+    return false;
   }
-  await loadMembers();
- }catch(e){
-  showMessage("Action failed: "+e.message);
- }finally{
-  hideLoading();
-  busy=false;
-  setButtonLoading(clicked,false);
-  document.querySelectorAll("[data-action]").forEach(b=>b.disabled=false);
- }
+  currentUser=data.user;
+  const r=await db.from("club_roles").select("role").eq("user_id",currentUser.id).maybeSingle();
+  if(r.error||r.data?.role!=="admin"){
+    await db.auth.signOut();
+    window.location.replace("admin-login.html");
+    return false;
+  }
+  return true;
 }
 
-document.addEventListener("click",e=>{
- const b=e.target.closest("[data-action]");
- if(b)memberAction(b.dataset.id,b.dataset.action,b);
-});
-
-/* NAVIGATION & INIT */
+/* NAVIGATION ROUTER */
 function openPage(page){
- document.querySelectorAll(".page").forEach(s=>s.classList.toggle("hidden",s.id!==page));
- document.querySelectorAll(".nav[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
- const isSettingsPage=["notices","events","gallery","settings"].includes(page);
- $("settingsSubmenu").classList.toggle("hidden",!isSettingsPage);
- $("settingsNavToggle").setAttribute("aria-expanded",String(isSettingsPage));
- const titles={
-  dashboard:"Dashboard",pending:"Pending Requests",active:"Active Members",
-  election:"Executive Election",rejected:"Rejected Users",notices:"Image Notice",
-  events:"Event Center",settings:"Settings",gallery:"Gallery",admins:"Admin's",
-  messages:"Messages",clubAccount:"Club Account"
- };
- $("pageTitle").textContent=titles[page]||"Dashboard";
- clearMessage();
- if(page==="settings")loadDashboardSetting();
+  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("hidden",s.id!==page));
+  document.querySelectorAll(".nav[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  
+  const isSettingsPage=["notices","events","gallery","settings"].includes(page);
+  $("settingsSubmenu").classList.toggle("hidden",!isSettingsPage);
+  $("settingsNavToggle").setAttribute("aria-expanded",String(isSettingsPage));
+  
+  const titles={
+    dashboard:"Executive Dashboard",pending:"Pending Membership Requests",
+    active:"Active Club Directory",election:"Council Elections",
+    rejected:"Declined Inquiries",notices:"Image Notice Board",
+    events:"Event Management",settings:"General Preferences",
+    gallery:"Photo Directory",admins:"System Administrators",
+    messages:"Direct Messaging Hub"
+  };
+  
+  $("pageTitle").textContent=titles[page]||"Dashboard";
+  clearMessage();
+  
+  if(page==="messages"){
+    loadMessageRecipients().then(loadAdminMessages).catch(err=>showMessage("Could not initialize messages: "+err.message));
+  }
 }
 
 document.querySelectorAll(".nav[data-page]").forEach(b=>{
- b.addEventListener("click",()=>openPage(b.dataset.page));
+  b.addEventListener("click",()=>openPage(b.dataset.page));
 });
 
 $("settingsNavToggle").addEventListener("click",()=>{
- const isOpen=!$("settingsSubmenu").classList.contains("hidden");
- $("settingsSubmenu").classList.toggle("hidden",isOpen);
- $("settingsNavToggle").setAttribute("aria-expanded",String(!isOpen));
+  const isOpen=!$("settingsSubmenu").classList.contains("hidden");
+  $("settingsSubmenu").classList.toggle("hidden",isOpen);
+  $("settingsNavToggle").setAttribute("aria-expanded",String(!isOpen));
 });
 
-$("refresh").addEventListener("click",loadMembers);
+$("logout").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  window.location.replace("admin-login.html");
+});
 
 async function init(){
- if(!window.supabase){
-  $("loading").textContent="Supabase failed to load.";
-  return;
- }
- db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
- try{
-  const allowed=await requireAdmin();
-  if(!allowed)return;
-  $("loading").classList.add("hidden");
-  $("app").classList.remove("hidden");
-  $("adminEmail").textContent=currentUser.email||"";
-  $("welcome").textContent="Logged in as "+currentUser.email;
-  $("adminsNav").classList.remove("hidden");
-  await loadMembers();
- }catch(err){
-  $("loading").textContent="Dashboard error: "+err.message;
- }
+  if(!window.supabase){
+    $("loading").textContent="Supabase SDK connection failed. Check your network.";
+    return;
+  }
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  try{
+    const ok=await requireAdmin();
+    if(!ok)return;
+    $("loading").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("adminEmail").textContent=currentUser.email||"";
+    $("welcome").textContent="Logged in as "+currentUser.email;
+    $("adminsNav").classList.remove("hidden");
+    
+    // Default open to messages page
+    openPage("messages");
+  }catch(e){
+    $("loading").textContent="Dashboard error: "+e.message;
+  }
 }
 
 init();
