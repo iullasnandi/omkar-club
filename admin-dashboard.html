@@ -497,6 +497,13 @@ textarea{resize:vertical;min-height:100px;line-height:1.6}
 .location-choice{width:100%;padding:15px 18px;border:1px solid #dbe3dc;border-radius:12px;background:#f8fafc;color:#133e26;font:700 13px "Rosemary",sans-serif;cursor:pointer;transition:all .2s ease;text-align:center}
 .location-choice:hover{background:#ecfdf5;border-color:#1b5e37;transform:translateY(-1px)}
 .location-choice:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.candidate-position-options{display:grid;gap:10px;margin:12px 0 18px}
+.candidate-position-option{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #dbe3dc;border-radius:10px;background:#f8fafc;cursor:pointer;font-size:13px}
+.candidate-position-option input{width:17px;height:17px;margin:0;accent-color:#133e26;flex:0 0 auto}
+.candidate-position-option:has(input:checked){border-color:#1b5e37;background:#ecfdf5}
+.candidate-position-option.is-existing{opacity:.8;cursor:not-allowed}
+.candidate-position-option input:disabled{cursor:not-allowed}
+
 .location-current{display:inline-flex;margin-top:8px;padding:5px 10px;border-radius:20px;background:#ecfdf5;color:#065f46;font-size:11px;font-weight:700}
 
 .hidden{display:none!important}
@@ -595,8 +602,12 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
     <p id="candidateMemberName" class="muted"></p>
     <form id="candidateForm">
       <input type="hidden" id="candidateMemberId">
-      <label for="candidatePosition">Election Position *</label>
-      <input id="candidatePosition" maxlength="100" required placeholder="e.g. Publicity Secretary">
+      <p class="muted" style="margin:12px 0 10px">Select one or more election positions. Previously selected positions will stay checked.</p>
+      <div id="candidatePositionOptions" class="candidate-position-options">
+        <label class="candidate-position-option"><input type="checkbox" name="candidatePosition" value="General Secretary"> General Secretary</label>
+        <label class="candidate-position-option"><input type="checkbox" name="candidatePosition" value="Committee President"> Committee President</label>
+        <label class="candidate-position-option"><input type="checkbox" name="candidatePosition" value="Organizing Secretary"> Organizing Secretary</label>
+      </div>
       <div class="post-modal-actions">
         <button type="button" class="btn reject" id="cancelCandidate">Cancel</button>
         <button type="submit" class="btn primary" id="confirmCandidate">Confirm Candidate</button>
@@ -984,6 +995,7 @@ const $=id=>document.getElementById(id);
 
 let db,currentUser=null,members=[],busy=false,noticeBusy=false,eventBusy=false,postBusy=false,electionBusy=false,galleryBusy=false,locationBusy=false;
 let electionMemberIds=new Set();
+let electionMemberPositions=new Map();
 let adminUserIds=new Set();
 let memberDashboardEnabled=true;
 
@@ -1214,9 +1226,8 @@ function memberTable(rows,actions=false,photos=false,canEditPost=false){
     <button class="btn reject" data-action="reject" data-id="${escapeHTML(m.id)}">Reject</button>`
   :canEditPost&&m.status==="approved"
    ?`<button class="btn edit-post" data-member-location-open="${escapeHTML(m.id)}">F/I</button>
-     ${electionMemberIds.has(String(m.id))
-      ?`<span class="status">E.C Candidate</span>`
-      :`<button class="btn select-candidate" data-select-candidate="${escapeHTML(m.id)}">Select to E.C</button>`}
+     <button class="btn select-candidate" data-select-candidate="${escapeHTML(m.id)}">${electionMemberIds.has(String(m.id))?"Manage E.C.":"Select to E.C"}</button>
+      ${electionMemberIds.has(String(m.id))?`<span class="status">E.C Candidate</span>`:""}
      <button class="btn edit-post" data-edit-post="${escapeHTML(m.id)}">Edit Post</button>
      ${(!adminUserIds.has(String(m.id)) && String(m.id)!==MAIN_ADMIN_USER_ID)?`<button class="btn promote-admin" data-promote-admin="${escapeHTML(m.id)}">Promote to Admin</button>`:""}`
    :"—"}
@@ -1257,9 +1268,20 @@ async function loadMembers(){
 }
 
 async function loadElectionMemberIds(){
- const {data,error}=await db.from("election_candidates").select("member_id");
- if(error){console.warn("Could not load election candidate IDs:",error.message);electionMemberIds=new Set();return;}
- electionMemberIds=new Set((data||[]).map(row=>String(row.member_id)));
+ const {data,error}=await db.from("election_candidates").select("member_id,position");
+ if(error){
+  console.warn("Could not load election candidate positions:",error.message);
+  electionMemberIds=new Set();
+  electionMemberPositions=new Map();
+  return;
+ }
+ electionMemberPositions=new Map();
+ (data||[]).forEach(row=>{
+  const memberId=String(row.member_id);
+  if(!electionMemberPositions.has(memberId))electionMemberPositions.set(memberId,new Set());
+  if(row.position)electionMemberPositions.get(memberId).add(String(row.position));
+ });
+ electionMemberIds=new Set(electionMemberPositions.keys());
 }
 
 /* EDIT MEMBER POST */
@@ -1382,27 +1404,28 @@ document.querySelectorAll("[data-member-location]").forEach(button=>{
 /* SELECT E.C. CANDIDATE */
 function openCandidateModal(id){
   const member = members.find(m => String(m.id) === String(id));
-
   if(!member || member.status !== "approved"){
     showMessage("Only approved members can be candidates.");
     return;
   }
-
-  if(electionMemberIds.has(String(id))){
-    showMessage("This member is already an E.C. candidate.");
-    return;
-  }
-
+  const existingPositions=electionMemberPositions.get(String(id))||new Set();
   $("candidateMemberId").value = member.id;
-  $("candidateMemberName").textContent = (member.full_name || member.email || "Member") + " — Enter the election position.";
-  $("candidatePosition").value = "";
+  $("candidateMemberName").textContent = (member.full_name || member.email || "Member") + " — Select election positions.";
+  document.querySelectorAll('#candidatePositionOptions input[name="candidatePosition"]').forEach(input=>{
+    const alreadySelected=existingPositions.has(input.value);
+    input.checked=alreadySelected;
+    input.disabled=alreadySelected;
+    input.closest(".candidate-position-option")?.classList.toggle("is-existing",alreadySelected);
+  });
   $("candidateModal").classList.remove("hidden");
-  setTimeout(() => $("candidatePosition").focus(), 0);
 }
-
 function closeCandidateModal(){
   $("candidateModal").classList.add("hidden");
   $("candidateForm").reset();
+  document.querySelectorAll('#candidatePositionOptions input[name="candidatePosition"]').forEach(input=>{
+    input.disabled=false;
+    input.closest(".candidate-position-option")?.classList.remove("is-existing");
+  });
 }
 
 $("activeTable").addEventListener("click", async e => {
@@ -1433,22 +1456,22 @@ $("candidateForm").addEventListener("submit", async e => {
   if(electionBusy) return;
 
   const id = $("candidateMemberId").value;
-  const position = $("candidatePosition").value.trim();
   const member = members.find(m => String(m.id) === String(id));
+  const selectedPositions=[...document.querySelectorAll('#candidatePositionOptions input[name="candidatePosition"]:checked')]
+    .map(input=>input.value);
+  const existingPositions=electionMemberPositions.get(String(id))||new Set();
+  const positionsToAdd=selectedPositions.filter(position=>!existingPositions.has(position));
 
   if(!member || member.status !== "approved"){
     showMessage("Only approved members can be candidates.");
     return;
   }
-
-  if(!position){
-    showMessage("Please enter the election position.");
-    $("candidatePosition").focus();
+  if(!selectedPositions.length){
+    showMessage("Please select at least one election position.");
     return;
   }
-
-  if(electionMemberIds.has(String(id))){
-    showMessage("This member is already a candidate.");
+  if(!positionsToAdd.length){
+    showMessage("All selected positions are already assigned to this member.");
     closeCandidateModal();
     return;
   }
@@ -1456,30 +1479,27 @@ $("candidateForm").addEventListener("submit", async e => {
   electionBusy = true;
   const btn = $("confirmCandidate");
   setButtonLoading(btn, true, "Saving...");
-  showLoading("Saving election candidate...");
+  showLoading("Saving election positions...");
 
   try{
     const {data:auth, error:authError} = await db.auth.getUser();
     if(authError || !auth.user) throw Error("Please sign in again.");
-
     const {data:role, error:roleError} = await db.from("club_roles").select("role").eq("user_id", auth.user.id).maybeSingle();
     if(roleError) throw Error("Admin role check failed: " + roleError.message);
     if(role?.role !== "admin") throw Error("Only administrators can select candidates.");
 
-    const {error} = await db.from("election_candidates").insert({member_id: id, position: position});
-    if(error){
-      if(error.code === "23505") throw Error("This member is already a candidate.");
-      throw error;
-    }
+    const rows=positionsToAdd.map(position=>({member_id:id,position}));
+    const {error} = await db.from("election_candidates").upsert(rows,{onConflict:"member_id,position",ignoreDuplicates:true});
+    if(error) throw error;
 
-    electionMemberIds.add(String(id));
+    await loadElectionMemberIds();
     closeCandidateModal();
     renderMembers();
-    showMessage((member.full_name || member.email || "Member") + " selected as " + position + ".");
+    showMessage((member.full_name || member.email || "Member") + " added to: " + positionsToAdd.join(", ") + ".");
     await loadElection();
   }catch(err){
     console.error("Candidate selection failed:", err);
-    showMessage("Could not select candidate: " + (err.message || "Unknown error"));
+    showMessage("Could not save election positions: " + (err.message || "Unknown error"));
   }finally{
     hideLoading();
     electionBusy = false;
