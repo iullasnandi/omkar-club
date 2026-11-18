@@ -789,6 +789,157 @@ body.dark-mode .header-member .avatar{border-color:#26392c;box-shadow:0 0 0 1px 
  .header-member{order:4}
 }
 </style>
+
+<style id="omkar-glassmorphism-upgrade">
+/* Premium glassmorphism layer — visual overrides only */
+:root{
+ --glass-line:rgba(255,255,255,.68);
+ --glass-bg:rgba(255,255,255,.58);
+ --glass-shadow:0 14px 38px rgba(20,83,45,.09);
+ --glass-blur:18px;
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(117,185,138,.19),transparent 36%),
+  radial-gradient(ellipse at 88% 18%,rgba(190,224,199,.38),transparent 34%),
+  linear-gradient(135deg,#edf6ef 0%,#f7faf7 48%,#eaf4ed 100%);
+ background-attachment:fixed;
+}
+.app-layout{background:transparent}
+.sidebar{
+ background:rgba(250,255,251,.68)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(145%);
+ backdrop-filter:blur(22px) saturate(145%);
+ border-right:1px solid rgba(255,255,255,.82)!important;
+ box-shadow:8px 0 32px rgba(20,83,45,.055)!important;
+}
+.sidebar-brand{border-bottom:1px solid rgba(36,84,59,.08);margin-bottom:14px}
+.sidebar-brand img{background:rgba(255,255,255,.68);box-shadow:0 5px 18px rgba(20,83,45,.08)}
+.sidebar .nav button{
+ border:1px solid rgba(255,255,255,.38);
+ transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease;
+}
+.sidebar .nav button:hover{
+ background:rgba(255,255,255,.68)!important;
+ border-color:rgba(117,185,138,.28)!important;
+ box-shadow:0 5px 16px rgba(20,83,45,.055);
+ transform:translateX(3px);
+}
+.sidebar .nav button.active{
+ background:linear-gradient(110deg,rgba(83,157,105,.94),rgba(36,105,66,.94))!important;
+ color:#fff!important;border-color:rgba(255,255,255,.4)!important;
+ box-shadow:0 8px 20px rgba(31,105,62,.2),inset 0 1px rgba(255,255,255,.25)!important;
+}
+.sidebar .nav button.active .nav-icon{background:rgba(255,255,255,.2)!important;color:#fff!important}
+.sidebar-note,.dashboard-search,.tool-button{
+ background:rgba(255,255,255,.56)!important;
+ -webkit-backdrop-filter:blur(14px);
+ backdrop-filter:blur(14px);
+ border:1px solid rgba(255,255,255,.8)!important;
+ box-shadow:0 6px 20px rgba(20,83,45,.045);
+}
+.main{position:relative}
+.topbar{padding:2px 1px 14px}
+.topbar h1{letter-spacing:-.9px}
+.welcome{
+ background:linear-gradient(115deg,rgba(18,69,38,.94),rgba(35,116,72,.88))!important;
+ border:1px solid rgba(255,255,255,.32)!important;
+ border-radius:22px!important;
+ box-shadow:0 18px 38px rgba(20,83,45,.18),inset 0 1px rgba(255,255,255,.22)!important;
+ -webkit-backdrop-filter:blur(18px);
+ backdrop-filter:blur(18px);
+}
+.welcome:before{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(125deg,rgba(255,255,255,.16),transparent 38%,rgba(255,255,255,.035));
+}
+.welcome:after{border-color:rgba(255,255,255,.23)!important}
+.card,.candidate-card{
+ background:rgba(255,255,255,.62)!important;
+ border:1px solid rgba(255,255,255,.88)!important;
+ border-radius:19px!important;
+ box-shadow:var(--glass-shadow),inset 0 1px rgba(255,255,255,.82)!important;
+ -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(140%);
+ backdrop-filter:blur(var(--glass-blur)) saturate(140%);
+ transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.card:hover,.candidate-card:hover{
+ transform:translateY(-2px);
+ border-color:rgba(117,185,138,.45)!important;
+ box-shadow:0 18px 42px rgba(20,83,45,.12),inset 0 1px rgba(255,255,255,.9)!important;
+}
+.stat-icon{
+ background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(213,238,220,.8))!important;
+ border:1px solid rgba(255,255,255,.9);
+ box-shadow:0 5px 13px rgba(20,83,45,.07);
+}
+.btn,.candidate-card .vote-btn,.vote-success-close,.vote-again-close,.message-download{
+ border:1px solid rgba(255,255,255,.32)!important;
+ box-shadow:0 6px 16px rgba(20,83,45,.13),inset 0 1px rgba(255,255,255,.2);
+ transition:transform .16s ease,filter .16s ease,box-shadow .16s ease!important;
+}
+.btn:hover,.candidate-card .vote-btn:hover,.vote-success-close:hover,.vote-again-close:hover{
+ transform:translateY(-2px);
+ box-shadow:0 9px 22px rgba(20,83,45,.2),inset 0 1px rgba(255,255,255,.24);
+}
+.btn:active,.candidate-card .vote-btn:active,.tool-button:active,.sidebar .nav button:active{
+ transform:scale(.97)!important;
+}
+.btn-light{
+ background:rgba(255,255,255,.72)!important;
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+.field input,.field textarea{
+ background:rgba(255,255,255,.72)!important;
+ border-color:rgba(36,84,59,.13)!important;
+ box-shadow:inset 0 1px 3px rgba(20,83,45,.025);
+}
+.field input:focus,.field textarea:focus{
+ border-color:#75b98a!important;
+ box-shadow:0 0 0 4px rgba(117,185,138,.14)!important;
+}
+.notice{
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+ border:1px solid rgba(255,255,255,.7);
+ box-shadow:0 7px 20px rgba(20,83,45,.055);
+}
+.vote-success-panel,.vote-again-panel{
+ background:rgba(250,255,251,.94)!important;
+ border:1px solid rgba(255,255,255,.85)!important;
+ box-shadow:0 25px 90px rgba(5,35,18,.28)!important;
+ -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+}
+.mobile-overlay.show{backdrop-filter:blur(3px)}
+.footer{border-top-color:rgba(36,84,59,.12)}
+body.dark-mode{
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(55,117,76,.22),transparent 38%),
+  linear-gradient(135deg,#101d16,#17271d 55%,#102018)!important;
+}
+body.dark-mode .sidebar{
+ background:rgba(22,39,29,.78)!important;
+ border-right-color:rgba(255,255,255,.09)!important;
+}
+body.dark-mode .card,body.dark-mode .candidate-card{
+ background:rgba(34,54,41,.72)!important;
+ border-color:rgba(255,255,255,.1)!important;
+ box-shadow:0 14px 38px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.06)!important;
+}
+body.dark-mode .dashboard-search,body.dark-mode .tool-button,body.dark-mode .sidebar-note{
+ background:rgba(44,67,51,.72)!important;border-color:rgba(255,255,255,.1)!important;
+}
+body.dark-mode .field input,body.dark-mode .field textarea{background:rgba(26,43,32,.85)!important;border-color:rgba(255,255,255,.12)!important}
+body.dark-mode .btn-light{background:rgba(44,67,51,.8)!important}
+@media(max-width:760px){
+ .sidebar{background:rgba(248,255,250,.91)!important}
+ body.dark-mode .sidebar{background:rgba(22,39,29,.96)!important}
+ .card:hover,.candidate-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .card,.candidate-card,.btn,.sidebar .nav button{transition:none!important}
+}
+</style>
+
 </head>
 <body>
 <header class="site-nav">
@@ -1640,6 +1791,41 @@ init();
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer.classList.contains('open'))close();});
 })();
 </script>
+
+<script id="omkar-ui-click-sound">
+/* Lightweight synthesized interface sound; no external audio file required. */
+(function(){
+ let audioContext=null;
+ let soundEnabled=true;
+ function playClickSound(){
+  if(!soundEnabled)return;
+  try{
+   const AudioCtx=window.AudioContext||window.webkitAudioContext;
+   if(!AudioCtx)return;
+   audioContext=audioContext||new AudioCtx();
+   if(audioContext.state==="suspended")audioContext.resume();
+   const now=audioContext.currentTime;
+   const oscillator=audioContext.createOscillator();
+   const gain=audioContext.createGain();
+   oscillator.type="sine";
+   oscillator.frequency.setValueAtTime(640,now);
+   oscillator.frequency.exponentialRampToValueAtTime(880,now+.045);
+   gain.gain.setValueAtTime(.0001,now);
+   gain.gain.exponentialRampToValueAtTime(.045,now+.008);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+.075);
+   oscillator.connect(gain);gain.connect(audioContext.destination);
+   oscillator.start(now);oscillator.stop(now+.08);
+  }catch(error){/* Sound is decorative; never interrupt dashboard actions. */}
+ }
+ document.addEventListener("click",function(event){
+  const control=event.target.closest("button,a[role='button'],.nav button,.tool-button");
+  if(!control||control.disabled||control.getAttribute("aria-disabled")==="true")return;
+  if(control.matches("a[href^='#']")&&control.getAttribute("href")==="#")return;
+  playClickSound();
+ },true);
+ window.omkarSetClickSound=function(enabled){soundEnabled=Boolean(enabled);};
+})();
+</script>
+
 </body>
 </html>
-
