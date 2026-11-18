@@ -493,6 +493,11 @@ textarea{resize:vertical;min-height:100px;line-height:1.6}
 .weekly-modal-profile{display:flex;align-items:center;gap:12px;margin:10px 0 18px;padding:12px;background:#f8fafc;border-radius:12px}
 .weekly-modal-close{float:right}
 .post-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.location-choice-list{display:grid;gap:12px;margin-top:20px}
+.location-choice{width:100%;padding:15px 18px;border:1px solid #dbe3dc;border-radius:12px;background:#f8fafc;color:#133e26;font:700 13px "Rosemary",sans-serif;cursor:pointer;transition:all .2s ease;text-align:center}
+.location-choice:hover{background:#ecfdf5;border-color:#1b5e37;transform:translateY(-1px)}
+.location-choice:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.location-current{display:inline-flex;margin-top:8px;padding:5px 10px;border-radius:20px;background:#ecfdf5;color:#065f46;font-size:11px;font-weight:700}
 
 .hidden{display:none!important}
 #message{
@@ -597,6 +602,24 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
         <button type="submit" class="btn primary" id="confirmCandidate">Confirm Candidate</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- Member Inside / Outside Sherpur Modal -->
+<div id="memberLocationModal" class="post-modal hidden" role="dialog" aria-modal="true" aria-labelledby="memberLocationModalTitle">
+  <div class="post-modal-card">
+    <h2 id="memberLocationModalTitle">Member Location</h2>
+    <p id="memberLocationName" class="muted"></p>
+    <p class="muted">Select this member's election voting category.</p>
+    <div id="memberLocationCurrent"></div>
+    <input type="hidden" id="memberLocationMemberId">
+    <div class="location-choice-list">
+      <button type="button" class="location-choice" data-member-location="INSIDE SHERPUR">INSIDE SHERPUR</button>
+      <button type="button" class="location-choice" data-member-location="OUTSIDE SHERPUR">OUTSIDE SHERPUR</button>
+    </div>
+    <div class="post-modal-actions">
+      <button type="button" class="btn reject" id="closeMemberLocationModal">Close</button>
+    </div>
   </div>
 </div>
 
@@ -959,7 +982,7 @@ const GALLERY_TARGET_BYTES=7.8*1024*1024;
 const MAIN_ADMIN_USER_ID="4fce8dd7-c42e-42a5-9c3e-c85d70f7a1b5";
 const $=id=>document.getElementById(id);
 
-let db,currentUser=null,members=[],busy=false,noticeBusy=false,eventBusy=false,postBusy=false,electionBusy=false,galleryBusy=false;
+let db,currentUser=null,members=[],busy=false,noticeBusy=false,eventBusy=false,postBusy=false,electionBusy=false,galleryBusy=false,locationBusy=false;
 let electionMemberIds=new Set();
 let adminUserIds=new Set();
 let memberDashboardEnabled=true;
@@ -1190,7 +1213,8 @@ function memberTable(rows,actions=false,photos=false,canEditPost=false){
   ?`<button class="btn approve" data-action="approve" data-id="${escapeHTML(m.id)}">Approve</button>
     <button class="btn reject" data-action="reject" data-id="${escapeHTML(m.id)}">Reject</button>`
   :canEditPost&&m.status==="approved"
-   ?`${electionMemberIds.has(String(m.id))
+   ?`<button class="btn edit-post" data-member-location-open="${escapeHTML(m.id)}">F/I</button>
+     ${electionMemberIds.has(String(m.id))
       ?`<span class="status">E.C Candidate</span>`
       :`<button class="btn select-candidate" data-select-candidate="${escapeHTML(m.id)}">Select to E.C</button>`}
      <button class="btn edit-post" data-edit-post="${escapeHTML(m.id)}">Edit Post</button>
@@ -1219,7 +1243,7 @@ function renderMembers(){
 
 async function loadMembers(){
  const {data,error}=await db.from("member_profiles")
-  .select("id,full_name,email,mobile,post,status,created_at,profile_photo_path")
+  .select("id,full_name,email,mobile,post,status,created_at,profile_photo_path,election_location")
   .order("created_at",{ascending:false});
 
  if(error){
@@ -1258,6 +1282,102 @@ function closePostEditor(){
  $("postModal").classList.add("hidden");
  $("postEditForm").reset();
 }
+
+/* MEMBER LOCATION: INSIDE / OUTSIDE SHERPUR */
+function openMemberLocationModal(id){
+  const member=members.find(m=>String(m.id)===String(id));
+  if(!member || member.status!=="approved"){
+    showMessage("Only active members can have an election location category.");
+    return;
+  }
+
+  $("memberLocationMemberId").value=member.id;
+  $("memberLocationName").textContent=(member.full_name||member.email||"Member")+" · Choose the member's location category.";
+
+  const current=member.election_location;
+  $("memberLocationCurrent").innerHTML=current
+    ? `<span class="location-current">Current: ${escapeHTML(current)}</span>`
+    : `<span class="muted">No location category selected yet.</span>`;
+
+  $("memberLocationModal").classList.remove("hidden");
+}
+
+function closeMemberLocationModal(){
+  $("memberLocationModal").classList.add("hidden");
+  $("memberLocationMemberId").value="";
+}
+
+async function saveMemberLocation(location,clickedButton){
+  if(locationBusy)return;
+
+  const id=$("memberLocationMemberId").value;
+  const member=members.find(m=>String(m.id)===String(id));
+  if(!member || member.status!=="approved"){
+    showMessage("Could not find an active member. Refresh and try again.");
+    closeMemberLocationModal();
+    return;
+  }
+
+  locationBusy=true;
+  document.querySelectorAll("[data-member-location]").forEach(b=>b.disabled=true);
+  setButtonLoading(clickedButton,true,"Saving...");
+  showLoading("Saving member location category...");
+
+  try{
+    const {data:auth,error:authError}=await db.auth.getUser();
+    if(authError || !auth.user)throw Error("Please sign in again.");
+
+    const {data:role,error:roleError}=await db.from("club_roles")
+      .select("role")
+      .eq("user_id",auth.user.id)
+      .maybeSingle();
+
+    if(roleError)throw Error("Admin role check failed: "+roleError.message);
+    if(role?.role!=="admin")throw Error("Only administrators can change member location categories.");
+
+    const {data,error}=await db.from("member_profiles")
+      .update({election_location:location})
+      .eq("id",id)
+      .eq("status","approved")
+      .select("id,election_location");
+
+    if(error)throw error;
+    if(!data?.length)throw Error("No member record was updated. Check the member_profiles UPDATE RLS policy.");
+
+    members=members.map(m=>String(m.id)===String(id)
+      ? {...m,election_location:data[0].election_location}
+      : m);
+
+    closeMemberLocationModal();
+    renderMembers();
+    showMessage((member.full_name||member.email||"Member")+" set as "+location+".");
+  }catch(err){
+    console.error("Member location update failed:",err);
+    showMessage("Could not save member location: "+(err.message||"Unknown error"));
+  }finally{
+    hideLoading();
+    locationBusy=false;
+    document.querySelectorAll("[data-member-location]").forEach(b=>b.disabled=false);
+    setButtonLoading(clickedButton,false);
+  }
+}
+
+$("activeTable").addEventListener("click",e=>{
+  const locationButton=e.target.closest("[data-member-location-open]");
+  if(locationButton){
+    openMemberLocationModal(locationButton.dataset.memberLocationOpen);
+  }
+});
+
+$("memberLocationModal").addEventListener("click",e=>{
+  if(e.target===$("memberLocationModal") && !locationBusy)closeMemberLocationModal();
+});
+$("closeMemberLocationModal").addEventListener("click",()=>{
+  if(!locationBusy)closeMemberLocationModal();
+});
+document.querySelectorAll("[data-member-location]").forEach(button=>{
+  button.addEventListener("click",()=>saveMemberLocation(button.dataset.memberLocation,button));
+});
 
 /* SELECT E.C. CANDIDATE */
 function openCandidateModal(id){
