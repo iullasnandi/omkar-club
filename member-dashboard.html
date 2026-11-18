@@ -654,7 +654,60 @@ body.dark-mode .wa-chat-card{border-color:#345440}body.dark-mode .wa-chat-head{b
 .image-viewer-actions button,.image-viewer-actions a{border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;text-decoration:none}
 .image-viewer-actions button{background:#fff;color:#183d29}
 .image-viewer-actions a{background:#27834a;color:#fff}
+
+ 
+/* Three election position cards */
+.election-position-card{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ min-height:230px;
+}
+
+.election-position-icon{
+ width:62px;
+ height:62px;
+ display:grid;
+ place-items:center;
+ border-radius:50%;
+ background:#e8f4eb;
+ color:#26734f;
+ font-size:28px;
+ font-weight:800;
+ margin:0 auto 16px;
+}
+
+.election-back-row{
+ grid-column:1/-1;
+ width:100%;
+ display:flex;
+ align-items:center;
+ gap:15px;
+ flex-wrap:wrap;
+ margin-bottom:8px;
+}
+
+.election-back-row h3{
+ margin:0;
+ color:var(--text);
+ font-size:19px;
+}
+
+.election-back-row + .candidate-card{
+ margin-top:5px;
+}
+
+@media(max-width:480px){
+ .election-back-row{
+  align-items:flex-start;
+ }
+}
+
+
 </style>
+
+ 
 
 <style id="omkar-forest-green-red-theme">
 :root{
@@ -1211,112 +1264,313 @@ async function loadEvents(){
  $('allEvents').innerHTML=rows.map(eventMarkup).join('');
 }
 
-/* Election: candidate cards and member voting */
+
+/* Election: 3 separate positions, one vote per position */
+const ELECTION_POSITIONS = [
+ { key:'general secretary', label:'General Secretary' },
+ { key:'committee president', label:'Committee President' },
+ { key:'organizing secretary', label:'Organizing Secretary' }
+];
+
+let activeElectionPosition = null;
+let electionCandidatesCache = [];
+let electionVotesCache = [];
+
+function normalizeElectionPosition(value){
+ return String(value || '').trim().toLowerCase().replace(/\s+/g,' ');
+}
+
+function getElectionPosition(value){
+ return ELECTION_POSITIONS.find(p => p.key === normalizeElectionPosition(value));
+}
+
 async function loadElection(){
  const statusBox=$('electionStatus');
  const list=$('electionCandidates');
+
  statusBox.style.display='block';
- statusBox.textContent='Loading election candidates...';
+ statusBox.textContent='Loading election...';
  list.innerHTML='';
+
  try{
   const candidateResult=await db.from('election_candidates')
    .select('id,member_id,position,created_at,member_profiles(full_name,avatar_url,profile_photo_path)')
    .order('created_at',{ascending:true});
+
   if(candidateResult.error)throw candidateResult.error;
-  const candidates=candidateResult.data||[];
-  if(!candidates.length){statusBox.textContent='No E.C candidates have been selected by the administrator yet.';return;}
 
-  const voteResult=await db.from('election_votes').select('id,candidate_id')
-   .eq('voter_id',currentUser.id).limit(1);
-  if(voteResult.error)console.warn('Could not check current member vote. Check election_votes SELECT policy:',voteResult.error);
-  const myVote=voteResult.error?null:(voteResult.data||[])[0]||null;
-  const approved=['approved','active'].includes(String(memberProfile?.status||'').toLowerCase());
+  const voteResult=await db.from('election_votes')
+   .select('id,candidate_id,position')
+   .eq('voter_id',currentUser.id);
+
+  if(voteResult.error)throw voteResult.error;
+
+  electionCandidatesCache=candidateResult.data||[];
+  electionVotesCache=voteResult.data||[];
+
   statusBox.style.display='none';
+  renderElectionPositions();
 
-  list.innerHTML=candidates.map(candidate=>{
-   const profile=Array.isArray(candidate.member_profiles)?candidate.member_profiles[0]:candidate.member_profiles;
-   const name=profile?.full_name||'Club member';
-   let photoURL=profile?.avatar_url||'';
-   if(!photoURL&&profile?.profile_photo_path){
-    photoURL=db.storage.from(PHOTO_BUCKET).getPublicUrl(profile.profile_photo_path).data?.publicUrl||'';
-   }
-   const alreadyVoted=!!myVote;
-   const selected=!!myVote&&String(myVote.candidate_id)===String(candidate.id);
-   const buttonText=selected?'Your vote':alreadyVoted?'Vote submitted':'Vote for candidate';
-   const avatarHTML=photoURL
-    ? `<img class="candidate-avatar" src="${escapeHTML(photoURL)}" alt="${escapeHTML(name)}'s profile photo" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='grid'"> <div class="candidate-avatar" style="display:none">${escapeHTML(initials(name))}</div>`
-    : `<div class="candidate-avatar">${escapeHTML(initials(name))}</div>`;
-   return `<article class="candidate-card">
-    ${avatarHTML}
-    <h3 class="candidate-name">${escapeHTML(name)}</h3>
-    <p class="candidate-position">${escapeHTML(candidate.position||'E.C. Candidate')}</p>
-    ${alreadyVoted ? '' : `<button type="button" class="vote-btn" data-vote-candidate="${escapeHTML(candidate.id)}" ${!approved?'disabled':''}>${buttonText}</button>`}
-   </article>`;
-  }).join('');
-
-  if(myVote){statusBox.style.display='block';statusBox.textContent='Your vote has been recorded. Only one vote is allowed per member.';}
-  else if(!approved){statusBox.style.display='block';statusBox.textContent='Only approved members can vote.';}
-  list.querySelectorAll('[data-vote-candidate]').forEach(button=>button.addEventListener('click',()=>castElectionVote(button.dataset.voteCandidate,button)));
  }catch(error){
   console.error('Election load error:',error);
   statusBox.style.display='block';
-  statusBox.textContent='Could not load election candidates: '+(error.message||'Unknown error')+'. Check election_candidates SELECT permissions and the member_profiles relationship.';
+  statusBox.textContent='Could not load election: '+(error.message||'Unknown error');
  }
 }
+
+function renderElectionPositions(){
+ const list=$('electionCandidates');
+ const statusBox=$('electionStatus');
+
+ activeElectionPosition=null;
+ statusBox.style.display='none';
+
+ const approved=['approved','active'].includes(
+  String(memberProfile?.status||'').toLowerCase()
+ );
+
+ list.innerHTML=ELECTION_POSITIONS.map(position=>{
+  const candidates=electionCandidatesCache.filter(
+   c=>normalizeElectionPosition(c.position)===position.key
+  );
+
+  const vote=electionVotesCache.find(
+   v=>normalizeElectionPosition(v.position)===position.key
+  );
+
+  const voted=!!vote;
+  const count=candidates.length;
+
+  return `
+   <article class="candidate-card election-position-card">
+    <div class="election-position-icon">${voted?'✓':'🗳️'}</div>
+    <h3 class="candidate-name">${escapeHTML(position.label)}</h3>
+    <p class="candidate-position">${count} Candidate(s)</p>
+    <button type="button"
+      class="vote-btn election-position-btn"
+      data-election-position="${escapeHTML(position.key)}"
+      ${!approved || voted || count===0?'disabled':''}>
+      ${voted?'Vote Submitted':!approved?'Approval Required':count===0?'No Candidates':'View Candidates'}
+    </button>
+   </article>
+  `;
+ }).join('');
+
+ list.querySelectorAll('[data-election-position]').forEach(button=>{
+  button.addEventListener('click',()=>{
+   if(button.disabled)return;
+   openElectionPosition(button.dataset.electionPosition);
+  });
+ });
+
+ if(!approved){
+  statusBox.style.display='block';
+  statusBox.textContent='Only approved/active members can vote.';
+ }else if(!electionCandidatesCache.length){
+  statusBox.style.display='block';
+  statusBox.textContent='No E.C candidates have been selected by the administrator yet.';
+ }
+}
+
+function openElectionPosition(positionKey){
+ const position=ELECTION_POSITIONS.find(p=>p.key===positionKey);
+ if(!position)return;
+
+ activeElectionPosition=positionKey;
+
+ const list=$('electionCandidates');
+ const statusBox=$('electionStatus');
+
+ const candidates=electionCandidatesCache.filter(
+  c=>normalizeElectionPosition(c.position)===positionKey
+ );
+
+ const myVote=electionVotesCache.find(
+  v=>normalizeElectionPosition(v.position)===positionKey
+ );
+
+ statusBox.style.display='none';
+
+ const backButton=`
+  <div class="election-back-row">
+   <button type="button" class="btn btn-light" id="backToElectionPositions">← All Positions</button>
+   <h3>${escapeHTML(position.label)}</h3>
+  </div>
+ `;
+
+ if(!candidates.length){
+  list.innerHTML=backButton+'<div class="empty">No candidates are available for this position.</div>';
+  $('backToElectionPositions').addEventListener('click',renderElectionPositions);
+  return;
+ }
+
+ if(myVote){
+  statusBox.style.display='block';
+  statusBox.textContent='Your vote for '+position.label+' has already been recorded.';
+ }
+
+ const approved=['approved','active'].includes(
+  String(memberProfile?.status||'').toLowerCase()
+ );
+
+ list.innerHTML=backButton+candidates.map(candidate=>{
+  const profile=Array.isArray(candidate.member_profiles)
+   ?candidate.member_profiles[0]
+   :candidate.member_profiles;
+
+  const name=profile?.full_name||'Club member';
+  let photoURL=profile?.avatar_url||'';
+
+  if(!photoURL&&profile?.profile_photo_path){
+   photoURL=db.storage.from(PHOTO_BUCKET)
+    .getPublicUrl(profile.profile_photo_path).data?.publicUrl||'';
+  }
+
+  const selected=!!myVote&&String(myVote.candidate_id)===String(candidate.id);
+
+  const avatarHTML=photoURL
+   ? `<img class="candidate-avatar" src="${escapeHTML(photoURL)}"
+       alt="${escapeHTML(name)}'s profile photo" loading="lazy"
+       onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='grid'">
+      <div class="candidate-avatar" style="display:none">${escapeHTML(initials(name))}</div>`
+   : `<div class="candidate-avatar">${escapeHTML(initials(name))}</div>`;
+
+  return `
+   <article class="candidate-card">
+    ${avatarHTML}
+    <h3 class="candidate-name">${escapeHTML(name)}</h3>
+    <p class="candidate-position">${escapeHTML(position.label)}</p>
+    ${
+     myVote
+      ? `<button type="button" class="vote-btn" disabled>${selected?'Your Vote Submitted':'Voting Closed'}</button>`
+      : `<button type="button" class="vote-btn"
+          data-vote-candidate="${escapeHTML(candidate.id)}"
+          ${!approved?'disabled':''}>Vote for Candidate</button>`
+    }
+   </article>
+  `;
+ }).join('');
+
+ $('backToElectionPositions').addEventListener('click',renderElectionPositions);
+
+ list.querySelectorAll('[data-vote-candidate]').forEach(button=>{
+  button.addEventListener('click',()=>{
+   castElectionVote(button.dataset.voteCandidate,button,positionKey);
+  });
+ });
+}
+
 function showVoteSuccessAnimation(){
  const overlay=$('voteSuccessOverlay');
  if(!overlay)return;
+
  overlay.classList.remove('show','animating');
- // Restart CSS animation reliably on every successful vote.
  void overlay.offsetWidth;
  overlay.classList.add('show','animating');
- const close=()=>{overlay.classList.remove('show','animating');};
+
+ const close=()=>overlay.classList.remove('show','animating');
  $('voteSuccessClose').onclick=close;
  overlay.onclick=event=>{if(event.target===overlay)close();};
- const onKey=event=>{if(event.key==='Escape'){close();document.removeEventListener('keydown',onKey);}};
- document.addEventListener('keydown',onKey,{once:true});
- setTimeout(()=>{if(overlay.classList.contains('show'))$('voteSuccessClose')?.focus();},2200);
-}
 
+ const onKey=event=>{
+  if(event.key==='Escape'){
+   close();
+   document.removeEventListener('keydown',onKey);
+  }
+ };
+ document.addEventListener('keydown',onKey,{once:true});
+
+ setTimeout(()=>{
+  if(overlay.classList.contains('show'))$('voteSuccessClose')?.focus();
+ },2200);
+}
 
 function showAlreadyVotedPopup(){
  const overlay=$('voteAlreadyOverlay');
  if(!overlay)return;
+
  overlay.classList.remove('show');
  void overlay.offsetWidth;
  overlay.classList.add('show');
+
  const close=()=>overlay.classList.remove('show');
  $('voteAlreadyClose').onclick=close;
  overlay.onclick=event=>{if(event.target===overlay)close();};
- const onKey=event=>{if(event.key==='Escape'){close();document.removeEventListener('keydown',onKey);}};
+
+ const onKey=event=>{
+  if(event.key==='Escape'){
+   close();
+   document.removeEventListener('keydown',onKey);
+  }
+ };
  document.addEventListener('keydown',onKey);
  $('voteAlreadyClose')?.focus();
 }
 
-async function castElectionVote(candidateId,button){
- if(!currentUser||!memberProfile){showNotice('Your member profile is not loaded. Refresh and try again.','error');return;}
- if(!['approved','active'].includes(String(memberProfile.status||'').toLowerCase())){showNotice('Only approved members can vote.','error');return;}
- if(!confirm('Submit your vote for this candidate? You cannot change it later.'))return;
- button.disabled=true;button.textContent='Submitting...';
- try{
-  const result=await db.from('election_votes').insert({voter_id:currentUser.id,candidate_id:candidateId});
-  if(result.error)throw result.error;
-  // Hide every candidate vote button immediately after the database confirms success.
-  document.querySelectorAll('#electionCandidates [data-vote-candidate]').forEach(voteButton=>voteButton.remove());
-  const statusBox=$('electionStatus');
-  statusBox.style.display='block';
-  statusBox.textContent='Your valuable vote has been successfully submitted. Thank you for participating!';
-  showVoteSuccessAnimation();
+async function castElectionVote(candidateId,button,positionKey){
+ if(!currentUser||!memberProfile){
+  showNotice('Your member profile is not loaded. Refresh and try again.','error');
+  return;
+ }
+
+ if(!['approved','active'].includes(String(memberProfile.status||'').toLowerCase())){
+  showNotice('Only approved members can vote.','error');
+  return;
+ }
+
+ const existingVote=electionVotesCache.find(
+  v=>normalizeElectionPosition(v.position)===positionKey
+ );
+
+ if(existingVote){
+  showAlreadyVotedPopup();
   await loadElection();
+  return;
+ }
+
+ if(!confirm('Submit your vote for this position? You cannot change it later.'))return;
+
+ button.disabled=true;
+ button.textContent='Submitting...';
+
+ try{
+  const result=await db.from('election_votes').insert({
+   voter_id:currentUser.id,
+   candidate_id:candidateId
+  });
+
+  if(result.error)throw result.error;
+
+  showVoteSuccessAnimation();
+
+  await loadElection();
+
+  // Keep the member on the same position.
+  openElectionPosition(positionKey);
+
  }catch(error){
   console.error('Election vote error:',error);
+
   const message=String(error.message||'');
-  if(message.toLowerCase().includes('duplicate')||message.toLowerCase().includes('unique')||message.toLowerCase().includes('already')||message.toLowerCase().includes('one vote')){ document.querySelectorAll('#electionCandidates [data-vote-candidate]').forEach(voteButton=>voteButton.remove()); showAlreadyVotedPopup(); loadElection(); }
-  else showNotice('Could not submit vote: '+message+'. Check election_votes INSERT policy.','error');
-  button.disabled=false;button.textContent='Vote for candidate';
+
+  if(
+   message.toLowerCase().includes('duplicate')||
+   message.toLowerCase().includes('unique')||
+   message.toLowerCase().includes('already')||
+   message.toLowerCase().includes('one vote')
+  ){
+   showAlreadyVotedPopup();
+   await loadElection();
+  }else{
+   showNotice('Could not submit vote: '+message+'. Check election_votes INSERT policy.','error');
+   button.disabled=false;
+   button.textContent='Vote for Candidate';
+  }
  }
 }
+
 $('refreshElectionBtn').addEventListener('click',loadElection);
+
 
 
 /* Save profile */
