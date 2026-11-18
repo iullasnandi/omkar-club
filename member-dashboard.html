@@ -789,157 +789,6 @@ body.dark-mode .header-member .avatar{border-color:#26392c;box-shadow:0 0 0 1px 
  .header-member{order:4}
 }
 </style>
-
-<style id="omkar-glassmorphism-upgrade">
-/* Premium glassmorphism layer — visual overrides only */
-:root{
- --glass-line:rgba(255,255,255,.68);
- --glass-bg:rgba(255,255,255,.58);
- --glass-shadow:0 14px 38px rgba(20,83,45,.09);
- --glass-blur:18px;
-}
-body{
- background:
-  radial-gradient(ellipse at 12% 8%,rgba(117,185,138,.19),transparent 36%),
-  radial-gradient(ellipse at 88% 18%,rgba(190,224,199,.38),transparent 34%),
-  linear-gradient(135deg,#edf6ef 0%,#f7faf7 48%,#eaf4ed 100%);
- background-attachment:fixed;
-}
-.app-layout{background:transparent}
-.sidebar{
- background:rgba(250,255,251,.68)!important;
- -webkit-backdrop-filter:blur(22px) saturate(145%);
- backdrop-filter:blur(22px) saturate(145%);
- border-right:1px solid rgba(255,255,255,.82)!important;
- box-shadow:8px 0 32px rgba(20,83,45,.055)!important;
-}
-.sidebar-brand{border-bottom:1px solid rgba(36,84,59,.08);margin-bottom:14px}
-.sidebar-brand img{background:rgba(255,255,255,.68);box-shadow:0 5px 18px rgba(20,83,45,.08)}
-.sidebar .nav button{
- border:1px solid rgba(255,255,255,.38);
- transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease;
-}
-.sidebar .nav button:hover{
- background:rgba(255,255,255,.68)!important;
- border-color:rgba(117,185,138,.28)!important;
- box-shadow:0 5px 16px rgba(20,83,45,.055);
- transform:translateX(3px);
-}
-.sidebar .nav button.active{
- background:linear-gradient(110deg,rgba(83,157,105,.94),rgba(36,105,66,.94))!important;
- color:#fff!important;border-color:rgba(255,255,255,.4)!important;
- box-shadow:0 8px 20px rgba(31,105,62,.2),inset 0 1px rgba(255,255,255,.25)!important;
-}
-.sidebar .nav button.active .nav-icon{background:rgba(255,255,255,.2)!important;color:#fff!important}
-.sidebar-note,.dashboard-search,.tool-button{
- background:rgba(255,255,255,.56)!important;
- -webkit-backdrop-filter:blur(14px);
- backdrop-filter:blur(14px);
- border:1px solid rgba(255,255,255,.8)!important;
- box-shadow:0 6px 20px rgba(20,83,45,.045);
-}
-.main{position:relative}
-.topbar{padding:2px 1px 14px}
-.topbar h1{letter-spacing:-.9px}
-.welcome{
- background:linear-gradient(115deg,rgba(18,69,38,.94),rgba(35,116,72,.88))!important;
- border:1px solid rgba(255,255,255,.32)!important;
- border-radius:22px!important;
- box-shadow:0 18px 38px rgba(20,83,45,.18),inset 0 1px rgba(255,255,255,.22)!important;
- -webkit-backdrop-filter:blur(18px);
- backdrop-filter:blur(18px);
-}
-.welcome:before{
- content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
- background:linear-gradient(125deg,rgba(255,255,255,.16),transparent 38%,rgba(255,255,255,.035));
-}
-.welcome:after{border-color:rgba(255,255,255,.23)!important}
-.card,.candidate-card{
- background:rgba(255,255,255,.62)!important;
- border:1px solid rgba(255,255,255,.88)!important;
- border-radius:19px!important;
- box-shadow:var(--glass-shadow),inset 0 1px rgba(255,255,255,.82)!important;
- -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(140%);
- backdrop-filter:blur(var(--glass-blur)) saturate(140%);
- transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
-}
-.card:hover,.candidate-card:hover{
- transform:translateY(-2px);
- border-color:rgba(117,185,138,.45)!important;
- box-shadow:0 18px 42px rgba(20,83,45,.12),inset 0 1px rgba(255,255,255,.9)!important;
-}
-.stat-icon{
- background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(213,238,220,.8))!important;
- border:1px solid rgba(255,255,255,.9);
- box-shadow:0 5px 13px rgba(20,83,45,.07);
-}
-.btn,.candidate-card .vote-btn,.vote-success-close,.vote-again-close,.message-download{
- border:1px solid rgba(255,255,255,.32)!important;
- box-shadow:0 6px 16px rgba(20,83,45,.13),inset 0 1px rgba(255,255,255,.2);
- transition:transform .16s ease,filter .16s ease,box-shadow .16s ease!important;
-}
-.btn:hover,.candidate-card .vote-btn:hover,.vote-success-close:hover,.vote-again-close:hover{
- transform:translateY(-2px);
- box-shadow:0 9px 22px rgba(20,83,45,.2),inset 0 1px rgba(255,255,255,.24);
-}
-.btn:active,.candidate-card .vote-btn:active,.tool-button:active,.sidebar .nav button:active{
- transform:scale(.97)!important;
-}
-.btn-light{
- background:rgba(255,255,255,.72)!important;
- -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-}
-.field input,.field textarea{
- background:rgba(255,255,255,.72)!important;
- border-color:rgba(36,84,59,.13)!important;
- box-shadow:inset 0 1px 3px rgba(20,83,45,.025);
-}
-.field input:focus,.field textarea:focus{
- border-color:#75b98a!important;
- box-shadow:0 0 0 4px rgba(117,185,138,.14)!important;
-}
-.notice{
- -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
- border:1px solid rgba(255,255,255,.7);
- box-shadow:0 7px 20px rgba(20,83,45,.055);
-}
-.vote-success-panel,.vote-again-panel{
- background:rgba(250,255,251,.94)!important;
- border:1px solid rgba(255,255,255,.85)!important;
- box-shadow:0 25px 90px rgba(5,35,18,.28)!important;
- -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
-}
-.mobile-overlay.show{backdrop-filter:blur(3px)}
-.footer{border-top-color:rgba(36,84,59,.12)}
-body.dark-mode{
- background:
-  radial-gradient(ellipse at 12% 8%,rgba(55,117,76,.22),transparent 38%),
-  linear-gradient(135deg,#101d16,#17271d 55%,#102018)!important;
-}
-body.dark-mode .sidebar{
- background:rgba(22,39,29,.78)!important;
- border-right-color:rgba(255,255,255,.09)!important;
-}
-body.dark-mode .card,body.dark-mode .candidate-card{
- background:rgba(34,54,41,.72)!important;
- border-color:rgba(255,255,255,.1)!important;
- box-shadow:0 14px 38px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.06)!important;
-}
-body.dark-mode .dashboard-search,body.dark-mode .tool-button,body.dark-mode .sidebar-note{
- background:rgba(44,67,51,.72)!important;border-color:rgba(255,255,255,.1)!important;
-}
-body.dark-mode .field input,body.dark-mode .field textarea{background:rgba(26,43,32,.85)!important;border-color:rgba(255,255,255,.12)!important}
-body.dark-mode .btn-light{background:rgba(44,67,51,.8)!important}
-@media(max-width:760px){
- .sidebar{background:rgba(248,255,250,.91)!important}
- body.dark-mode .sidebar{background:rgba(22,39,29,.96)!important}
- .card:hover,.candidate-card:hover{transform:none}
-}
-@media(prefers-reduced-motion:reduce){
- .card,.candidate-card,.btn,.sidebar .nav button{transition:none!important}
-}
-</style>
-
 </head>
 <body>
 <header class="site-nav">
@@ -1792,40 +1641,224 @@ init();
 })();
 </script>
 
-<script id="omkar-ui-click-sound">
-/* Lightweight synthesized interface sound; no external audio file required. */
+<!-- ===== GLASS THEME START: eta member-dashboard.html er </body> er thik age paste korun ===== -->
+<style id="omkar-glass-theme">
+/* Omkar Club — Glass theme (member-dashboard.html er shesh e load hobe) */
+:root{
+ --glass-bg:rgba(255,255,255,.52);
+ --glass-bg-strong:rgba(255,255,255,.70);
+ --glass-bg-soft:rgba(255,255,255,.38);
+ --glass-border:rgba(255,255,255,.78);
+ --glass-shadow:0 10px 34px rgba(20,83,45,.11),inset 0 1px 0 rgba(255,255,255,.85);
+ --glass-blur:blur(20px) saturate(160%);
+ --pill-a:#1f7a47;--pill-b:#124526;--pill-text:#fff;
+ --pill-icon:rgba(255,255,255,.22);--pill-shadow:rgba(20,83,45,.28);
+}
+body.dark-mode{
+ --glass-bg:rgba(255,255,255,.055);
+ --glass-bg-strong:rgba(255,255,255,.08);
+ --glass-bg-soft:rgba(255,255,255,.05);
+ --glass-border:rgba(255,255,255,.13);
+ --glass-shadow:0 12px 36px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
+ --pill-a:#d6ff4f;--pill-b:#b6ee2b;--pill-text:#16200a;
+ --pill-icon:rgba(0,0,0,.14);--pill-shadow:rgba(200,245,66,.25);
+}
+
+/* Ambient background */
+body{
+ background:
+  radial-gradient(900px 600px at 8% -6%,#bfe8cd 0%,transparent 60%),
+  radial-gradient(800px 620px at 104% 8%,#f7d5d8 0%,transparent 56%),
+  radial-gradient(900px 700px at 45% 112%,#cdebd6 0%,transparent 60%),#eef5f0;
+ background-attachment:fixed;
+}
+body.dark-mode{
+ background:
+  radial-gradient(900px 600px at 10% -8%,#4a4a22 0%,transparent 60%),
+  radial-gradient(800px 650px at 105% 14%,#285b38 0%,transparent 58%),
+  radial-gradient(900px 700px at 40% 115%,#3b2a1c 0%,transparent 60%),#0f110b;
+ color:#eaf0e3;
+}
+body::before,body::after{
+ content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(70px);
+ opacity:.5;pointer-events:none;animation:glassBlob 18s ease-in-out infinite alternate;
+}
+body::before{width:420px;height:420px;left:-120px;top:22vh;background:#7fd19a}
+body::after{width:380px;height:380px;right:-100px;bottom:-80px;background:#f3a6ad;animation-delay:-6s}
+body.dark-mode::before{background:#c8f542;opacity:.11}
+body.dark-mode::after{background:#2e8f55;opacity:.22}
+@keyframes glassBlob{from{transform:translate(0,0) scale(1)}to{transform:translate(40px,-30px) scale(1.12)}}
+
+/* Glass surfaces */
+:is(body,body.dark-mode) :is(.card,.topbar,.sidebar,.candidate-card,.dashboard-search){
+ background:var(--glass-bg);
+ -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+ border:1px solid var(--glass-border);
+ box-shadow:var(--glass-shadow);
+}
+:is(body,body.dark-mode) .sidebar{background:var(--glass-bg-strong);border-top:0;border-bottom:0;border-left:0;border-radius:0 22px 22px 0}
+:is(body,body.dark-mode) .topbar-tools{background:var(--glass-bg-soft);border-color:var(--glass-border)}
+:is(body,body.dark-mode) #notificationButton{background:var(--glass-bg);border-color:var(--glass-border)}
+:is(body,body.dark-mode) .sidebar-note{background:var(--glass-bg-soft);border-color:var(--glass-border)}
+:is(body,body.dark-mode) .field input,
+:is(body,body.dark-mode) .field textarea{background:var(--glass-bg-soft);border-color:var(--glass-border)}
+.stat-icon{background:var(--glass-bg-strong);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.welcome{border:1px solid rgba(255,255,255,.28);box-shadow:0 14px 34px rgba(20,83,45,.2),inset 0 1px 0 rgba(255,255,255,.3)}
+.card,.candidate-card,.btn{transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
+.card:hover{transform:translateY(-2px)}
+
+/* Popups */
+.vote-success-panel,.vote-again-panel{
+ background:var(--glass-bg-strong);border:1px solid var(--glass-border);
+ -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+}
+body.dark-mode :is(.vote-success-panel,.vote-again-panel){background:rgba(28,36,28,.82)}
+body.dark-mode :is(.vote-success-title,.vote-again-title){color:#eaf6ec}
+body.dark-mode :is(.vote-success-message,.vote-again-message){color:#b9c9bd}
+
+/* Sidebar: sliding pill */
+.sidebar .nav{position:relative;z-index:1}
+.sidebar .nav button,
+.sidebar .nav button:hover,
+.sidebar .nav button.active{background:transparent;box-shadow:none;border-color:transparent}
+.sidebar .nav button:hover{background:var(--glass-bg)}
+.sidebar .nav button.active{color:var(--pill-text)}
+.sidebar .nav button.active::before{background:transparent}
+.sidebar .nav button.active .nav-icon{background:var(--pill-icon);color:var(--pill-text);box-shadow:none}
+.sidebar .nav button{transition:color .25s ease,background .25s ease}
+.glass-pill{
+ position:absolute;z-index:0;left:0;top:0;width:0;height:0;border-radius:23px;
+ background:linear-gradient(105deg,var(--pill-a),var(--pill-b));
+ box-shadow:0 8px 20px var(--pill-shadow),inset 0 1px 0 rgba(255,255,255,.35);
+ pointer-events:none;
+ transition:top .32s cubic-bezier(.3,.7,.2,1),height .32s cubic-bezier(.3,.7,.2,1);
+}
+.glass-pill.no-anim{transition:none}
+
+/* Page change: blur -> sharp */
+@keyframes glassPageIn{
+ from{opacity:0;filter:blur(10px);transform:translateY(8px)}
+ to{opacity:1;filter:none;transform:none}
+}
+.page{animation:glassPageIn .38s cubic-bezier(.2,.7,.2,1) both}
+
+@media(max-width:760px){
+ body::before,body::after{animation:none;filter:blur(55px)}
+ :is(body,body.dark-mode) .sidebar{border-radius:0 22px 22px 0}
+}
+@media(prefers-reduced-motion:reduce){
+ body::before,body::after,.page{animation:none!important}
+ .glass-pill{transition:none}
+}
+</style>
+<script id="omkar-glass-effects">
+/* Omkar Club — sliding pill + click sound (member-dashboard.html er shesh e load hobe) */
 (function(){
- let audioContext=null;
- let soundEnabled=true;
- function playClickSound(){
-  if(!soundEnabled)return;
-  try{
-   const AudioCtx=window.AudioContext||window.webkitAudioContext;
-   if(!AudioCtx)return;
-   audioContext=audioContext||new AudioCtx();
-   if(audioContext.state==="suspended")audioContext.resume();
-   const now=audioContext.currentTime;
-   const oscillator=audioContext.createOscillator();
-   const gain=audioContext.createGain();
-   oscillator.type="sine";
-   oscillator.frequency.setValueAtTime(640,now);
-   oscillator.frequency.exponentialRampToValueAtTime(880,now+.045);
-   gain.gain.setValueAtTime(.0001,now);
-   gain.gain.exponentialRampToValueAtTime(.045,now+.008);
-   gain.gain.exponentialRampToValueAtTime(.0001,now+.075);
-   oscillator.connect(gain);gain.connect(audioContext.destination);
-   oscillator.start(now);oscillator.stop(now+.08);
-  }catch(error){/* Sound is decorative; never interrupt dashboard actions. */}
+'use strict';
+var sidebar=document.getElementById('sidebar');
+
+/* ---------- Click sound (Web Audio, kono file lagena) ---------- */
+var ctx=null,muted=false;
+try{muted=localStorage.getItem('omkarSound')==='off';}catch(e){}
+function audio(){
+ if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ctx=new AC();}
+ if(ctx.state==='suspended')ctx.resume();
+ return ctx;
+}
+function tone(f0,f1,dur,vol,type,when){
+ var c=audio();if(!c)return;
+ var t=c.currentTime+(when||0),o=c.createOscillator(),g=c.createGain();
+ o.type=type||'sine';
+ o.frequency.setValueAtTime(f0,t);
+ if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ g.gain.setValueAtTime(0.0001,t);
+ g.gain.exponentialRampToValueAtTime(vol,t+0.008);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+0.03);
+}
+var sounds={
+ click:function(){tone(900,420,.08,.12,'sine');},
+ nav:function(){tone(520,780,.09,.10,'triangle');tone(780,1040,.07,.05,'sine',.04);},
+ success:function(){tone(150,70,.18,.25,'sine',.8);[660,880,1175].forEach(function(f,i){tone(f,f,.5,.12,'sine',1.45+i*.12);});},
+ already:function(){tone(330,330,.18,.12,'triangle');tone(247,247,.28,.12,'triangle',.16);}
+};
+function play(name){if(muted)return;try{sounds[name]();}catch(e){}}
+
+document.addEventListener('click',function(e){
+ var el=e.target.closest('button,a[href],label.btn,[role="button"]');
+ if(!el||el.disabled)return;
+ play(el.closest('.sidebar .nav')?'nav':'click');
+},true);
+
+function watchOverlay(id,name){
+ var el=document.getElementById(id);if(!el)return;
+ var was=false;
+ new MutationObserver(function(){
+  var now=el.classList.contains('show');
+  if(now&&!was)play(name);
+  was=now;
+ }).observe(el,{attributes:true,attributeFilter:['class']});
+}
+watchOverlay('voteSuccessOverlay','success');
+watchOverlay('voteAlreadyOverlay','already');
+
+/* Settings page e Sound on/off */
+var settingsCard=document.querySelector('#page-settings .card');
+if(settingsCard){
+ var row=document.createElement('div');row.className='settings-row';
+ row.innerHTML='<div><strong>Click sound</strong><p>Play a soft sound when you tap buttons.</p></div><button type="button" class="btn btn-light" id="soundToggle"></button>';
+ settingsCard.insertBefore(row,settingsCard.children[2]||null);
+ var tg=row.querySelector('#soundToggle');
+ var label=function(){tg.textContent=muted?'Sound: Off':'Sound: On';};
+ label();
+ tg.addEventListener('click',function(){
+  muted=!muted;
+  try{localStorage.setItem('omkarSound',muted?'off':'on');}catch(e){}
+  label();
+ });
+}
+
+/* ---------- Sliding pill ---------- */
+if(!sidebar)return;
+var pill=document.createElement('span');
+pill.className='glass-pill';pill.setAttribute('aria-hidden','true');
+sidebar.insertBefore(pill,sidebar.firstChild);
+var cur=null,timer=null;
+
+function measure(btn){
+ var s=sidebar.getBoundingClientRect(),b=btn.getBoundingClientRect();
+ return {left:b.left-s.left,width:b.width,top:b.top-s.top+sidebar.scrollTop,height:b.height};
+}
+function place(animate){
+ var btn=sidebar.querySelector('.nav button.active');
+ if(!btn)return;
+ var m=measure(btn);
+ pill.style.left=m.left+'px';pill.style.width=m.width+'px';
+ if(!animate||!cur||Math.abs(m.top-cur.top)<1){
+  clearTimeout(timer);
+  pill.classList.add('no-anim');
+  pill.style.top=m.top+'px';pill.style.height=m.height+'px';
+  void pill.offsetWidth;pill.classList.remove('no-anim');
+  cur=m;return;
  }
- document.addEventListener("click",function(event){
-  const control=event.target.closest("button,a[role='button'],.nav button,.tool-button");
-  if(!control||control.disabled||control.getAttribute("aria-disabled")==="true")return;
-  if(control.matches("a[href^='#']")&&control.getAttribute("href")==="#")return;
-  playClickSound();
- },true);
- window.omkarSetClickSound=function(enabled){soundEnabled=Boolean(enabled);};
+ clearTimeout(timer);
+ if(m.top>cur.top){ /* niche: age niche-r edge jay */
+  pill.style.height=(m.top+m.height-cur.top)+'px';
+ }else{ /* upore: age upor-er edge jay */
+  pill.style.top=m.top+'px';
+  pill.style.height=(cur.top+cur.height-m.top)+'px';
+ }
+ timer=setTimeout(function(){pill.style.top=m.top+'px';pill.style.height=m.height+'px';},170);
+ cur=m;
+}
+new MutationObserver(function(){place(true);}).observe(sidebar,{subtree:true,attributes:true,attributeFilter:['class']});
+window.addEventListener('resize',function(){place(false);});
+if(window.ResizeObserver)new ResizeObserver(function(){place(false);}).observe(sidebar);
+place(false);
+window.addEventListener('load',function(){place(false);setTimeout(function(){place(false);},300);});
 })();
 </script>
-
+<!-- ===== GLASS THEME END ===== -->
+ 
 </body>
 </html>
