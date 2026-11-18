@@ -188,10 +188,9 @@ export default async function handler(req, res) {
     const response = await fetch(apiURL, {
       method: "GET",
       headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        Accept: "application/json"
-      }
+  apikey: SUPABASE_KEY,
+  Accept: "application/json"
+}
     });
 
     if (!response.ok) {
