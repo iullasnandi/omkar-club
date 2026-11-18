@@ -2,11 +2,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_URL =
+  "https://ckxhvupdrifrzgolnqsw.supabase.co";
 
 const SUPABASE_KEY =
-  process.env.SUPABASE_ANON_KEY ||
-  process.env.SUPABASE_PUBLISHABLE_KEY;
+  "sb_publishable_LiMYNM7y4x9qm97I4T-wxKp2IHL";;
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
