@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/members.js": {
+      "includeFiles": "members.html"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/members.html",
+      "destination": "/api/members"
+    }
+  ]
+}
