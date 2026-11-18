@@ -173,9 +173,19 @@ export default async function handler(req, res) {
   }
 
   if (!SUPABASE_URL || !SUPABASE_KEY) {
-    console.error("Supabase environment variables are missing.");
-    return res.status(500).send("Supabase configuration missing.");
-  }
+  const diagnostics = {
+    SUPABASE_URL: Boolean(process.env.SUPABASE_URL),
+    SUPABASE_ANON_KEY: Boolean(process.env.SUPABASE_ANON_KEY),
+    SUPABASE_PUBLISHABLE_KEY: Boolean(process.env.SUPABASE_PUBLISHABLE_KEY)
+  };
+
+  console.error("Supabase environment check:", diagnostics);
+
+  return res.status(500).json({
+    error: "Supabase configuration missing",
+    variables: diagnostics
+  });
+}
 
   try {
     const filePath = path.join(process.cwd(), "members.html");
