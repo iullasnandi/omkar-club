@@ -93,7 +93,8 @@
     input{display:block;width:100%;min-height:49px;padding:13px 16px;border:1px solid rgba(255,255,255,.45);border-radius:14px;outline:none;background:var(--cream);color:var(--ink);font:inherit;font-size:14px;box-shadow:inset 5px 5px 10px #cbd0d8,inset -5px -5px 10px #fff;transition:box-shadow .22s,border-color .22s}
     input::placeholder{color:#929aaa}input:focus{border-color:rgba(36,91,143,.28);box-shadow:inset 2px 2px 5px #cbd0d8,inset -2px -2px 5px #fff,0 0 0 3px rgba(36,91,143,.09)}
     .phone-input{display:flex;align-items:stretch;width:100%;min-height:49px;border:1px solid rgba(255,255,255,.45);border-radius:14px;background:var(--cream);box-shadow:inset 5px 5px 10px #cbd0d8,inset -5px -5px 10px #fff;overflow:hidden}
-    .phone-prefix{display:flex;align-items:center;padding:0 0 0 16px;color:var(--ink);font-size:14px;font-weight:800;white-space:nowrap}
+    .phone-input select{flex:0 0 auto;max-width:116px;padding:0 8px 0 13px;border:0;border-right:1px solid rgba(120,130,148,.2);outline:none;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+    .phone-input select option{background:#e9edf3;color:var(--ink)}
     .phone-input input{min-width:0;flex:1;border:0;border-radius:0;background:transparent;box-shadow:none}
     .phone-input:focus-within{border-color:rgba(36,91,143,.28);box-shadow:inset 2px 2px 5px #cbd0d8,inset -2px -2px 5px #fff,0 0 0 3px rgba(36,91,143,.09)}
     button{font-family:inherit}
@@ -270,7 +271,13 @@
         <label class="field-label" for="post">Post / Designation</label>
         <input id="post" type="text" placeholder="Your post or designation" autocomplete="organization-title" maxlength="100" required>
         <label class="field-label" for="mobile">Mobile number</label>
-        <div class="phone-input"><span class="phone-prefix" aria-hidden="true">+88</span><input id="mobile" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel-national" inputmode="numeric" maxlength="11" pattern="01[0-9]{9}" aria-label="Bangladesh mobile number after +88" required></div>
+        <div class="phone-input">
+          <select id="countryCode" aria-label="Select country calling code" required>
+            <option value="+88" selected>🇧🇩 +88</option>
+            <option value="+91">🇮🇳 +91</option>
+          </select>
+          <input id="mobile" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel-national" inputmode="numeric" maxlength="11" aria-label="Mobile number" required>
+        </div>
         <label class="field-label" for="regEmail">Email address</label>
         <input id="regEmail" type="email" placeholder="Enter your email" autocomplete="email" maxlength="254" required>
         <label class="field-label" for="regPassword">Create password</label>
@@ -715,15 +722,19 @@
         const post = $('post').value.trim();
         const mobileInput = $('mobile').value.trim();
         const mobileDigits = mobileInput.replace(/\D/g, '');
-        const mobile = '+88' + mobileDigits;
+        const countryCode = $('countryCode').value;
+        const mobile = countryCode + mobileDigits;
         const email = $('regEmail').value.trim();
         const password = $('regPassword').value;
 
         if (!fullName || !post || !mobileInput || !email || !password) {
           throw new Error('Please fill in all required fields.');
         }
-        if (!/^01[0-9]{9}$/.test(mobileDigits)) {
-          throw new Error('Enter an 11-digit Bangladesh mobile number starting with 01. Example: 017XXXXXXXX.');
+        if (countryCode === '+88' && !/^01[0-9]{9}$/.test(mobileDigits)) {
+          throw new Error('For Bangladesh (+88), enter an 11-digit mobile number starting with 01. Example: 017XXXXXXXX.');
+        }
+        if (countryCode === '+91' && !/^[6-9][0-9]{9}$/.test(mobileDigits)) {
+          throw new Error('For India (+91), enter a valid 10-digit mobile number starting with 6, 7, 8, or 9.');
         }
         if (password.length < 8) {
           throw new Error('Password must be at least 8 characters.');
@@ -795,20 +806,28 @@
           if (loginError) throw loginError;
           user = loginData.user;
         } else {
-          // Accept local 01XXXXXXXXX input and convert it to the stored +880 format.
-          // Also tolerate users who paste a number with spaces, hyphens, or country code.
+          // Accept local or international Bangladesh/India numbers and normalize
+          // them to the same country-code format saved during registration.
           const phoneDigits = identifier.replace(/\D/g, '');
-          let normalizedPhone = identifier;
+          let normalizedPhone = identifier.replace(/[\s-]/g, '');
           if (/^01[0-9]{9}$/.test(phoneDigits)) {
             normalizedPhone = '+88' + phoneDigits;
           } else if (/^8801[0-9]{9}$/.test(phoneDigits)) {
             normalizedPhone = '+' + phoneDigits;
           } else if (/^008801[0-9]{9}$/.test(phoneDigits)) {
             normalizedPhone = '+' + phoneDigits.slice(2);
-          } else if (/^\+8801[0-9]{9}$/.test(identifier.replace(/[\s-]/g, ''))) {
-            normalizedPhone = identifier.replace(/[\s-]/g, '');
+          } else if (/^\+8801[0-9]{9}$/.test(normalizedPhone)) {
+            // Already normalized Bangladesh number.
+          } else if (/^[6-9][0-9]{9}$/.test(phoneDigits)) {
+            normalizedPhone = '+91' + phoneDigits;
+          } else if (/^91[6-9][0-9]{9}$/.test(phoneDigits)) {
+            normalizedPhone = '+' + phoneDigits;
+          } else if (/^0091[6-9][0-9]{9}$/.test(phoneDigits)) {
+            normalizedPhone = '+' + phoneDigits.slice(2);
+          } else if (/^\+91[6-9][0-9]{9}$/.test(normalizedPhone)) {
+            // Already normalized India number.
           } else {
-            throw new Error('Enter a valid Bangladesh mobile number, e.g. 017XXXXXXXX.');
+            throw new Error('Enter a valid Bangladesh (+88) or India (+91) mobile number.');
           }
 
           // Phone login is resolved securely by the member-login Edge Function.
