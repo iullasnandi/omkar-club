@@ -172,20 +172,7 @@ export default async function handler(req, res) {
     return res.status(405).send("Method not allowed.");
   }
 
-  if (!SUPABASE_URL || !SUPABASE_KEY) {
-  const diagnostics = {
-    SUPABASE_URL: Boolean(process.env.SUPABASE_URL),
-    SUPABASE_ANON_KEY: Boolean(process.env.SUPABASE_ANON_KEY),
-    SUPABASE_PUBLISHABLE_KEY: Boolean(process.env.SUPABASE_PUBLISHABLE_KEY)
-  };
-
-  console.error("Supabase environment check:", diagnostics);
-
-  return res.status(500).json({
-    error: "Supabase configuration missing",
-    variables: diagnostics
-  });
-}
+  
 
   try {
     const filePath = path.join(process.cwd(), "members.html");
