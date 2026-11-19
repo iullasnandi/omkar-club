@@ -259,6 +259,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .candidate-card .vote-btn{display:block;width:100%;border:none;border-radius:10px;padding:12px 16px;background:#175a3d;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .candidate-card .vote-btn:hover{background:#10452e}
 .candidate-card .vote-btn:disabled{opacity:.6;cursor:not-allowed}
+.candidate-card .vote-status-badge{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ width:100%;min-height:43px;padding:12px 16px;border-radius:10px;
+ background:#e8f4eb;border:1px solid #cfe5d4;color:#24643c;
+ font-size:15px;font-weight:800;letter-spacing:.2px;
+ box-shadow:0 4px 12px rgba(20,83,45,.08);
+ animation:votedBadgeIn .38s cubic-bezier(.18,.89,.32,1.28) both;
+}
+@keyframes votedBadgeIn{
+ from{opacity:0;transform:translateY(7px) scale(.94)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .candidate-card .vote-status-badge{animation:none}
+}
 @media(max-width:480px){.candidate-grid{grid-template-columns:minmax(0,270px)}.candidate-card .candidate-avatar{width:125px;height:125px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 
@@ -1362,7 +1377,10 @@ function openElectionPosition(positionKey){
    <h3 class="candidate-name">${escapeHTML(name)}</h3>
    ${symbolHTML}
    <p class="candidate-position">${escapeHTML(position.label)}</p>
-   ${myVote?`<button type="button" class="vote-btn" disabled>${selected?'✓ Voted':'Voting Closed'}</button>`:`<button type="button" class="vote-btn" data-vote-candidate="${escapeHTML(candidate.id)}" ${!approved?'disabled':''}>Vote for Candidate</button>`}
+   ${myVote?(selected
+    ? `<span class="vote-status-badge" role="status" aria-label="Vote submitted">✓ Voted</span>`
+    : `<button type="button" class="vote-btn" disabled>Voting Closed</button>`)
+    : `<button type="button" class="vote-btn" data-vote-candidate="${escapeHTML(candidate.id)}" ${!approved?'disabled':''}>Vote for Candidate</button>`}
   </article>`;
  }).join('');
  $('backToElectionPositions').addEventListener('click',renderElectionPositions);
