@@ -1362,7 +1362,7 @@ function openElectionPosition(positionKey){
    <h3 class="candidate-name">${escapeHTML(name)}</h3>
    ${symbolHTML}
    <p class="candidate-position">${escapeHTML(position.label)}</p>
-   ${myVote?`<button type="button" class="vote-btn" disabled>${selected?'Your Vote Submitted':'Voting Closed'}</button>`:`<button type="button" class="vote-btn" data-vote-candidate="${escapeHTML(candidate.id)}" ${!approved?'disabled':''}>Vote for Candidate</button>`}
+   ${myVote?`<button type="button" class="vote-btn" disabled>${selected?'✓ Voted':'Voting Closed'}</button>`:`<button type="button" class="vote-btn" data-vote-candidate="${escapeHTML(candidate.id)}" ${!approved?'disabled':''}>Vote for Candidate</button>`}
   </article>`;
  }).join('');
  $('backToElectionPositions').addEventListener('click',renderElectionPositions);
