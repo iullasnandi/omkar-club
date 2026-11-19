@@ -497,6 +497,21 @@ textarea{resize:vertical;min-height:100px;line-height:1.6}
 
 .location-current{display:inline-flex;margin-top:8px;padding:5px 10px;border-radius:20px;background:#ecfdf5;color:#065f46;font-size:11px;font-weight:700}
 
+.election-position-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.election-position-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:145px;padding:22px;border:1px solid var(--border-subtle);border-radius:14px;background:linear-gradient(145deg,#fff,#f8fafc);text-align:left;cursor:pointer;transition:all .2s ease;font:inherit}
+.election-position-card:hover{border-color:#d97706;box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.election-position-card strong{font-size:16px;color:var(--primary)}
+.election-position-card span{font-size:12px;color:var(--ink-secondary)}
+.election-position-count{display:inline-flex;align-items:center;padding:4px 9px;border-radius:20px;background:#ecfdf5;color:#065f46;font-size:11px;font-weight:700}
+.election-results-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 0 14px}
+.election-results-head h3{margin:0;color:var(--primary);font-size:18px}
+.election-rank{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f1f5f9;color:#334155;font-weight:800}
+.election-rank.first{background:#fef3c7;color:#92400e}
+.election-candidate-cell{display:flex;align-items:center;gap:10px;min-width:180px}
+.election-votes{font-size:15px;font-weight:800;color:var(--primary)}
+@media(max-width:768px){.election-position-grid{grid-template-columns:1fr}.election-position-card{min-height:110px}}
+
+
 .hidden{display:none!important}
 #message{
   padding:14px 18px;
@@ -701,8 +716,8 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
     <!-- ELECTION -->
     <section id="election" class="page hidden">
       <div class="panel">
-        <h2>Executive President Election</h2>
-        <p class="muted">Only administrators can see vote totals. Removing a candidate also removes votes recorded for that candidate.</p>
+        <h2>Election Results</h2>
+        <p class="muted">Select a post to view its candidates, ranked from highest votes to lowest. Only administrators can see vote totals.</p>
         <button class="btn primary" id="refreshElection" type="button">↻ Refresh Election</button>
         <div id="electionCandidates" style="margin-top:18px">Open Election to load candidates.</div>
       </div>
@@ -1927,6 +1942,76 @@ $("adminGalleryList").addEventListener("click",async e=>{
 });
 
 /* EXECUTIVE PRESIDENT ELECTION */
+const ELECTION_POSITIONS=[
+  "Committee President",
+  "General Secretary",
+  "Organizing Secretary"
+];
+let electionRows=[];
+let selectedElectionPosition="";
+
+function renderElectionPositionCards(){
+  const box=$("electionCandidates");
+  const counts=Object.fromEntries(ELECTION_POSITIONS.map(position=>[
+    position,electionRows.filter(row=>row.position===position).length
+  ]));
+
+  box.innerHTML=`<div class="election-position-grid">
+    ${ELECTION_POSITIONS.map((position,index)=>`
+      <button class="election-position-card" type="button" data-election-position="${escapeHTML(position)}">
+        <span>POST ${index+1}</span>
+        <strong>${escapeHTML(position)}</strong>
+        <span class="election-position-count">${counts[position]} Candidate${counts[position]===1?"":"s"}</span>
+        <span>Click to view candidates →</span>
+      </button>
+    `).join("")}
+  </div>`;
+}
+
+function renderElectionCandidatesForPosition(position){
+  const box=$("electionCandidates");
+  const candidates=electionRows
+    .filter(row=>row.position===position)
+    .sort((a,b)=>{
+      const voteDifference=b.voteCount-a.voteCount;
+      if(voteDifference!==0)return voteDifference;
+      const nameA=String(a.profile?.full_name||"").toLocaleLowerCase();
+      const nameB=String(b.profile?.full_name||"").toLocaleLowerCase();
+      return nameA.localeCompare(nameB);
+    });
+
+  const rows=candidates.map((candidate,index)=>`
+    <tr>
+      <td><span class="election-rank ${index===0?"first":""}">${index+1}</span></td>
+      <td>
+        <div class="election-candidate-cell">
+          ${identityHTML(candidate.profile||{full_name:"Unknown member"})}
+        </div>
+      </td>
+      <td>${escapeHTML(candidate.profile?.email||"—")}</td>
+      <td>${escapeHTML(candidate.profile?.post||"—")}</td>
+      <td><span class="election-votes">${candidate.voteCount}</span></td>
+      <td><button class="btn reject" type="button" data-remove-candidate="${escapeHTML(candidate.id)}">Remove</button></td>
+    </tr>
+  `).join("");
+
+  box.innerHTML=`
+    <div class="election-results-head">
+      <div>
+        <button class="btn" type="button" data-election-back>← All Posts</button>
+        <h3 style="margin-top:12px">${escapeHTML(position)}</h3>
+        <p class="muted">Candidates are arranged from highest votes to lowest votes.</p>
+      </div>
+    </div>
+    ${candidates.length?`
+      <div class="table-wrap"><table>
+        <thead><tr><th>Rank</th><th>Candidate</th><th>Email</th><th>Current Post</th><th>Total Votes</th><th>Action</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    `:`<p class="empty">No candidates have been selected for this post yet.</p>`}
+  `;
+}
+
 async function loadElection(){
   const box=$("electionCandidates");
   box.textContent="Loading election candidates and results...";
@@ -1934,24 +2019,24 @@ async function loadElection(){
     const {data,error}=await db.from("election_candidates")
       .select("id,member_id,position,member_profiles(id,full_name,email,post,profile_photo_path),election_votes(id)");
     if(error)throw error;
-    if(!data?.length){
-      box.innerHTML="<p class='empty'>No candidates selected yet. Open Active Members and choose Select to E.C.</p>";
-      return;
+
+    electionRows=(data||[]).map(candidate=>{
+      const profile=Array.isArray(candidate.member_profiles)
+        ?candidate.member_profiles[0]
+        :candidate.member_profiles;
+      return {
+        ...candidate,
+        profile,
+        voteCount:Array.isArray(candidate.election_votes)?candidate.election_votes.length:0
+      };
+    }).filter(candidate=>ELECTION_POSITIONS.includes(candidate.position));
+
+    if(selectedElectionPosition && ELECTION_POSITIONS.includes(selectedElectionPosition)){
+      renderElectionCandidatesForPosition(selectedElectionPosition);
+    }else{
+      selectedElectionPosition="";
+      renderElectionPositionCards();
     }
-    box.innerHTML=`<div class="table-wrap"><table>
-      <thead><tr><th>Candidate</th><th>Email</th><th>Current Post</th><th>Election Position</th><th>Total Votes</th><th>Action</th></tr></thead>
-      <tbody>${data.map(c=>{
-        const profile=Array.isArray(c.member_profiles)?c.member_profiles[0]:c.member_profiles;
-        const votes=Array.isArray(c.election_votes)?c.election_votes.length:0;
-        return `<tr>
-          <td>${identityHTML(profile||{full_name:"Unknown member"})}</td>
-          <td>${escapeHTML(profile?.email||"—")}</td>
-          <td>${escapeHTML(profile?.post||"—")}</td>
-          <td>${escapeHTML(c.position||"—")}</td>
-          <td><strong>${votes}</strong></td>
-          <td><button class="btn reject" type="button" data-remove-candidate="${escapeHTML(c.id)}">Remove</button></td>
-        </tr>`;
-      }).join("")}</tbody></table></div>`;
   }catch(err){
     box.textContent="Could not load election data: "+(err.message||"Unknown error");
   }
@@ -1960,14 +2045,33 @@ async function loadElection(){
 $("refreshElection").addEventListener("click",async()=>{
   const btn=$("refreshElection");
   setButtonLoading(btn,true,"Refreshing...");
-  try{await loadElection();await loadElectionMemberIds();renderMembers();}
-  finally{setButtonLoading(btn,false);}
+  try{
+    await loadElection();
+    await loadElectionMemberIds();
+    renderMembers();
+  }finally{
+    setButtonLoading(btn,false);
+  }
 });
 
 $("electionCandidates").addEventListener("click",async e=>{
+  const positionButton=e.target.closest("[data-election-position]");
+  if(positionButton){
+    selectedElectionPosition=positionButton.dataset.electionPosition;
+    renderElectionCandidatesForPosition(selectedElectionPosition);
+    return;
+  }
+
+  if(e.target.closest("[data-election-back]")){
+    selectedElectionPosition="";
+    renderElectionPositionCards();
+    return;
+  }
+
   const btn=e.target.closest("[data-remove-candidate]");
   if(!btn||electionBusy)return;
   if(!confirm("Remove this candidate? Votes recorded for this candidate will also be deleted."))return;
+
   electionBusy=true;
   setButtonLoading(btn,true,"Removing...");
   showLoading("Removing election candidate...");
@@ -1975,13 +2079,21 @@ $("electionCandidates").addEventListener("click",async e=>{
     await verifyGalleryAdmin();
     const {error}=await db.from("election_candidates").delete().eq("id",btn.dataset.removeCandidate);
     if(error)throw error;
+
     await loadElectionMemberIds();
     renderMembers();
     await loadElection();
+
+    if(selectedElectionPosition){
+      renderElectionCandidatesForPosition(selectedElectionPosition);
+    }
     showMessage("Candidate removed.");
   }catch(err){
     showMessage("Could not remove candidate: "+(err.message||"Unknown error"));
-  }finally{hideLoading();electionBusy=false;}
+  }finally{
+    hideLoading();
+    electionBusy=false;
+  }
 });
 
 /* ADMIN ROLE MANAGEMENT */
