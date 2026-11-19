@@ -1284,23 +1284,40 @@ function renderElectionPositions(){
  const statusBox=$('electionStatus');
  const allowed=getAllowedElectionPositions();
  activeElectionPosition=null;
- statusBox.style.display='none';
- list.innerHTML=allowed.map(position=>{
-  const candidates=electionCandidatesCache.filter(c=>normalizeElectionPosition(c.position)===position.key);
-  const myVote=electionVotesCache.find(v=>normalizeElectionPosition(v.position)===position.key);
+
+ // Only show eligible positions that actually have at least one candidate.
+ const availablePositions=allowed.filter(position=>
+  electionCandidatesCache.some(candidate=>
+   normalizeElectionPosition(candidate.position)===position.key
+  )
+ );
+
+ list.innerHTML=availablePositions.map(position=>{
+  const candidates=electionCandidatesCache.filter(candidate=>
+   normalizeElectionPosition(candidate.position)===position.key
+  );
+  const myVote=electionVotesCache.find(vote=>
+   normalizeElectionPosition(vote.position)===position.key
+  );
   const count=candidates.length;
   return `<article class="candidate-card election-position-card">
    <div class="candidate-avatar">${myVote?'✓':'🗳️'}</div>
    <h3 class="candidate-name">${escapeHTML(position.label)}</h3>
    <p class="candidate-position">${count} Candidate(s)</p>
-   <button type="button" class="vote-btn" data-open-election-position="${escapeHTML(position.key)}" ${count===0?'disabled':''}>${myVote?'View Submitted Vote':count===0?'No Candidates':'View Candidates'}</button>
+   <button type="button" class="vote-btn" data-open-election-position="${escapeHTML(position.key)}">
+    ${myVote?'View Submitted Vote':'View Candidates'}
+   </button>
   </article>`;
  }).join('');
- if(!allowed.some(p=>electionCandidatesCache.some(c=>normalizeElectionPosition(c.position)===p.key))){
-  statusBox.style.display='block';
+
+ statusBox.style.display=availablePositions.length?'none':'block';
+ if(!availablePositions.length){
   statusBox.textContent='No candidates have been selected for your eligible election position yet.';
  }
- list.querySelectorAll('[data-open-election-position]').forEach(button=>button.addEventListener('click',()=>openElectionPosition(button.dataset.openElectionPosition)));
+
+ list.querySelectorAll('[data-open-election-position]').forEach(button=>{
+  button.addEventListener('click',()=>openElectionPosition(button.dataset.openElectionPosition));
+ });
 }
 
 function openElectionPosition(positionKey){
