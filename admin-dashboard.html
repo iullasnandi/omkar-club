@@ -511,7 +511,31 @@ textarea{resize:vertical;min-height:100px;line-height:1.6}
 .election-symbol-thumb{width:42px;height:42px;object-fit:contain;border:1px solid var(--border-subtle);border-radius:9px;background:#fff;padding:3px;flex:0 0 auto}
 
 .election-votes{font-size:15px;font-weight:800;color:var(--primary)}
-@media(max-width:768px){.election-position-grid{grid-template-columns:1fr}.election-position-card{min-height:110px}}
+.voters-launch-panel{padding:14px}
+.voters-launch-btn{
+  width:100%;min-height:82px;display:flex;align-items:center;gap:18px;
+  padding:18px 24px;border:0;border-radius:14px;cursor:pointer;text-align:left;
+  color:#fff;background:linear-gradient(110deg,#0b2818,#1b5e37);
+  font:inherit;transition:transform .2s ease,box-shadow .2s ease;
+}
+.voters-launch-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.voters-launch-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.13);font-size:25px}
+.voters-launch-btn strong{display:block;font-size:19px;line-height:1.3}
+.voters-launch-btn small{display:block;margin-top:4px;color:#d1e7d8;font-size:12px}
+.voters-launch-arrow{margin-left:auto;font-size:25px;color:#fbbf24}
+.voter-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 20px}
+.voter-stat{padding:15px 18px;border:1px solid var(--border-subtle);border-radius:12px;background:#f8fafc}
+.voter-stat span{display:block;color:var(--ink-secondary);font-size:12px;font-weight:600}
+.voter-stat strong{display:block;margin-top:4px;font-size:25px;color:var(--ink-primary)}
+.voter-status{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;border-radius:50%;font-size:19px;font-weight:900}
+.voter-status.voted{background:#dcfce7;color:#15803d}
+.voter-status.not-voted{background:#fee2e2;color:#dc2626}
+@media(max-width:768px){
+ .election-position-grid{grid-template-columns:1fr}
+ .election-position-card{min-height:110px}
+ .voter-summary{grid-template-columns:1fr}
+ .voters-launch-btn{padding:15px}
+}
 
 
 .hidden{display:none!important}
@@ -728,6 +752,26 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
         <p class="muted">Select a post to view its candidates, ranked from highest votes to lowest. Only administrators can see vote totals.</p>
         <button class="btn primary" id="refreshElection" type="button">↻ Refresh Election</button>
         <div id="electionCandidates" style="margin-top:18px">Open Election to load candidates.</div>
+      </div>
+
+      <div class="panel voters-launch-panel">
+        <button class="voters-launch-btn" id="openVoters" type="button">
+          <span class="voters-launch-icon" aria-hidden="true">☷</span>
+          <span><strong>Voters</strong><small>View which active members have voted</small></span>
+          <span class="voters-launch-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <div class="panel hidden" id="votersPanel">
+        <div class="section-top">
+          <div>
+            <h2 style="margin:0">Voter Status</h2>
+            <p class="muted">A green check means the member has submitted at least one vote. A red cross means no vote has been recorded.</p>
+          </div>
+          <button class="btn primary" id="refreshVoters" type="button">↻ Refresh Voters</button>
+        </div>
+        <div id="voterSummary" class="voter-summary"></div>
+        <div id="votersList"><p class="empty">Click Voters to load member status.</p></div>
       </div>
     </section>
 
@@ -2100,6 +2144,83 @@ $("refreshElection").addEventListener("click",async()=>{
   }finally{
     setButtonLoading(btn,false);
   }
+});
+
+/* VOTERS: SHOW ACTIVE MEMBERS WHO HAVE SUBMITTED A VOTE */
+async function loadVoters(){
+  const list=$("votersList");
+  const summary=$("voterSummary");
+  list.innerHTML='<p class="empty"><span class="spinner"></span> Loading voter status...</p>';
+  summary.innerHTML="";
+
+  try{
+    const {data:auth,error:authError}=await db.auth.getUser();
+    if(authError||!auth.user)throw Error("Please sign in again.");
+
+    const {data:role,error:roleError}=await db.from("club_roles")
+      .select("role").eq("user_id",auth.user.id).maybeSingle();
+    if(roleError)throw Error("Admin role check failed: "+roleError.message);
+    if(role?.role!=="admin")throw Error("Only administrators can view voter status.");
+
+    const activeMembers=members.filter(member=>member.status==="approved");
+    const voterIds=new Set();
+    const pageSize=1000;
+    for(let from=0;;from+=pageSize){
+      const {data,error}=await db.from("election_votes")
+        .select("voter_id").range(from,from+pageSize-1);
+      if(error)throw Error("Could not read vote records: "+error.message);
+      const rows=data||[];
+      rows.forEach(row=>{if(row.voter_id)voterIds.add(String(row.voter_id));});
+      if(rows.length<pageSize)break;
+    }
+
+    const votedCount=activeMembers.filter(member=>voterIds.has(String(member.id))).length;
+    const notVotedCount=activeMembers.length-votedCount;
+
+    summary.innerHTML=`
+      <div class="voter-stat"><span>Total Active Members</span><strong>${activeMembers.length}</strong></div>
+      <div class="voter-stat"><span>Voted</span><strong style="color:#15803d">${votedCount}</strong></div>
+      <div class="voter-stat"><span>Not Voted</span><strong style="color:#dc2626">${notVotedCount}</strong></div>
+    `;
+
+    if(!activeMembers.length){
+      list.innerHTML='<p class="empty">No active members found.</p>';
+      return;
+    }
+
+    const sorted=[...activeMembers].sort((a,b)=>
+      String(a.full_name||"").localeCompare(String(b.full_name||""),"en")
+    );
+    list.innerHTML=`<div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Member</th><th>Email</th><th>Mobile</th><th>Vote Status</th></tr></thead>
+      <tbody>${sorted.map((member,index)=>{
+        const hasVoted=voterIds.has(String(member.id));
+        return `<tr>
+          <td>${index+1}</td>
+          <td>${identityHTML(member)}</td>
+          <td>${escapeHTML(member.email||"—")}</td>
+          <td>${escapeHTML(member.mobile||"—")}</td>
+          <td><span class="voter-status ${hasVoted?"voted":"not-voted"}" title="${hasVoted?"Voted":"Not voted"}" aria-label="${hasVoted?"Voted":"Not voted"}">${hasVoted?"✓":"×"}</span></td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table></div>`;
+  }catch(err){
+    console.error("Voter status load failed:",err);
+    summary.innerHTML="";
+    list.innerHTML=`<p class="empty">Could not load voter status: ${escapeHTML(err.message||"Unknown error")}</p>`;
+  }
+}
+
+$("openVoters").addEventListener("click",async()=>{
+  $("votersPanel").classList.remove("hidden");
+  await loadVoters();
+  $("votersPanel").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("refreshVoters").addEventListener("click",async()=>{
+  const btn=$("refreshVoters");
+  setButtonLoading(btn,true,"Refreshing...");
+  try{await loadMembers();await loadVoters();}
+  finally{setButtonLoading(btn,false);}
 });
 
 $("electionCandidates").addEventListener("click",async e=>{
