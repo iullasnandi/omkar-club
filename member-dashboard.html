@@ -251,6 +251,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .candidate-card:hover{transform:translateY(-4px);box-shadow:0 10px 26px rgba(0,0,0,.12)}
 .candidate-card .candidate-avatar{width:140px;height:140px;border-radius:50%;object-fit:cover;border:4px solid #e8d39a;background:#f7f0df;margin:0 auto 16px;display:grid;place-items:center;color:#920022;font-size:25px;font-weight:800;overflow:hidden}
 .candidate-card .candidate-name{font-size:19px;font-weight:700;color:#17452f;margin:0 0 12px;overflow-wrap:anywhere;line-height:1.5}
+
+.candidate-symbol-wrap{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:8px 0 4px}
+.candidate-symbol-wrap span{font-size:11px;font-weight:700;color:var(--muted)}
+.candidate-symbol-image{width:58px;height:58px;object-fit:contain;border:1px solid var(--border);border-radius:12px;background:#fff;padding:4px}
 .candidate-card .candidate-position{display:inline-block;background:#f7edcf;color:#785719;padding:9px 14px;border-radius:9px;font-size:14px;font-weight:700;margin:0 0 18px;max-width:100%;overflow-wrap:anywhere}
 .candidate-card .vote-btn{display:block;width:100%;border:none;border-radius:10px;padding:12px 16px;background:#175a3d;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .candidate-card .vote-btn:hover{background:#10452e}
@@ -1240,7 +1244,7 @@ async function loadElection(keepPosition=null){
  activeElectionPosition=null;
  try{
   const candidateResult=await db.from('election_candidates')
-   .select('id,member_id,position,created_at,member_profiles(full_name,avatar_url,profile_photo_path)')
+   .select('id,member_id,position,created_at,symbol_image_path,member_profiles(full_name,avatar_url,profile_photo_path)')
    .order('created_at',{ascending:true});
   if(candidateResult.error)throw candidateResult.error;
 
@@ -1330,9 +1334,16 @@ function openElectionPosition(positionKey){
   const avatarHTML=photoURL
    ? `<img class="candidate-avatar" src="${escapeHTML(photoURL)}" alt="${escapeHTML(name)}'s profile photo" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='grid'"><div class="candidate-avatar" style="display:none">${escapeHTML(initials(name))}</div>`
    : `<div class="candidate-avatar">${escapeHTML(initials(name))}</div>`;
+  const symbolURL=candidate.symbol_image_path
+   ? db.storage.from('club-gallery').getPublicUrl(candidate.symbol_image_path).data?.publicUrl||''
+   : '';
+  const symbolHTML=symbolURL
+   ? `<div class="candidate-symbol-wrap"><span>Election Symbol</span><img class="candidate-symbol-image" src="${escapeHTML(symbolURL)}" alt="${escapeHTML(name)}'s election symbol" loading="lazy"></div>`
+   : '';
   return `<article class="candidate-card">
    ${avatarHTML}
    <h3 class="candidate-name">${escapeHTML(name)}</h3>
+   ${symbolHTML}
    <p class="candidate-position">${escapeHTML(position.label)}</p>
    ${myVote?`<button type="button" class="vote-btn" disabled>${selected?'Your Vote Submitted':'Voting Closed'}</button>`:`<button type="button" class="vote-btn" data-vote-candidate="${escapeHTML(candidate.id)}" ${!approved?'disabled':''}>Vote for Candidate</button>`}
   </article>`;
