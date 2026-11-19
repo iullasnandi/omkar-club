@@ -2042,13 +2042,21 @@ const ELECTION_POSITIONS=[
   "General Secretary",
   "Organizing Secretary"
 ];
+
+// Normalize database position values so capitalization differences never hide votes.
+function normalizeElectionPosition(value){
+  const key=String(value||"").trim().toLocaleLowerCase().replace(/\\s+/g," ");
+  return ELECTION_POSITIONS.find(position=>
+    position.toLocaleLowerCase()===key
+  )||"";
+}
 let electionRows=[];
 let selectedElectionPosition="";
 
 function renderElectionPositionCards(){
   const box=$("electionCandidates");
   const counts=Object.fromEntries(ELECTION_POSITIONS.map(position=>[
-    position,electionRows.filter(row=>row.position===position).length
+    position,electionRows.filter(row=>normalizeElectionPosition(row.position)===position).length
   ]));
 
   box.innerHTML=`<div class="election-position-grid">
@@ -2066,7 +2074,7 @@ function renderElectionPositionCards(){
 function renderElectionCandidatesForPosition(position){
   const box=$("electionCandidates");
   const candidates=electionRows
-    .filter(row=>row.position===position)
+    .filter(row=>normalizeElectionPosition(row.position)===normalizeElectionPosition(position))
     .sort((a,b)=>{
       const voteDifference=b.voteCount-a.voteCount;
       if(voteDifference!==0)return voteDifference;
@@ -2122,10 +2130,11 @@ async function loadElection(){
         :candidate.member_profiles;
       return {
         ...candidate,
+        position:normalizeElectionPosition(candidate.position),
         profile,
         voteCount:Array.isArray(candidate.election_votes)?candidate.election_votes.length:0
       };
-    }).filter(candidate=>ELECTION_POSITIONS.includes(candidate.position));
+    }).filter(candidate=>Boolean(candidate.position));
 
     if(selectedElectionPosition && ELECTION_POSITIONS.includes(selectedElectionPosition)){
       renderElectionCandidatesForPosition(selectedElectionPosition);
@@ -2173,9 +2182,11 @@ async function loadVoters(){
       .select("position");
     if(candidateError)throw Error("Could not load election posts: "+candidateError.message);
 
-    const activePositions=[...new Set((candidateRows||[])
-      .map(row=>String(row.position||""))
-      .filter(position=>ELECTION_POSITIONS.includes(position)))];
+    const activePositionSet=new Set((candidateRows||[])
+      .map(row=>normalizeElectionPosition(row.position))
+      .filter(Boolean));
+    // Keep the familiar display order while including lowercase database values.
+    const activePositions=ELECTION_POSITIONS.filter(position=>activePositionSet.has(position));
 
     // election_votes stores the voter's auth.users UUID and the position voted for.
     // The member profile ID is the corresponding auth user UUID in this project.
@@ -2190,7 +2201,8 @@ async function loadVoters(){
         if(!row.voter_id||!row.position)return;
         const voterId=String(row.voter_id);
         if(!voterPositions.has(voterId))voterPositions.set(voterId,new Set());
-        voterPositions.get(voterId).add(String(row.position));
+        const normalizedPosition=normalizeElectionPosition(row.position);
+        if(normalizedPosition)voterPositions.get(voterId).add(normalizedPosition);
       });
       if(rows.length<pageSize)break;
     }
