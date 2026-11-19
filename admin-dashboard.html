@@ -530,6 +530,10 @@ textarea{resize:vertical;min-height:100px;line-height:1.6}
 .voter-status{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;border-radius:50%;font-size:19px;font-weight:900}
 .voter-status.voted{background:#dcfce7;color:#15803d}
 .voter-status.not-voted{background:#fee2e2;color:#dc2626}
+.voter-position-status{display:flex;flex-wrap:wrap;gap:7px;min-width:190px}
+.voter-position-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #dbe3dc;border-radius:20px;background:#f3f4f6;color:#475569;font-size:11px;font-weight:700;white-space:nowrap}
+.voter-position-chip.is-voted{border-color:#bbf7d0;background:#dcfce7;color:#15803d}
+.voter-position-chip span{font-size:13px;font-weight:900}
 @media(max-width:768px){
  .election-position-grid{grid-template-columns:1fr}
  .election-position-card{min-height:110px}
@@ -2146,7 +2150,7 @@ $("refreshElection").addEventListener("click",async()=>{
   }
 });
 
-/* VOTERS: SHOW ACTIVE MEMBERS WHO HAVE SUBMITTED A VOTE */
+/* VOTERS: SHOW EACH ACTIVE MEMBER'S STATUS FOR EVERY POST WITH CANDIDATES */
 async function loadVoters(){
   const list=$("votersList");
   const summary=$("voterSummary");
@@ -2163,24 +2167,44 @@ async function loadVoters(){
     if(role?.role!=="admin")throw Error("Only administrators can view voter status.");
 
     const activeMembers=members.filter(member=>member.status==="approved");
-    const voterIds=new Set();
+
+    // Only show posts for which at least one candidate has registered.
+    const {data:candidateRows,error:candidateError}=await db.from("election_candidates")
+      .select("position");
+    if(candidateError)throw Error("Could not load election posts: "+candidateError.message);
+
+    const activePositions=[...new Set((candidateRows||[])
+      .map(row=>String(row.position||""))
+      .filter(position=>ELECTION_POSITIONS.includes(position)))];
+
+    // election_votes stores the voter's auth.users UUID and the position voted for.
+    // The member profile ID is the corresponding auth user UUID in this project.
+    const voterPositions=new Map();
     const pageSize=1000;
     for(let from=0;;from+=pageSize){
       const {data,error}=await db.from("election_votes")
-        .select("voter_id").range(from,from+pageSize-1);
+        .select("voter_id,position").range(from,from+pageSize-1);
       if(error)throw Error("Could not read vote records: "+error.message);
       const rows=data||[];
-      rows.forEach(row=>{if(row.voter_id)voterIds.add(String(row.voter_id));});
+      rows.forEach(row=>{
+        if(!row.voter_id||!row.position)return;
+        const voterId=String(row.voter_id);
+        if(!voterPositions.has(voterId))voterPositions.set(voterId,new Set());
+        voterPositions.get(voterId).add(String(row.position));
+      });
       if(rows.length<pageSize)break;
     }
 
-    const votedCount=activeMembers.filter(member=>voterIds.has(String(member.id))).length;
+    const hasAnyVote=memberId=>
+      activePositions.some(position=>voterPositions.get(String(memberId))?.has(position));
+
+    const votedCount=activeMembers.filter(member=>hasAnyVote(member.id)).length;
     const notVotedCount=activeMembers.length-votedCount;
 
     summary.innerHTML=`
       <div class="voter-stat"><span>Total Active Members</span><strong>${activeMembers.length}</strong></div>
-      <div class="voter-stat"><span>Voted</span><strong style="color:#15803d">${votedCount}</strong></div>
-      <div class="voter-stat"><span>Not Voted</span><strong style="color:#dc2626">${notVotedCount}</strong></div>
+      <div class="voter-stat"><span>Voted in at least one available post</span><strong style="color:#15803d">${votedCount}</strong></div>
+      <div class="voter-stat"><span>Not Voted in any available post</span><strong style="color:#dc2626">${notVotedCount}</strong></div>
     `;
 
     if(!activeMembers.length){
@@ -2191,18 +2215,31 @@ async function loadVoters(){
     const sorted=[...activeMembers].sort((a,b)=>
       String(a.full_name||"").localeCompare(String(b.full_name||""),"en")
     );
+
+    const statusCell=member=>{
+      if(!activePositions.length){
+        return '<span class="muted">No candidates registered yet</span>';
+      }
+      const memberVotes=voterPositions.get(String(member.id))||new Set();
+      return `<div class="voter-position-status">${activePositions.map(position=>{
+        const voted=memberVotes.has(position);
+        return `<span class="voter-position-chip ${voted?"is-voted":"is-pending"}">
+          <span aria-hidden="true">${voted?"✓":"○"}</span>${escapeHTML(position)}
+        </span>`;
+      }).join("")}</div>`;
+    };
+
     list.innerHTML=`<div class="table-wrap"><table>
       <thead><tr><th>#</th><th>Member</th><th>Email</th><th>Mobile</th><th>Vote Status</th></tr></thead>
-      <tbody>${sorted.map((member,index)=>{
-        const hasVoted=voterIds.has(String(member.id));
-        return `<tr>
+      <tbody>${sorted.map((member,index)=>`
+        <tr>
           <td>${index+1}</td>
           <td>${identityHTML(member)}</td>
           <td>${escapeHTML(member.email||"—")}</td>
           <td>${escapeHTML(member.mobile||"—")}</td>
-          <td><span class="voter-status ${hasVoted?"voted":"not-voted"}" title="${hasVoted?"Voted":"Not voted"}" aria-label="${hasVoted?"Voted":"Not voted"}">${hasVoted?"✓":"×"}</span></td>
-        </tr>`;
-      }).join("")}</tbody>
+          <td>${statusCell(member)}</td>
+        </tr>
+      `).join("")}</tbody>
     </table></div>`;
   }catch(err){
     console.error("Voter status load failed:",err);
@@ -2210,19 +2247,6 @@ async function loadVoters(){
     list.innerHTML=`<p class="empty">Could not load voter status: ${escapeHTML(err.message||"Unknown error")}</p>`;
   }
 }
-
-$("openVoters").addEventListener("click",async()=>{
-  $("votersPanel").classList.remove("hidden");
-  await loadVoters();
-  $("votersPanel").scrollIntoView({behavior:"smooth",block:"start"});
-});
-$("refreshVoters").addEventListener("click",async()=>{
-  const btn=$("refreshVoters");
-  setButtonLoading(btn,true,"Refreshing...");
-  try{await loadMembers();await loadVoters();}
-  finally{setButtonLoading(btn,false);}
-});
-
 $("electionCandidates").addEventListener("click",async e=>{
   const positionButton=e.target.closest("[data-election-position]");
   if(positionButton){
