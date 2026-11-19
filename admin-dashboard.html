@@ -508,6 +508,8 @@ textarea{resize:vertical;min-height:100px;line-height:1.6}
 .election-rank{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f1f5f9;color:#334155;font-weight:800}
 .election-rank.first{background:#fef3c7;color:#92400e}
 .election-candidate-cell{display:flex;align-items:center;gap:10px;min-width:180px}
+.election-symbol-thumb{width:42px;height:42px;object-fit:contain;border:1px solid var(--border-subtle);border-radius:9px;background:#fff;padding:3px;flex:0 0 auto}
+
 .election-votes{font-size:15px;font-weight:800;color:var(--primary)}
 @media(max-width:768px){.election-position-grid{grid-template-columns:1fr}.election-position-card{min-height:110px}}
 
@@ -613,6 +615,12 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
         <label class="candidate-position-option"><input type="checkbox" name="candidatePosition" value="General Secretary"> General Secretary</label>
         <label class="candidate-position-option"><input type="checkbox" name="candidatePosition" value="Committee President"> Committee President</label>
         <label class="candidate-position-option"><input type="checkbox" name="candidatePosition" value="Organizing Secretary"> Organizing Secretary</label>
+      </div>
+      <label for="candidateSymbolImage">Candidate Election Symbol Image (optional)</label>
+      <input id="candidateSymbolImage" type="file" accept="image/*,.svg,.heic,.heif,.tif,.tiff,.avif">
+      <p class="file-hint">Choose the candidate's election symbol image. Common image formats are supported; maximum file size 8 MB.</p>
+      <div id="candidateSymbolPreview" class="hidden" style="margin:0 0 16px">
+        <img id="candidateSymbolPreviewImage" alt="Election symbol preview" style="width:88px;height:88px;object-fit:contain;border:1px solid #dbe3dc;border-radius:12px;background:#fff;padding:5px">
       </div>
       <div class="post-modal-actions">
         <button type="button" class="btn reject" id="cancelCandidate">Cancel</button>
@@ -1428,6 +1436,8 @@ function openCandidateModal(id){
 function closeCandidateModal(){
   $("candidateModal").classList.add("hidden");
   $("candidateForm").reset();
+  $("candidateSymbolPreview").classList.add("hidden");
+  $("candidateSymbolPreviewImage").removeAttribute("src");
   document.querySelectorAll('#candidatePositionOptions input[name="candidatePosition"]').forEach(input=>{
     input.disabled=false;
     input.closest(".candidate-position-option")?.classList.remove("is-existing");
@@ -1450,6 +1460,27 @@ $("activeTable").addEventListener("click", async e => {
   const btn = e.target.closest("[data-select-candidate]");
   if(!btn || electionBusy) return;
   openCandidateModal(btn.dataset.selectCandidate);
+});
+
+$("candidateSymbolImage").addEventListener("change",()=>{
+  const file=$("candidateSymbolImage").files?.[0];
+  if(!file){$("candidateSymbolPreview").classList.add("hidden");$("candidateSymbolPreviewImage").removeAttribute("src");return;}
+  if(!file.type.startsWith("image/") && !/\\.(svg|heic|heif|tif|tiff|avif)$/i.test(file.name)){
+    showMessage("Please choose an image file.");
+    $("candidateSymbolImage").value="";
+    $("candidateSymbolPreview").classList.add("hidden");
+    return;
+  }
+  if(file.size>8*1024*1024){
+    showMessage("Symbol image must be 8 MB or smaller.");
+    $("candidateSymbolImage").value="";
+    $("candidateSymbolPreview").classList.add("hidden");
+    return;
+  }
+  const previewURL=URL.createObjectURL(file);
+  $("candidateSymbolPreviewImage").onload=()=>URL.revokeObjectURL(previewURL);
+  $("candidateSymbolPreviewImage").src=previewURL;
+  $("candidateSymbolPreview").classList.remove("hidden");
 });
 
 $("cancelCandidate").addEventListener("click", closeCandidateModal);
@@ -1494,9 +1525,25 @@ $("candidateForm").addEventListener("submit", async e => {
     if(roleError) throw Error("Admin role check failed: " + roleError.message);
     if(role?.role !== "admin") throw Error("Only administrators can select candidates.");
 
-    const rows=positionsToAdd.map(position=>({member_id:id,position}));
+    const symbolFile=$("candidateSymbolImage").files?.[0]||null;
+    let symbolPath=null;
+    if(symbolFile){
+      if(symbolFile.size>8*1024*1024)throw Error("Symbol image must be 8 MB or smaller.");
+      const extension=(symbolFile.name.split(".").pop()||"img").toLowerCase().replace(/[^a-z0-9]/g,"")||"img";
+      symbolPath="election-symbols/"+id+"/"+crypto.randomUUID()+"."+extension;
+      const upload=await db.storage.from(GALLERY_BUCKET).upload(symbolPath,symbolFile,{
+        upsert:false,
+        contentType:symbolFile.type||"application/octet-stream"
+      });
+      if(upload.error)throw Error("Symbol image upload failed: "+upload.error.message);
+    }
+
+    const rows=positionsToAdd.map(position=>({member_id:id,position,symbol_image_path:symbolPath}));
     const {error} = await db.from("election_candidates").upsert(rows,{onConflict:"member_id,position",ignoreDuplicates:true});
-    if(error) throw error;
+    if(error){
+      if(symbolPath)await db.storage.from(GALLERY_BUCKET).remove([symbolPath]);
+      throw error;
+    }
 
     await loadElectionMemberIds();
     closeCandidateModal();
@@ -1986,6 +2033,7 @@ function renderElectionCandidatesForPosition(position){
       <td>
         <div class="election-candidate-cell">
           ${identityHTML(candidate.profile||{full_name:"Unknown member"})}
+          ${candidate.symbol_image_path?`<img class="election-symbol-thumb" src="${escapeHTML(db.storage.from(GALLERY_BUCKET).getPublicUrl(candidate.symbol_image_path).data.publicUrl)}" alt="Election symbol" loading="lazy">`:""}
         </div>
       </td>
       <td>${escapeHTML(candidate.profile?.email||"—")}</td>
@@ -2017,7 +2065,7 @@ async function loadElection(){
   box.textContent="Loading election candidates and results...";
   try{
     const {data,error}=await db.from("election_candidates")
-      .select("id,member_id,position,member_profiles(id,full_name,email,post,profile_photo_path),election_votes(id)");
+      .select("id,member_id,position,symbol_image_path,member_profiles(id,full_name,email,post,profile_photo_path),election_votes(id)");
     if(error)throw error;
 
     electionRows=(data||[]).map(candidate=>{
