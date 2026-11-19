@@ -1405,7 +1405,7 @@ async function castElectionVote(candidateId,button,positionKey){
  if(!confirm('Submit your vote for this position? You cannot change it later.'))return;
  button.disabled=true;button.textContent='Submitting...';
  try{
-  const result=await db.from('election_votes').insert({voter_id:currentUser.id,candidate_id:candidateId});
+  const result=await db.from('election_votes').insert({voter_id:currentUser.id,candidate_id:candidateId,position:positionKey});
   if(result.error)throw result.error;
   showVoteSuccessAnimation();
   await loadElection(positionKey);
