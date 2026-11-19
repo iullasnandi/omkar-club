@@ -2247,6 +2247,26 @@ async function loadVoters(){
     list.innerHTML=`<p class="empty">Could not load voter status: ${escapeHTML(err.message||"Unknown error")}</p>`;
   }
 }
+
+/* VOTERS BUTTON ACTIONS */
+$("openVoters").addEventListener("click",async()=>{
+  const panel=$("votersPanel");
+  panel.classList.remove("hidden");
+  await loadVoters();
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+$("refreshVoters").addEventListener("click",async()=>{
+  const btn=$("refreshVoters");
+  setButtonLoading(btn,true,"Refreshing...");
+  try{
+    await loadMembers();
+    await loadVoters();
+  }finally{
+    setButtonLoading(btn,false);
+  }
+});
+
 $("electionCandidates").addEventListener("click",async e=>{
   const positionButton=e.target.closest("[data-election-position]");
   if(positionButton){
