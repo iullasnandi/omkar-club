@@ -1816,8 +1816,9 @@ async function ocDownloadNotice(id,button){
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Omkar-Club-Notice-'+String(row.memo_number||row.id).replace(/[^a-zA-Z0-9-]/g,'-')+'.jpg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   /* No image was uploaded to storage. Keep request/audit data and mark it one-time downloaded. */
   const {error:markError}=await db.rpc("mark_notice_downloaded", {
-  p_request_id: row.id
+  p_request_id: "${escapeHTML(row.id)}"
 });
+
   if(markError)throw new Error('JPG was generated, but download status could not be saved. Please refresh before trying again: '+markError.message);
   showNotice('High-quality JPG notice downloaded.','success');await loadMyNoticeRequests();
  }catch(err){console.error('Notice JPG download failed:',err);showNotice('Could not download notice: '+err.message,'error');button.disabled=false;button.textContent='⬇ Download JPG';}
