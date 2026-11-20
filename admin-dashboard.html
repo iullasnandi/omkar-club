@@ -690,6 +690,8 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
     <button class="nav" data-page="active">✓ &nbsp; Active Members</button>
     <button class="nav" data-page="election">🗳️ &nbsp; Election</button>
     <button class="nav" data-page="messages" type="button">✉ &nbsp; Messages</button>
+    <button class="nav" data-page="noticeRequests" type="button">📝 &nbsp; Notice Requests</button>
+
     
     <div class="settings-nav-group" id="settingsNavGroup">
       <button class="nav settings-nav-toggle" id="settingsNavToggle" type="button" aria-expanded="false" aria-controls="settingsSubmenu">
@@ -823,6 +825,24 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
         </div>
       </div>
     </section>
+
+
+    <!-- MEMBER NOTICE REQUESTS -->
+    <section id="noticeRequests" class="page hidden">
+      <div class="panel">
+        <div class="section-top"><div><h2 style="margin:0">Member Notice Requests</h2><p class="muted">Review member-submitted notices, assign the official memo number, then approve.</p></div><button class="btn primary" id="refreshNoticeRequests" type="button">↻ Refresh</button></div>
+        <div id="noticeRequestsList"><p class="empty">Open Notice Requests to load submissions.</p></div>
+      </div>
+    </section>
+    <div id="noticeApproveModal" class="post-modal hidden" role="dialog" aria-modal="true" aria-labelledby="noticeApproveTitle">
+      <div class="post-modal-card"><h2 id="noticeApproveTitle">Approve Notice</h2><p id="noticeApproveMember" class="muted"></p>
+        <form id="noticeApproveForm"><input type="hidden" id="noticeApproveRequestId">
+          <label for="noticeMemoNumber">Official স্মারক নম্বর *</label><input id="noticeMemoNumber" maxlength="100" required placeholder="যেমন: OC-33-94-NTC-18">
+          <label for="noticeOfficialDate">Notice Date *</label><input id="noticeOfficialDate" type="date" required>
+          <div class="post-modal-actions"><button type="button" class="btn reject" id="cancelNoticeApprove">Cancel</button><button type="submit" class="btn approve" id="confirmNoticeApprove">Confirm Approval</button></div>
+        </form>
+      </div>
+    </div>
 
     <!-- NOTICES -->
     <section id="notices" class="page hidden">
@@ -1683,11 +1703,17 @@ async function memberAction(id,action,clicked){
    const {data,error}=await db.functions.invoke("reject-member",{body:{user_id:id}});
    if(error){
     let msg=error.message||"Edge Function request failed.";
+    // Supabase FunctionsHttpError.context is not guaranteed to be a Fetch Response.
+    // Do not call context.json() unless it is actually a Response-like object.
     try{
-     const response=error.context;
-     if(response&&typeof response.json==="function"){
-      const d=await response.json();
-      if(d?.error)msg=d.error;
+     const context=error.context;
+     if(context && typeof context === "object"){
+      if(typeof context.error === "string") msg=context.error;
+      else if(typeof context.message === "string") msg=context.message;
+      else if(context.response && typeof context.response.text === "function"){
+       const raw=await context.response.text();
+       try{const parsed=JSON.parse(raw);if(parsed?.error)msg=parsed.error;}catch(_){}
+      }
      }
     }catch(_){}
     throw Error(msg);
@@ -2326,11 +2352,12 @@ async function callAdminRoleFunction(body){
  const {data,error}=await db.functions.invoke("manage-member-admin",{body});
  if(error){
   let detail=error.message||"Edge Function request failed.";
+  // Function error context may be a plain object, not a Response.
   try{
-   const r=error.context;
-   if(r&&typeof r.json==="function"){
-    const x=await r.json();
-    if(x?.error)detail=x.error;
+   const context=error.context;
+   if(context && typeof context === "object"){
+    if(typeof context.error === "string") detail=context.error;
+    else if(typeof context.message === "string") detail=context.message;
    }
   }catch(_){}
   throw Error(detail);
@@ -2625,6 +2652,35 @@ $("adminMessageForm").addEventListener("submit",async e=>{
 
 $("refreshMessages").addEventListener("click",async()=>{try{await loadMessageRecipients();await loadAdminMessages();}catch(e){showMessage(e.message);}});
 
+
+/* MEMBER NOTICE REQUEST APPROVAL */
+async function loadNoticeRequests(){
+ const box=$('noticeRequestsList');if(!box)return;box.innerHTML='<p class="empty">Loading notice requests...</p>';
+ try{
+  const {data,error}=await db.from('club_notice_requests').select('id,member_id,subject,body,extra_info,status,memo_number,notice_date,created_at,downloaded_at,rejection_reason,member_profiles(full_name,email)').order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  if(!data?.length){box.innerHTML='<p class="empty">No notice requests have been submitted yet.</p>';return;}
+  box.innerHTML=data.map(row=>`<article class="notice-item" style="margin:12px 0;padding:16px;border:1px solid #e4e8df;border-radius:12px;background:#fff"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>${escapeHTML(row.subject)}</strong><span class="status">${escapeHTML(row.status)}</span></div><p class="muted" style="margin:7px 0">Member: ${escapeHTML(row.member_profiles?.full_name||'Member')} · ${escapeHTML(row.member_profiles?.email||'')} · ${escapeHTML(new Date(row.created_at).toLocaleString())}</p><div style="white-space:pre-wrap;line-height:1.8;font-size:12px;margin:12px 0">${escapeHTML(row.body)}</div>${row.extra_info?`<div style="white-space:pre-wrap;background:#f8faf6;padding:10px;border-radius:8px;font-size:11px">Additional: ${escapeHTML(row.extra_info)}</div>`:''}${row.status==='pending'?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn approve" data-notice-approve="${escapeHTML(row.id)}" data-member-name="${escapeHTML(row.member_profiles?.full_name||'Member')}">Approve</button><button type="button" class="btn reject" data-notice-reject="${escapeHTML(row.id)}">Reject</button></div>`:row.status==='approved'?`<p class="muted">স্মারক নং: ${escapeHTML(row.memo_number||'')} · ${row.downloaded_at?'Member downloaded the JPG':'Waiting for member download'}</p>`:row.rejection_reason?`<p class="muted">Rejection reason: ${escapeHTML(row.rejection_reason)}</p>`:''}</article>`).join('');
+ }catch(err){console.error('Notice requests load failed:',err);box.innerHTML=`<p class="empty">Could not load notice requests: ${escapeHTML(err.message)}</p>`;}
+}
+function openNoticeApproveModal(id,name){$('noticeApproveRequestId').value=id;$('noticeApproveMember').textContent='Approving notice request from '+name;$('noticeOfficialDate').value=new Date().toISOString().slice(0,10);$('noticeMemoNumber').value='';$('noticeApproveModal').classList.remove('hidden');}
+function closeNoticeApproveModal(){$('noticeApproveModal').classList.add('hidden');$('noticeApproveForm').reset();}
+$('noticeRequestsList').addEventListener('click',async e=>{
+ const approve=e.target.closest('[data-notice-approve]');if(approve){openNoticeApproveModal(approve.dataset.noticeApprove,approve.dataset.memberName||'Member');return;}
+ const reject=e.target.closest('[data-notice-reject]');if(reject){const reason=prompt('Optional rejection reason:')||null;if(!confirm('Reject this member notice request?'))return;reject.disabled=true;try{const {error}=await db.rpc('reject_notice_request',{p_request_id:reject.dataset.noticeReject,p_reason:reason});if(error)throw error;showMessage('Notice request rejected.');await loadNoticeRequests();}catch(err){showMessage('Could not reject notice: '+err.message);reject.disabled=false;}}
+});
+$('cancelNoticeApprove').addEventListener('click',closeNoticeApproveModal);
+$('noticeApproveModal').addEventListener('click',e=>{if(e.target===$('noticeApproveModal'))closeNoticeApproveModal();});
+$('noticeApproveForm').addEventListener('submit',async e=>{
+ e.preventDefault();const id=$('noticeApproveRequestId').value,memo=$('noticeMemoNumber').value.trim(),date=$('noticeOfficialDate').value,button=$('confirmNoticeApprove');
+ if(!memo||!date){showMessage('Please enter the official memo number and date.');return;}
+ button.disabled=true;button.textContent='Approving...';
+ try{const {error}=await db.rpc('approve_notice_request',{p_request_id:id,p_memo_number:memo,p_notice_date:date});if(error)throw error;closeNoticeApproveModal();showMessage('Notice approved. The member can now download the high-quality JPG.');await loadNoticeRequests();}
+ catch(err){console.error(err);showMessage('Notice approval failed: '+err.message);}
+ finally{button.disabled=false;button.textContent='Confirm Approval';}
+});
+$('refreshNoticeRequests').addEventListener('click',loadNoticeRequests);
+
 /* NAVIGATION */
 function openPage(page){
  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("hidden",s.id!==page));
@@ -2666,6 +2722,7 @@ function openPage(page){
  if(page==="settings")loadDashboardSetting();
  if(page==="admins")loadAdmins();
  if(page==="messages"){loadMessageRecipients().then(loadAdminMessages).catch(err=>showMessage("Could not load messaging options: "+err.message));}
+ if(page==="noticeRequests")loadNoticeRequests();
  if(page==="clubAccount"){openFundTab("fund");loadFundData();}
 }
 
@@ -2718,11 +2775,14 @@ $("logout").addEventListener("click",async()=>{
  setButtonLoading(b,true,"Logging out...");
  showLoading("Signing out...");
  try{
-  const {error}=await db.auth.signOut();
+  const {error}=await db.auth.signOut({scope:"local"});
   if(error)throw error;
   window.location.replace("admin-login.html");
  }catch(err){
-  hideLoading();setButtonLoading(b,false);showMessage("Logout failed: "+err.message);
+  console.error("Admin sign-out error:",err);
+  // Clear the browser session even if the remote logout endpoint is unavailable.
+  try{await db.auth.signOut({scope:"local"});}catch(localErr){console.error("Local sign-out fallback failed:",localErr);}
+  window.location.replace("admin-login.html");
  }
 });
 
