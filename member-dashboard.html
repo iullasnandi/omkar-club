@@ -1777,7 +1777,7 @@ async function loadMyNoticeRequests(){
  const {data,error}=await db.from('club_notice_requests').select('id,subject,body,extra_info,status,memo_number,notice_date,created_at,downloaded_at,rejection_reason').eq('member_id',currentUser.id).order('created_at',{ascending:false}).limit(30);
  if(error){box.innerHTML='<div class="empty">Notice request system is not ready yet. '+escapeHTML(error.message)+'</div>';return;}
  if(!data?.length){box.innerHTML='<div class="empty">You have not submitted any notice requests yet.</div>';return;}
- box.innerHTML=data.map(row=>`<article class="oc-notice-request"><strong>${escapeHTML(row.subject)}</strong><div style="margin-top:6px"><span class="oc-notice-status ${escapeHTML(row.status)}">${escapeHTML(ocStatusLabel(row.status))}</span> · <span style="font-size:10px;color:#7b857a">${escapeHTML(formatDate(row.created_at))}</span></div>${row.status==='rejected'&&row.rejection_reason?`<p>কারণ: ${escapeHTML(row.rejection_reason)}</p>`:''}${row.status==='approved'?`<p>স্মারক নম্বর: ${escapeHTML(row.memo_number||'—')} · তারিখ: ${escapeHTML(row.notice_date||'—')}</p>${row.downloaded_at?'<span class="oc-notice-status approved">Downloaded</span>':'<button type="button" class="oc-download-btn" data-oc-download="${escapeHTML(row.id)}">⬇ Download JPG</button>'}`:''}</article>`).join('');
+ box.innerHTML=data.map(row=>`<article class="oc-notice-request"><strong>${escapeHTML(row.subject)}</strong><div style="margin-top:6px"><span class="oc-notice-status ${escapeHTML(row.status)}">${escapeHTML(ocStatusLabel(row.status))}</span> · <span style="font-size:10px;color:#7b857a">${escapeHTML(formatDate(row.created_at))}</span></div>${row.status==='rejected'&&row.rejection_reason?`<p>কারণ: ${escapeHTML(row.rejection_reason)}</p>`:''}${row.status==='approved'?`<p>স্মারক নম্বর: ${escapeHTML(row.memo_number||'—')} · তারিখ: ${escapeHTML(row.notice_date||'—')}</p>${row.downloaded_at?'<span class="oc-notice-status approved">Downloaded</span>':`<button type="button" class="oc-download-btn" data-oc-download="${escapeHTML(row.id)}">⬇ Download JPG</button>`}`:''}</article>`).join('');
 }
 $('ocNoticeRequestForm').addEventListener('submit',async e=>{
  e.preventDefault();const button=$('ocNoticeSubmit');if(!currentUser||!memberProfile){$('ocNoticeFormMessage').textContent='Member profile is not ready. Please refresh.';return;}
@@ -1815,10 +1815,7 @@ async function ocDownloadNotice(id,button){
   if(!blob||blob.size<10000)throw new Error('Generated notice image is incomplete.');
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Omkar-Club-Notice-'+String(row.memo_number||row.id).replace(/[^a-zA-Z0-9-]/g,'-')+'.jpg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   /* No image was uploaded to storage. Keep request/audit data and mark it one-time downloaded. */
-  const {error:markError}=await db.rpc("mark_notice_downloaded", {
-  p_request_id: "${escapeHTML(row.id)}"
-});
-
+  const {error:markError}=await db.rpc('mark_notice_downloaded',{p_request_id:id});
   if(markError)throw new Error('JPG was generated, but download status could not be saved. Please refresh before trying again: '+markError.message);
   showNotice('High-quality JPG notice downloaded.','success');await loadMyNoticeRequests();
  }catch(err){console.error('Notice JPG download failed:',err);showNotice('Could not download notice: '+err.message,'error');button.disabled=false;button.textContent='⬇ Download JPG';}
