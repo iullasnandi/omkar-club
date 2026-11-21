@@ -7,6 +7,8 @@
 <title>Member Dashboard | Omkar Club</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.6/dist/docx-preview.min.js" referrerpolicy="no-referrer"></script>
 <!-- Popup shown when this account has already voted -->
 <div class="vote-again-overlay" id="voteAlreadyOverlay" role="dialog" aria-modal="true" aria-labelledby="voteAlreadyTitle" aria-describedby="voteAlreadyMessage">
  <div class="vote-again-panel">
@@ -1008,16 +1010,58 @@ async function loadNoticeRequests(){
  if(error){box.innerHTML=`<div class="empty">Could not load notice requests: ${escapeHTML(error.message)}</div>`;return;}
  renderNoticeRequests(data||[]);
 }
-function banglaDateForPDF(value){return formatBengaliDate(value);}
+const WORD_NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+function replaceXmlTextRange(paragraph,start,end,replacement){
+ const nodes=Array.from(paragraph.getElementsByTagNameNS(WORD_NS,'t'));let pos=0,first=true;
+ for(const node of nodes){const text=node.textContent||'',nodeStart=pos,nodeEnd=pos+text.length;pos=nodeEnd;
+  const from=Math.max(start,nodeStart),to=Math.min(end,nodeEnd);if(from>=to)continue;
+  const before=text.slice(0,from-nodeStart),after=text.slice(to-nodeStart);node.textContent=first?before+replacement+after:before+after;first=false;
+  if(node.textContent.startsWith(' ')||node.textContent.endsWith(' '))node.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');
+ }
+}
+function replaceMatchesInParagraph(paragraph,regex,replacement){
+ let nodes=Array.from(paragraph.getElementsByTagNameNS(WORD_NS,'t'));
+ let value=nodes.map(node=>node.textContent||'').join('');const matches=[...value.matchAll(regex)];
+ for(const match of matches.reverse())replaceXmlTextRange(paragraph,match.index,match.index+match[0].length,replacement);
+}
+async function buildNoticeTemplate(row,memoNumber){
+ const response=await fetch('notice-template.docx',{cache:'no-store'});if(!response.ok)throw Error('notice-template.docx was not found in the website root.');
+ if(!window.JSZip||!window.docx||!window.html2pdf)throw Error('Document tools could not load. Reload and try again.');
+ const zip=await window.JSZip.loadAsync(await response.arrayBuffer());const xmlFile=zip.file('word/document.xml');if(!xmlFile)throw Error('The notice template is missing its main document part.');
+ const parser=new DOMParser();const xml=parser.parseFromString(await xmlFile.async('string'),'application/xml');if(xml.querySelector('parsererror'))throw Error('The notice template could not be read.');
+ const paragraphs=Array.from(xml.getElementsByTagNameNS(WORD_NS,'p'));
+ const textOf=p=>Array.from(p.getElementsByTagNameNS(WORD_NS,'t')).map(t=>t.textContent||'').join('');
+ const bodyParagraph=paragraphs.map(p=>({p,text:textOf(p)})).filter(x=>x.text.trim().length>100&&!/স্মারক|তারিখঃ/.test(x.text)).sort((a,b)=>b.text.length-a.text.length)[0]?.p;
+ if(!bodyParagraph)throw Error('Could not locate the body text slot in notice-template.docx.');
+ const bodyRuns=Array.from(bodyParagraph.getElementsByTagNameNS(WORD_NS,'r'));const bodyTextNode=bodyRuns.flatMap(run=>Array.from(run.getElementsByTagNameNS(WORD_NS,'t')))[0];
+ if(!bodyTextNode)throw Error('The notice body text slot is not editable.');
+ bodyTextNode.textContent=String(row.body||'').replace(/[\r\n]+/g,' ').trim();bodyTextNode.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');
+ for(const node of Array.from(bodyParagraph.getElementsByTagNameNS(WORD_NS,'t')).slice(1))node.textContent='';
+ const dateText=formatBengaliDate(row.notice_date);
+ let memoMatches=0,dateMatches=0;
+ for(const p of paragraphs){const txt=textOf(p);if(txt.includes('OC-33-94-NTC-18')){replaceMatchesInParagraph(p,/OC-33-94-NTC-18/g,memoNumber);memoMatches++;}
+  if(txt.includes('তারিখঃ')){const dateRegex=/[০-৯]{1,2}-[০-৯]{1,2}-[০-৯]{4}/g;const found=txt.match(dateRegex)||[];if(found.length){replaceMatchesInParagraph(p,dateRegex,dateText);dateMatches+=found.length;}}
+ }
+ if(!memoMatches||!dateMatches)throw Error('The memorandum/date positions in the uploaded DOCX do not match the known template fields.');
+ const documentXml=new XMLSerializer().serializeToString(xml);zip.file('word/document.xml',documentXml);
+ const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE',compressionOptions:{level:6}});
+ return blob;
+}
 async function downloadNoticePDF(rowId){
  const {data:row,error}=await db.from('club_notice_requests').select('id,notice_date,body,memo_number,serial_no,status').eq('id',rowId).eq('member_id',currentUser.id).maybeSingle();
- if(error||!row||row.status!=='approved'||!(row.memo_number||row.serial_no)){showDocumentMessage('This notice is not approved for download yet.','error');return;}
- const memoNumber=row.memo_number||row.serial_no;
- const wrapper=document.createElement('div');wrapper.className='notice-pdf-page';wrapper.innerHTML=`<style>@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700&display=swap');*{box-sizing:border-box}.notice-pdf-page{width:794px;min-height:1123px;padding:42px 46px 48px;background:#fff;color:#111;font-family:'Noto Serif Bengali','Nirmala UI',serif}.pdf-head{display:grid;grid-template-columns:130px 1fr;align-items:center;text-align:center;min-height:150px}.pdf-head img{width:112px;height:112px;object-fit:contain}.pdf-kicker{font-size:18px;color:#00a6cf;line-height:1.25}.pdf-club{font-size:31px;font-weight:700;color:#47c958;line-height:1.2;margin:7px 0}.pdf-details{font-size:15px;color:#47b95a}.pdf-rule{height:6px;border-top:3px solid #57a736;border-bottom:2px solid #57a736;margin:4px 0 22px}.pdf-meta{display:flex;justify-content:space-between;gap:15px;font-size:17px;color:#0876a7;margin:0 0 58px}.pdf-title{text-align:center;color:red;font-size:48px;font-weight:700;text-decoration:underline;text-decoration-color:#111;text-underline-offset:10px;margin-bottom:55px}.pdf-body{font-size:22px;line-height:2.05;white-space:pre-wrap;text-align:justify;min-height:390px}.pdf-sign{margin:65px 10px 0 auto;width:290px;text-align:center;font-size:17px;font-weight:700}.pdf-sign img{display:block;width:220px;height:68px;object-fit:contain;margin:0 auto 2px}.pdf-sign .seal{display:block;width:115px;height:78px;object-fit:contain;margin:4px auto 0}.pdf-sign p{margin:3px 0}@page{size:A4;margin:0}</style><div class="pdf-head"><img src="template-assets/image1.png"><div><div class="pdf-kicker">ধর্মীয় ও সাংস্কৃতিক কার্যক্রমে নিবেদিত<br>প্রশাসনিক কার্যালয়</div><div class="pdf-club">ঔঁ-কার ক্লাব, শেরপুর জেলা</div><div class="pdf-kicker">স্থাপিত : ২০২৩</div><div class="pdf-details">Phone : 01961235430 &nbsp; E-mail : omkarclub2k23@gmail.com</div></div></div><div class="pdf-rule"></div><div class="pdf-meta"><span>স্মারক নং- ${escapeHTML(memoNumber)}</span><span>তারিখ : ${escapeHTML(banglaDateForPDF(row.notice_date))}</span></div><div class="pdf-title">নোটিশ</div><div class="pdf-body">${escapeHTML(row.body)}</div><div class="pdf-sign"><img src="template-assets/image3.png"><p>উল্লাস নন্দী</p><p>প্রচার-সম্পাদক</p><p>ঔঁ-কার ক্লাব, শেরপুর জেলা।</p><img class="seal" src="template-assets/image2.png"></div></div>`;
- document.body.append(wrapper);
- try{await document.fonts.ready;if(!window.html2pdf)throw new Error('PDF generator did not load');await window.html2pdf().set({margin:0,filename:`omkar-notice-${memoNumber}.pdf`,image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,allowTaint:false},jsPDF:{unit:'px',format:[794,1123],orientation:'portrait'}}).from(wrapper).save();}
- catch(error){console.error(error);showDocumentMessage('PDF could not be generated. Please reload and try again.','error');}
- finally{wrapper.remove();}
+ const memoNumber=row?.memo_number||row?.serial_no;
+ if(error||!row||row.status!=='approved'||!memoNumber){showDocumentMessage('This notice is not approved for download yet.','error');return;}
+ const renderHost=document.createElement('div');renderHost.style.cssText='position:fixed;left:-12000px;top:0;background:#fff;z-index:-1';
+ const styleHost=document.createElement('div');document.head.append(styleHost);document.body.append(renderHost);
+ try{
+  const docxBlob=await buildNoticeTemplate(row,memoNumber);
+  await window.docx.renderAsync(docxBlob,renderHost,styleHost,{inWrapper:true,breakPages:true,renderHeaders:true,renderFooters:true});
+  const pageCount=renderHost.querySelectorAll('.docx').length;
+  if(pageCount>1)throw Error('The notice text is too long for the original one-page template. Shorten the body so the signature and seal stay on the same page.');
+  await document.fonts.ready;
+  await window.html2pdf().set({margin:0,filename:`omkar-notice-${memoNumber}.pdf`,image:{type:'jpeg',quality:0.99},html2canvas:{scale:2,useCORS:true,allowTaint:false,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(renderHost.querySelector('.docx-wrapper')||renderHost).save();
+ }catch(error){console.error('Template notice generation failed:',error);showDocumentMessage('Could not create the notice from the DOCX template: '+(error.message||'Unknown error'),'error');}
+ finally{renderHost.remove();styleHost.remove();}
 }
 
 function escapeHTML(value){
@@ -1828,4 +1872,6 @@ init();
 </script>
 </body>
 </html>
+
+
 
