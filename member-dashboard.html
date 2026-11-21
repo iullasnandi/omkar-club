@@ -793,22 +793,6 @@ body.dark-mode .header-member .avatar{border-color:#26392c;box-shadow:0 0 0 1px 
  .header-member{order:4}
 }
 </style>
-
-<style id="club-chatbot-launcher-styles">
-#clubChatbotLauncher{position:fixed!important;right:22px!important;bottom:22px!important;z-index:2147483000!important;width:62px!important;height:62px!important;border:0!important;border-radius:50%!important;background:linear-gradient(145deg,#176b43,#0d4c30)!important;color:#fff!important;box-shadow:0 8px 26px #0005!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;font-size:29px!important;line-height:1!important;padding:0!important;visibility:visible!important;opacity:1!important}
-#clubChatbotLauncher:hover{transform:translateY(-2px);box-shadow:0 11px 30px #0006!important}
-#clubChatbotPanel{display:none;position:fixed;inset:0;z-index:2147483001;background:#101b16a8;align-items:center;justify-content:center;padding:18px}
-#clubChatbotPanel.open{display:flex!important}
-#clubChatbotCard{width:min(390px,100%);background:#fff;border-radius:18px;box-shadow:0 20px 65px #0005;overflow:hidden;font-family:inherit;color:#20352a}
-#clubChatbotHead{background:linear-gradient(120deg,#176b43,#0d4c30);color:#fff;padding:19px 20px;display:flex;align-items:center;justify-content:space-between}
-#clubChatbotHead strong{font-size:17px}#clubChatbotClose{background:#ffffff20;color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-size:22px;cursor:pointer}
-#clubChatbotChoices{padding:18px;display:grid;gap:12px}
-.club-chatbot-choice{display:flex;align-items:center;gap:13px;width:100%;padding:16px;border:1px solid #e2ebe4;border-radius:12px;background:#f8fbf8;color:#174d32;text-align:left;font:inherit;font-weight:700;cursor:pointer}
-.club-chatbot-choice span:first-child{font-size:25px}.club-chatbot-choice:hover{background:#edf7ef;border-color:#8cbea0}
-#clubChatbotHint{padding:0 18px 18px;color:#68776d;font-size:12px}
-@media(max-width:600px){#clubChatbotLauncher{right:16px!important;bottom:16px!important;width:58px!important;height:58px!important}}
-</style>
-
 </head>
 <body>
 <header class="site-nav">
@@ -1730,6 +1714,109 @@ db.auth.onAuthStateChange((event,session)=>{
  if(event==='SIGNED_OUT'&&!signingOut)window.location.replace(LOGIN_PATH);
 });
 
+/* OMKAR AI CHATBOT & NOTICE SYSTEM */
+let myNoticeRequests = [];
+
+function openAiChat() {
+  $('aiChatModal').style.display = 'flex';
+  $('aiChatStepOptions').style.display = 'block';
+  $('aiChatStepNoticeForm').style.display = 'none';
+  loadMyNoticeRequests();
+}
+
+function closeAiChat() {
+  $('aiChatModal').style.display = 'none';
+}
+
+$('aiChatbotBtn')?.addEventListener('click', openAiChat);
+$('closeAiChatModal')?.addEventListener('click', closeAiChat);
+$('chooseNoticeBtn')?.addEventListener('click', () => {
+  $('aiChatStepOptions').style.display = 'none';
+  $('aiChatStepNoticeForm').style.display = 'block';
+  $('noticeInputDate').value = new Date().toISOString().slice(0, 10);
+});
+$('backToChatOptions')?.addEventListener('click', () => {
+  $('aiChatStepNoticeForm').style.display = 'none';
+  $('aiChatStepOptions').style.display = 'block';
+});
+
+async function loadMyNoticeRequests() {
+  const box = $('myNoticeRequestsList');
+  if (!box || !currentUser) return;
+  box.innerHTML = '<p class="muted" style="font-size:12px">লোড হচ্ছে...</p>';
+
+  const { data, error } = await db.from('club_notice_requests')
+    .select('*')
+    .eq('member_id', currentUser.id)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    box.innerHTML = `<p class="muted" style="color:#b91c1c;font-size:11px">লোড করা যায়নি: ${error.message}</p>`;
+    return;
+  }
+  myNoticeRequests = data || [];
+  if (!myNoticeRequests.length) {
+    box.innerHTML = '<p class="muted" style="font-size:12px">আপনার কোনো পেন্ডিং বা অনুমোদিত নোটিশ নেই।</p>';
+    return;
+  }
+
+  box.innerHTML = myNoticeRequests.map(r => `
+    <div style="background:#f8fafc;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <div style="min-width:0;flex:1">
+        <strong style="display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHTML(r.body)}</strong>
+        <small style="color:#64748b;font-size:10px">তারিখ: ${escapeHTML(r.notice_date)}</small>
+      </div>
+      <div>
+        ${r.status === 'approved' 
+          ? `<button type="button" class="btn" style="background:#166534;color:#fff;padding:6px 10px;font-size:11px;border-radius:6px" onclick="printMemberNotice('${escapeHTML(r.id)}')">📥 ডাউনলোড</button>`
+          : `<span style="background:#fffbeb;color:#b45309;padding:4px 8px;border-radius:12px;font-size:10px;font-weight:700">Pending</span>`
+        }
+      </div>
+    </div>
+  `).join('');
+}
+
+window.printMemberNotice = function(id) {
+  const item = myNoticeRequests.find(x => String(x.id) === String(id));
+  if (!item) return;
+  $('padRefNo').textContent = item.ref_no || 'OC-28-94-NTC-12';
+  $('padDate').textContent = item.notice_date;
+  $('padBody').textContent = item.body;
+  $('noticePrintModal').style.display = 'flex';
+};
+
+$('memberNoticeSubmitForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const date = $('noticeInputDate').value;
+  const body = $('noticeInputBody').value.trim();
+  const btn = $('submitNoticeReqBtn');
+
+  if (!body || !date) return;
+  btn.disabled = true;
+  btn.textContent = 'সাবমিট হচ্ছে...';
+
+  try {
+    const { error } = await db.from('club_notice_requests').insert({
+      member_id: currentUser.id,
+      member_name: memberProfile?.full_name || currentUser.email,
+      notice_date: date,
+      body: body,
+      status: 'pending'
+    });
+    if (error) throw error;
+    $('noticeInputBody').value = '';
+    showNotice('নোটিশটি অনুমোদনের জন্য অ্যাডমিন প্যানেলে পাঠানো হয়েছে!', 'success');
+    $('aiChatStepNoticeForm').style.display = 'none';
+    $('aiChatStepOptions').style.display = 'block';
+    await loadMyNoticeRequests();
+  } catch (err) {
+    showNotice('নোটিশ জমা নেওয়া যায়নি: ' + err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'অনুমোদনের জন্য পাঠান';
+  }
+});
+ 
 init();
 })();
 </script>
@@ -1762,33 +1849,122 @@ init();
 })();
 </script>
 
-<!-- Club chatbot launcher -->
-<button type="button" id="clubChatbotLauncher" aria-label="Open club chatbot" title="Club Assistant">🤖</button>
-<div id="clubChatbotPanel" role="dialog" aria-modal="true" aria-labelledby="clubChatbotTitle">
- <section id="clubChatbotCard">
-  <header id="clubChatbotHead"><strong id="clubChatbotTitle">ঔঁ-কার ক্লাব সহকারী</strong><button type="button" id="clubChatbotClose" aria-label="Close">×</button></header>
-  <div id="clubChatbotChoices">
-   <button type="button" class="club-chatbot-choice" id="clubChatbotNotice"><span>📄</span><span>নোটিশ (Notice)</span></button>
-   <button type="button" class="club-chatbot-choice" id="clubChatbotApplication"><span>📝</span><span>আবেদন (Application)</span></button>
-  </div>
-  <div id="clubChatbotHint">আপনার প্রয়োজনীয় সেবাটি নির্বাচন করুন।</div>
- </section>
+<!-- Floating AI Chatbot Button -->
+<div id="aiChatbotBtn" title="Omkar AI Assistant" style="position:fixed;bottom:24px;right:24px;z-index:999;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#166534,#14532d);box-shadow:0 6px 20px rgba(20,83,45,.4);display:grid;place-items:center;cursor:pointer;transition:transform .2s ease;border:2px solid #bbf7d0">
+  <span style="font-size:26px">🤖</span>
 </div>
-<script id="club-chatbot-launcher-script">
-(function(){
- const launcher=document.getElementById('clubChatbotLauncher');
- const panel=document.getElementById('clubChatbotPanel');
- const close=document.getElementById('clubChatbotClose');
- if(!launcher||!panel||!close)return;
- const hide=()=>panel.classList.remove('open');
- launcher.addEventListener('click',()=>panel.classList.add('open'));
- close.addEventListener('click',hide);
- panel.addEventListener('click',e=>{if(e.target===panel)hide();});
- document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
- document.getElementById('clubChatbotNotice').addEventListener('click',()=>{alert('নোটিশের আবেদন ব্যবস্থা পরবর্তী ধাপে সংযুক্ত করা হবে।');});
- document.getElementById('clubChatbotApplication').addEventListener('click',()=>{alert('আবেদন ব্যবস্থা পরবর্তী ধাপে সংযুক্ত করা হবে।');});
-})();
-</script>
 
+<!-- Chatbot Options & Form Modal -->
+<div id="aiChatModal" class="vote-again-overlay" role="dialog" aria-modal="true" style="display:none;z-index:10001">
+  <div class="vote-again-panel" style="width:min(520px,100%);text-align:left;position:relative">
+    <button type="button" id="closeAiChatModal" style="position:absolute;top:16px;right:16px;border:0;background:#f3f4f6;border-radius:50%;width:32px;height:32px;font-weight:bold;cursor:pointer">✕</button>
+    
+    <!-- Step 1: Initial Options -->
+    <div id="aiChatStepOptions">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div style="width:40px;height:40px;border-radius:50%;background:#e5f2e8;display:grid;place-items:center;font-size:22px">🤖</div>
+        <div>
+          <h3 style="margin:0;font-size:17px;color:#173326">Omkar Assistant</h3>
+          <p style="margin:2px 0 0;font-size:12px;color:#718078">কাগজপত্র ও ডকুমেন্টের জন্য নিচে অপশন বেছে নিন:</p>
+        </div>
+      </div>
+      <div style="display:grid;gap:12px;margin-top:18px">
+        <button type="button" id="chooseNoticeBtn" class="btn" style="background:#166534;color:#fff;padding:14px;border-radius:12px;font-size:14px;display:flex;justify-content:space-between;align-items:center">
+          <span>📢 ক্লাবের নোটিশ (Notice)</span>
+          <span>→</span>
+        </button>
+        <button type="button" id="chooseApplicationBtn" class="btn" style="background:#f3f4f6;color:#6b7280;padding:14px;border-radius:12px;font-size:14px;display:flex;justify-content:space-between;align-items:center;cursor:not-allowed">
+          <span>📝 আবেদনপত্র (Application) <small style="color:#d97706">(শীঘ্রই আসছে)</small></span>
+          <span>🔒</span>
+        </button>
+      </div>
+
+      <!-- Member's Existing Requests Status -->
+      <div style="margin-top:24px;border-top:1px solid #e5eee7;padding-top:14px">
+        <strong style="font-size:13px;color:#173326">আপনার সাম্প্রতিক নোটিশের তালিকা:</strong>
+        <div id="myNoticeRequestsList" style="margin-top:10px;display:grid;gap:8px;max-height:180px;overflow-y:auto">
+          <p class="muted" style="font-size:12px">লোড হচ্ছে...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Notice Submission Form -->
+    <div id="aiChatStepNoticeForm" style="display:none">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <button type="button" id="backToChatOptions" style="border:0;background:none;color:#166534;font-size:16px;cursor:pointer;font-weight:bold">← ব্যাকে যান</button>
+        <strong style="font-size:15px;color:#173326">নতুন নোটিশ তৈরি</strong>
+      </div>
+      <form id="memberNoticeSubmitForm">
+        <div style="margin-bottom:12px">
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px">তারিখ (Date) *</label>
+          <input type="date" id="noticeInputDate" required style="width:100%;padding:10px;border:1px solid #dce8df;border-radius:8px;font-size:13px">
+        </div>
+        <div style="margin-bottom:12px">
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px">নোটিশের মূল বিষয়/বক্তব্য (Notice Body) *</label>
+          <textarea id="noticeInputBody" required rows="6" placeholder="এতদ্বারা ওঁ-কার ক্লাবের সকল সদস্য ও সংশ্লিষ্ট ব্যক্তিবর্গের অবগতির জন্য জানানো যাচ্ছে যে..." style="width:100%;padding:10px;border:1px solid #dce8df;border-radius:8px;font-size:13px;resize:vertical"></textarea>
+          <small style="color:#718078;font-size:11px">স্মারক নম্বর অ্যাডমিন অনুমোদনের সময় যুক্ত করবেন।</small>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+          <button type="submit" id="submitNoticeReqBtn" class="btn btn-primary" style="padding:10px 18px">অনুমোদনের জন্য পাঠান</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Printable Letterhead Modal -->
+<div id="noticePrintModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:99999;overflow-y:auto;padding:20px;justify-content:center;align-items:flex-start">
+  <div style="background:#fff;max-width:800px;width:100%;padding:20px;border-radius:12px;margin:20px auto">
+    <div style="display:flex;justify-content:space-between;margin-bottom:15px" class="no-print">
+      <button onclick="$('noticePrintModal').style.display='none'" class="btn btn-light">✕ বন্ধ করুন</button>
+      <button onclick="window.print()" class="btn btn-primary">🖨️ প্রিন্ট / PDF হিসেবে সংরক্ষণ করুন</button>
+    </div>
+
+    <!-- Official Pad Design -->
+    <div id="omkarPrintablePad" style="background:#fff;color:#000;padding:45px 50px;border:1px solid #eee;min-height:1000px;position:relative;font-family:'Segoe UI',sans-serif">
+      <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #15803d;padding-bottom:12px">
+        <img src="omkar-logo.jpg" alt="Logo" style="width:75px;height:75px;object-fit:contain">
+        <div style="text-align:center;flex:1">
+          <div style="font-size:12px;color:#1e3a8a;font-weight:bold">ধর্মীয় ও সাংস্কৃতিক কার্যক্রমে নিবেদিত</div>
+          <div style="font-size:11px;color:#065f46">প্রশাসনিক কার্যালয়</div>
+          <h1 style="color:#15803d;font-size:24px;margin:3px 0 2px;font-weight:900">ওঁ-কার ক্লাব, শেরপুর জেলা</h1>
+          <div style="color:#1e3a8a;font-weight:bold;font-size:12px">স্থাপিত: ২০০৩</div>
+          <div style="font-size:10px;color:#059669;margin-top:2px">Phone: 01961235430 | E-mail: omkarclub2k23@gmail.com</div>
+        </div>
+        <div style="width:75px"></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;margin-top:25px;font-size:13px;font-weight:bold;color:#0369a1">
+        <div>স্মারক নং: <span id="padRefNo"></span></div>
+        <div>তারিখ: <span id="padDate"></span></div>
+      </div>
+
+      <div style="text-align:center;margin:35px 0 25px">
+        <span style="font-size:22px;color:#dc2626;font-weight:900;border-bottom:2px solid #dc2626;padding-bottom:3px;letter-spacing:1px">নোটিশ</span>
+      </div>
+
+      <div id="padBody" style="font-size:14px;line-height:2;white-space:pre-wrap;text-align:justify;color:#111827;min-height:380px"></div>
+
+      <div style="display:flex;justify-content:flex-end;margin-top:50px;text-align:center">
+        <div style="display:inline-block">
+          <div style="font-family:cursive;font-size:18px;color:#1e3a8a;margin-bottom:2px">Ullash Nondi</div>
+          <div style="border-top:1px solid #4b5563;padding-top:4px;font-size:12px;font-weight:bold;color:#111827">উল্লাস নন্দী</div>
+          <div style="font-size:11px;color:#4b5563">প্রচার সম্পাদক</div>
+          <div style="font-size:11px;font-weight:bold;color:#15803d">ওঁ-কার ক্লাব, শেরপুর জেলা</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+@media print {
+  body * { visibility: hidden; }
+  #noticePrintModal, #noticePrintModal * { visibility: visible; }
+  #noticePrintModal { position: absolute; left: 0; top: 0; width: 100%; background: none; padding: 0; }
+  .no-print { display: none !important; }
+}
+</style>
+ 
 </body>
 </html>
