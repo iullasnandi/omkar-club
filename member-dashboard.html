@@ -1173,7 +1173,7 @@ $('noticeRequestForm')?.addEventListener('submit',async event=>{
  const body=$('noticeRequestBody').value.trim();const notice_date=$('noticeRequestDate').value;
  if(!currentUser||body.length<3||!notice_date){showDocumentMessage('Enter a notice date and the notice text.','error');return;}
  button.disabled=true;button.textContent='Submitting…';
- try{const {error}=await db.from('club_notice_requests').insert({member_id:currentUser.id,notice_date,body});if(error)throw error;$('noticeRequestForm').reset();$('noticeRequestForm').classList.add('hidden');showDocumentMessage('Your notice request was sent to the administrators. Status: Pending.','success');await loadNoticeRequests();}
+ try{const subject=body.replace(/\s+/g,' ').trim().slice(0,120)||'নোটিশ অনুরোধ';const {error}=await db.from('club_notice_requests').insert({member_id:currentUser.id,subject,notice_date,body});if(error)throw error;$('noticeRequestForm').reset();$('noticeRequestForm').classList.add('hidden');showDocumentMessage('Your notice request was sent to the administrators. Status: Pending.','success');await loadNoticeRequests();}
  catch(error){showDocumentMessage('Could not submit the notice request: '+(error.message||'Unknown error'),'error');}
  finally{button.disabled=false;button.textContent='Submit for approval';}
 });
