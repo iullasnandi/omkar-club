@@ -690,7 +690,6 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
     <button class="nav" data-page="active">✓ &nbsp; Active Members</button>
     <button class="nav" data-page="election">🗳️ &nbsp; Election</button>
     <button class="nav" data-page="messages" type="button">✉ &nbsp; Messages</button>
-    <button class="nav" data-page="noticeRequests" type="button">▤ &nbsp; Notice Requests</button>
     
     <div class="settings-nav-group" id="settingsNavGroup">
       <button class="nav settings-nav-toggle" id="settingsNavToggle" type="button" aria-expanded="false" aria-controls="settingsSubmenu">
@@ -846,12 +845,6 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
           <button class="btn primary" id="refreshNotices" type="button">↻ Refresh Notices</button>
         </div>
         <div id="noticeList" class="gallery-admin-grid">Open Notices to load published images.</div>
-      </div>
-    </section>
-
-    <section id="noticeRequests" class="page hidden">
-      <div class="panel"><div class="section-top"><div><h2 style="margin:0">Notice Requests</h2><p class="muted">Review member drafts and assign the memorandum number when approving.</p></div><button class="btn primary" id="refreshNoticeRequestsAdmin" type="button">↻ Refresh requests</button></div>
-       <div id="noticeRequestQueue"><div class="empty">Open this page to load notice requests.</div></div>
       </div>
     </section>
 
@@ -1736,39 +1729,6 @@ document.addEventListener("click",e=>{
 });
 
 /* IMAGE NOTICES */
-async function loadNoticeRequestsAdmin(){
- const box=$("noticeRequestQueue");box.innerHTML="<div class='empty'>Loading notice requests…</div>";
- const {data,error}=await db.from("club_notice_requests").select("id,member_id,notice_date,body,status,memo_number,serial_no,created_at").order("created_at",{ascending:false}).limit(200);
- if(error){box.innerHTML=`<div class="empty">Could not load notice requests: ${escapeHTML(error.message)}</div>`;return;}
- if(!data?.length){box.innerHTML="<div class='empty'>No notice requests have been submitted.</div>";return;}
- box.innerHTML=data.map(row=>{
-  const member=members.find(m=>String(m.id)===String(row.member_id));
-  const status=String(row.status||"pending").toLowerCase();
-  const memo=row.memo_number||row.serial_no;
-  const actions=status==="pending"?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-notice-approve="${escapeHTML(row.id)}">Approve</button><button class="btn reject" type="button" data-notice-reject="${escapeHTML(row.id)}">Reject</button></div>`:status==="approved"?`<strong>স্মারক নং ${escapeHTML(memo||"—")}</strong>`:"";
-  return `<article class="notice-item"><div class="section-top"><div><strong>${escapeHTML(member?.full_name||member?.email||"Club member")}</strong><div class="muted">${escapeHTML(member?.email||"")} · Submitted ${escapeHTML(formatDate(row.created_at))}</div></div><span class="status">${escapeHTML(status)}</span></div><div class="muted" style="margin-top:10px">Requested notice date: ${escapeHTML(formatDate(row.notice_date))}</div><div class="notice-body">${escapeHTML(row.body||"")}</div>${actions}</article>`;
- }).join("");
-}
-async function moderateNoticeRequest(id,action){
- const auth=await db.auth.getUser();if(auth.error||!auth.data.user)throw Error("Please sign in again.");
- const {data:role,error:roleError}=await db.from("club_roles").select("role").eq("user_id",auth.data.user.id).maybeSingle();
- if(roleError||role?.role!=="admin")throw Error("Only administrators can process notice requests.");
- let values={status:action};
- if(action==="approved"){
-  const serial=window.prompt("Enter the memorandum number (স্মারক নম্বর) to approve this notice:");
-  if(serial===null)return;
-  if(!serial.trim()||serial.trim().length>80){showMessage("Enter a memorandum number up to 80 characters.");return;}
-  values={...values,memo_number:serial.trim(),serial_no:serial.trim(),approved_by:auth.data.user.id,approved_at:new Date().toISOString()};
- }else if(!window.confirm("Reject this notice request?"))return;
- const {data,error}=await db.from("club_notice_requests").update(values).eq("id",id).eq("status","pending").select("id");
- if(error)throw error;if(!data?.length)throw Error("This request has already been processed or is unavailable.");
- showMessage(action==="approved"?"Notice approved. The member can now download the PDF.":"Notice request rejected.");await loadNoticeRequestsAdmin();
-}
-$("noticeRequestQueue").addEventListener("click",async event=>{
- const approve=event.target.closest("[data-notice-approve]");const reject=event.target.closest("[data-notice-reject]");const button=approve||reject;if(!button)return;
- button.disabled=true;try{await moderateNoticeRequest(button.dataset.noticeApprove||button.dataset.noticeReject,approve?"approved":"rejected");}catch(error){showMessage("Could not process notice request: "+(error.message||"Unknown error"));}finally{button.disabled=false;}
-});
-
 async function loadNotices(){
  const list=$("noticeList");
  list.textContent="Loading published image notices...";
@@ -2693,7 +2653,6 @@ function openPage(page){
   gallery:"Gallery",
   admins:"System Administrators",
   messages:"Messages",
-  noticeRequests:"Notice Requests",
   clubAccount:"Club Account"
  };
 
@@ -2701,7 +2660,6 @@ function openPage(page){
  clearMessage();
 
  if(page==="notices")loadNotices();
- if(page==="noticeRequests")loadNoticeRequestsAdmin();
  if(page==="events")loadAdminEvents();
  if(page==="gallery")loadAdminGallery();
  if(page==="election")loadElection();
@@ -2751,7 +2709,6 @@ async function buttonTask(id,label,text,task){
 $("refresh").addEventListener("click",()=>buttonTask("refresh","Refreshing...","Refreshing members...",loadMembers));
 $("settingsRefresh").addEventListener("click",()=>buttonTask("settingsRefresh","Reloading...","Reloading members...",loadMembers));
 $("refreshNotices").addEventListener("click",()=>buttonTask("refreshNotices","Refreshing...","Refreshing notices...",loadNotices));
-$("refreshNoticeRequestsAdmin").addEventListener("click",()=>buttonTask("refreshNoticeRequestsAdmin","Refreshing...","Refreshing notice requests...",loadNoticeRequestsAdmin));
 $("refreshEvents").addEventListener("click",()=>buttonTask("refreshEvents","Refreshing...","Refreshing events...",loadAdminEvents));
 $("refreshGallery").addEventListener("click",()=>buttonTask("refreshGallery","Refreshing...","Refreshing gallery...",loadAdminGallery));
 $("refreshAdmins").addEventListener("click",()=>buttonTask("refreshAdmins","Refreshing...","Refreshing administrators...",loadAdmins));
