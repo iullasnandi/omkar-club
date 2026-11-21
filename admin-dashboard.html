@@ -690,7 +690,6 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
     <button class="nav" data-page="active">✓ &nbsp; Active Members</button>
     <button class="nav" data-page="election">🗳️ &nbsp; Election</button>
     <button class="nav" data-page="messages" type="button">✉ &nbsp; Messages</button>
-    <button class="nav" data-page="noticeRequests" type="button">📄 &nbsp; Notice Requests</button>
     
     <div class="settings-nav-group" id="settingsNavGroup">
       <button class="nav settings-nav-toggle" id="settingsNavToggle" type="button" aria-expanded="false" aria-controls="settingsSubmenu">
@@ -848,10 +847,6 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
         <div id="noticeList" class="gallery-admin-grid">Open Notices to load published images.</div>
       </div>
     </section>
-
-
-<section id="noticeRequests" class="page hidden"><div class="panel"><div class="section-top"><div><h2 style="margin:0">Member Notice Requests</h2><p class="muted">Review requests and assign the official memo number before approval.</p></div><button class="btn primary" id="refreshNoticeRequests" type="button">↻ Refresh</button></div><div id="noticeRequestsList"><p class="empty">Loading notice requests...</p></div></div></section>
-<div id="noticeApproveModal" class="post-modal hidden" role="dialog" aria-modal="true" aria-labelledby="noticeApproveTitle"><div class="post-modal-card"><button type="button" class="btn reject" id="closeNoticeApprove" style="float:right">✕ Close</button><h2 id="noticeApproveTitle">Approve Notice</h2><div id="noticeApproveSummary" class="muted"></div><form id="noticeApproveForm"><input type="hidden" id="approveNoticeId"><label for="approveMemoNumber">Official Memo Number *</label><input id="approveMemoNumber" maxlength="100" required placeholder="Enter official memo number"><label for="approveNoticeDate">Notice Date *</label><input id="approveNoticeDate" type="date" required><div class="post-modal-actions"><button type="button" class="btn reject" id="cancelNoticeApprove">Cancel</button><button type="submit" class="btn primary" id="confirmNoticeApprove">Approve</button></div></form></div></div>
 
     <!-- EVENTS -->
     <section id="events" class="page hidden">
@@ -2630,15 +2625,6 @@ $("adminMessageForm").addEventListener("submit",async e=>{
 
 $("refreshMessages").addEventListener("click",async()=>{try{await loadMessageRecipients();await loadAdminMessages();}catch(e){showMessage(e.message);}});
 
-
-/* MEMBER NOTICE REQUEST APPROVAL */
-async function loadNoticeRequests(){const box=$('noticeRequestsList');box.innerHTML='<p class="empty">Loading...</p>';try{const {data,error}=await db.from('club_notice_requests').select('id,member_id,subject,body,extra_info,status,memo_number,notice_date,created_at,rejection_reason').order('created_at',{ascending:false});if(error)throw error;const ids=[...new Set((data||[]).map(x=>x.member_id))];let profiles=[];if(ids.length){const p=await db.from('member_profiles').select('id,full_name,email').in('id',ids);if(p.error)throw p.error;profiles=p.data||[];}const names=new Map(profiles.map(p=>[p.id,p.full_name||p.email||'Member']));if(!data?.length){box.innerHTML='<p class="empty">No notice requests found.</p>';return;}box.innerHTML=data.map(r=>`<article class="notice-item"><div class="section-top"><div><strong>${escapeHTML(r.subject)}</strong><p class="muted">Member: ${escapeHTML(names.get(r.member_id)||'Member')} · ${new Date(r.created_at).toLocaleString()}</p></div><span class="status ${r.status==='pending'?'draft':''}">${escapeHTML(r.status)}</span></div><p class="notice-body">${escapeHTML(r.body)}</p>${r.extra_info?`<p class="muted">Additional: ${escapeHTML(r.extra_info)}</p>`:''}${r.memo_number?`<p class="muted">Memo: ${escapeHTML(r.memo_number)}</p>`:''}${r.status==='pending'?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn approve" type="button" data-approve-notice="${r.id}">Approve</button><button class="btn reject" type="button" data-reject-notice="${r.id}">Reject</button></div>`:r.status==='rejected'?`<p class="muted">Reason: ${escapeHTML(r.rejection_reason||'—')}</p>`:''}</article>`).join('');box.querySelectorAll('[data-approve-notice]').forEach(b=>b.addEventListener('click',()=>openNoticeApprove(data.find(r=>r.id===b.dataset.approveNotice))));box.querySelectorAll('[data-reject-notice]').forEach(b=>b.addEventListener('click',async()=>{const reason=prompt('Rejection reason (optional):')||'';if(!confirm('Reject this notice request?'))return;try{const {error}=await db.rpc('reject_notice_request',{p_request_id:b.dataset.rejectNotice,p_reason:reason});if(error)throw error;showMessage('Notice request rejected.');await loadNoticeRequests();}catch(e){showMessage('Could not reject notice: '+e.message);}}));}catch(e){console.error(e);box.innerHTML='<p class="empty">Notice requests load failed: '+escapeHTML(e.message)+'</p>';}}
-function openNoticeApprove(r){if(!r)return;$('approveNoticeId').value=r.id;$('noticeApproveSummary').textContent='Member request: '+r.subject;$('approveMemoNumber').value='';$('approveNoticeDate').value=r.notice_date||new Date().toISOString().slice(0,10);$('noticeApproveModal').classList.remove('hidden');}
-function closeNoticeApprove(){$('noticeApproveModal').classList.add('hidden');}
-$('closeNoticeApprove').addEventListener('click',closeNoticeApprove);$('cancelNoticeApprove').addEventListener('click',closeNoticeApprove);$('noticeApproveModal').addEventListener('click',e=>{if(e.target===$('noticeApproveModal'))closeNoticeApprove();});
-$('refreshNoticeRequests').addEventListener('click',loadNoticeRequests);
-$('noticeApproveForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('confirmNoticeApprove');setButtonLoading(btn,true,'Approving...');try{const {error}=await db.rpc('approve_notice_request',{p_request_id:$('approveNoticeId').value,p_memo_number:$('approveMemoNumber').value.trim(),p_notice_date:$('approveNoticeDate').value});if(error)throw error;closeNoticeApprove();showMessage('Notice approved. The member can now download it.');await loadNoticeRequests();}catch(err){showMessage('Notice approval failed: '+err.message);}finally{setButtonLoading(btn,false);}});
-
 /* NAVIGATION */
 function openPage(page){
  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("hidden",s.id!==page));
@@ -2667,7 +2653,6 @@ function openPage(page){
   gallery:"Gallery",
   admins:"System Administrators",
   messages:"Messages",
-  noticeRequests:"Notice Requests",
   clubAccount:"Club Account"
  };
 
@@ -2681,7 +2666,6 @@ function openPage(page){
  if(page==="settings")loadDashboardSetting();
  if(page==="admins")loadAdmins();
  if(page==="messages"){loadMessageRecipients().then(loadAdminMessages).catch(err=>showMessage("Could not load messaging options: "+err.message));}
- if(page==="noticeRequests")loadNoticeRequests();
  if(page==="clubAccount"){openFundTab("fund");loadFundData();}
 }
 
