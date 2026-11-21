@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#75b98a">
 <title>Member Dashboard | Omkar Club</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
 <!-- Popup shown when this account has already voted -->
 <div class="vote-again-overlay" id="voteAlreadyOverlay" role="dialog" aria-modal="true" aria-labelledby="voteAlreadyTitle" aria-describedby="voteAlreadyMessage">
  <div class="vote-again-panel">
@@ -888,8 +889,28 @@ body.dark-mode .header-member .avatar{border-color:#26392c;box-shadow:0 0 0 1px 
  </section>
 
  <section class="page" id="page-activities"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Announcements</h2></div><div class="list" id="allAnnouncements"><div class="empty">Loading announcements...</div></div></div></section>
- <section class="page" id="page-messages"><h2 class="page-title"></h2><p class="page-description"></p><div class="wa-chat-card"><div class="wa-chat-head"><div class="wa-avatar" role="img" aria-label="Omkar Club AI Chatbot"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 5v5" stroke="#14532d" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="4" r="2.5" fill="#d94848"/><rect x="8" y="12" width="32" height="27" rx="9" fill="#14532d"/><path d="M8 22H4m40 0h-4" stroke="#14532d" stroke-width="3" stroke-linecap="round"/><rect x="13" y="18" width="22" height="14" rx="5" fill="#f8fff9"/><circle cx="19" cy="25" r="2.2" fill="#d94848"/><circle cx="29" cy="25" r="2.2" fill="#d94848"/><path d="M19 35h10" stroke="#cce8d3" stroke-width="2.5" stroke-linecap="round"/><path d="M16 43l2-4m14 4-2-4" stroke="#14532d" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="wa-head-copy"><strong>Administrator Panel</strong><span><i></i> Club messages</span></div><button type="button" id="refreshMemberMessages" class="wa-refresh">↻ Refresh</button></div><div id="memberMessagesList" class="wa-chat-body"><div class="empty">Loading messages...</div></div><div class="wa-chat-foot">🔒 The message is end-to-end encrypted</div></div></section>
- <section class="page" id="page-documents"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="empty">No documents are available here yet.</div></div></section>
+ <section class="page" id="page-messages"><h2 class="page-title"></h2><p class="page-description"></p><div class="card" style="margin-bottom:16px"><div class="section-heading"><div><h2>Official club documents</h2><p>Request a notice for administrator approval.</p></div><button type="button" class="btn btn-primary" id="startDocumentRequest">Create document</button></div></div><div class="wa-chat-card"><div class="wa-chat-head"><div class="wa-avatar" role="img" aria-label="Omkar Club AI Chatbot"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 5v5" stroke="#14532d" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="4" r="2.5" fill="#d94848"/><rect x="8" y="12" width="32" height="27" rx="9" fill="#14532d"/><path d="M8 22H4m40 0h-4" stroke="#14532d" stroke-width="3" stroke-linecap="round"/><rect x="13" y="18" width="22" height="14" rx="5" fill="#f8fff9"/><circle cx="19" cy="25" r="2.2" fill="#d94848"/><circle cx="29" cy="25" r="2.2" fill="#d94848"/><path d="M19 35h10" stroke="#cce8d3" stroke-width="2.5" stroke-linecap="round"/><path d="M16 43l2-4m14 4-2-4" stroke="#14532d" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="wa-head-copy"><strong>Administrator Panel</strong><span><i></i> Club messages</span></div><button type="button" id="refreshMemberMessages" class="wa-refresh">↻ Refresh</button></div><div id="memberMessagesList" class="wa-chat-body"><div class="empty">Loading messages...</div></div><div class="wa-chat-foot">🔒 The message is end-to-end encrypted</div></div></section>
+ <section class="page" id="page-documents">
+  <h2 class="page-title"></h2><p class="page-description"></p>
+  <div class="card">
+   <div class="section-heading"><h2>Club Documents</h2><button type="button" class="btn btn-primary" id="openDocumentPicker">＋ Create a document</button></div>
+   <p>Submit a notice draft for administrator review. The club will add the memorandum number after approval.</p>
+   <div id="noticeRequestMessage" class="notice" role="status" aria-live="polite"></div>
+   <div id="documentPicker" class="document-picker hidden" role="dialog" aria-modal="true" aria-labelledby="documentPickerTitle">
+    <div class="document-picker-card"><button type="button" class="document-picker-close" id="closeDocumentPicker" aria-label="Close">×</button><h3 id="documentPickerTitle">Choose a document</h3>
+     <button type="button" class="btn btn-primary" id="chooseNotice">Notice</button><button type="button" class="btn btn-light" disabled>Application · Coming soon</button>
+    </div>
+   </div>
+   <form id="noticeRequestForm" class="document-form hidden">
+    <h3>Notice request</h3>
+    <div class="field"><label for="noticeRequestDate">Notice date</label><input id="noticeRequestDate" type="date" required></div>
+    <div class="field"><label for="noticeRequestBody">Notice text</label><textarea id="noticeRequestBody" maxlength="12000" rows="10" required placeholder="Write the notice text in Bangla…"></textarea></div>
+    <p class="muted">The memorandum number is assigned by an administrator after review.</p>
+    <div class="form-actions"><button class="btn btn-primary" id="submitNoticeRequest" type="submit">Submit for approval</button><button class="btn btn-light" id="cancelNoticeRequest" type="button">Cancel</button></div>
+   </form>
+  </div>
+  <div class="card" style="margin-top:17px"><div class="section-heading"><h2>My notice requests</h2><button type="button" class="btn btn-light" id="refreshNoticeRequests">↻ Refresh</button></div><div id="memberNoticeRequests"><div class="empty">Loading your requests…</div></div></div>
+ </section>
  <section class="page" id="page-events"><h2 class="page-title"></h2><p class="page-description"></p><div class="card"><div class="section-heading"><h2>Events</h2></div><div class="list" id="allEvents"><div class="empty">Loading events...</div></div></div></section>
  <section class="page" id="page-contribute">
   <h2 class="page-title"></h2>
@@ -952,10 +973,49 @@ let accessCheckInProgress=false;
 
 const PAGE_TITLES={dashboard:'Dashboard',profile:'My Profile',activities:'Activities',messages:'Messages',documents:'Documents',events:'Club Events',election:'Election',contribute:'Contribute',settings:'Settings'};
 
+const noticeRequestStyles=document.createElement('style');
+noticeRequestStyles.textContent='.document-picker{position:fixed;inset:0;z-index:2000;background:#14221899;display:grid;place-items:center;padding:20px}.document-picker.hidden,.document-form.hidden{display:none}.document-picker-card{position:relative;width:min(100%,420px);padding:28px;background:var(--card,#fff);border-radius:16px;box-shadow:0 18px 55px #0003;display:grid;gap:12px}.document-picker-card h3,.document-form h3{margin:0 0 8px}.document-picker-close{position:absolute;right:14px;top:12px;border:0;background:transparent;font-size:25px;cursor:pointer}.document-form{margin-top:20px;padding-top:18px;border-top:1px solid var(--border,#e5e7eb)}.document-form .field{margin:14px 0}.document-form textarea{width:100%;resize:vertical}.request-row{padding:14px 0;border-bottom:1px solid var(--border,#e5e7eb);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.request-row:last-child{border-bottom:0}.request-status{font-weight:700;text-transform:capitalize}.request-status.pending{color:#956000}.request-status.approved{color:#176238}.request-status.rejected{color:#a51d2b}@media(max-width:600px){.request-row{display:block}.request-row>*{margin:5px 0}}';document.head.append(noticeRequestStyles);
+
 function showNotice(message,type='info'){
  const box=$('notice');box.textContent=message;box.className='notice show '+type;
  if(noticeTimer)clearTimeout(noticeTimer);
  noticeTimer=setTimeout(()=>{box.className='notice';},8000);
+}
+
+const banglaDigits=value=>String(value).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
+function formatBengaliDate(dateValue){
+ if(!dateValue)return '—';
+ const date=new Date(dateValue+'T00:00:00');
+ return banglaDigits(new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}).format(date).replaceAll('/','-'));
+}
+function showDocumentMessage(message,type='info'){
+ const box=$('noticeRequestMessage');box.textContent=message;box.className='notice show '+type;
+}
+function renderNoticeRequests(rows){
+ const box=$('memberNoticeRequests');
+ if(!rows.length){box.innerHTML='<div class="empty">You have not submitted a notice request yet.</div>';return;}
+ box.innerHTML=rows.map(row=>{
+  const status=String(row.status||'pending').toLowerCase();
+  const action=status==='approved'?`<button type="button" class="btn btn-primary" data-download-notice="${escapeHTML(row.id)}">Download PDF</button>`:'';
+  return `<article class="request-row"><div><strong>Notice request</strong><div class="muted">Submitted ${escapeHTML(new Date(row.created_at).toLocaleDateString())}${row.serial_no?` · স্মারক নং ${escapeHTML(row.serial_no)}`:''}</div></div><div><span class="request-status ${escapeHTML(status)}">${status==='approved'?'Approved':status==='rejected'?'Rejected':'Pending'}</span> ${action}</div></article>`;
+ }).join('');
+}
+async function loadNoticeRequests(){
+ if(!currentUser)return;
+ const box=$('memberNoticeRequests');box.innerHTML='<div class="empty">Loading your requests…</div>';
+ const {data,error}=await db.from('club_notice_requests').select('id,notice_date,body,status,serial_no,created_at').eq('member_id',currentUser.id).order('created_at',{ascending:false});
+ if(error){box.innerHTML=`<div class="empty">Could not load notice requests: ${escapeHTML(error.message)}</div>`;return;}
+ renderNoticeRequests(data||[]);
+}
+function banglaDateForPDF(value){return formatBengaliDate(value);}
+async function downloadNoticePDF(rowId){
+ const {data:row,error}=await db.from('club_notice_requests').select('id,notice_date,body,serial_no,status').eq('id',rowId).eq('member_id',currentUser.id).maybeSingle();
+ if(error||!row||row.status!=='approved'||!row.serial_no){showDocumentMessage('This notice is not approved for download yet.','error');return;}
+ const wrapper=document.createElement('div');wrapper.className='notice-pdf-page';wrapper.innerHTML=`<style>@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700&display=swap');*{box-sizing:border-box}.notice-pdf-page{width:794px;min-height:1123px;padding:42px 46px 48px;background:#fff;color:#111;font-family:'Noto Serif Bengali','Nirmala UI',serif}.pdf-head{display:grid;grid-template-columns:130px 1fr;align-items:center;text-align:center;min-height:150px}.pdf-head img{width:112px;height:112px;object-fit:contain}.pdf-kicker{font-size:18px;color:#00a6cf;line-height:1.25}.pdf-club{font-size:31px;font-weight:700;color:#47c958;line-height:1.2;margin:7px 0}.pdf-details{font-size:15px;color:#47b95a}.pdf-rule{height:6px;border-top:3px solid #57a736;border-bottom:2px solid #57a736;margin:4px 0 22px}.pdf-meta{display:flex;justify-content:space-between;gap:15px;font-size:17px;color:#0876a7;margin:0 0 58px}.pdf-title{text-align:center;color:red;font-size:48px;font-weight:700;text-decoration:underline;text-decoration-color:#111;text-underline-offset:10px;margin-bottom:55px}.pdf-body{font-size:22px;line-height:2.05;white-space:pre-wrap;text-align:justify;min-height:390px}.pdf-sign{margin:65px 10px 0 auto;width:290px;text-align:center;font-size:17px;font-weight:700}.pdf-sign img{display:block;width:220px;height:68px;object-fit:contain;margin:0 auto 2px}.pdf-sign .seal{display:block;width:115px;height:78px;object-fit:contain;margin:4px auto 0}.pdf-sign p{margin:3px 0}@page{size:A4;margin:0}</style><div class="pdf-head"><img src="template-assets/image1.png"><div><div class="pdf-kicker">ধর্মীয় ও সাংস্কৃতিক কার্যক্রমে নিবেদিত<br>প্রশাসনিক কার্যালয়</div><div class="pdf-club">ঔঁ-কার ক্লাব, শেরপুর জেলা</div><div class="pdf-kicker">স্থাপিত : ২০২৩</div><div class="pdf-details">Phone : 01961235430 &nbsp; E-mail : omkarclub2k23@gmail.com</div></div></div><div class="pdf-rule"></div><div class="pdf-meta"><span>স্মারক নং- ${escapeHTML(row.serial_no)}</span><span>তারিখ : ${escapeHTML(banglaDateForPDF(row.notice_date))}</span></div><div class="pdf-title">নোটিশ</div><div class="pdf-body">${escapeHTML(row.body)}</div><div class="pdf-sign"><img src="template-assets/image3.png"><p>উল্লাস নন্দী</p><p>প্রচার-সম্পাদক</p><p>ঔঁ-কার ক্লাব, শেরপুর জেলা।</p><img class="seal" src="template-assets/image2.png"></div></div>`;
+ document.body.append(wrapper);
+ try{await document.fonts.ready;if(!window.html2pdf)throw new Error('PDF generator did not load');await window.html2pdf().set({margin:0,filename:`omkar-notice-${row.serial_no}.pdf`,image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,allowTaint:false},jsPDF:{unit:'px',format:[794,1123],orientation:'portrait'}}).from(wrapper).save();}
+ catch(error){console.error(error);showDocumentMessage('PDF could not be generated. Please reload and try again.','error');}
+ finally{wrapper.remove();}
 }
 
 function escapeHTML(value){
@@ -1100,11 +1160,30 @@ $('themeToggle')?.addEventListener('click',()=>{
  $('themeToggle').setAttribute('aria-label',document.body.classList.contains('dark-mode')?'Switch to light mode':'Switch to dark mode');
 });
 
+$('openDocumentPicker')?.addEventListener('click',()=> $('documentPicker').classList.remove('hidden'));
+$('startDocumentRequest')?.addEventListener('click',()=>{showPage('documents');$('documentPicker').classList.remove('hidden');});
+$('closeDocumentPicker')?.addEventListener('click',()=> $('documentPicker').classList.add('hidden'));
+$('documentPicker')?.addEventListener('click',event=>{if(event.target===$('documentPicker'))$('documentPicker').classList.add('hidden');});
+$('chooseNotice')?.addEventListener('click',()=>{$('documentPicker').classList.add('hidden');$('noticeRequestForm').classList.remove('hidden');$('noticeRequestDate').value=new Date().toISOString().slice(0,10);$('noticeRequestForm').scrollIntoView({behavior:'smooth',block:'start'});});
+$('cancelNoticeRequest')?.addEventListener('click',()=>{$('noticeRequestForm').classList.add('hidden');$('noticeRequestForm').reset();});
+$('refreshNoticeRequests')?.addEventListener('click',loadNoticeRequests);
+$('memberNoticeRequests')?.addEventListener('click',event=>{const button=event.target.closest('[data-download-notice]');if(button)downloadNoticePDF(button.dataset.downloadNotice);});
+$('noticeRequestForm')?.addEventListener('submit',async event=>{
+ event.preventDefault();const button=$('submitNoticeRequest');if(button.disabled)return;
+ const body=$('noticeRequestBody').value.trim();const notice_date=$('noticeRequestDate').value;
+ if(!currentUser||body.length<3||!notice_date){showDocumentMessage('Enter a notice date and the notice text.','error');return;}
+ button.disabled=true;button.textContent='Submitting…';
+ try{const {error}=await db.from('club_notice_requests').insert({member_id:currentUser.id,notice_date,body});if(error)throw error;$('noticeRequestForm').reset();$('noticeRequestForm').classList.add('hidden');showDocumentMessage('Your notice request was sent to the administrators. Status: Pending.','success');await loadNoticeRequests();}
+ catch(error){showDocumentMessage('Could not submit the notice request: '+(error.message||'Unknown error'),'error');}
+ finally{button.disabled=false;button.textContent='Submit for approval';}
+});
+
 /* Navigation */
 function showPage(pageName){
  if(!PAGE_TITLES[pageName])pageName='dashboard';
  if(pageName==='contribute')loadContributionGallery().catch(error=>console.error('Gallery preview error:',error));
  if(pageName==='messages')loadMemberMessages();
+ if(pageName==='documents')loadNoticeRequests();
  document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id==='page-'+pageName));
  document.querySelectorAll('[data-page]').forEach(button=>button.classList.toggle('active',button.dataset.page===pageName));
  $('pageHeading').textContent=PAGE_TITLES[pageName];
