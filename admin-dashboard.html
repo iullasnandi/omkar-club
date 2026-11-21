@@ -1738,13 +1738,14 @@ document.addEventListener("click",e=>{
 /* IMAGE NOTICES */
 async function loadNoticeRequestsAdmin(){
  const box=$("noticeRequestQueue");box.innerHTML="<div class='empty'>Loading notice requests…</div>";
- const {data,error}=await db.from("club_notice_requests").select("id,member_id,notice_date,body,status,serial_no,created_at").order("created_at",{ascending:false}).limit(200);
+ const {data,error}=await db.from("club_notice_requests").select("id,member_id,notice_date,body,status,memo_number,serial_no,created_at").order("created_at",{ascending:false}).limit(200);
  if(error){box.innerHTML=`<div class="empty">Could not load notice requests: ${escapeHTML(error.message)}</div>`;return;}
  if(!data?.length){box.innerHTML="<div class='empty'>No notice requests have been submitted.</div>";return;}
  box.innerHTML=data.map(row=>{
   const member=members.find(m=>String(m.id)===String(row.member_id));
   const status=String(row.status||"pending").toLowerCase();
-  const actions=status==="pending"?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-notice-approve="${escapeHTML(row.id)}">Approve</button><button class="btn reject" type="button" data-notice-reject="${escapeHTML(row.id)}">Reject</button></div>`:status==="approved"?`<strong>স্মারক নং ${escapeHTML(row.serial_no||"—")}</strong>`:"";
+  const memo=row.memo_number||row.serial_no;
+  const actions=status==="pending"?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-notice-approve="${escapeHTML(row.id)}">Approve</button><button class="btn reject" type="button" data-notice-reject="${escapeHTML(row.id)}">Reject</button></div>`:status==="approved"?`<strong>স্মারক নং ${escapeHTML(memo||"—")}</strong>`:"";
   return `<article class="notice-item"><div class="section-top"><div><strong>${escapeHTML(member?.full_name||member?.email||"Club member")}</strong><div class="muted">${escapeHTML(member?.email||"")} · Submitted ${escapeHTML(formatDate(row.created_at))}</div></div><span class="status">${escapeHTML(status)}</span></div><div class="muted" style="margin-top:10px">Requested notice date: ${escapeHTML(formatDate(row.notice_date))}</div><div class="notice-body">${escapeHTML(row.body||"")}</div>${actions}</article>`;
  }).join("");
 }
@@ -1757,7 +1758,7 @@ async function moderateNoticeRequest(id,action){
   const serial=window.prompt("Enter the memorandum number (স্মারক নম্বর) to approve this notice:");
   if(serial===null)return;
   if(!serial.trim()||serial.trim().length>80){showMessage("Enter a memorandum number up to 80 characters.");return;}
-  values={...values,serial_no:serial.trim(),approved_by:auth.data.user.id,approved_at:new Date().toISOString()};
+  values={...values,memo_number:serial.trim(),serial_no:serial.trim(),approved_by:auth.data.user.id,approved_at:new Date().toISOString()};
  }else if(!window.confirm("Reject this notice request?"))return;
  const {data,error}=await db.from("club_notice_requests").update(values).eq("id",id).eq("status","pending").select("id");
  if(error)throw error;if(!data?.length)throw Error("This request has already been processed or is unavailable.");
