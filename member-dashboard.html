@@ -794,23 +794,19 @@ body.dark-mode .header-member .avatar{border-color:#26392c;box-shadow:0 0 0 1px 
 }
 </style>
 
-<style id="omkar-chatbot-fix-styles">
-#omkarChatbotLauncher{position:fixed;right:24px;bottom:24px;z-index:11000;width:62px;height:62px;border:0;border-radius:50%;background:linear-gradient(145deg,#176238,#0d3f25);color:#fff;box-shadow:0 8px 28px #082b1b55;display:grid;place-items:center;cursor:pointer;pointer-events:auto;transition:transform .2s,box-shadow .2s}
-#omkarChatbotLauncher:hover{transform:translateY(-3px);box-shadow:0 12px 32px #082b1b66}
-#omkarChatbotLauncher svg{width:31px;height:31px;pointer-events:none}
-#omkarChatbotOverlay{position:fixed;inset:0;z-index:11001;background:rgba(10,24,16,.55);display:none;align-items:flex-end;justify-content:flex-end;padding:24px}
-#omkarChatbotOverlay.open{display:flex}
-#omkarChatbotPanel{width:min(390px,100%);background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 22px 70px #0004;animation:omkarChatIn .2s ease-out}
-@keyframes omkarChatIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-.omkar-chat-head{display:flex;align-items:center;gap:12px;padding:17px 18px;background:linear-gradient(110deg,#103d26,#176238);color:#fff}
-.omkar-chat-avatar{width:42px;height:42px;border-radius:13px;background:#ffffff20;display:grid;place-items:center;font-size:23px}
-.omkar-chat-head strong{display:block;font-size:15px}.omkar-chat-head small{display:block;color:#d7efdf;margin-top:3px;font-size:11px}
-#omkarChatbotClose{margin-left:auto;border:0;background:#ffffff20;color:#fff;border-radius:9px;width:34px;height:34px;font-size:21px;cursor:pointer}
-.omkar-chat-content{padding:20px}.omkar-chat-content h3{margin:0 0 6px;color:#173c28;font-size:17px}.omkar-chat-content p{margin:0 0 16px;color:#66736a;font-size:13px;line-height:1.6}
-.omkar-chat-choice{width:100%;display:flex;align-items:center;gap:13px;text-align:left;padding:14px;margin:9px 0;border:1px solid #e0eae3;border-radius:13px;background:#fbfdfb;color:#173c28;cursor:pointer;font:inherit;transition:border-color .2s,background .2s}
-.omkar-chat-choice:hover{border-color:#24834d;background:#f0f8f2}.omkar-chat-choice .choice-icon{width:42px;height:42px;display:grid;place-items:center;background:#e8f4eb;border-radius:11px;font-size:21px}.omkar-chat-choice strong{display:block;font-size:14px}.omkar-chat-choice small{display:block;color:#758078;font-size:11px;margin-top:3px}
-#omkarChatbotMessage{display:none;margin-top:13px;padding:12px;border-radius:10px;background:#fff7e6;color:#765313;font-size:12px;line-height:1.6}
-@media(max-width:600px){#omkarChatbotLauncher{right:17px;bottom:18px;width:58px;height:58px}#omkarChatbotOverlay{padding:12px;align-items:flex-end}#omkarChatbotPanel{width:100%}}
+<style id="club-chatbot-launcher-styles">
+#clubChatbotLauncher{position:fixed!important;right:22px!important;bottom:22px!important;z-index:2147483000!important;width:62px!important;height:62px!important;border:0!important;border-radius:50%!important;background:linear-gradient(145deg,#176b43,#0d4c30)!important;color:#fff!important;box-shadow:0 8px 26px #0005!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;font-size:29px!important;line-height:1!important;padding:0!important;visibility:visible!important;opacity:1!important}
+#clubChatbotLauncher:hover{transform:translateY(-2px);box-shadow:0 11px 30px #0006!important}
+#clubChatbotPanel{display:none;position:fixed;inset:0;z-index:2147483001;background:#101b16a8;align-items:center;justify-content:center;padding:18px}
+#clubChatbotPanel.open{display:flex!important}
+#clubChatbotCard{width:min(390px,100%);background:#fff;border-radius:18px;box-shadow:0 20px 65px #0005;overflow:hidden;font-family:inherit;color:#20352a}
+#clubChatbotHead{background:linear-gradient(120deg,#176b43,#0d4c30);color:#fff;padding:19px 20px;display:flex;align-items:center;justify-content:space-between}
+#clubChatbotHead strong{font-size:17px}#clubChatbotClose{background:#ffffff20;color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-size:22px;cursor:pointer}
+#clubChatbotChoices{padding:18px;display:grid;gap:12px}
+.club-chatbot-choice{display:flex;align-items:center;gap:13px;width:100%;padding:16px;border:1px solid #e2ebe4;border-radius:12px;background:#f8fbf8;color:#174d32;text-align:left;font:inherit;font-weight:700;cursor:pointer}
+.club-chatbot-choice span:first-child{font-size:25px}.club-chatbot-choice:hover{background:#edf7ef;border-color:#8cbea0}
+#clubChatbotHint{padding:0 18px 18px;color:#68776d;font-size:12px}
+@media(max-width:600px){#clubChatbotLauncher{right:16px!important;bottom:16px!important;width:58px!important;height:58px!important}}
 </style>
 
 </head>
@@ -1765,5 +1761,34 @@ init();
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer.classList.contains('open'))close();});
 })();
 </script>
+
+<!-- Club chatbot launcher -->
+<button type="button" id="clubChatbotLauncher" aria-label="Open club chatbot" title="Club Assistant">🤖</button>
+<div id="clubChatbotPanel" role="dialog" aria-modal="true" aria-labelledby="clubChatbotTitle">
+ <section id="clubChatbotCard">
+  <header id="clubChatbotHead"><strong id="clubChatbotTitle">ঔঁ-কার ক্লাব সহকারী</strong><button type="button" id="clubChatbotClose" aria-label="Close">×</button></header>
+  <div id="clubChatbotChoices">
+   <button type="button" class="club-chatbot-choice" id="clubChatbotNotice"><span>📄</span><span>নোটিশ (Notice)</span></button>
+   <button type="button" class="club-chatbot-choice" id="clubChatbotApplication"><span>📝</span><span>আবেদন (Application)</span></button>
+  </div>
+  <div id="clubChatbotHint">আপনার প্রয়োজনীয় সেবাটি নির্বাচন করুন।</div>
+ </section>
+</div>
+<script id="club-chatbot-launcher-script">
+(function(){
+ const launcher=document.getElementById('clubChatbotLauncher');
+ const panel=document.getElementById('clubChatbotPanel');
+ const close=document.getElementById('clubChatbotClose');
+ if(!launcher||!panel||!close)return;
+ const hide=()=>panel.classList.remove('open');
+ launcher.addEventListener('click',()=>panel.classList.add('open'));
+ close.addEventListener('click',hide);
+ panel.addEventListener('click',e=>{if(e.target===panel)hide();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+ document.getElementById('clubChatbotNotice').addEventListener('click',()=>{alert('নোটিশের আবেদন ব্যবস্থা পরবর্তী ধাপে সংযুক্ত করা হবে।');});
+ document.getElementById('clubChatbotApplication').addEventListener('click',()=>{alert('আবেদন ব্যবস্থা পরবর্তী ধাপে সংযুক্ত করা হবে।');});
+})();
+</script>
+
 </body>
 </html>
