@@ -962,6 +962,10 @@ footer{padding-top:50px}
 }
 @media(max-width:390px){.hero-actions{flex-direction:column;align-items:stretch}.hero-actions>a{width:100%}.feature-card{grid-template-columns:40px minmax(0,1fr);column-gap:10px;padding:19px 15px}.feature-icon{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){.deity-frame img,.nav-links>a,.feature-card a,.gallery-control,.footer-grid a{transition:none}}
+  /* Video clarity and smoother playback: avoid per-frame CSS filters and tinted overlays. */
+.hero-video{opacity:1;filter:none;transform:translateZ(0);will-change:transform}
+.video-tint{background:linear-gradient(105deg,rgba(52,20,10,.34),rgba(94,39,7,.18) 52%,rgba(24,60,34,.12))}
+@media(prefers-reduced-motion:reduce){.hero-video{display:none}}
   </style>
 
 
@@ -995,11 +999,10 @@ footer{padding-top:50px}
   <section class="hero" id="home">
     <video
       class="hero-video"
-      autoplay
       muted
       loop
       playsinline
-      preload="auto"
+      preload="metadata"
       aria-hidden="true"
     >
       <source src="club-background.mp4" type="video/mp4">
@@ -1249,13 +1252,28 @@ footer{padding-top:50px}
       }catch(error){console.error("Home gallery loading failed:",error);stage.innerHTML='<div class="gallery-loading">Could not load club photographs. Please try again later.</div>';}
     }
 
-    /* Attempt autoplay; browser restrictions are handled safely. */
     const heroVideo = document.querySelector(".hero-video");
-
     if (heroVideo) {
-      heroVideo.play().catch(() => {
-        /* The rest of the page still works if autoplay is blocked. */
-      });
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+      function startHeroVideo() {
+        if (prefersReducedMotion || saveData) return;
+        const hero = document.getElementById("home");
+        if (!hero) return;
+        const observer = new IntersectionObserver(entries => {
+          const visible = entries.some(entry => entry.isIntersecting);
+          if (visible) heroVideo.play().catch(() => {});
+          else heroVideo.pause();
+        }, { threshold: 0.02 });
+        observer.observe(hero);
+      }
+      const startWhenIdle = () => {
+        if ("requestIdleCallback" in window) window.requestIdleCallback(startHeroVideo, { timeout: 1400 });
+        else window.setTimeout(startHeroVideo, 350);
+      };
+      const intro = document.getElementById("omkarIntro");
+      if (intro) window.setTimeout(startWhenIdle, prefersReducedMotion ? 900 : 4300);
+      else startWhenIdle();
     }
 
     loadHomeGallery();
