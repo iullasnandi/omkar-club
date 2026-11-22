@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="theme-color" content="#245b38">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/jpeg" href="/omkar-favicon.png">
   
-<title>Omkar Club | Official Club Website</title>
 
 <meta name="description"
 content="Welcome to Omkar Club. Explore club activities,
@@ -20,8 +18,8 @@ href="https://omkar-club.vercel.app/">
   
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ff8500">
-  <title>Omkar Club | Culture &amp; Community</title>
+  <meta name="theme-color" content="#173b30">
+  <title>Omkar Club | Sherpur Culture &amp; Community</title>
   <meta name="description" content="Omkar Club — celebrating culture, tradition and community.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -805,6 +803,165 @@ href="https://omkar-club.vercel.app/">
       #omkarIntro .morph-dust { display:none; }
     }
 
+  
+    /* ORIGINAL SAFFRON / MAROON / GREEN PALETTE — REFINED HOMEPAGE UI */
+:root{--orange:#ff8500;--yellow:#ffc400;--red:#c90032;--ink:#17140e;--cream:#fffaf0;--green:#245b38}
+html{scroll-padding-top:24px}
+body{background:#fffaf0;color:#241b12}
+.hero{min-height:720px;background:linear-gradient(125deg,#ff8500,#ffc400 55%,#ff8a00)}
+.hero-video{opacity:.72;filter:saturate(.9) contrast(1.04)}
+.video-tint{background:linear-gradient(105deg,rgba(75,23,15,.74),rgba(124,51,8,.45) 52%,rgba(31,68,37,.46))}
+.leaf-border{top:0;height:5px;background:linear-gradient(90deg,#245b38,#78c92a,#ffc400,#ff8500,#c90032)}
+.leaf-border span{display:none}
+.topbar{padding:27px 0 16px;text-shadow:0 1px 8px #0005;letter-spacing:.1em;text-transform:uppercase}
+.topbar-links a{color:#fff8e9;transition:color .2s}
+.topbar-links a:hover{color:#ffc400}
+.navbar{min-height:78px;padding:12px 18px;border:1px solid #ffffffc9;border-radius:18px;background:rgba(255,250,240,.94);box-shadow:0 16px 42px #4b19002a;backdrop-filter:blur(14px)}
+.brand-icon{width:52px;height:52px;border:2px solid #e3bd62;padding:2px}
+.brand-name{font-family:"DM Sans",sans-serif;font-size:15px;letter-spacing:.08em;color:#8f0927}
+.brand-name small{color:#65704c;font-size:8px;letter-spacing:.14em}
+.nav-links{gap:clamp(12px,2vw,24px)}
+.nav-links>a:not(.nav-button){font-family:"DM Sans",sans-serif;font-size:10px;letter-spacing:.09em;color:#3e392b}
+.nav-links>a:not(.nav-button):hover,.nav-links>a[style*="color"]{color:var(--red)!important}
+.nav-button{padding:12px 18px;border-radius:999px;background:#c90032;color:#fff;font-size:10px;letter-spacing:.07em;box-shadow:0 5px 13px #c9003229;transition:transform .2s,box-shadow .2s}
+.nav-button:hover,.primary-btn:hover{background:#a9002a;transform:translateY(-2px);box-shadow:0 9px 20px #68001632}
+.menu-btn{border-radius:10px;background:#c90032}
+.hero-content{min-height:555px;padding:65px 0 126px;grid-template-columns:1.12fr .88fr;gap:48px}
+.hero-copy{max-width:640px}
+.hero-kicker{display:inline-flex;align-items:center;gap:9px;padding:9px 15px;border:1px solid #ffd87a99;border-radius:999px;background:#41160038;color:#fff4d5;font:800 11px "DM Sans",sans-serif;letter-spacing:.16em;text-shadow:0 2px 6px #0004}
+.hero-kicker:before{content:"";width:8px;height:8px;border-radius:50%;background:#ffc400;box-shadow:0 0 12px #ffc400}
+.hero h1{margin:23px 0 17px;color:#fffaf0;font:800 clamp(42px,5vw,68px)/1.02 "Playfair Display",Georgia,serif;letter-spacing:-.045em;text-shadow:0 4px 20px #35110055;text-transform:none}
+.hero-copy p{max-width:550px;color:#fff8e9;font:400 15px/1.9 "DM Sans",sans-serif;text-shadow:0 2px 8px #32120045}
+.hero-actions{margin-top:30px}
+.primary-btn,.hero-login-btn{min-height:54px;padding:15px 24px;border-radius:999px;font:800 11px "DM Sans",sans-serif;letter-spacing:.09em;transition:transform .2s,background .2s,box-shadow .2s}
+.primary-btn{background:#c90032;color:#fff;box-shadow:0 7px 18px #60001730}
+.hero-login-btn{border:2px solid #fff4d4;background:#fffaf0;color:#8e0928;box-shadow:0 7px 18px #3c16002e}
+.hero-login-btn:hover{background:#ffc400;color:#301b00}
+.hero-art{position:relative}
+.deity-frame{width:min(100%,390px);height:390px;overflow:hidden;border:6px solid #fffaf0;border-radius:44% 44% 22px 22px;background:linear-gradient(145deg,#ffc400,#ff8500 55%,#245b38);box-shadow:0 24px 60px #46180054,0 0 0 1px #c9003266}
+.deity-frame img{object-fit:cover;opacity:.9}
+.deity-frame:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,#2415089c)}
+.deity-frame:before{content:"SHERPUR · EST. 2003";position:absolute;z-index:3;left:18px;bottom:17px;padding:9px 13px;border:1px solid #fff8d67a;border-radius:999px;background:#173f2ecc;color:#fff7df;font:800 9px "DM Sans",sans-serif;letter-spacing:.14em}
+.om-symbol{z-index:2;top:-19px;left:4px;color:#ffc400;opacity:1;font-size:58px;text-shadow:0 4px 16px #41100080}
+.mandala{color:#fff4d7;opacity:.16}
+.features{margin-top:-65px;padding-bottom:78px;background:linear-gradient(to bottom,transparent 67px,#fffaf0 67px)}
+.feature-grid{max-width:840px;gap:20px}
+.feature-card{min-height:178px;padding:49px 27px 25px;border:1px solid #ebdec2;border-radius:18px;background:#fffdf8;box-shadow:0 14px 34px #3b2a1114;transition:transform .25s,box-shadow .25s,border-color .25s}
+.feature-card:hover{transform:translateY(-6px);border-color:#e6bb54;box-shadow:0 20px 40px #3b2a111f}
+.feature-icon{top:-28px;width:58px;height:58px;border:5px solid #fffaf0;border-radius:50%;background:linear-gradient(145deg,#ffc400,#ff8500);color:#542100;font-size:24px;box-shadow:0 7px 16px #8c4a1324}
+.feature-card h3{color:#245b38;font:700 19px "Playfair Display",serif}
+.feature-card p{color:#6a6255;font:13px/1.75 "DM Sans",sans-serif}
+.feature-card a{color:#c90032;font-size:10px;letter-spacing:.08em}
+.section{padding:84px 0}
+.section.alt{background:linear-gradient(180deg,#fff2d9,#fffaf0 76%)}
+.section-heading{margin-bottom:38px}
+.eyebrow{color:#c90032;font-size:10px;letter-spacing:.2em}
+.section-heading h2,.join-section h2{color:#245b38;font:700 clamp(30px,4vw,44px)/1.12 "Playfair Display",serif}
+.section-heading p,.join-section p{color:#6b6255;font:14px/1.85 "DM Sans",sans-serif}
+.home-gallery-inline{max-width:980px;margin-top:36px}
+.gallery-stage{border:1px solid #efc96e;border-radius:22px;background:#24170f;box-shadow:0 20px 52px #5b350021}
+.gallery-stage:after{background:linear-gradient(transparent,#1d120bd9)}
+.gallery-control{border-color:#ead9b7;color:#a5162d;box-shadow:0 5px 15px #502b1012}
+.gallery-control:hover{background:#c90032;color:#fff;border-color:#c90032}
+.gallery-dot.active{background:#c90032}
+.gallery-loading{border-color:#e3cfaa;background:#fffdf8;color:#6b6255}
+.join-section{position:relative;overflow:hidden;padding:76px 0;background:radial-gradient(ellipse at 50% -20%,#39804d,#245b38 58%,#173f2b 100%);text-align:center}
+.join-section:before,.join-section:after{content:"✦";position:absolute;color:#ffc400;opacity:.2;font-size:clamp(110px,20vw,240px);pointer-events:none}
+.join-section:before{left:4%;top:-30px}.join-section:after{right:4%;bottom:-105px}
+.join-section .eyebrow{color:#ffc400}.join-section h2{color:#fffaf0}.join-section p{color:#e9eedf}
+.join-section .primary-btn{position:relative;z-index:1;margin-top:10px;background:#ffc400;color:#4d2100}
+footer{padding-top:52px;background:#211a13;color:#fff8e9;border-top:4px solid #ff8500}
+.footer-grid h3{color:#ffc400;font:700 17px "DM Sans",sans-serif;letter-spacing:.08em}
+.footer-grid p,.footer-grid a{color:#e0d6c4;font:13px/1.85 "DM Sans",sans-serif}
+.footer-grid a:hover{color:#ffc400}
+.footer-bottom{border-color:#ffffff25;color:#c8bca8}
+@media(max-width:1000px){.nav-links{gap:12px}.nav-links>a:not(.nav-button){font-size:9px}.hero-content{gap:28px}.deity-frame{height:330px}}
+@media(max-width:760px){
+ .hero{min-height:790px}.topbar{padding-top:23px}.navbar{border-radius:14px}.brand-name{font-size:13px}
+ .nav-links{top:84px;left:4%;right:4%;border:1px solid #efc96e;background:#fffaf0;box-shadow:0 18px 45px #42200030}
+ .nav-links>a:not(.nav-button){color:#3f3324;font-size:12px}.nav-button{color:#fff}
+ .hero-content{grid-template-columns:1fr;gap:8px;padding:48px 0 112px;text-align:center}
+ .hero-kicker{font-size:9px}.hero h1{font-size:clamp(39px,10vw,58px)}.hero-copy p{font-size:14px}
+ .hero-art{margin-top:12px}.deity-frame{width:245px;height:225px;border-radius:42% 42% 18px 18px}.om-symbol{top:-12px;left:2px;font-size:43px}
+ .features{margin-top:-53px}.feature-grid{gap:39px}.feature-card{min-height:152px}.section{padding:62px 0}
+ .home-gallery-inline .gallery-stage{height:clamp(230px,68vw,360px)}.join-section{padding:64px 0}
+ .join-section:before{left:-12%;top:0}.join-section:after{right:-14%;bottom:-70px}
+}
+@media(prefers-reduced-motion:reduce){.feature-card,.nav-button,.primary-btn,.hero-login-btn{transition:none}}
+    
+/* PROFESSIONAL UI PASS: clear hierarchy, consistent controls, useful cards */
+.nav-wrap{position:sticky;top:12px;z-index:30}
+.navbar{min-height:76px;padding:10px 16px 10px 20px;border-radius:16px;box-shadow:0 12px 32px #54270020}
+.nav-links>a:not(.nav-button){position:relative;padding:12px 2px;font-weight:700;transition:color .18s}
+.nav-links>a:not(.nav-button):after{content:"";position:absolute;left:0;right:100%;bottom:4px;height:2px;background:#ff8500;transition:right .2s}
+.nav-links>a:not(.nav-button):hover:after,.nav-links>a[style*="color"]:after{right:0}
+.nav-button{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 17px;border-radius:11px;font-size:10px;letter-spacing:.08em;box-shadow:0 4px 0 #73001d,0 8px 16px #c9003222}
+.nav-button:after{content:"↗";font-size:15px;line-height:1}
+.nav-button:hover{transform:translateY(-2px);box-shadow:0 6px 0 #73001d,0 12px 20px #c9003228}
+.nav-button:active{transform:translateY(2px);box-shadow:0 1px 0 #73001d}
+.hero-content{padding-top:72px;gap:clamp(30px,6vw,82px)}
+.hero-copy{position:relative}
+.hero-kicker{font-size:10px;letter-spacing:.18em}
+.hero h1{max-width:650px;margin:22px 0 20px;font-size:clamp(44px,5.4vw,72px);line-height:1.02}
+.hero-copy p{font-size:15px;line-height:1.85}
+.hero-actions{display:flex;align-items:center;gap:13px;margin-top:30px}
+.hero-actions .primary-btn,.hero-actions .hero-login-btn,.join-section .primary-btn,.gallery-view-all .primary-btn{
+ min-height:54px;display:inline-flex;align-items:center;justify-content:center;gap:11px;padding:0 21px;border-radius:12px;font-size:10px;letter-spacing:.09em;text-decoration:none;
+}
+.hero-actions .primary-btn{border:1px solid #aa002a;border-bottom-width:4px}
+.hero-actions .primary-btn:after,.gallery-view-all .primary-btn:after,.join-section .primary-btn:after{content:"→";font-size:17px;line-height:1;transition:transform .18s}
+.hero-actions .hero-login-btn{border:1px solid #fff4d4;border-bottom-width:4px;background:#fffaf0;color:#8e0928;box-shadow:0 4px 0 #e7d4a5,0 9px 20px #3c16002b}
+.hero-actions .hero-login-btn:before{content:"↪";font-size:16px}
+.hero-actions .primary-btn:hover:after,.gallery-view-all .primary-btn:hover:after,.join-section .primary-btn:hover:after{transform:translateX(4px)}
+.hero-actions .primary-btn:active,.hero-actions .hero-login-btn:active,.join-section .primary-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #73001d}
+.hero-actions a:focus-visible,.nav-button:focus-visible,.menu-btn:focus-visible,.gallery-control:focus-visible,.gallery-dot:focus-visible,.feature-card a:focus-visible,.gallery-view-all a:focus-visible{outline:3px solid #245b38;outline-offset:4px}
+.deity-frame{width:min(100%,410px);height:410px;border-radius:46% 46% 22px 22px}
+.deity-frame img{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.deity-frame:hover img{transform:scale(1.045)}
+.features{padding-bottom:84px}
+.feature-grid{max-width:900px;gap:22px}
+.feature-card{display:grid;grid-template-columns:54px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:17px;align-items:start;min-height:174px;padding:26px 25px 23px;text-align:left;border-radius:15px}
+.feature-icon{position:static;grid-column:1;grid-row:1/4;transform:none;width:52px;height:52px;margin:0;border:0;border-radius:14px;font-size:23px}
+.feature-card h3{grid-column:2;grid-row:1;margin:2px 0 7px;font-size:19px}
+.feature-card p{grid-column:2;grid-row:2;margin:0 0 15px}
+.feature-card a{grid-column:2;grid-row:3;align-self:end;display:inline-flex;align-items:center;gap:8px;width:max-content;padding:9px 12px;border:1px solid #ecd9ba;border-radius:9px;background:#fffaf0;text-decoration:none;text-underline-offset:0;font-size:9px;transition:background .18s,border-color .18s,transform .18s}
+.feature-card a:after{content:"→";font-size:14px}
+.feature-card a:hover{border-color:#c90032;background:#fff2e5;transform:translateX(2px)}
+.section{padding:88px 0}
+.section-heading{position:relative;margin-bottom:40px}
+.section-heading:after{content:"";display:block;width:56px;height:3px;margin:20px auto 0;border-radius:4px;background:linear-gradient(90deg,#ff8500,#c90032)}
+.home-gallery-inline{max-width:1000px}
+.gallery-stage{border-radius:18px;box-shadow:0 18px 45px #35200f25}
+.gallery-controls{gap:15px;margin-top:22px}
+.gallery-control{width:46px;height:46px;border-radius:13px;font-size:22px;box-shadow:0 4px 0 #ead9b7;transition:transform .18s,background .18s,color .18s,box-shadow .18s}
+.gallery-control:hover{transform:translateY(-2px);box-shadow:0 6px 0 #8d001f}
+.gallery-control:active{transform:translateY(2px);box-shadow:0 1px 0 #8d001f}
+.gallery-dot{width:9px;height:9px}.gallery-dot.active{width:25px}
+.gallery-view-all{margin-top:24px}
+.gallery-view-all .primary-btn{min-height:48px;border:1px solid #aa002a;border-bottom-width:4px;border-radius:11px}
+.join-section{padding:78px 0}
+.join-section .primary-btn{min-height:52px;border:1px solid #d29a00;border-bottom-width:4px;border-radius:11px;box-shadow:0 4px 0 #9a6b00}
+footer{padding-top:50px}
+.footer-grid{gap:clamp(24px,5vw,60px)}
+.footer-grid a{width:max-content;max-width:100%;transition:color .18s,transform .18s}
+.footer-grid a:hover{transform:translateX(3px)}
+.menu-btn{width:46px;height:46px;padding:0;border:1px solid #a9002a;border-bottom-width:4px;border-radius:12px;font-size:20px;box-shadow:0 4px 0 #73001d}
+.menu-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #73001d}
+@media(max-width:1000px){.nav-wrap{top:8px}.navbar{padding-inline:14px}.hero-content{gap:34px}.deity-frame{width:min(100%,360px);height:360px}}
+@media(max-width:760px){
+ .nav-wrap{top:6px}.navbar{min-height:70px;padding:9px 11px 9px 13px}.brand-icon{width:45px;height:45px}
+ .nav-links{top:78px;padding:14px;border-radius:14px;gap:7px}
+ .nav-links>a:not(.nav-button){padding:12px 10px;border-radius:9px}.nav-links>a:not(.nav-button):hover{background:#fff2df}
+ .nav-links>a:not(.nav-button):after{display:none}.nav-links .nav-button{min-height:48px;margin-top:5px}
+ .hero-content{padding:48px 0 110px;gap:14px}.hero-actions{justify-content:center;gap:10px}
+ .hero-actions .primary-btn,.hero-actions .hero-login-btn{min-height:50px;padding-inline:16px;font-size:9px}
+ .deity-frame{width:245px;height:230px}.feature-grid{gap:34px}.feature-card{min-height:158px;padding:22px 18px;grid-template-columns:46px minmax(0,1fr);column-gap:13px}
+ .feature-icon{width:44px;height:44px;border-radius:12px;font-size:20px}.feature-card h3{font-size:17px}
+ .section-heading:after{margin-top:16px}.gallery-control{width:42px;height:42px;border-radius:12px}
+ .join-section .primary-btn{margin-top:12px}
+}
+@media(max-width:390px){.hero-actions{flex-direction:column;align-items:stretch}.hero-actions>a{width:100%}.feature-card{grid-template-columns:40px minmax(0,1fr);column-gap:10px;padding:19px 15px}.feature-icon{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){.deity-frame img,.nav-links>a,.feature-card a,.gallery-control,.footer-grid a{transition:none}}
   </style>
 
 
@@ -911,11 +1068,11 @@ href="https://omkar-club.vercel.app/">
         </p>
         <div class="hero-actions">
   <a href="members.html" class="primary-btn">
-    MEMBERS ↗
+    EXPLORE MEMBERS
   </a>
 
   <a href="member-login.html" class="hero-login-btn">
-    MEMBERS LOGIN →
+    MEMBER LOGIN
   </a>
 </div>
       </div>
@@ -937,9 +1094,9 @@ href="https://omkar-club.vercel.app/">
     <div class="container feature-grid">
       <article class="feature-card">
         <div class="feature-icon">♧</div>
-        <h3>Upcoming Events</h3>
-        <p>Stay updated with club events and upcoming celebrations.</p>
-        <a href="#events">VIEW EVENTS</a>
+        <h3>Notice &amp; Updates</h3>
+        <p>Read the latest club notices and community announcements.</p>
+        <a href="notice.html">VIEW NOTICES</a>
       </article>
 
       <article class="feature-card">
@@ -971,7 +1128,7 @@ href="https://omkar-club.vercel.app/">
           <div class="gallery-dots" id="galleryDots" aria-label="Choose photograph"></div>
           <button class="gallery-control" id="galleryNext" type="button" aria-label="Next photograph">›</button>
         </div>
-        <div class="gallery-view-all"><a class="primary-btn" href="gallery.html">EXPLORE FULL GALLERY ↗</a></div>
+        <div class="gallery-view-all"><a class="primary-btn" href="gallery.html">EXPLORE THE GALLERY</a></div>
       </div>
     </div>
   </section>
@@ -981,7 +1138,7 @@ href="https://omkar-club.vercel.app/">
       <div class="eyebrow">Be part of our journey</div>
       <h2>Come Together. Celebrate Together.</h2>
       <p>Sign in to your member account to stay connected with Omkar Club.</p>
-      <a class="primary-btn" href="member-login.html">MEMBER LOGIN ↗</a>
+      <a class="primary-btn" href="member-login.html">OPEN MEMBER LOGIN</a>
     </div>
   </section>
 
