@@ -2745,14 +2745,18 @@ let noticeGeneratorPendingRequest = null;
         }, window.location.origin);
     };
 
-    if (noticeGeneratorReady) {
+    if (frame.contentDocument &&
+    frame.contentDocument.readyState === "complete") {
+
+    noticeGeneratorReady = true;
+    sendNoticeData();
+
+} else {
+    frame.addEventListener("load", () => {
+        noticeGeneratorReady = true;
         sendNoticeData();
-    } else {
-        frame.addEventListener("load", () => {
-            noticeGeneratorReady = true;
-            sendNoticeData();
-        }, { once: true });
-    }
+    }, { once: true });
+
 }
 
 async function loadDocumentRequests() {
@@ -2885,6 +2889,7 @@ function closeDocumentRequestModal() {
   selectedDocumentRequest = null;
 }
 
+
 async function updateDocumentRequest(status) {
   if (!selectedDocumentRequest || documentRequestBusy) return;
 
@@ -2937,12 +2942,183 @@ async function updateDocumentRequest(status) {
     showMessage(`Document request ${status} successfully.`);
     closeDocumentRequestModal();
     await loadDocumentRequests();
+
   } catch (err) {
     showMessage("Could not update request: " + err.message);
   } finally {
     documentRequestBusy = false;
   }
 }
+
+
+// ==========================================
+// NOTICE JPG UPLOAD & APPROVAL
+// ==========================================
+
+async function uploadAndApproveNotice(blob, memoNo) {
+  const row = noticeGeneratorPendingRequest;
+
+  if (!row || noticeGeneratorBusy) return;
+
+  if (!(blob instanceof Blob)) {
+    showMessage("Notice JPG পাওয়া যায়নি।");
+    return;
+  }
+
+  if (!memoNo || !memoNo.trim()) {
+    showMessage("স্মারক নম্বর দেওয়া হয়নি।");
+    return;
+  }
+
+  if (!row.member_id) {
+    showMessage("এই Request-এর Member ID পাওয়া যায়নি।");
+    return;
+  }
+
+  noticeGeneratorBusy = true;
+  let uploadedPath = null;
+
+  try {
+    await verifyGalleryAdmin();
+
+    showLoading("Notice JPG Upload হচ্ছে...");
+
+    const path = `${row.member_id}/${row.id}/notice.jpg`;
+
+    const { error: uploadError } = await db.storage
+      .from(MEMBER_DOCUMENT_BUCKET)
+      .upload(path, blob, {
+        cacheControl: "3600",
+        upsert: true,
+        contentType: "image/jpeg"
+      });
+
+    if (uploadError) throw uploadError;
+
+    uploadedPath = path;
+
+    const { data, error: updateError } = await db
+      .from("member_document_requests")
+      .update({
+        status: "approved",
+        memo_number: memoNo.trim(),
+        document_jpg_path: path,
+        approved_by: currentUser.id,
+        approved_at: new Date().toISOString()
+      })
+      .eq("id", row.id)
+      .eq("status", "pending")
+      .select("id")
+      .maybeSingle();
+
+    if (updateError) throw updateError;
+
+    if (!data) {
+      throw new Error(
+        "Request Approved হয়নি। Request-এর বর্তমান Status যাচাই করো।"
+      );
+    }
+
+    showMessage("Notice JPG Upload এবং Approval সফল হয়েছে!");
+
+    $("noticeGeneratorModal").classList.add("hidden");
+
+    noticeGeneratorPendingRequest = null;
+    selectedDocumentRequest = null;
+
+    $("documentMemoNumber").value = "";
+
+    await loadDocumentRequests();
+
+  } catch (err) {
+    console.error("Notice approval error:", err);
+
+    if (uploadedPath) {
+      const { error: removeError } = await db.storage
+        .from(MEMBER_DOCUMENT_BUCKET)
+        .remove([uploadedPath]);
+
+      if (removeError) {
+        console.error("Uploaded JPG cleanup failed:", removeError);
+      }
+    }
+
+    showMessage("Notice Approval ব্যর্থ: " + err.message);
+
+  } finally {
+    hideLoading();
+    noticeGeneratorBusy = false;
+  }
+}
+
+
+// ==========================================
+// RECEIVE JPG FROM NOTICE GENERATOR
+// ==========================================
+
+window.addEventListener("message", event => {
+  const frame = $("noticeGeneratorFrame");
+
+  if (!frame || event.source !== frame.contentWindow) return;
+  if (event.origin !== window.location.origin) return;
+
+  const message = event.data;
+
+  if (!message || message.source !== "omkar-notice-generator") return;
+
+  if (message.type === "NOTICE_JPG_READY") {
+    uploadAndApproveNotice(message.blob, message.memoNo);
+  }
+});
+
+
+// ==========================================
+// NOTICE GENERATOR BUTTONS
+// ==========================================
+
+$("generateAndApproveNotice").addEventListener("click", () => {
+  if (!noticeGeneratorPendingRequest || noticeGeneratorBusy) return;
+
+  const frame = $("noticeGeneratorFrame");
+
+  if (!frame || !frame.contentWindow) {
+    showMessage("Notice Generator পাওয়া যাচ্ছে না।");
+    return;
+  }
+
+  frame.contentWindow.postMessage({
+    source: "omkar-admin-dashboard",
+    type: "EXPORT_NOTICE"
+  }, window.location.origin);
+});
+
+function closeNoticeGeneratorModal() {
+  if (noticeGeneratorBusy) return;
+
+  $("noticeGeneratorModal").classList.add("hidden");
+  noticeGeneratorPendingRequest = null;
+}
+
+$("closeNoticeGenerator").addEventListener(
+  "click",
+  closeNoticeGeneratorModal
+);
+
+$("cancelNoticeGenerator").addEventListener(
+  "click",
+  closeNoticeGeneratorModal
+);
+
+$("noticeGeneratorModal").addEventListener("click", e => {
+  if (e.target === $("noticeGeneratorModal")) {
+    closeNoticeGeneratorModal();
+  }
+});
+
+
+// ==========================================
+// DOCUMENT REQUEST EVENTS
+// ==========================================
 
 $("documentRequestsList").addEventListener("click", e => {
   const btn = e.target.closest("[data-view-document]");
@@ -2982,183 +3158,241 @@ $("documentRequestModal").addEventListener("click", e => {
 });
 
 $("approveDocumentRequest").addEventListener("click", () => {
-    if (!selectedDocumentRequest) return;
+  if (!selectedDocumentRequest) return;
 
-    const requestType = String(
-        selectedDocumentRequest.request_type || ""
-    ).toLowerCase();
+  const requestType = String(
+    selectedDocumentRequest.request_type || ""
+  ).toLowerCase();
 
-    // Notice Request হলে Notice Generator খুলবে
-    if (requestType === "notice") {
-        openNoticeGeneratorForSelectedRequest();
-        return;
-    }
+  if (requestType === "notice") {
+    openNoticeGeneratorForSelectedRequest();
+    return;
+  }
 
-    // অন্য Document Request-এর আগের Approval System
-    if ($("documentMemoArea").classList.contains("hidden")) {
-        $("documentMemoArea").classList.remove("hidden");
-        $("documentMemoNumber").focus();
-        return;
-    }
+  if ($("documentMemoArea").classList.contains("hidden")) {
+    $("documentMemoArea").classList.remove("hidden");
+    $("documentMemoNumber").focus();
+    return;
+  }
 
-    updateDocumentRequest("approved");
+  updateDocumentRequest("approved");
 });
+
 $("rejectDocumentRequest").addEventListener("click", () =>
   updateDocumentRequest("rejected")
 );
-  
+
 
 /* NAVIGATION */
-function openPage(page){
- document.querySelectorAll(".page").forEach(s=>s.classList.toggle("hidden",s.id!==page));
- document.querySelectorAll(".nav[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
 
- const isSettingsPage=["notices","events","gallery","settings"].includes(page);
- const settingsToggle=$("settingsNavToggle");
- const settingsSubmenu=$("settingsSubmenu");
+function openPage(page) {
+  document.querySelectorAll(".page").forEach(s =>
+    s.classList.toggle("hidden", s.id !== page)
+  );
 
- if(isSettingsPage){
-  settingsSubmenu.classList.remove("hidden");
-  settingsToggle.setAttribute("aria-expanded","true");
-  settingsToggle.classList.add("active");
- }else{
-  settingsToggle.classList.remove("active");
- }
+  document.querySelectorAll(".nav[data-page]").forEach(b =>
+    b.classList.toggle("active", b.dataset.page === page)
+  );
 
- const titles={
-  dashboard:"Dashboard",
-  pending:"Pending Requests",
-  documentRequests:"Document Requests",
-  active:"Active Members",
-  election:"Executive President Election",
-  rejected:"Rejected Users",
-  notices:"Image Notices",
-  events:"Event Center",
-  settings:"Settings",
-  gallery:"Gallery",
-  admins:"System Administrators",
-  messages:"Messages",
-  clubAccount:"Club Account"
- };
+  const isSettingsPage = ["notices", "events", "gallery", "settings"].includes(page);
+  const settingsToggle = $("settingsNavToggle");
+  const settingsSubmenu = $("settingsSubmenu");
 
- $("pageTitle").textContent=titles[page]||"Dashboard";
- clearMessage();
+  if (isSettingsPage) {
+    settingsSubmenu.classList.remove("hidden");
+    settingsToggle.setAttribute("aria-expanded", "true");
+    settingsToggle.classList.add("active");
+  } else {
+    settingsToggle.classList.remove("active");
+  }
 
- if(page==="documentRequests")loadDocumentRequests();
- if(page==="notices")loadNotices();
- if(page==="events")loadAdminEvents();
- if(page==="gallery")loadAdminGallery();
- if(page==="election")loadElection();
- if(page==="settings")loadDashboardSetting();
- if(page==="admins")loadAdmins();
- if(page==="messages"){
-  loadMessageRecipients().then(loadAdminMessages).catch(err=>showMessage("Could not load messaging options: "+err.message));
- }
- if(page==="clubAccount"){
-  openFundTab("fund");
-  loadFundData();
- }
+  const titles = {
+    dashboard: "Dashboard",
+    pending: "Pending Requests",
+    documentRequests: "Document Requests",
+    active: "Active Members",
+    election: "Executive President Election",
+    rejected: "Rejected Users",
+    notices: "Image Notices",
+    events: "Event Center",
+    settings: "Settings",
+    gallery: "Gallery",
+    admins: "System Administrators",
+    messages: "Messages",
+    clubAccount: "Club Account"
+  };
+
+  $("pageTitle").textContent = titles[page] || "Dashboard";
+  clearMessage();
+
+  if (page === "documentRequests") loadDocumentRequests();
+  if (page === "notices") loadNotices();
+  if (page === "events") loadAdminEvents();
+  if (page === "gallery") loadAdminGallery();
+  if (page === "election") loadElection();
+  if (page === "settings") loadDashboardSetting();
+  if (page === "admins") loadAdmins();
+
+  if (page === "messages") {
+    loadMessageRecipients()
+      .then(loadAdminMessages)
+      .catch(err =>
+        showMessage("Could not load messaging options: " + err.message)
+      );
+  }
+
+  if (page === "clubAccount") {
+    openFundTab("fund");
+    loadFundData();
+  }
 }
 
-document.querySelectorAll(".nav[data-page]").forEach(b=>{
- b.addEventListener("click",()=>openPage(b.dataset.page));
+document.querySelectorAll(".nav[data-page]").forEach(b => {
+  b.addEventListener("click", () => openPage(b.dataset.page));
 });
 
-function openFundTab(tab){
- const allowed=["fund","fundIncome","fundExpense","fundHistory","weeklyDonations"];
- if(!allowed.includes(tab))return;
 
- allowed.forEach(id=>{
-  const section=$(id);
-  section.classList.toggle("hidden",id!==tab);
-  section.classList.toggle("active",id===tab);
- });
+function openFundTab(tab) {
+  const allowed = [
+    "fund",
+    "fundIncome",
+    "fundExpense",
+    "fundHistory",
+    "weeklyDonations"
+  ];
 
- document.querySelectorAll("[data-fund-tab]").forEach(b=>{
-  b.classList.toggle("active",b.dataset.fundTab===tab);
- });
+  if (!allowed.includes(tab)) return;
 
- if(tab==="fund"||tab==="fundHistory")loadFundData();
-
- if(tab==="weeklyDonations"){
-  loadWeeklyDonationData().catch(err=>{
-   $("weeklyDonationMembers").innerHTML=`<p class="empty">Could not load Weekly Contributions: ${escapeHTML(err.message||"Unknown error")}</p>`;
+  allowed.forEach(id => {
+    const section = $(id);
+    section.classList.toggle("hidden", id !== tab);
+    section.classList.toggle("active", id === tab);
   });
- }
+
+  document.querySelectorAll("[data-fund-tab]").forEach(b => {
+    b.classList.toggle("active", b.dataset.fundTab === tab);
+  });
+
+  if (tab === "fund" || tab === "fundHistory") loadFundData();
+
+  if (tab === "weeklyDonations") {
+    loadWeeklyDonationData().catch(err => {
+      $("weeklyDonationMembers").innerHTML =
+        `<p class="empty">Could not load Weekly Contributions: ${escapeHTML(err.message || "Unknown error")}</p>`;
+    });
+  }
 }
 
-document.querySelectorAll("[data-fund-tab]").forEach(b=>{
- b.addEventListener("click",()=>openFundTab(b.dataset.fundTab));
+document.querySelectorAll("[data-fund-tab]").forEach(b => {
+  b.addEventListener("click", () => openFundTab(b.dataset.fundTab));
 });
 
-$("settingsNavToggle").addEventListener("click",()=>{
- const submenu=$("settingsSubmenu");
- const isOpen=!submenu.classList.contains("hidden");
- submenu.classList.toggle("hidden",isOpen);
- $("settingsNavToggle").setAttribute("aria-expanded",String(!isOpen));
+
+$("settingsNavToggle").addEventListener("click", () => {
+  const submenu = $("settingsSubmenu");
+  const isOpen = !submenu.classList.contains("hidden");
+
+  submenu.classList.toggle("hidden", isOpen);
+  $("settingsNavToggle").setAttribute("aria-expanded", String(!isOpen));
 });
 
-async function buttonTask(id,label,text,task){
- const b=$(id);
- setButtonLoading(b,true,label);
- showLoading(text);
- try{
-  await task();
- }finally{
-  hideLoading();
-  setButtonLoading(b,false);
- }
+
+async function buttonTask(id, label, text, task) {
+  const b = $(id);
+
+  setButtonLoading(b, true, label);
+  showLoading(text);
+
+  try {
+    await task();
+  } finally {
+    hideLoading();
+    setButtonLoading(b, false);
+  }
 }
 
-$("refresh").addEventListener("click",()=>buttonTask("refresh","Refreshing...","Refreshing members...",loadMembers));
-$("settingsRefresh").addEventListener("click",()=>buttonTask("settingsRefresh","Reloading...","Reloading members...",loadMembers));
-$("refreshNotices").addEventListener("click",()=>buttonTask("refreshNotices","Refreshing...","Refreshing notices...",loadNotices));
-$("refreshEvents").addEventListener("click",()=>buttonTask("refreshEvents","Refreshing...","Refreshing events...",loadAdminEvents));
-$("refreshGallery").addEventListener("click",()=>buttonTask("refreshGallery","Refreshing...","Refreshing gallery...",loadAdminGallery));
-$("refreshAdmins").addEventListener("click",()=>buttonTask("refreshAdmins","Refreshing...","Refreshing administrators...",loadAdmins));
 
-$("logout").addEventListener("click",async()=>{
- const b=$("logout");
- setButtonLoading(b,true,"Logging out...");
- showLoading("Signing out...");
+$("refresh").addEventListener("click", () =>
+  buttonTask("refresh", "Refreshing...", "Refreshing members...", loadMembers)
+);
 
- try{
-  const {error}=await db.auth.signOut();
-  if(error)throw error;
-  window.location.replace("admin-login.html");
- }catch(err){
-  hideLoading();
-  setButtonLoading(b,false);
-  showMessage("Logout failed: "+err.message);
- }
+$("settingsRefresh").addEventListener("click", () =>
+  buttonTask("settingsRefresh", "Reloading...", "Reloading members...", loadMembers)
+);
+
+$("refreshNotices").addEventListener("click", () =>
+  buttonTask("refreshNotices", "Refreshing...", "Refreshing notices...", loadNotices)
+);
+
+$("refreshEvents").addEventListener("click", () =>
+  buttonTask("refreshEvents", "Refreshing...", "Refreshing events...", loadAdminEvents)
+);
+
+$("refreshGallery").addEventListener("click", () =>
+  buttonTask("refreshGallery", "Refreshing...", "Refreshing gallery...", loadAdminGallery)
+);
+
+$("refreshAdmins").addEventListener("click", () =>
+  buttonTask("refreshAdmins", "Refreshing...", "Refreshing administrators...", loadAdmins)
+);
+
+
+$("logout").addEventListener("click", async () => {
+  const b = $("logout");
+
+  setButtonLoading(b, true, "Logging out...");
+  showLoading("Signing out...");
+
+  try {
+    const { error } = await db.auth.signOut();
+
+    if (error) throw error;
+
+    window.location.replace("admin-login.html");
+
+  } catch (err) {
+    hideLoading();
+    setButtonLoading(b, false);
+    showMessage("Logout failed: " + err.message);
+  }
 });
 
-async function init(){
- if(!window.supabase){
-  $("loading").textContent="Supabase library failed to load. Check your internet connection.";
-  return;
- }
 
- db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+async function init() {
+  if (!window.supabase) {
+    $("loading").textContent =
+      "Supabase library failed to load. Check your internet connection.";
+    return;
+  }
 
- try{
-  const allowed=await requireAdmin();
-  if(!allowed)return;
+  db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
 
-  $("loading").classList.add("hidden");
-  $("app").classList.remove("hidden");
-  $("adminEmail").textContent=currentUser.email||"Signed-in administrator";
-  $("welcome").textContent="Signed in as "+(currentUser.email||"administrator");
-  $("adminsNav").classList.remove("hidden");
+  try {
+    const allowed = await requireAdmin();
+    if (!allowed) return;
 
-  await loadMembers();
-  await loadAdmins();
-  await loadDashboardSetting();
+    $("loading").classList.add("hidden");
+    $("app").classList.remove("hidden");
 
- }catch(err){
-  console.error(err);
-  $("loading").textContent="Dashboard error: "+err.message;
- }
+    $("adminEmail").textContent =
+      currentUser.email || "Signed-in administrator";
+
+    $("welcome").textContent =
+      "Signed in as " + (currentUser.email || "administrator");
+
+    $("adminsNav").classList.remove("hidden");
+
+    await loadMembers();
+    await loadAdmins();
+    await loadDashboardSetting();
+
+  } catch (err) {
+    console.error(err);
+    $("loading").textContent = "Dashboard error: " + err.message;
+  }
 }
 
 init();
