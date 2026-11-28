@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ঔঁ-কার ক্লাব — নোটিশ জেনারেটর</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+  <aside class="editor">
+    <h1>নোটিশ জেনারেটর</h1>
+
+    <label>স্মারক নং
+      <input class="field" id="memoNo" type="text">
+    </label>
+
+    <label>তারিখ
+      <input class="field" id="date" type="text">
+    </label>
+
+    <label>নোটিশের বিষয়বস্তু
+      <textarea class="field" id="body" rows="16"></textarea>
+    </label>
+    <small class="hint">প্রতি খালি লাইন নতুন অনুচ্ছেদ। এক লাইন ভাঙলে সেখানে লাইন ব্রেক হবে।</small>
+
+    <label>সর্বোচ্চ ফন্ট সাইজ
+      <div class="range-row">
+        <input id="fontSize" type="range" min="13" max="20" step="0.5">
+        <output id="fontSizeOut"></output>
+      </div>
+    </label>
+
+    <div id="status" class="status"></div>
+
+    <div class="actions">
+      <button id="btnDownload" class="btn primary" type="button">উচ্চ-রেজোলিউশন JPG ডাউনলোড</button>
+      <button id="btnPrint" class="btn" type="button">প্রিন্ট / PDF হিসেবে সেভ</button>
+    </div>
+  </aside>
+
+  <main class="stage" id="stage"></main>
+</div>
+
+<!-- Shown only during JPG export; the paper is rendered at true size here -->
+<div id="overlay" class="overlay" hidden>
+  <p class="overlay-msg">JPG তৈরি হচ্ছে… অনুগ্রহ করে অপেক্ষা করুন</p>
+  <div id="export-host"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
+<script src="notice-template.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
