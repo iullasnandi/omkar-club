@@ -1,0 +1,209 @@
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+:root {
+  --green: #2e7d32;
+  --red: #b3261e;
+  --navy: #1a237e;
+  --blue: #1565c0;
+  --ink: #1a1a1a;
+  --line: #d5dae1;
+}
+
+@page { size: A4 portrait; margin: 0; }
+
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: 'Noto Serif Bengali', serif;
+  background: #e6e9ee;
+  color: #1a1a1a;
+}
+
+/* ---------- Editor ---------- */
+.app {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  height: 100vh;
+}
+.editor {
+  background: #fff;
+  border-right: 1px solid var(--line);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: auto;
+}
+.editor h1 { margin: 0 0 4px; font-size: 18px; color: var(--navy); }
+.editor label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+.field {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  padding: 9px 10px;
+  border: 1px solid #bfc6d0;
+  border-radius: 6px;
+  line-height: 1.7;
+  width: 100%;
+}
+textarea.field { resize: vertical; }
+.hint { font-size: 12px; color: #5f6672; margin-top: -8px; }
+.range-row { display: flex; align-items: center; gap: 10px; }
+.range-row input { flex: 1; }
+.range-row output { font-size: 13px; min-width: 150px; font-weight: 400; }
+
+.status { font-size: 13px; padding: 8px 10px; border-radius: 6px; line-height: 1.6; }
+.status.ok   { background: #e8f5e9; color: #1b5e20; }
+.status.warn { background: #fff4e5; color: #8a4b00; }
+.status.err  { background: #fdecea; color: #8b1a14; }
+
+.actions { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+.btn {
+  font: inherit;
+  font-size: 14px;
+  padding: 11px 12px;
+  border-radius: 6px;
+  border: 1px solid #aab3bf;
+  background: #fff;
+  cursor: pointer;
+}
+.btn.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+.btn:hover { filter: brightness(0.96); }
+
+/* ---------- Preview stage ---------- */
+.stage {
+  overflow: auto;
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.frame { position: relative; flex: 0 0 auto; }
+.frame .paper {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.18);
+}
+
+/* ---------- Export overlay ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #e6e9ee;
+  overflow: auto;
+  padding: 24px;
+}
+.overlay-msg { font-size: 15px; margin: 0 0 12px; color: var(--navy); }
+
+/* ---------- A4 document ---------- */
+.paper {
+  width: 210mm;
+  height: 297mm;
+  background: #fff;
+  color: var(--ink);
+  padding: 13mm 16mm 11mm;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Header — fixed layout: logo left, six centred lines, double rule below */
+.hdr {
+  display: grid;
+  grid-template-columns: 34mm 1fr 34mm;
+  align-items: center;
+  padding-bottom: 3mm;
+  border-bottom: 3px double var(--green);
+}
+.hdr-logo { display: block; max-width: 34mm; max-height: 32mm; width: auto; height: auto; }
+.hdr-text { text-align: center; }
+.hdr-line { white-space: nowrap; line-height: 1.45; }
+
+/* 1. Tagline — blue */
+.hdr-tagline { font-size: 14px; color: var(--blue); font-weight: 600; }
+
+/* 2. Office — navy */
+.hdr-office { font-size: 15px; color: var(--navy); font-weight: 600; margin-top: 1px; }
+
+/* 3. Club name — largest, bold, green */
+.hdr-club { font-size: 26px; font-weight: 700; color: var(--green); line-height: 1.5; margin-top: 1px; }
+
+/* 4. Established — green */
+.hdr-est { font-size: 14px; font-weight: 600; color: var(--green); margin-top: 1px; }
+
+/* 5–6. Website and email — blue */
+.hdr-contact { font-size: 13px; color: var(--blue); margin-top: 2px; }
+
+/* Memo line */
+.meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8mm;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+/* Heading */
+.title { text-align: center; margin: 9mm 0 7mm; }
+.title h1 {
+  display: inline-block;
+  margin: 0;
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--red);
+  line-height: 1.4;
+  padding: 0 10mm 1mm;
+  border-bottom: 3px solid #111;
+}
+
+/* Body — flexible, never overlaps the signature block */
+.notice-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 1.95;
+  text-align: justify;
+  margin-bottom: 6mm;
+}
+.notice-body p { margin: 0 0 3.5mm; white-space: pre-line; }
+
+/* Signature — fixed, bottom right */
+.sign {
+  flex: 0 0 auto;
+  width: 72mm;
+  margin-left: auto;
+  text-align: center;
+}
+.sign-art {
+  height: 36mm;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3mm;
+}
+.sign-art .sig  { height: 22mm; width: auto; max-width: 50mm; }
+.sign-art .seal { height: 34mm; width: auto; max-width: 34mm; }
+.sign-name { font-size: 16px; line-height: 1.7; }
+.sign-name .name { font-size: 18px; font-weight: 700; }
+
+/* Footer — fixed */
+.ftr {
+  margin-top: 4mm;
+  height: 3mm;
+  border-top: 1px solid #9bbf9d;
+}
+
+/* ---------- Print ---------- */
+@media print {
+  body { background: #fff; }
+  .editor, .overlay { display: none !important; }
+  .app { display: block; height: auto; }
+  .stage { padding: 0; overflow: visible; display: block; }
+  .frame { width: 210mm !important; height: 297mm !important; }
+  .frame .paper { transform: none !important; box-shadow: none; }
+}
