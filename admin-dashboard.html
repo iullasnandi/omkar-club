@@ -1074,6 +1074,30 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
     </div>
   </div>
 </div>
+
+    <!-- NOTICE GENERATOR MODAL -->
+<div id="noticeGeneratorModal" class="modal hidden">
+  <div class="modal-content" style="width:min(1100px,96vw);max-width:1100px;height:92vh;display:flex;flex-direction:column;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
+      <h2 style="margin:0;">নোটিশ তৈরি ও অনুমোদন</h2>
+      <button class="modal-close" id="closeNoticeGenerator" type="button">×</button>
+    </div>
+
+    <iframe
+      id="noticeGeneratorFrame"
+      src="notice-generator/index.html?embedded=1"
+      title="Omkar Club Notice Generator"
+      style="width:100%;flex:1;border:0;border-radius:10px;background:#fff;min-height:0;"
+    ></iframe>
+
+    <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding-top:12px;">
+      <button class="btn" id="cancelNoticeGenerator" type="button">Cancel</button>
+      <button class="btn primary" id="generateAndApproveNotice" type="button">
+        Generate JPG & Approve
+      </button>
+    </div>
+  </div>
+</div>
     
     
   </main>
@@ -1097,6 +1121,7 @@ const PHOTO_BUCKET="profile-photos";
 const GALLERY_BUCKET="club-gallery";
 const NOTICE_BUCKET="club-notices";
 const MESSAGE_BUCKET="club-message-attachments";
+const MEMBER_DOCUMENT_BUCKET = "member-documents";  
 const MAX_GALLERY_FILE_SIZE=8*1024*1024;
 const GALLERY_TARGET_BYTES=7.8*1024*1024;
 const MAIN_ADMIN_USER_ID="4fce8dd7-c42e-42a5-9c3e-c85d70f7a1b5";
@@ -2678,6 +2703,57 @@ let documentRequests = [];
 let documentFilter = "pending";
 let selectedDocumentRequest = null;
 let documentRequestBusy = false;
+  let noticeGeneratorBusy = false;
+let noticeGeneratorReady = false;
+let noticeGeneratorPendingRequest = null;
+
+  function openNoticeGeneratorForSelectedRequest() {
+    const row = selectedDocumentRequest;
+
+    if (!row) {
+        alert("কোনো Notice Request নির্বাচন করা হয়নি।");
+        return;
+    }
+
+    if (String(row.request_type).toLowerCase() !== "notice") {
+        alert("এই Request টি Notice নয়।");
+        return;
+    }
+
+    noticeGeneratorPendingRequest = row;
+
+    const modal = document.getElementById("noticeGeneratorModal");
+    const frame = document.getElementById("noticeGeneratorFrame");
+
+    if (!modal || !frame) {
+        alert("Notice Generator Modal পাওয়া যায়নি।");
+        return;
+    }
+
+    modal.classList.remove("hidden");
+    closeDocumentRequestModal();
+
+    const sendNoticeData = () => {
+        if (!frame.contentWindow) return;
+
+        frame.contentWindow.postMessage({
+            source: "omkar-admin-dashboard",
+            type: "LOAD_NOTICE",
+            memoNo: "",
+            date: row.request_date || "",
+            body: row.request_body || ""
+        }, window.location.origin);
+    };
+
+    if (noticeGeneratorReady) {
+        sendNoticeData();
+    } else {
+        frame.addEventListener("load", () => {
+            noticeGeneratorReady = true;
+            sendNoticeData();
+        }, { once: true });
+    }
+}
 
 async function loadDocumentRequests() {
   const box = $("documentRequestsList");
@@ -2906,17 +2982,27 @@ $("documentRequestModal").addEventListener("click", e => {
 });
 
 $("approveDocumentRequest").addEventListener("click", () => {
-  if (!selectedDocumentRequest) return;
+    if (!selectedDocumentRequest) return;
 
-  if ($("documentMemoArea").classList.contains("hidden")) {
-    $("documentMemoArea").classList.remove("hidden");
-    $("documentMemoNumber").focus();
-    return;
-  }
+    const requestType = String(
+        selectedDocumentRequest.request_type || ""
+    ).toLowerCase();
 
-  updateDocumentRequest("approved");
+    // Notice Request হলে Notice Generator খুলবে
+    if (requestType === "notice") {
+        openNoticeGeneratorForSelectedRequest();
+        return;
+    }
+
+    // অন্য Document Request-এর আগের Approval System
+    if ($("documentMemoArea").classList.contains("hidden")) {
+        $("documentMemoArea").classList.remove("hidden");
+        $("documentMemoNumber").focus();
+        return;
+    }
+
+    updateDocumentRequest("approved");
 });
-
 $("rejectDocumentRequest").addEventListener("click", () =>
   updateDocumentRequest("rejected")
 );
