@@ -2920,14 +2920,16 @@ $("rejectDocumentRequest").addEventListener("click", () =>
   updateDocumentRequest("rejected")
 );
   
+
 /* NAVIGATION */
 function openPage(page){
  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("hidden",s.id!==page));
  document.querySelectorAll(".nav[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
- documentRequests: "Document Requests",
+
  const isSettingsPage=["notices","events","gallery","settings"].includes(page);
  const settingsToggle=$("settingsNavToggle");
  const settingsSubmenu=$("settingsSubmenu");
+
  if(isSettingsPage){
   settingsSubmenu.classList.remove("hidden");
   settingsToggle.setAttribute("aria-expanded","true");
@@ -2939,6 +2941,7 @@ function openPage(page){
  const titles={
   dashboard:"Dashboard",
   pending:"Pending Requests",
+  documentRequests:"Document Requests",
   active:"Active Members",
   election:"Executive President Election",
   rejected:"Rejected Users",
@@ -2953,16 +2956,21 @@ function openPage(page){
 
  $("pageTitle").textContent=titles[page]||"Dashboard";
  clearMessage();
-  
- if (page === "documentRequests") loadDocumentRequests();
+
+ if(page==="documentRequests")loadDocumentRequests();
  if(page==="notices")loadNotices();
  if(page==="events")loadAdminEvents();
  if(page==="gallery")loadAdminGallery();
  if(page==="election")loadElection();
  if(page==="settings")loadDashboardSetting();
  if(page==="admins")loadAdmins();
- if(page==="messages"){loadMessageRecipients().then(loadAdminMessages).catch(err=>showMessage("Could not load messaging options: "+err.message));}
- if(page==="clubAccount"){openFundTab("fund");loadFundData();}
+ if(page==="messages"){
+  loadMessageRecipients().then(loadAdminMessages).catch(err=>showMessage("Could not load messaging options: "+err.message));
+ }
+ if(page==="clubAccount"){
+  openFundTab("fund");
+  loadFundData();
+ }
 }
 
 document.querySelectorAll(".nav[data-page]").forEach(b=>{
@@ -2971,18 +2979,27 @@ document.querySelectorAll(".nav[data-page]").forEach(b=>{
 
 function openFundTab(tab){
  const allowed=["fund","fundIncome","fundExpense","fundHistory","weeklyDonations"];
- if(!allowed.includes(tab)) return;
+ if(!allowed.includes(tab))return;
+
  allowed.forEach(id=>{
   const section=$(id);
   section.classList.toggle("hidden",id!==tab);
   section.classList.toggle("active",id===tab);
  });
+
  document.querySelectorAll("[data-fund-tab]").forEach(b=>{
   b.classList.toggle("active",b.dataset.fundTab===tab);
  });
- if(tab==="fund"||tab==="fundHistory") loadFundData();
- if(tab==="weeklyDonations") loadWeeklyDonationData().catch(err=>{$("weeklyDonationMembers").innerHTML=`<p class="empty">Could not load Weekly Contributions: ${escapeHTML(err.message||"Unknown error")}</p>`;});
+
+ if(tab==="fund"||tab==="fundHistory")loadFundData();
+
+ if(tab==="weeklyDonations"){
+  loadWeeklyDonationData().catch(err=>{
+   $("weeklyDonationMembers").innerHTML=`<p class="empty">Could not load Weekly Contributions: ${escapeHTML(err.message||"Unknown error")}</p>`;
+  });
+ }
 }
+
 document.querySelectorAll("[data-fund-tab]").forEach(b=>{
  b.addEventListener("click",()=>openFundTab(b.dataset.fundTab));
 });
@@ -2998,8 +3015,12 @@ async function buttonTask(id,label,text,task){
  const b=$(id);
  setButtonLoading(b,true,label);
  showLoading(text);
- try{await task();}
- finally{hideLoading();setButtonLoading(b,false);}
+ try{
+  await task();
+ }finally{
+  hideLoading();
+  setButtonLoading(b,false);
+ }
 }
 
 $("refresh").addEventListener("click",()=>buttonTask("refresh","Refreshing...","Refreshing members...",loadMembers));
@@ -3013,12 +3034,15 @@ $("logout").addEventListener("click",async()=>{
  const b=$("logout");
  setButtonLoading(b,true,"Logging out...");
  showLoading("Signing out...");
+
  try{
   const {error}=await db.auth.signOut();
   if(error)throw error;
   window.location.replace("admin-login.html");
  }catch(err){
-  hideLoading();setButtonLoading(b,false);showMessage("Logout failed: "+err.message);
+  hideLoading();
+  setButtonLoading(b,false);
+  showMessage("Logout failed: "+err.message);
  }
 });
 
@@ -3027,7 +3051,9 @@ async function init(){
   $("loading").textContent="Supabase library failed to load. Check your internet connection.";
   return;
  }
+
  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+
  try{
   const allowed=await requireAdmin();
   if(!allowed)return;
@@ -3041,6 +3067,7 @@ async function init(){
   await loadMembers();
   await loadAdmins();
   await loadDashboardSetting();
+
  }catch(err){
   console.error(err);
   $("loading").textContent="Dashboard error: "+err.message;
@@ -3050,5 +3077,7 @@ async function init(){
 init();
 })();
 </script>
+</body>
+</html>
 </body>
 </html>
