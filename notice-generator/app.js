@@ -45,6 +45,41 @@
   let renderId = 0;
   let debounceTimer = null;
 
+    const EMBEDDED = new URLSearchParams(location.search).get('embedded') === '1';
+
+  let pendingExport = false;
+
+  function sendToParent(type, payload = {}) {
+    if (!EMBEDDED || window.parent === window) return;
+
+    window.parent.postMessage({
+      source: 'omkar-notice-generator',
+      type,
+      ...payload
+    }, location.origin);
+  }
+
+  function receiveParentMessage(event) {
+    if (event.origin !== location.origin || event.source !== window.parent) return;
+
+    const message = event.data;
+    if (!message || message.source !== 'omkar-admin-dashboard') return;
+
+    if (message.type === 'LOAD_NOTICE') {
+      ui.memo.value = message.memoNo || '';
+      ui.date.value = message.date || '';
+      ui.body.value = message.body || '';
+      scheduleRender();
+    }
+
+    if (message.type === 'EXPORT_NOTICE') {
+      if (!pendingExport) {
+        pendingExport = true;
+        exportJPG();
+      }
+    }
+  }
+
   function readData() {
     return {
       memoNo: ui.memo.value.trim(),
@@ -171,14 +206,26 @@
       );
 
       const safe = (data.memoNo || 'notice').replace(/[^\w-]+/g, '_');
-      download(blob, `omkar-notice-${safe}.jpg`);
-      setStatus(`JPG ডাউনলোড সম্পন্ন (${OUT_W} × ${OUT_H} px, 300 DPI)`, 'ok');
+
+      if (EMBEDDED) {
+        sendToParent('NOTICE_JPG_READY', {
+          blob,
+          filename: `omkar-notice-${safe}.jpg`,
+          memoNo: data.memoNo
+        });
+
+        setStatus('JPG তৈরি সম্পন্ন। Dashboard-এ পাঠানো হয়েছে।', 'ok');
+      } else {
+        download(blob, `omkar-notice-${safe}.jpg`);
+        setStatus(`JPG ডাউনলোড সম্পন্ন (${OUT_W} × ${OUT_H} px, 300 DPI)`, 'ok');
+      }
     } catch (err) {
       setStatus(err.message || 'রপ্তানি ব্যর্থ হয়েছে', 'err');
-    } finally {
+       } finally {
       ui.host.innerHTML = '';
       ui.overlay.hidden = true;
       ui.btnDownload.disabled = false;
+      pendingExport = false;
     }
   }
 
@@ -188,7 +235,15 @@
       ui.sizeOut.textContent = ui.size.value + 'px';
       scheduleRender();
     });
-    ui.btnDownload.addEventListener('click', exportJPG);
+        ui.btnDownload.addEventListener('click', () => {
+      if (EMBEDDED) {
+        sendToParent('NOTICE_EXPORT_REQUESTED');
+      } else {
+        exportJPG();
+      }
+    });
+
+    window.addEventListener('message', receiveParentMessage);
     ui.btnPrint.addEventListener('click', () => {
       renderPreview();
       window.print();
