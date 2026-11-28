@@ -698,6 +698,7 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
       </button>
       <div class="settings-submenu hidden" id="settingsSubmenu">
         <button class="nav settings-subnav" data-page="notices" type="button">📢 &nbsp; Notices</button>
+        <button class="nav" data-page="documentRequests">▤ &nbsp; Document Requests</button>
         <button class="nav settings-subnav" data-page="events" type="button">📅 &nbsp; Event Center</button>
         <button class="nav settings-subnav" data-page="gallery" type="button">▧ &nbsp; Gallery</button>
         <button class="nav settings-subnav" data-page="settings" type="button">⚙ &nbsp; General Settings</button>
@@ -1029,6 +1030,51 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
         <div id="adminsTable">Loading administrators...</div>
       </div>
     </section>
+<section id="documentRequests" class="page hidden">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2>Document Requests</h2>
+        <p class="muted">Review member Notice and Application requests.</p>
+      </div>
+      <button class="btn" id="refreshDocumentRequests" type="button">
+        ↻ Refresh
+      </button>
+    </div>
+
+    <div class="filter-row">
+      <button class="btn active" data-document-filter="pending">Pending</button>
+      <button class="btn" data-document-filter="approved">Approved</button>
+      <button class="btn" data-document-filter="rejected">Rejected</button>
+      <button class="btn" data-document-filter="all">All</button>
+    </div>
+
+    <div id="documentRequestsList">
+      <p class="empty">Loading document requests...</p>
+    </div>
+  </div>
+</section>
+
+<div id="documentRequestModal" class="modal hidden">
+  <div class="modal-content">
+    <button class="modal-close" id="closeDocumentRequestModal" type="button">×</button>
+    <h2 id="documentModalTitle">Document Request</h2>
+    <div id="documentRequestDetails"></div>
+
+    <div id="documentMemoArea" class="hidden">
+      <label for="documentMemoNumber">স্মারক নম্বর</label>
+      <input id="documentMemoNumber" type="text"
+             placeholder="Enter official memo number">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" id="rejectDocumentRequest" type="button">Reject</button>
+      <button class="btn primary" id="approveDocumentRequest" type="button">Approve</button>
+    </div>
+  </div>
+</div>
+    
+    
   </main>
 </div>
 
@@ -2625,11 +2671,260 @@ $("adminMessageForm").addEventListener("submit",async e=>{
 
 $("refreshMessages").addEventListener("click",async()=>{try{await loadMessageRecipients();await loadAdminMessages();}catch(e){showMessage(e.message);}});
 
+/* MEMBER DOCUMENT REQUESTS */
+
+let documentRequests = [];
+let documentFilter = "pending";
+let selectedDocumentRequest = null;
+let documentRequestBusy = false;
+
+async function loadDocumentRequests() {
+  const box = $("documentRequestsList");
+  box.innerHTML = '<p class="empty">Loading document requests...</p>';
+
+  try {
+    await verifyGalleryAdmin();
+
+    const { data, error } = await db
+      .from("member_document_requests")
+      .select("*,member_profiles(id,full_name,email,mobile)")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    documentRequests = data || [];
+    renderDocumentRequests();
+  } catch (err) {
+    box.innerHTML =
+      `<p class="empty">Could not load requests: ${escapeHTML(err.message)}</p>`;
+  }
+}
+
+function renderDocumentRequests() {
+  const box = $("documentRequestsList");
+
+  const rows = documentRequests.filter(row =>
+    documentFilter === "all" || row.status === documentFilter
+  );
+
+  if (!rows.length) {
+    box.innerHTML = '<p class="empty">No document requests found.</p>';
+    return;
+  }
+
+  box.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Type</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Submitted</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(row => {
+            const member = Array.isArray(row.member_profiles)
+              ? row.member_profiles[0]
+              : row.member_profiles;
+
+            return `
+              <tr>
+                <td>
+                  <strong>${escapeHTML(member?.full_name || "Unknown")}</strong>
+                  <div class="muted">${escapeHTML(member?.email || "")}</div>
+                </td>
+                <td>${escapeHTML(row.request_type)}</td>
+                <td>${escapeHTML(row.request_date || "—")}</td>
+                <td><span class="status">${escapeHTML(row.status)}</span></td>
+                <td>${formatDate(row.created_at)}</td>
+                <td>
+                  <button class="btn" type="button"
+                    data-view-document="${escapeHTML(row.id)}">
+                    View
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function openDocumentRequest(id) {
+  const row = documentRequests.find(item => String(item.id) === String(id));
+  if (!row) return;
+
+  selectedDocumentRequest = row;
+
+  const member = Array.isArray(row.member_profiles)
+    ? row.member_profiles[0]
+    : row.member_profiles;
+
+  $("documentModalTitle").textContent =
+    row.request_type === "notice" ? "Notice Request" : "Application Request";
+
+  $("documentRequestDetails").innerHTML = `
+    <div class="notice-item">
+      <strong>Member</strong>
+      <p>${escapeHTML(member?.full_name || "Unknown")}</p>
+
+      <strong>Email</strong>
+      <p>${escapeHTML(member?.email || "—")}</p>
+
+      <strong>Requested Date</strong>
+      <p>${escapeHTML(row.request_date || "—")}</p>
+
+      <strong>Request Details</strong>
+      <div class="notice-body">${escapeHTML(row.request_body || "")}</div>
+
+      <strong>Status</strong>
+      <p>${escapeHTML(row.status)}</p>
+
+      ${row.memo_number ? `
+        <strong>স্মারক নম্বর</strong>
+        <p>${escapeHTML(row.memo_number)}</p>
+      ` : ""}
+    </div>
+  `;
+
+  const pending = row.status === "pending";
+
+  $("documentMemoArea").classList.add("hidden");
+  $("documentMemoNumber").value = "";
+  $("approveDocumentRequest").classList.toggle("hidden", !pending);
+  $("rejectDocumentRequest").classList.toggle("hidden", !pending);
+
+  $("documentRequestModal").classList.remove("hidden");
+}
+
+function closeDocumentRequestModal() {
+  $("documentRequestModal").classList.add("hidden");
+  selectedDocumentRequest = null;
+}
+
+async function updateDocumentRequest(status) {
+  if (!selectedDocumentRequest || documentRequestBusy) return;
+
+  const row = selectedDocumentRequest;
+  let update = { status };
+
+  if (status === "approved") {
+    const memo = $("documentMemoNumber").value.trim();
+
+    if (!memo) {
+      $("documentMemoArea").classList.remove("hidden");
+      $("documentMemoNumber").focus();
+      showMessage("Please enter the official memo number.");
+      return;
+    }
+
+    update = {
+      status: "approved",
+      memo_number: memo,
+      approved_by: currentUser.id,
+      approved_at: new Date().toISOString()
+    };
+  }
+
+  if (status === "rejected") {
+    const reason = prompt("Enter rejection reason (optional):");
+    if (reason === null) return;
+
+    update = {
+      status: "rejected",
+      rejection_reason: reason.trim() || null
+    };
+  }
+
+  if (!confirm(`Are you sure you want to ${status} this request?`)) return;
+
+  documentRequestBusy = true;
+
+  try {
+    await verifyGalleryAdmin();
+
+    const { error } = await db
+      .from("member_document_requests")
+      .update(update)
+      .eq("id", row.id)
+      .eq("status", "pending");
+
+    if (error) throw error;
+
+    showMessage(`Document request ${status} successfully.`);
+    closeDocumentRequestModal();
+    await loadDocumentRequests();
+  } catch (err) {
+    showMessage("Could not update request: " + err.message);
+  } finally {
+    documentRequestBusy = false;
+  }
+}
+
+$("documentRequestsList").addEventListener("click", e => {
+  const btn = e.target.closest("[data-view-document]");
+  if (btn) openDocumentRequest(btn.dataset.viewDocument);
+});
+
+$("refreshDocumentRequests").addEventListener("click", () =>
+  buttonTask(
+    "refreshDocumentRequests",
+    "Refreshing...",
+    "Loading document requests...",
+    loadDocumentRequests
+  )
+);
+
+document.querySelectorAll("[data-document-filter]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    documentFilter = btn.dataset.documentFilter;
+
+    document.querySelectorAll("[data-document-filter]").forEach(item =>
+      item.classList.toggle("active", item === btn)
+    );
+
+    renderDocumentRequests();
+  });
+});
+
+$("closeDocumentRequestModal").addEventListener(
+  "click",
+  closeDocumentRequestModal
+);
+
+$("documentRequestModal").addEventListener("click", e => {
+  if (e.target === $("documentRequestModal")) {
+    closeDocumentRequestModal();
+  }
+});
+
+$("approveDocumentRequest").addEventListener("click", () => {
+  if (!selectedDocumentRequest) return;
+
+  if ($("documentMemoArea").classList.contains("hidden")) {
+    $("documentMemoArea").classList.remove("hidden");
+    $("documentMemoNumber").focus();
+    return;
+  }
+
+  updateDocumentRequest("approved");
+});
+
+$("rejectDocumentRequest").addEventListener("click", () =>
+  updateDocumentRequest("rejected")
+);
+  
 /* NAVIGATION */
 function openPage(page){
  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("hidden",s.id!==page));
  document.querySelectorAll(".nav[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-
+ documentRequests: "Document Requests",
  const isSettingsPage=["notices","events","gallery","settings"].includes(page);
  const settingsToggle=$("settingsNavToggle");
  const settingsSubmenu=$("settingsSubmenu");
@@ -2658,7 +2953,8 @@ function openPage(page){
 
  $("pageTitle").textContent=titles[page]||"Dashboard";
  clearMessage();
-
+  
+ if (page === "documentRequests") loadDocumentRequests();
  if(page==="notices")loadNotices();
  if(page==="events")loadAdminEvents();
  if(page==="gallery")loadAdminGallery();
