@@ -98,7 +98,7 @@ body{
   width:100%;
   height:100%;
   transform-style:preserve-3d;
-  transition:transform 1.15s cubic-bezier(.22,.75,.22,1);
+  transition:transform 1.2s cubic-bezier(.22,.68,.18,1);
   will-change:transform;
 }
 
@@ -121,6 +121,7 @@ body{
 }
 
 .front-face{transform:rotateY(0deg)}
+
 .back-face{
   transform:rotateY(180deg);
   background:#F5FAF6;
@@ -229,14 +230,6 @@ body{
   object-fit:cover;
 }
 
-.status{
-  color:#087443;
-  font-size:8px;
-  font-weight:800;
-  white-space:nowrap;
-  letter-spacing:.5px;
-}
-
 .member-info{min-width:0}
 
 .member-name{
@@ -297,25 +290,17 @@ body{
   overflow:hidden;
 }
 
-/* FRONT FOOTER */
+/* FRONT FOOTER - CLEAN */
 .card-footer{
   height:24px;
   border-top:1px solid #edf2ee;
   padding:0 14px;
   display:flex;
   align-items:center;
-  justify-content:space-between;
-  color:#9aaa9f;
-  font-size:8px;
-  letter-spacing:.3px;
+  justify-content:center;
 }
 
-.card-footer strong{
-  color:#347653;
-  font-size:9px;
-}
-
-/* BACK SIDE - SAME AS APP */
+/* BACK SIDE */
 .back-face{
   background:#F5FAF6;
   padding:7px;
@@ -324,7 +309,7 @@ body{
 .back-layout{
   height:100%;
   display:grid;
-  grid-template-rows:40px 42px 42px minmax(0,1fr);
+  grid-template-rows:40px 42px 45px minmax(0,1fr);
   gap:3px;
 }
 
@@ -343,7 +328,7 @@ body{
   line-height:1.35;
 }
 
-/* MEMBER ADDRESS */
+/* ADDRESS */
 .back-address{
   background:#fff;
   border:1px solid #A9CDB4;
@@ -374,13 +359,14 @@ body{
   overflow-wrap:anywhere;
 }
 
-/* SIGNATURE AND RECEIVING DATE */
+/* SIGNATURE AND DATE */
 .back-signature-row{
   display:grid;
   grid-template-columns:1fr 1fr;
   column-gap:8px;
   align-items:end;
   min-width:0;
+  padding:0 5px 0;
 }
 
 .signature-block,
@@ -394,8 +380,8 @@ body{
 }
 
 .signature-image{
-  width:86px;
-  height:32px;
+  width:76px;
+  height:29px;
   display:block;
   object-fit:contain;
   object-position:center bottom;
@@ -414,7 +400,7 @@ body{
 }
 
 .receiving-date{
-  height:32px;
+  height:29px;
   display:flex;
   align-items:flex-end;
   justify-content:center;
@@ -621,7 +607,6 @@ body{
               <div class="profile-photo" id="photo">
                 <span id="initials">M</span>
               </div>
-              <span class="status" id="memberStatus">APPROVED</span>
             </div>
 
             <div class="member-info">
@@ -647,14 +632,11 @@ body{
             </div>
           </div>
 
-          <div class="card-footer">
-            <span>OFFICIAL CLUB RECORD</span>
-            <strong>OMKAR CLUB</strong>
-          </div>
+          <div class="card-footer"></div>
 
         </section>
 
-        <!-- BACK SIDE - MATCHING ANDROID APP -->
+        <!-- BACK SIDE -->
         <section class="card-face back-face" id="backFace">
 
           <div class="back-layout">
@@ -773,7 +755,23 @@ flipCard.addEventListener("keydown",function(event){
   }
 });
 
-/* DOWNLOAD BOTH SIDES IN ONE PNG */
+/* WAIT FOR EXTERNAL IMAGES */
+async function waitForImages(container){
+  const images = Array.from(container.querySelectorAll("img"));
+
+  await Promise.all(images.map(img=>{
+    if(img.complete && img.naturalWidth>0){
+      return Promise.resolve();
+    }
+
+    return new Promise(resolve=>{
+      img.addEventListener("load",resolve,{once:true});
+      img.addEventListener("error",resolve,{once:true});
+    });
+  }));
+}
+
+/* DOWNLOAD BOTH SIDES */
 async function captureFace(face){
 
   const oldInnerTransform = flipInner.style.transform;
@@ -782,6 +780,8 @@ async function captureFace(face){
   const oldWebkitVisibility = face.style.webkitBackfaceVisibility;
 
   try{
+    await waitForImages(face);
+
     flipInner.style.transform = "none";
     face.style.transform = "none";
     face.style.backfaceVisibility = "visible";
@@ -956,16 +956,14 @@ async function loadMemberCard(){
     document.getElementById("memberPhone").textContent =
       member.phone?.trim() || "—";
 
-    const memberAddress = member.address?.trim() || "Address not available";
+    const memberAddress =
+      member.address?.trim() || "Address not available";
 
     document.getElementById("memberAddress").textContent =
       member.address?.trim() || "—";
 
     document.getElementById("backAddress").textContent =
       memberAddress;
-
-    document.getElementById("memberStatus").textContent =
-      String(member.status || "approved").toUpperCase();
 
     document.getElementById("initials").textContent =
       getInitials(name);
