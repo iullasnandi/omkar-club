@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f2f7f4">
-<title>Member Details | Omkar Club</title>
+<title>Member Identity Card | Omkar Club</title>
 
 <style>
 * {
@@ -19,7 +19,7 @@ body {
   background: #f2f7f4;
   font-family: Arial, Helvetica, sans-serif;
   color: #183d2d;
-  padding: 0 12px 35px;
+  padding: 35px 12px;
 }
 
 .page {
@@ -31,33 +31,33 @@ body {
 .page-header {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-top: 70px;
-  margin-bottom: 225px;
+  gap: 14px;
+  margin: 15px 0 30px;
 }
 
 .back-icon {
-  width: 51px;
-  height: 51px;
+  width: 45px;
+  height: 45px;
   border: 1px solid #dce9df;
-  border-radius: 17px;
+  border-radius: 14px;
   background: white;
   color: #087044;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28px;
+  font-size: 27px;
+  cursor: pointer;
   flex-shrink: 0;
 }
 
 .page-header h1 {
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 700;
 }
 
 .page-header p {
   color: #84968a;
-  font-size: 14px;
+  font-size: 12px;
   margin-top: 5px;
 }
 
@@ -67,7 +67,7 @@ body {
   border: 1px solid #d9e6dd;
   border-radius: 21px;
   background: #fff;
-  box-shadow: 0 3px 8px rgba(25,65,44,.04);
+  box-shadow: 0 5px 18px rgba(25,65,44,.08);
 }
 
 .card-header {
@@ -113,8 +113,8 @@ body {
 }
 
 .card-content {
-  height: 188px;
-  padding: 22px 24px 8px;
+  min-height: 188px;
+  padding: 22px 24px 18px;
   display: grid;
   grid-template-columns: 102px minmax(0,1fr);
   column-gap: 23px;
@@ -149,7 +149,7 @@ body {
 
 .status {
   margin-top: 8px;
-  padding: 5px 13px;
+  padding: 5px 12px;
   border-radius: 30px;
   background: #e4f3e9;
   color: #087443;
@@ -175,7 +175,7 @@ body {
   color: #087044;
   font-size: 13px;
   line-height: 1.4;
-  margin-top: 9px;
+  margin-top: 8px;
   overflow-wrap: anywhere;
 }
 
@@ -183,13 +183,13 @@ body {
   height: 1px;
   width: 100%;
   background: #dce7df;
-  margin: 13px 0;
+  margin: 12px 0;
 }
 
 .field-label {
   color: #84938a;
   font-size: 10px;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 .member-id {
@@ -199,11 +199,53 @@ body {
   overflow-wrap: anywhere;
 }
 
+.card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 20px;
+}
+
+.action-button {
+  width: 100%;
+  min-height: 47px;
+  border: none;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition: .2s;
+}
+
+.download-button {
+  color: white;
+  background: #087044;
+  box-shadow: 0 4px 10px rgba(8,112,68,.15);
+}
+
+.download-button:hover {
+  background: #075b38;
+}
+
+.back-button {
+  color: #087044;
+  background: white;
+  border: 1px solid #d9e6dd;
+}
+
+.back-button:hover {
+  background: #eaf4ed;
+}
+
 .database-note {
   text-align: center;
-  margin: 19px 10px 0;
+  margin: 17px 10px 0;
   color: #92a49a;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -247,10 +289,27 @@ body {
   }
 }
 
-@media (max-height: 750px) {
-  .page-header {
-    margin-top: 35px;
-    margin-bottom: 100px;
+@media print {
+  body {
+    padding: 0;
+    background: white;
+  }
+
+  .page-header,
+  .card-actions,
+  .database-note {
+    display: none !important;
+  }
+
+  .page {
+    max-width: 408px;
+  }
+
+  .member-card {
+    box-shadow: none;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
 </style>
@@ -260,7 +319,7 @@ body {
 <main class="page">
 
   <header class="page-header">
-    <div class="back-icon">‹</div>
+    <button class="back-icon" onclick="goBack()" aria-label="Go back">‹</button>
     <div>
       <h1>MEMBER DETAILS</h1>
       <p>Verified Omkar Club member</p>
@@ -298,9 +357,7 @@ body {
             <span id="initials">M</span>
           </div>
 
-          <span class="status" id="memberStatus">
-            APPROVED
-          </span>
+          <span class="status" id="memberStatus">APPROVED</span>
         </div>
 
         <div class="member-info">
@@ -309,13 +366,23 @@ body {
 
           <div class="info-divider"></div>
 
-          <p class="field-label">ID</p>
+          <p class="field-label">MEMBER ID</p>
           <p class="member-id" id="memberId">—</p>
         </div>
 
       </div>
     </div>
   </section>
+
+  <div id="cardActions" class="card-actions hidden">
+    <button class="action-button download-button" onclick="downloadCard()">
+      <span>↓</span> Download Member Card
+    </button>
+
+    <button class="action-button back-button" onclick="goBack()">
+      <span>‹</span> Back
+    </button>
+  </div>
 
   <p class="database-note">
     This member information was retrieved from the club database.
@@ -324,6 +391,7 @@ body {
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 <script>
 const SUPABASE_URL =
@@ -338,10 +406,12 @@ const FUNCTION_URL =
 const loading = document.getElementById("loading");
 const errorBox = document.getElementById("error");
 const memberContent = document.getElementById("memberContent");
+const cardActions = document.getElementById("cardActions");
 
 function showError(title, message) {
   loading.classList.add("hidden");
   memberContent.classList.add("hidden");
+  cardActions.classList.add("hidden");
   errorBox.classList.remove("hidden");
 
   document.getElementById("errorTitle").textContent = title;
@@ -357,6 +427,48 @@ function getInitials(name) {
     .toUpperCase() || "M";
 }
 
+function goBack() {
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.location.href = "/";
+  }
+}
+
+async function downloadCard() {
+  const card = document.querySelector(".member-card");
+
+  if (typeof html2canvas === "undefined") {
+    window.print();
+    return;
+  }
+
+  try {
+    const canvas = await html2canvas(card, {
+      scale: 3,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+      logging: false
+    });
+
+    const link = document.createElement("a");
+    const memberName =
+      document.getElementById("memberName").textContent || "Member";
+
+    link.download =
+      "Omkar-Club-" +
+      memberName.replace(/[^a-z0-9]/gi, "-") +
+      "-Card.png";
+
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+
+  } catch (error) {
+    console.error("Card Download Error:", error);
+    window.print();
+  }
+}
+
 async function loadMemberCard() {
   try {
     const memberId =
@@ -364,11 +476,6 @@ async function loadMemberCard() {
 
     if (!memberId) {
       showError("Invalid Member Link", "Member ID is missing.");
-      return;
-    }
-
-    if (SUPABASE_PUBLISHABLE_KEY === "YOUR_SUPABASE_PUBLISHABLE_KEY") {
-      showError("Setup Required", "Publishable Key is missing.");
       return;
     }
 
@@ -397,10 +504,10 @@ async function loadMemberCard() {
     const name = member.full_name?.trim() || "Member";
 
     document.getElementById("memberName").textContent = name;
+
     document.getElementById("memberPost").textContent =
       member.post?.trim() || "Club Member";
 
-    // Match the short ID format used by the Android card.
     const compactId = String(member.id || "")
       .replace(/-/g, "")
       .slice(0, 9)
@@ -428,11 +535,13 @@ async function loadMemberCard() {
       img.referrerPolicy = "no-referrer";
 
       img.onload = () => photo.replaceChildren(img);
+      img.onerror = () => console.warn("Profile image could not load.");
       img.src = member.avatar_url;
     }
 
     loading.classList.add("hidden");
     memberContent.classList.remove("hidden");
+    cardActions.classList.remove("hidden");
 
     const qrBox = document.getElementById("qrcode");
     qrBox.innerHTML = "";
