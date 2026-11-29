@@ -1,0 +1,373 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17442a">
+  <title>Public Member Card | Omkar Club</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 28px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #e8f4eb, #f8f5e9);
+      color: #17442a;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 430px;
+      text-align: center;
+    }
+
+    .brand {
+      margin-bottom: 20px;
+    }
+
+    .brand h1 {
+      font-size: 25px;
+      letter-spacing: 2px;
+      font-weight: 800;
+    }
+
+    .brand p {
+      margin-top: 6px;
+      color: #66816e;
+      font-size: 13px;
+    }
+
+    .card {
+      overflow: hidden;
+      background: white;
+      border-radius: 22px;
+      box-shadow: 0 15px 45px rgba(23, 68, 42, 0.13);
+      border: 1px solid #e1ece3;
+    }
+
+    .card-header {
+      padding: 23px 15px;
+      color: white;
+      background: linear-gradient(135deg, #17442a, #287347);
+    }
+
+    .card-header h2 {
+      font-size: 19px;
+      letter-spacing: 1.5px;
+    }
+
+    .card-header p {
+      margin-top: 7px;
+      font-size: 11px;
+      letter-spacing: 2px;
+      opacity: .8;
+    }
+
+    .profile {
+      padding: 28px 22px 24px;
+    }
+
+    .photo {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 17px;
+      border-radius: 50%;
+      border: 4px solid #e2f0e5;
+      background: #eaf3ec;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #245b38;
+      font-size: 34px;
+      font-weight: bold;
+    }
+
+    .photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .member-name {
+      font-size: 23px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .designation {
+      margin-top: 7px;
+      color: #68816e;
+      font-size: 14px;
+    }
+
+    .status {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 7px 17px;
+      border-radius: 30px;
+      background: #e3f5e8;
+      color: #18743a;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .details {
+      margin-top: 25px;
+      padding-top: 19px;
+      border-top: 1px solid #e8eee9;
+      text-align: left;
+    }
+
+    .detail-label {
+      color: #829087;
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      margin-bottom: 7px;
+    }
+
+    .member-id {
+      font-size: 13px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+      color: #245b38;
+    }
+
+    .footer {
+      margin-top: 22px;
+      color: #829087;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .state {
+      padding: 45px 20px;
+      color: #66816e;
+      line-height: 1.7;
+    }
+
+    .state h2 {
+      margin-bottom: 10px;
+      color: #17442a;
+      font-size: 19px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <div class="brand">
+      <h1>OMKAR CLUB</h1>
+      <p>Official Public Member Identity</p>
+    </div>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>MEMBER IDENTITY CARD</h2>
+        <p>OFFICIAL MEMBER VERIFICATION</p>
+      </div>
+
+      <div id="loading" class="state">
+        Loading member information...
+      </div>
+
+      <div id="error" class="state hidden">
+        <h2 id="errorTitle">Member Not Found</h2>
+        <p id="errorMessage">
+          This member card is unavailable.
+        </p>
+      </div>
+
+      <div id="memberContent" class="profile hidden">
+        <div class="photo" id="photo">
+          <span id="initials">M</span>
+        </div>
+
+        <h2 class="member-name" id="memberName">Member</h2>
+        <p class="designation" id="memberPost">Club Member</p>
+
+        <span class="status" id="memberStatus">
+          APPROVED
+        </span>
+
+        <div class="details">
+          <p class="detail-label">MEMBER ID</p>
+          <p class="member-id" id="memberId">—</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      © 2026 Omkar Club. All Rights Reserved.<br>
+      Official Member Verification System
+    </footer>
+  </main>
+
+  <script>
+    const SUPABASE_URL =
+      "https://ckxhvupdrifrzgolnqsw.supabase.co";
+
+    // Replace this with your PUBLIC publishable key.
+    // Never put a service_role or sb_secret key here.
+    const SUPABASE_PUBLISHABLE_KEY =
+      "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+
+    const FUNCTION_URL =
+      SUPABASE_URL + "/functions/v1/public-member-card";
+
+    const loading = document.getElementById("loading");
+    const errorBox = document.getElementById("error");
+    const memberContent = document.getElementById("memberContent");
+
+    function showError(title, message) {
+      loading.classList.add("hidden");
+      memberContent.classList.add("hidden");
+      errorBox.classList.remove("hidden");
+
+      document.getElementById("errorTitle").textContent = title;
+      document.getElementById("errorMessage").textContent = message;
+    }
+
+    function getInitials(name) {
+      return name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part.charAt(0))
+        .join("")
+        .toUpperCase() || "M";
+    }
+
+    async function loadMemberCard() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const memberId = params.get("id");
+
+        if (!memberId) {
+          showError(
+            "Invalid Member Link",
+            "A valid Member ID was not provided."
+          );
+          return;
+        }
+
+        if (
+          SUPABASE_PUBLISHABLE_KEY ===
+          "YOUR_SUPABASE_PUBLISHABLE_KEY"
+        ) {
+          showError(
+            "Website Setup Required",
+            "The public Supabase key has not been configured yet."
+          );
+          return;
+        }
+
+        const response = await fetch(FUNCTION_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_PUBLISHABLE_KEY
+          },
+          body: JSON.stringify({
+            member_id: memberId
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success || !result.member) {
+          if (response.status === 404) {
+            showError(
+              "Member Not Found",
+              "This member does not exist or is not approved."
+            );
+          } else {
+            showError(
+              "Unable to Load Card",
+              result.error || "Please try again later."
+            );
+          }
+          return;
+        }
+
+        const member = result.member;
+
+        const name =
+          typeof member.full_name === "string" &&
+          member.full_name.trim()
+            ? member.full_name.trim()
+            : "Member";
+
+        document.getElementById("memberName").textContent = name;
+
+        document.getElementById("memberPost").textContent =
+          typeof member.post === "string" && member.post.trim()
+            ? member.post.trim()
+            : "Club Member";
+
+        document.getElementById("memberId").textContent =
+          member.id || "—";
+
+        document.getElementById("memberStatus").textContent =
+          String(member.status || "approved").toUpperCase();
+
+        const photo = document.getElementById("photo");
+        const initials = document.getElementById("initials");
+
+        initials.textContent = getInitials(name);
+
+        const avatarUrl = member.avatar_url;
+
+        if (
+          typeof avatarUrl === "string" &&
+          /^https:\/\//i.test(avatarUrl)
+        ) {
+          const image = document.createElement("img");
+          image.alt = "Member Profile Photo";
+          image.referrerPolicy = "no-referrer";
+
+          image.onload = () => {
+            photo.replaceChildren(image);
+          };
+
+          image.onerror = () => {
+            initials.textContent = getInitials(name);
+          };
+
+          image.src = avatarUrl;
+        }
+
+        loading.classList.add("hidden");
+        errorBox.classList.add("hidden");
+        memberContent.classList.remove("hidden");
+
+      } catch (error) {
+        console.error("Member Card Error:", error);
+
+        showError(
+          "Connection Error",
+          "Unable to connect. Please check your internet connection."
+        );
+      }
+    }
+
+    loadMemberCard();
+  </script>
+</body>
+</html>
