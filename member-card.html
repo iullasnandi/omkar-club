@@ -205,7 +205,6 @@ body{
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:5px;
 }
 
 .profile-photo{
@@ -290,14 +289,10 @@ body{
   overflow:hidden;
 }
 
-/* FRONT FOOTER - CLEAN */
+/* CLEAN FRONT FOOTER */
 .card-footer{
   height:24px;
   border-top:1px solid #edf2ee;
-  padding:0 14px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
 }
 
 /* BACK SIDE */
@@ -309,7 +304,7 @@ body{
 .back-layout{
   height:100%;
   display:grid;
-  grid-template-rows:40px 42px 45px minmax(0,1fr);
+  grid-template-rows:40px 42px 53px minmax(0,1fr);
   gap:3px;
 }
 
@@ -328,7 +323,7 @@ body{
   line-height:1.35;
 }
 
-/* ADDRESS */
+/* MEMBER ADDRESS */
 .back-address{
   background:#fff;
   border:1px solid #A9CDB4;
@@ -359,7 +354,7 @@ body{
   overflow-wrap:anywhere;
 }
 
-/* SIGNATURE AND DATE */
+/* SIGNATURE AND RECEIVING DATE */
 .back-signature-row{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -367,6 +362,7 @@ body{
   align-items:end;
   min-width:0;
   padding:0 5px 0;
+  transform:translateY(5px);
 }
 
 .signature-block,
@@ -380,8 +376,8 @@ body{
 }
 
 .signature-image{
-  width:76px;
-  height:29px;
+  width:86px;
+  height:40px;
   display:block;
   object-fit:contain;
   object-position:center bottom;
@@ -400,7 +396,7 @@ body{
 }
 
 .receiving-date{
-  height:29px;
+  height:40px;
   display:flex;
   align-items:flex-end;
   justify-content:center;
@@ -755,7 +751,7 @@ flipCard.addEventListener("keydown",function(event){
   }
 });
 
-/* WAIT FOR EXTERNAL IMAGES */
+/* WAIT FOR IMAGES */
 async function waitForImages(container){
   const images = Array.from(container.querySelectorAll("img"));
 
@@ -771,7 +767,7 @@ async function waitForImages(container){
   }));
 }
 
-/* DOWNLOAD BOTH SIDES */
+/* CAPTURE CARD SIDE */
 async function captureFace(face){
 
   const oldInnerTransform = flipInner.style.transform;
@@ -807,6 +803,7 @@ async function captureFace(face){
   }
 }
 
+/* DOWNLOAD BOTH SIDES */
 async function downloadCard(){
 
   const button = document.getElementById("downloadButton");
