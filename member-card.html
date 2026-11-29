@@ -12,7 +12,7 @@
 
 :root{
   --green:#086b43;
-  --green-dark:#064b32;
+  --dark:#064b32;
   --text:#183d2d;
 }
 
@@ -34,11 +34,11 @@ body{
   width:100%;
   max-width:360px;
   margin:auto;
-  animation:pageEnter .55s ease both;
+  animation:pageEnter .5s ease both;
 }
 
 @keyframes pageEnter{
-  from{opacity:0;transform:translateY(15px)}
+  from{opacity:0;transform:translateY(12px)}
   to{opacity:1;transform:translateY(0)}
 }
 
@@ -81,26 +81,54 @@ body{
   font-size:10px;
 }
 
-/* MEMBER CARD - SAME APP SIZE */
-.member-card{
+/* FLIP CARD */
+.flip-scene{
   width:350px;
   height:220px;
   max-width:100%;
   margin:0 auto;
+  perspective:1100px;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  outline:none;
+}
+
+.flip-inner{
+  position:relative;
+  width:100%;
+  height:100%;
+  transform-style:preserve-3d;
+  transition:transform .75s cubic-bezier(.2,.75,.25,1);
+}
+
+.flip-scene.flipped .flip-inner{
+  transform:rotateY(180deg);
+}
+
+.card-face{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
   overflow:hidden;
   border:1px solid #d8e8dd;
   border-radius:17px;
   background:#fff;
   box-shadow:0 12px 30px rgba(24,75,46,.10);
-  transition:transform .25s ease,box-shadow .25s ease;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
 }
 
-.member-card:hover{
-  transform:translateY(-2px);
-  box-shadow:0 16px 35px rgba(24,75,46,.13);
+.front-face{
+  transform:rotateY(0deg);
 }
 
-/* CARD HEADER - 58PX */
+.back-face{
+  transform:rotateY(180deg);
+  background:#fff;
+}
+
+/* FRONT HEADER */
 .card-header{
   height:58px;
   padding:7px 15px;
@@ -155,7 +183,6 @@ body{
   flex-shrink:0;
   position:relative;
   z-index:2;
-  box-shadow:0 3px 9px #002c1a35;
 }
 
 #qrcode canvas,#qrcode img{
@@ -164,7 +191,7 @@ body{
   display:block;
 }
 
-/* CARD DETAILS - MATCH APP LAYOUT */
+/* FRONT DETAILS */
 .card-content{
   height:137px;
   padding:12px 13px 9px 15px;
@@ -212,10 +239,7 @@ body{
   letter-spacing:.5px;
 }
 
-.member-info{
-  min-width:0;
-  padding-top:0;
-}
+.member-info{min-width:0}
 
 .member-name{
   color:#183d2d;
@@ -275,7 +299,7 @@ body{
   overflow:hidden;
 }
 
-/* CARD FOOTER */
+/* FRONT FOOTER */
 .card-footer{
   height:24px;
   border-top:1px solid #edf2ee;
@@ -293,10 +317,150 @@ body{
   font-size:9px;
 }
 
-/* DOWNLOAD BUTTON */
+/* BACK SIDE */
+.back-top{
+  height:43px;
+  background:linear-gradient(120deg,#075c3a,#0b8050);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:5px 12px;
+}
+
+.back-logo{
+  width:30px;
+  height:30px;
+  border-radius:6px;
+  background:#fff;
+  object-fit:contain;
+  padding:2px;
+}
+
+.back-heading{
+  color:#fff;
+  text-align:center;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.7px;
+}
+
+.back-heading small{
+  display:block;
+  font-size:7px;
+  font-weight:500;
+  letter-spacing:1px;
+  margin-top:2px;
+  color:#d9eee2;
+}
+
+.back-content{
+  height:151px;
+  padding:9px 13px 5px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+
+.back-instructions{
+  color:#455c4d;
+  font-size:9px;
+  line-height:1.45;
+  text-align:justify;
+}
+
+.back-section-title{
+  font-size:9px;
+  font-weight:800;
+  color:#0b6b43;
+  margin-bottom:3px;
+}
+
+.back-contact{
+  border-top:1px solid #e4ece6;
+  padding-top:5px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4px 8px;
+  color:#53685a;
+  font-size:8px;
+  line-height:1.35;
+}
+
+.back-contact strong{
+  color:#245b38;
+}
+
+.back-bottom{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  align-items:end;
+  padding-top:4px;
+}
+
+.signature{
+  text-align:center;
+  color:#52675a;
+  font-size:7px;
+  border-top:1px solid #9aafa0;
+  padding-top:3px;
+}
+
+.signature-line{
+  height:13px;
+}
+
+.barcode-area{
+  text-align:center;
+  min-width:0;
+}
+
+#memberBarcode{
+  width:100%;
+  height:30px;
+  display:block;
+}
+
+.barcode-id{
+  color:#52675a;
+  font-size:7px;
+  letter-spacing:.7px;
+  margin-top:1px;
+  font-weight:700;
+}
+
+.back-footer{
+  height:24px;
+  border-top:1px solid #edf2ee;
+  padding:0 10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:#82958a;
+  font-size:7px;
+  letter-spacing:.3px;
+}
+
+.back-footer strong{color:#347653}
+
+/* FLIP HINT */
+.flip-hint{
+  text-align:center;
+  color:#81968a;
+  font-size:10px;
+  margin-top:12px;
+}
+
+.flip-hint span{
+  color:#087044;
+  font-weight:700;
+}
+
+/* DOWNLOAD */
 .card-actions{
   width:100%;
-  margin-top:17px;
+  margin-top:15px;
   display:flex;
   justify-content:center;
 }
@@ -327,24 +491,8 @@ body{
   box-shadow:0 7px 16px rgba(8,112,68,.23);
 }
 
-.download-button:active{
-  transform:scale(.96);
-}
-
-.download-button:disabled{
-  cursor:wait;
-  opacity:.7;
-}
-
-.download-button:focus-visible{
-  outline:3px solid #75b98a;
-  outline-offset:3px;
-}
-
-.download-icon{
-  font-size:14px;
-  line-height:1;
-}
+.download-button:active{transform:scale(.96)}
+.download-button:disabled{cursor:wait;opacity:.7}
 
 .ripple{
   position:absolute;
@@ -361,7 +509,7 @@ body{
 
 .database-note{
   text-align:center;
-  margin:14px 8px 0;
+  margin:13px 8px 0;
   color:#91a398;
   font-size:9px;
   line-height:1.6;
@@ -383,30 +531,23 @@ body{
 
 .hidden{display:none!important}
 
-/* SMALL SCREENS: KEEP CARD PROPORTION */
 @media(max-width:370px){
-  .member-card{
-    transform-origin:top center;
-  }
-
+  .flip-scene{width:100%}
   .card-content{
     grid-template-columns:100px minmax(0,1fr);
     column-gap:10px;
     padding-left:10px;
     padding-right:10px;
   }
-
   .member-name{font-size:15px}
   .member-post{font-size:9px}
   .detail-row{
     grid-template-columns:39px minmax(0,1fr);
     font-size:8px;
   }
-
   .club-name{font-size:16px}
 }
 
-/* REDUCED MOTION */
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{
     animation-duration:.01ms!important;
@@ -415,22 +556,10 @@ body{
   }
 }
 
-/* PRINT */
 @media print{
   body{padding:0;background:white}
-  .brand-heading,.card-actions,.database-note{
+  .brand-heading,.card-actions,.flip-hint,.database-note{
     display:none!important;
-  }
-
-  .page{max-width:350px}
-
-  .member-card{
-    width:350px;
-    height:220px;
-    box-shadow:none;
-    border:1px solid #d9e6dd;
-    -webkit-print-color-adjust:exact;
-    print-color-adjust:exact;
   }
 }
 </style>
@@ -444,82 +573,155 @@ body{
       <img
         src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/omkar-logo.jpg"
         alt="Omkar Club Logo"
-        crossorigin="anonymous"
-      >
+        crossorigin="anonymous">
     </div>
     <h1>OMKAR CLUB</h1>
     <p>Official Member Identity Card</p>
   </header>
 
-  <section class="member-card">
+  <div id="loading" class="state">
+    Loading member information...
+  </div>
 
-    <div id="loading" class="state">
-      Loading member information...
+  <div id="error" class="state hidden">
+    <h2 id="errorTitle">Unable to Load Card</h2>
+    <p id="errorMessage">Please try again later.</p>
+  </div>
+
+  <div id="memberArea" class="hidden">
+
+    <div
+      class="flip-scene"
+      id="flipCard"
+      role="button"
+      tabindex="0"
+      aria-label="Tap to flip member card">
+
+      <div class="flip-inner" id="flipInner">
+
+        <!-- FRONT SIDE -->
+        <section class="card-face front-face" id="frontFace">
+
+          <div class="card-header">
+            <div>
+              <div class="club-name">OMKAR CLUB</div>
+              <div class="card-subtitle">MEMBER IDENTITY CARD</div>
+            </div>
+
+            <div class="qr-container">
+              <div id="qrcode"></div>
+            </div>
+          </div>
+
+          <div class="card-content">
+
+            <div class="photo-column">
+              <div class="profile-photo" id="photo">
+                <span id="initials">M</span>
+              </div>
+              <span class="status" id="memberStatus">APPROVED</span>
+            </div>
+
+            <div class="member-info">
+              <h2 class="member-name" id="memberName">Member</h2>
+              <p class="member-post" id="memberPost">Club Member</p>
+
+              <div class="info-divider"></div>
+
+              <div class="detail-row">
+                <span class="detail-label">ID</span>
+                <span class="detail-value" id="memberId">—</span>
+              </div>
+
+              <div class="detail-row">
+                <span class="detail-label">Phone</span>
+                <span class="detail-value" id="memberPhone">—</span>
+              </div>
+
+              <div class="detail-row">
+                <span class="detail-label">Address</span>
+                <span class="detail-value" id="memberAddress">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <span>OFFICIAL CLUB RECORD</span>
+            <strong>OMKAR CLUB</strong>
+          </div>
+
+        </section>
+
+        <!-- BACK SIDE -->
+        <section class="card-face back-face" id="backFace">
+
+          <div class="back-top">
+            <img
+              class="back-logo"
+              src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/omkar-logo.jpg"
+              alt="Omkar Club Logo"
+              crossorigin="anonymous">
+
+            <div class="back-heading">
+              ঔঁ-কার ক্লাব
+              <small>MEMBER IDENTITY CARD · REVERSE</small>
+            </div>
+          </div>
+
+          <div class="back-content">
+
+            <div>
+              <div class="back-section-title">কার্ড ব্যবহারের নির্দেশাবলি</div>
+              <p class="back-instructions">
+                এই কার্ডটি ঔঁ-কার ক্লাবের সদস্য পরিচয়ের জন্য প্রদান করা হয়েছে।
+                প্রয়োজন হলে ক্লাব কর্তৃপক্ষের কাছে কার্ডটি প্রদর্শন করতে হবে।
+                কার্ডটি হারিয়ে গেলে বা নষ্ট হলে ক্লাব কর্তৃপক্ষকে অবহিত করতে হবে।
+                এই কার্ডটি হস্তান্তরযোগ্য নয়।
+              </p>
+            </div>
+
+            <div class="back-contact">
+              <div><strong>ঠিকানা:</strong> ঘোষপট্টি, শেরপুর-২১০০</div>
+              <div><strong>ই-মেইল:</strong> omkarclub2k23@gmail.com</div>
+              <div><strong>পরিচয়:</strong> ক্লাবের নিবন্ধিত সদস্য</div>
+              <div><strong>ওয়েবসাইট:</strong> omkar-club.vercel.app</div>
+            </div>
+
+            <div class="back-bottom">
+
+              <div class="signature">
+                <div class="signature-line"></div>
+                অনুমোদিত কর্তৃপক্ষের স্বাক্ষর
+              </div>
+
+              <div class="barcode-area">
+                <svg id="memberBarcode"></svg>
+                <div class="barcode-id" id="barcodeText">MEMBER ID</div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="back-footer">
+            <span>FOR CLUB MEMBERSHIP PURPOSES ONLY</span>
+            <strong>OMKAR CLUB</strong>
+          </div>
+
+        </section>
+      </div>
     </div>
 
-    <div id="error" class="state hidden">
-      <h2 id="errorTitle">Unable to Load Card</h2>
-      <p id="errorMessage">Please try again later.</p>
+    <p class="flip-hint">
+      <span>Tap the card</span> to view the back side
+    </p>
+
+    <div class="card-actions">
+      <button class="download-button" id="downloadButton">
+        <span>↓</span>
+        <span>Download Both Sides</span>
+      </button>
     </div>
 
-    <div id="memberContent" class="hidden">
-
-      <div class="card-header">
-        <div>
-          <div class="club-name">OMKAR CLUB</div>
-          <div class="card-subtitle">MEMBER IDENTITY CARD</div>
-        </div>
-
-        <div class="qr-container">
-          <div id="qrcode"></div>
-        </div>
-      </div>
-
-      <div class="card-content">
-
-        <div class="photo-column">
-          <div class="profile-photo" id="photo">
-            <span id="initials">M</span>
-          </div>
-          <span class="status" id="memberStatus">APPROVED</span>
-        </div>
-
-        <div class="member-info">
-          <h2 class="member-name" id="memberName">Member</h2>
-          <p class="member-post" id="memberPost">Club Member</p>
-
-          <div class="info-divider"></div>
-
-          <div class="detail-row">
-            <span class="detail-label">ID</span>
-            <span class="detail-value" id="memberId">—</span>
-          </div>
-
-          <div class="detail-row">
-            <span class="detail-label">Phone</span>
-            <span class="detail-value" id="memberPhone">—</span>
-          </div>
-
-          <div class="detail-row">
-            <span class="detail-label">Address</span>
-            <span class="detail-value" id="memberAddress">—</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="card-footer">
-        <span>OFFICIAL CLUB RECORD</span>
-        <strong>OMKAR CLUB</strong>
-      </div>
-
-    </div>
-  </section>
-
-  <div id="cardActions" class="card-actions hidden">
-    <button class="download-button" id="downloadButton" onclick="downloadCard()">
-      <span class="download-icon">↓</span>
-      <span>Download Member Card</span>
-    </button>
   </div>
 
   <p class="database-note">
@@ -530,6 +732,7 @@ body{
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
 
 <script>
 const SUPABASE_URL =
@@ -543,125 +746,219 @@ const FUNCTION_URL =
 
 const loading = document.getElementById("loading");
 const errorBox = document.getElementById("error");
-const memberContent = document.getElementById("memberContent");
-const cardActions = document.getElementById("cardActions");
+const memberArea = document.getElementById("memberArea");
 
-function showError(title, message) {
+const flipCard = document.getElementById("flipCard");
+const flipInner = document.getElementById("flipInner");
+const frontFace = document.getElementById("frontFace");
+const backFace = document.getElementById("backFace");
+
+let currentMemberId = "";
+
+function showError(title,message){
   loading.classList.add("hidden");
-  memberContent.classList.add("hidden");
-  cardActions.classList.add("hidden");
+  memberArea.classList.add("hidden");
   errorBox.classList.remove("hidden");
 
   document.getElementById("errorTitle").textContent = title;
   document.getElementById("errorMessage").textContent = message;
 }
 
-function getInitials(name) {
+function getInitials(name){
   return name.trim()
     .split(/\s+/)
-    .slice(0, 2)
-    .map(part => part[0])
+    .slice(0,2)
+    .map(part=>part[0])
     .join("")
     .toUpperCase() || "M";
 }
 
-async function downloadCard() {
-  const card = document.querySelector(".member-card");
-  const button = document.getElementById("downloadButton");
+/* FLIP CARD */
+function toggleFlip(){
+  flipCard.classList.toggle("flipped");
+}
 
-  try {
-    button.disabled = true;
+flipCard.addEventListener("click",toggleFlip);
 
-    if (typeof html2canvas === "undefined") {
-      window.print();
-      return;
-    }
+flipCard.addEventListener("keydown",function(event){
+  if(event.key==="Enter" || event.key===" "){
+    event.preventDefault();
+    toggleFlip();
+  }
+});
 
-    const canvas = await html2canvas(card, {
-      scale: 3,
-      useCORS: true,
-      backgroundColor: "#ffffff",
-      logging: false,
-      width: 350,
-      height: 220
+/* DOWNLOAD BOTH SIDES IN ONE PNG */
+async function captureFace(face){
+
+  const oldInnerTransform = flipInner.style.transform;
+  const oldFaceTransform = face.style.transform;
+  const oldFaceVisibility = face.style.backfaceVisibility;
+  const oldWebkitVisibility = face.style.webkitBackfaceVisibility;
+
+  try{
+    flipInner.style.transform = "none";
+    face.style.transform = "none";
+    face.style.backfaceVisibility = "visible";
+    face.style.webkitBackfaceVisibility = "visible";
+
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+
+    return await html2canvas(face,{
+      scale:3,
+      useCORS:true,
+      backgroundColor:"#ffffff",
+      logging:false,
+      width:350,
+      height:220,
+      windowWidth:Math.max(document.documentElement.clientWidth,350)
     });
 
-    const link = document.createElement("a");
-    const memberName =
-      document.getElementById("memberName").textContent || "Member";
-
-    link.download =
-      "Omkar-Club-" +
-      memberName.replace(/[^a-z0-9]/gi, "-") +
-      "-Card.png";
-
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-
-  } catch (error) {
-    console.error("Download error:", error);
-    window.print();
-  } finally {
-    button.disabled = false;
+  }finally{
+    flipInner.style.transform = oldInnerTransform;
+    face.style.transform = oldFaceTransform;
+    face.style.backfaceVisibility = oldFaceVisibility;
+    face.style.webkitBackfaceVisibility = oldWebkitVisibility;
   }
 }
 
-/* BUTTON CLICK EFFECT */
-document.getElementById("downloadButton")
-  .addEventListener("click", function(event) {
+async function downloadCard(){
 
-    const rect = this.getBoundingClientRect();
-    const size = Math.max(rect.width, rect.height);
+  const button = document.getElementById("downloadButton");
+  const originalText = button.innerHTML;
 
-    const ripple = document.createElement("span");
-    ripple.className = "ripple";
+  try{
 
-    ripple.style.width = ripple.style.height = size + "px";
-    ripple.style.left =
-      (event.clientX - rect.left - size / 2) + "px";
-    ripple.style.top =
-      (event.clientY - rect.top - size / 2) + "px";
-
-    this.appendChild(ripple);
-
-    setTimeout(() => ripple.remove(), 600);
-  });
-
-async function loadMemberCard() {
-  try {
-    const memberId =
-      new URLSearchParams(window.location.search).get("id");
-
-    if (!memberId) {
-      showError("Invalid Member Link", "Member ID is missing.");
+    if(typeof html2canvas==="undefined"){
+      alert("Card download library could not load. Please refresh and try again.");
       return;
     }
 
-    const response = await fetch(FUNCTION_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_PUBLISHABLE_KEY
+    button.disabled = true;
+    button.innerHTML = "<span>⏳</span><span>Preparing Card...</span>";
+
+    const frontCanvas = await captureFace(frontFace);
+    const backCanvas = await captureFace(backFace);
+
+    const finalCanvas = document.createElement("canvas");
+
+    finalCanvas.width = 1050;
+    finalCanvas.height = 1320;
+
+    const context = finalCanvas.getContext("2d");
+
+    context.fillStyle = "#ffffff";
+    context.fillRect(0,0,finalCanvas.width,finalCanvas.height);
+
+    context.drawImage(
+      frontCanvas,
+      0,0,
+      1050,660
+    );
+
+    context.drawImage(
+      backCanvas,
+      0,660,
+      1050,660
+    );
+
+    const memberName =
+      document.getElementById("memberName").textContent || "Member";
+
+    const safeName = memberName
+      .replace(/[^a-z0-9]/gi,"-")
+      .replace(/-+/g,"-");
+
+    const link = document.createElement("a");
+
+    link.download =
+      "Omkar-Club-" + safeName + "-Front-Back.png";
+
+    link.href = finalCanvas.toDataURL("image/png");
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+  }catch(error){
+
+    console.error("Card download error:",error);
+
+    alert(
+      "Card download failed. Please check your internet connection and try again."
+    );
+
+  }finally{
+
+    button.disabled = false;
+    button.innerHTML = originalText;
+  }
+}
+
+/* DOWNLOAD BUTTON RIPPLE */
+document.getElementById("downloadButton")
+.addEventListener("click",function(event){
+
+  const rect = this.getBoundingClientRect();
+  const size = Math.max(rect.width,rect.height);
+
+  const ripple = document.createElement("span");
+  ripple.className = "ripple";
+
+  ripple.style.width = ripple.style.height = size+"px";
+  ripple.style.left =
+    (event.clientX-rect.left-size/2)+"px";
+  ripple.style.top =
+    (event.clientY-rect.top-size/2)+"px";
+
+  this.appendChild(ripple);
+
+  setTimeout(()=>ripple.remove(),600);
+
+  downloadCard();
+});
+
+/* LOAD MEMBER DATA */
+async function loadMemberCard(){
+
+  try{
+
+    const memberId =
+      new URLSearchParams(window.location.search).get("id");
+
+    if(!memberId){
+      showError("Invalid Member Link","Member ID is missing.");
+      return;
+    }
+
+    const response = await fetch(FUNCTION_URL,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":SUPABASE_PUBLISHABLE_KEY
       },
-      body: JSON.stringify({
-        member_id: memberId
+      body:JSON.stringify({
+        member_id:memberId
       })
     });
 
     const result = await response.json();
 
-    if (!response.ok || !result.success || !result.member) {
+    if(!response.ok || !result.success || !result.member){
+
       showError(
-        response.status === 404
+        response.status===404
           ? "Member Not Found"
           : "Unable to Load Card",
         result.error || "Please try again later."
       );
+
       return;
     }
 
     const member = result.member;
     const name = member.full_name?.trim() || "Member";
+
+    currentMemberId = String(member.id || memberId);
 
     document.getElementById("memberName").textContent = name;
 
@@ -669,14 +966,15 @@ async function loadMemberCard() {
       member.post?.trim() || "Club Member";
 
     const compactId = String(member.id || "")
-      .replace(/-/g, "")
-      .slice(0, 9)
+      .replace(/-/g,"")
+      .slice(0,9)
       .toUpperCase();
 
-    document.getElementById("memberId").textContent =
-      compactId.length === 9
-        ? compactId.slice(0, 8) + "-" + compactId.slice(8)
-        : compactId || "—";
+    const displayId = compactId.length===9
+      ? compactId.slice(0,8)+"-"+compactId.slice(8)
+      : compactId || "—";
+
+    document.getElementById("memberId").textContent = displayId;
 
     document.getElementById("memberPhone").textContent =
       member.phone?.trim() || "—";
@@ -687,47 +985,76 @@ async function loadMemberCard() {
     document.getElementById("memberStatus").textContent =
       String(member.status || "approved").toUpperCase();
 
+    document.getElementById("initials").textContent =
+      getInitials(name);
+
+    document.getElementById("barcodeText").textContent =
+      "ID: "+displayId;
+
+    /* MEMBER PHOTO */
     const photo = document.getElementById("photo");
-    const initials = document.getElementById("initials");
 
-    initials.textContent = getInitials(name);
-
-    if (
-      typeof member.avatar_url === "string" &&
+    if(
+      typeof member.avatar_url==="string" &&
       /^https:\/\//i.test(member.avatar_url)
-    ) {
+    ){
+
       const img = document.createElement("img");
+
       img.alt = "Member Profile Photo";
       img.crossOrigin = "anonymous";
       img.referrerPolicy = "no-referrer";
 
-      img.onload = () => photo.replaceChildren(img);
-      img.onerror = () =>
+      img.onload = ()=>photo.replaceChildren(img);
+
+      img.onerror = ()=>{
         console.warn("Profile photo could not load.");
+      };
 
       img.src = member.avatar_url;
     }
 
-    loading.classList.add("hidden");
-    memberContent.classList.remove("hidden");
-    cardActions.classList.remove("hidden");
-
+    /* QR CODE */
     const qrBox = document.getElementById("qrcode");
     qrBox.innerHTML = "";
 
-    if (typeof QRCode !== "undefined") {
-      new QRCode(qrBox, {
-        text: window.location.href,
-        width: 40,
-        height: 40,
-        colorDark: "#123c2a",
-        colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.M
+    if(typeof QRCode!=="undefined"){
+
+      new QRCode(qrBox,{
+        text:window.location.href,
+        width:40,
+        height:40,
+        colorDark:"#123c2a",
+        colorLight:"#ffffff",
+        correctLevel:QRCode.CorrectLevel.M
       });
     }
 
-  } catch (error) {
-    console.error("Member Card Error:", error);
+    /* MEMBER BARCODE */
+    if(typeof JsBarcode!=="undefined"){
+
+      JsBarcode("#memberBarcode",currentMemberId,{
+        format:"CODE128",
+        lineColor:"#173c2a",
+        background:"#ffffff",
+        width:1.25,
+        height:25,
+        displayValue:false,
+        margin:0
+      });
+
+    }else{
+
+      document.getElementById("barcodeText").textContent =
+        "MEMBER ID: "+displayId;
+    }
+
+    loading.classList.add("hidden");
+    memberArea.classList.remove("hidden");
+
+  }catch(error){
+
+    console.error("Member Card Error:",error);
 
     showError(
       "Connection Error",
