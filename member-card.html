@@ -13,9 +13,7 @@
 :root{
   --green:#086b43;
   --green-dark:#064b32;
-  --green-light:#e8f4eb;
   --text:#183d2d;
-  --muted:#82958a;
 }
 
 body{
@@ -26,7 +24,7 @@ body{
     #f2f7f4;
   font-family:Arial,Helvetica,sans-serif;
   color:var(--text);
-  padding:45px 15px 35px;
+  padding:30px 12px;
   display:flex;
   justify-content:center;
   align-items:flex-start;
@@ -34,68 +32,74 @@ body{
 
 .page{
   width:100%;
-  max-width:420px;
+  max-width:360px;
   margin:auto;
-  animation:pageEnter .65s ease both;
+  animation:pageEnter .55s ease both;
 }
 
 @keyframes pageEnter{
-  from{opacity:0;transform:translateY(22px)}
+  from{opacity:0;transform:translateY(15px)}
   to{opacity:1;transform:translateY(0)}
 }
 
+/* TOP CLUB BRAND */
 .brand-heading{
   text-align:center;
-  margin-bottom:27px;
+  margin-bottom:20px;
 }
 
 .brand-symbol{
-  width:48px;
-  height:48px;
-  margin:0 auto 11px;
-  border-radius:16px;
+  width:46px;
+  height:46px;
+  margin:0 auto 9px;
+  border-radius:13px;
+  background:#fff;
   display:grid;
   place-items:center;
-  color:#fff;
-  background:linear-gradient(145deg,#138452,#075b39);
-  box-shadow:0 7px 18px #086b4330;
-  font-size:25px;
+  overflow:hidden;
+  box-shadow:0 5px 15px #086b4320;
+  border:1px solid #e0ebe3;
+}
+
+.brand-symbol img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:block;
 }
 
 .brand-heading h1{
-  font-size:19px;
-  letter-spacing:2px;
+  font-size:17px;
+  letter-spacing:1.8px;
   color:#17573a;
   font-weight:800;
 }
 
 .brand-heading p{
-  margin-top:6px;
+  margin-top:5px;
   color:#87998e;
-  font-size:12px;
-  letter-spacing:.3px;
+  font-size:10px;
 }
 
+/* MEMBER CARD */
 .member-card{
   width:100%;
   overflow:hidden;
   border:1px solid #d8e8dd;
-  border-radius:23px;
+  border-radius:19px;
   background:#fff;
-  box-shadow:
-    0 15px 40px rgba(24,75,46,.10),
-    0 3px 9px rgba(24,75,46,.035);
-  transition:transform .3s ease,box-shadow .3s ease;
+  box-shadow:0 12px 30px rgba(24,75,46,.10);
+  transition:transform .25s ease,box-shadow .25s ease;
 }
 
 .member-card:hover{
-  transform:translateY(-3px);
-  box-shadow:0 20px 48px rgba(24,75,46,.14);
+  transform:translateY(-2px);
+  box-shadow:0 16px 35px rgba(24,75,46,.13);
 }
 
 .card-header{
-  min-height:86px;
-  padding:15px 19px;
+  min-height:72px;
+  padding:12px 15px;
   background:linear-gradient(120deg,#075c3a,#0b8050);
   display:flex;
   justify-content:space-between;
@@ -107,61 +111,62 @@ body{
 .card-header:after{
   content:"";
   position:absolute;
-  width:180px;
-  height:180px;
-  right:30px;
-  top:-125px;
+  width:150px;
+  height:150px;
+  right:25px;
+  top:-110px;
   border:1px solid rgba(255,255,255,.13);
   border-radius:50%;
-  box-shadow:0 0 0 20px rgba(255,255,255,.035),
-             0 0 0 40px rgba(255,255,255,.025);
+  box-shadow:0 0 0 18px rgba(255,255,255,.035),
+             0 0 0 36px rgba(255,255,255,.025);
 }
 
 .club-name{
   color:#fff;
-  font-size:21px;
+  font-size:18px;
   font-weight:800;
-  letter-spacing:1.3px;
+  letter-spacing:1px;
   position:relative;
   z-index:1;
 }
 
 .card-subtitle{
   color:rgba(255,255,255,.78);
-  font-size:9px;
-  letter-spacing:1.1px;
-  margin-top:6px;
+  font-size:8px;
+  letter-spacing:.9px;
+  margin-top:5px;
   position:relative;
   z-index:1;
 }
 
 .qr-container{
-  width:55px;
-  height:55px;
-  border-radius:11px;
+  width:49px;
+  height:49px;
+  border-radius:9px;
   background:#fff;
-  padding:5px;
+  padding:4px;
   display:flex;
   align-items:center;
   justify-content:center;
   flex-shrink:0;
   position:relative;
   z-index:2;
-  box-shadow:0 3px 10px #002c1a35;
+  box-shadow:0 3px 9px #002c1a35;
 }
 
 #qrcode canvas,#qrcode img{
-  width:45px!important;
-  height:45px!important;
+  width:41px!important;
+  height:41px!important;
   display:block;
 }
 
+/* CARD DETAILS */
 .card-content{
-  min-height:205px;
-  padding:24px 22px 19px;
+  min-height:175px;
+  padding:19px 16px 15px;
   display:grid;
-  grid-template-columns:105px minmax(0,1fr);
-  column-gap:21px;
+  grid-template-columns:88px minmax(0,1fr);
+  column-gap:14px;
   align-items:start;
 }
 
@@ -172,9 +177,9 @@ body{
 }
 
 .profile-photo{
-  width:105px;
-  height:132px;
-  border-radius:13px;
+  width:88px;
+  height:112px;
+  border-radius:11px;
   border:1px solid #cbded0;
   background:linear-gradient(145deg,#e8f3eb,#d9ebdf);
   overflow:hidden;
@@ -182,7 +187,7 @@ body{
   align-items:center;
   justify-content:center;
   color:#246443;
-  font-size:30px;
+  font-size:26px;
   font-weight:bold;
 }
 
@@ -193,12 +198,12 @@ body{
 }
 
 .status{
-  margin-top:10px;
-  padding:6px 12px;
+  margin-top:8px;
+  padding:5px 10px;
   border-radius:30px;
   background:#e4f3e9;
   color:#087443;
-  font-size:9px;
+  font-size:8px;
   font-weight:800;
   white-space:nowrap;
   letter-spacing:.3px;
@@ -206,12 +211,12 @@ body{
 
 .member-info{
   min-width:0;
-  padding-top:7px;
+  padding-top:5px;
 }
 
 .member-name{
   color:#183d2d;
-  font-size:20px;
+  font-size:17px;
   line-height:1.3;
   font-weight:800;
   overflow-wrap:anywhere;
@@ -219,9 +224,9 @@ body{
 
 .member-post{
   color:#087044;
-  font-size:12px;
+  font-size:10px;
   line-height:1.5;
-  margin-top:7px;
+  margin-top:5px;
   font-weight:600;
   overflow-wrap:anywhere;
 }
@@ -230,17 +235,17 @@ body{
   height:1px;
   width:100%;
   background:#e3ece5;
-  margin:12px 0 10px;
+  margin:9px 0 8px;
 }
 
 .detail-row{
   display:grid;
-  grid-template-columns:53px minmax(0,1fr);
-  column-gap:6px;
+  grid-template-columns:43px minmax(0,1fr);
+  column-gap:5px;
   align-items:start;
-  margin-bottom:8px;
-  font-size:10px;
-  line-height:1.5;
+  margin-bottom:7px;
+  font-size:9px;
+  line-height:1.45;
 }
 
 .detail-label{
@@ -257,23 +262,24 @@ body{
 
 .card-footer{
   border-top:1px solid #edf2ee;
-  padding:11px 18px;
+  padding:9px 14px;
   display:flex;
   align-items:center;
   justify-content:space-between;
   color:#9aaa9f;
-  font-size:9px;
-  letter-spacing:.4px;
+  font-size:8px;
+  letter-spacing:.3px;
 }
 
 .card-footer strong{
   color:#347653;
-  font-size:10px;
+  font-size:9px;
 }
 
+/* DOWNLOAD BUTTON */
 .card-actions{
   width:100%;
-  margin-top:22px;
+  margin-top:17px;
   display:flex;
   justify-content:center;
 }
@@ -281,34 +287,36 @@ body{
 .download-button{
   position:relative;
   overflow:hidden;
-  min-height:43px;
-  padding:0 21px;
+  min-height:38px;
+  padding:0 17px;
   border:1px solid #087044;
-  border-radius:12px;
+  border-radius:10px;
   background:linear-gradient(135deg,#0b8050,#08623d);
   color:#fff;
-  font-size:12px;
+  font-size:11px;
   font-weight:700;
-  letter-spacing:.2px;
   cursor:pointer;
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  gap:9px;
-  box-shadow:0 5px 13px rgba(8,112,68,.17);
-  transition:transform .2s ease,box-shadow .2s ease,background .2s ease;
+  gap:7px;
+  box-shadow:0 4px 11px rgba(8,112,68,.17);
+  transition:transform .2s ease,box-shadow .2s ease;
   -webkit-tap-highlight-color:transparent;
 }
 
 .download-button:hover{
-  background:linear-gradient(135deg,#086b43,#064b32);
   transform:translateY(-2px);
-  box-shadow:0 8px 19px rgba(8,112,68,.25);
+  box-shadow:0 7px 16px rgba(8,112,68,.23);
 }
 
 .download-button:active{
   transform:scale(.96);
-  box-shadow:0 2px 7px rgba(8,112,68,.2);
+}
+
+.download-button:disabled{
+  cursor:wait;
+  opacity:.7;
 }
 
 .download-button:focus-visible{
@@ -317,7 +325,7 @@ body{
 }
 
 .download-icon{
-  font-size:16px;
+  font-size:14px;
   line-height:1;
 }
 
@@ -336,54 +344,71 @@ body{
 
 .database-note{
   text-align:center;
-  margin:19px 10px 0;
+  margin:14px 8px 0;
   color:#91a398;
-  font-size:10px;
-  line-height:1.7;
+  font-size:9px;
+  line-height:1.6;
 }
 
 .state{
   text-align:center;
-  padding:45px 18px;
+  padding:38px 15px;
   color:#71877a;
-  font-size:13px;
+  font-size:12px;
   line-height:1.8;
 }
 
 .state h2{
   color:#17442a;
-  font-size:19px;
-  margin-bottom:10px;
+  font-size:17px;
+  margin-bottom:8px;
 }
 
 .hidden{display:none!important}
 
-@media(max-width:380px){
-  body{padding:28px 12px}
+/* SMALL PHONES */
+@media(max-width:340px){
+  body{padding:22px 9px}
+
   .card-content{
-    grid-template-columns:91px minmax(0,1fr);
-    column-gap:14px;
-    padding:20px 14px 16px;
+    grid-template-columns:78px minmax(0,1fr);
+    column-gap:10px;
+    padding:16px 11px 13px;
   }
-  .profile-photo{width:91px;height:122px}
-  .member-name{font-size:18px}
-  .member-post{font-size:11px}
-  .detail-row{grid-template-columns:47px minmax(0,1fr);font-size:9px}
-  .club-name{font-size:19px}
+
+  .profile-photo{
+    width:78px;
+    height:103px;
+  }
+
+  .member-name{font-size:15px}
+  .member-post{font-size:9px}
+  .detail-row{
+    grid-template-columns:39px minmax(0,1fr);
+    font-size:8px;
+  }
+
+  .club-name{font-size:16px}
 }
 
+/* REDUCED MOTION */
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{
     animation-duration:.01ms!important;
     animation-iteration-count:1!important;
     transition-duration:.01ms!important;
-    scroll-behavior:auto!important;
   }
 }
 
+/* PRINT */
 @media print{
   body{padding:0;background:white}
-  .brand-heading,.card-actions,.database-note{display:none!important}
+  .brand-heading,.card-actions,.database-note{
+    display:none!important;
+  }
+
+  .page{max-width:360px}
+
   .member-card{
     box-shadow:none;
     border:1px solid #d9e6dd;
@@ -398,7 +423,13 @@ body{
 <main class="page">
 
   <header class="brand-heading">
-    <div class="brand-symbol">ॐ</div>
+    <div class="brand-symbol">
+      <img
+        src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/omkar-logo.jpg"
+        alt="Omkar Club Logo"
+        crossorigin="anonymous"
+      >
+    </div>
     <h1>OMKAR CLUB</h1>
     <p>Official Member Identity Card</p>
   </header>
@@ -523,7 +554,6 @@ async function downloadCard() {
 
   try {
     button.disabled = true;
-    button.style.opacity = ".7";
 
     if (typeof html2canvas === "undefined") {
       window.print();
@@ -554,23 +584,29 @@ async function downloadCard() {
     window.print();
   } finally {
     button.disabled = false;
-    button.style.opacity = "1";
   }
 }
 
-document.getElementById("downloadButton").addEventListener("click", function(event) {
-  const rect = this.getBoundingClientRect();
-  const size = Math.max(rect.width, rect.height);
-  const ripple = document.createElement("span");
+/* BUTTON CLICK EFFECT */
+document.getElementById("downloadButton")
+  .addEventListener("click", function(event) {
 
-  ripple.className = "ripple";
-  ripple.style.width = ripple.style.height = size + "px";
-  ripple.style.left = (event.clientX - rect.left - size / 2) + "px";
-  ripple.style.top = (event.clientY - rect.top - size / 2) + "px";
+    const rect = this.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
 
-  this.appendChild(ripple);
-  setTimeout(() => ripple.remove(), 600);
-});
+    const ripple = document.createElement("span");
+    ripple.className = "ripple";
+
+    ripple.style.width = ripple.style.height = size + "px";
+    ripple.style.left =
+      (event.clientX - rect.left - size / 2) + "px";
+    ripple.style.top =
+      (event.clientY - rect.top - size / 2) + "px";
+
+    this.appendChild(ripple);
+
+    setTimeout(() => ripple.remove(), 600);
+  });
 
 async function loadMemberCard() {
   try {
@@ -597,7 +633,9 @@ async function loadMemberCard() {
 
     if (!response.ok || !result.success || !result.member) {
       showError(
-        response.status === 404 ? "Member Not Found" : "Unable to Load Card",
+        response.status === 404
+          ? "Member Not Found"
+          : "Unable to Load Card",
         result.error || "Please try again later."
       );
       return;
@@ -641,9 +679,13 @@ async function loadMemberCard() {
     ) {
       const img = document.createElement("img");
       img.alt = "Member Profile Photo";
+      img.crossOrigin = "anonymous";
       img.referrerPolicy = "no-referrer";
+
       img.onload = () => photo.replaceChildren(img);
-      img.onerror = () => console.warn("Profile photo could not load.");
+      img.onerror = () =>
+        console.warn("Profile photo could not load.");
+
       img.src = member.avatar_url;
     }
 
@@ -657,8 +699,8 @@ async function loadMemberCard() {
     if (typeof QRCode !== "undefined") {
       new QRCode(qrBox, {
         text: window.location.href,
-        width: 45,
-        height: 45,
+        width: 41,
+        height: 41,
         colorDark: "#123c2a",
         colorLight: "#ffffff",
         correctLevel: QRCode.CorrectLevel.M
@@ -667,6 +709,7 @@ async function loadMemberCard() {
 
   } catch (error) {
     console.error("Member Card Error:", error);
+
     showError(
       "Connection Error",
       "Unable to connect. Please check your internet."
