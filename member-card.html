@@ -87,7 +87,7 @@ body{
   height:220px;
   max-width:100%;
   margin:0 auto;
-  perspective:1100px;
+  perspective:1400px;
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
   outline:none;
@@ -98,7 +98,8 @@ body{
   width:100%;
   height:100%;
   transform-style:preserve-3d;
-  transition:transform .75s cubic-bezier(.2,.75,.25,1);
+  transition:transform 1.15s cubic-bezier(.22,.75,.22,1);
+  will-change:transform;
 }
 
 .flip-scene.flipped .flip-inner{
@@ -119,13 +120,10 @@ body{
   -webkit-backface-visibility:hidden;
 }
 
-.front-face{
-  transform:rotateY(0deg);
-}
-
+.front-face{transform:rotateY(0deg)}
 .back-face{
   transform:rotateY(180deg);
-  background:#fff;
+  background:#F5FAF6;
 }
 
 /* FRONT HEADER */
@@ -317,132 +315,136 @@ body{
   font-size:9px;
 }
 
-/* BACK SIDE */
-.back-top{
-  height:43px;
-  background:linear-gradient(120deg,#075c3a,#0b8050);
+/* BACK SIDE - SAME AS APP */
+.back-face{
+  background:#F5FAF6;
+  padding:7px;
+}
+
+.back-layout{
+  height:100%;
+  display:grid;
+  grid-template-rows:40px 42px 42px minmax(0,1fr);
+  gap:3px;
+}
+
+/* DISCLAIMER */
+.back-disclaimer{
+  background:#E7F2EA;
+  border:1px solid #A9CDB4;
+  border-radius:5px;
+  padding:3px 6px;
   display:flex;
   align-items:center;
   justify-content:center;
-  gap:8px;
-  padding:5px 12px;
-}
-
-.back-logo{
-  width:30px;
-  height:30px;
-  border-radius:6px;
-  background:#fff;
-  object-fit:contain;
-  padding:2px;
-}
-
-.back-heading{
-  color:#fff;
   text-align:center;
-  font-size:13px;
-  font-weight:800;
-  letter-spacing:.7px;
-}
-
-.back-heading small{
-  display:block;
-  font-size:7px;
-  font-weight:500;
-  letter-spacing:1px;
-  margin-top:2px;
-  color:#d9eee2;
-}
-
-.back-content{
-  height:151px;
-  padding:9px 13px 5px;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-}
-
-.back-instructions{
-  color:#455c4d;
-  font-size:9px;
-  line-height:1.45;
-  text-align:justify;
-}
-
-.back-section-title{
-  font-size:9px;
-  font-weight:800;
-  color:#0b6b43;
-  margin-bottom:3px;
-}
-
-.back-contact{
-  border-top:1px solid #e4ece6;
-  padding-top:5px;
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:4px 8px;
-  color:#53685a;
+  color:#244B34;
   font-size:8px;
   line-height:1.35;
 }
 
-.back-contact strong{
-  color:#245b38;
+/* MEMBER ADDRESS */
+.back-address{
+  background:#fff;
+  border:1px solid #A9CDB4;
+  border-radius:5px;
+  padding:4px 7px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  overflow:hidden;
 }
 
-.back-bottom{
+.back-address-title{
+  color:#0B6B3A;
+  font-size:7px;
+  font-weight:800;
+  letter-spacing:.8px;
+  margin-bottom:2px;
+}
+
+.back-address-value{
+  color:#244B34;
+  font-size:9px;
+  line-height:1.25;
+  overflow:hidden;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow-wrap:anywhere;
+}
+
+/* SIGNATURE AND RECEIVING DATE */
+.back-signature-row{
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:10px;
+  column-gap:8px;
   align-items:end;
-  padding-top:4px;
-}
-
-.signature{
-  text-align:center;
-  color:#52675a;
-  font-size:7px;
-  border-top:1px solid #9aafa0;
-  padding-top:3px;
-}
-
-.signature-line{
-  height:13px;
-}
-
-.barcode-area{
-  text-align:center;
   min-width:0;
 }
 
-#memberBarcode{
-  width:100%;
-  height:30px;
-  display:block;
-}
-
-.barcode-id{
-  color:#52675a;
-  font-size:7px;
-  letter-spacing:.7px;
-  margin-top:1px;
-  font-weight:700;
-}
-
-.back-footer{
-  height:24px;
-  border-top:1px solid #edf2ee;
-  padding:0 10px;
+.signature-block,
+.receiving-block{
   display:flex;
-  justify-content:space-between;
+  flex-direction:column;
+  justify-content:flex-end;
   align-items:center;
-  color:#82958a;
-  font-size:7px;
-  letter-spacing:.3px;
+  min-width:0;
+  gap:0;
 }
 
-.back-footer strong{color:#347653}
+.signature-image{
+  width:86px;
+  height:32px;
+  display:block;
+  object-fit:contain;
+  object-position:center bottom;
+  margin:0;
+}
+
+.signature-caption,
+.receiving-caption{
+  color:#244B34;
+  font-size:8px;
+  line-height:10px;
+  font-weight:700;
+  text-align:center;
+  margin:0;
+  padding:0;
+}
+
+.receiving-date{
+  height:32px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  color:#244B34;
+  font-size:11px;
+  line-height:14px;
+  font-weight:700;
+  margin:0;
+  padding:0 0 1px;
+}
+
+/* BARCODE */
+.back-barcode{
+  min-height:0;
+  background:#fff;
+  border:1px solid #C8DDCE;
+  border-radius:5px;
+  padding:3px 4px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+
+#memberBarcode{
+  display:block;
+  width:100%;
+  height:48px;
+  max-height:100%;
+}
 
 /* FLIP HINT */
 .flip-hint{
@@ -652,59 +654,43 @@ body{
 
         </section>
 
-        <!-- BACK SIDE -->
+        <!-- BACK SIDE - MATCHING ANDROID APP -->
         <section class="card-face back-face" id="backFace">
 
-          <div class="back-top">
-            <img
-              class="back-logo"
-              src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/omkar-logo.jpg"
-              alt="Omkar Club Logo"
-              crossorigin="anonymous">
+          <div class="back-layout">
 
-            <div class="back-heading">
-              ঔঁ-কার ক্লাব
-              <small>MEMBER IDENTITY CARD · REVERSE</small>
-            </div>
-          </div>
-
-          <div class="back-content">
-
-            <div>
-              <div class="back-section-title">কার্ড ব্যবহারের নির্দেশাবলি</div>
-              <p class="back-instructions">
-                এই কার্ডটি ঔঁ-কার ক্লাবের সদস্য পরিচয়ের জন্য প্রদান করা হয়েছে।
-                প্রয়োজন হলে ক্লাব কর্তৃপক্ষের কাছে কার্ডটি প্রদর্শন করতে হবে।
-                কার্ডটি হারিয়ে গেলে বা নষ্ট হলে ক্লাব কর্তৃপক্ষকে অবহিত করতে হবে।
-                এই কার্ডটি হস্তান্তরযোগ্য নয়।
-              </p>
+            <div class="back-disclaimer">
+              This card is the identity of its registered member of Omkar Club.
+              It is intended for membership identification.
             </div>
 
-            <div class="back-contact">
-              <div><strong>ঠিকানা:</strong> ঘোষপট্টি, শেরপুর-২১০০</div>
-              <div><strong>ই-মেইল:</strong> omkarclub2k23@gmail.com</div>
-              <div><strong>পরিচয়:</strong> ক্লাবের নিবন্ধিত সদস্য</div>
-              <div><strong>ওয়েবসাইট:</strong> omkar-club.vercel.app</div>
+            <div class="back-address">
+              <div class="back-address-title">ADDRESS:</div>
+              <div class="back-address-value" id="backAddress">—</div>
             </div>
 
-            <div class="back-bottom">
+            <div class="back-signature-row">
 
-              <div class="signature">
-                <div class="signature-line"></div>
-                অনুমোদিত কর্তৃপক্ষের স্বাক্ষর
+              <div class="signature-block">
+                <img
+                  class="signature-image"
+                  src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/authorized_signature.png"
+                  alt="Authorized Signature"
+                  crossorigin="anonymous">
+                <div class="signature-caption">Authorized Signature</div>
               </div>
 
-              <div class="barcode-area">
-                <svg id="memberBarcode"></svg>
-                <div class="barcode-id" id="barcodeText">MEMBER ID</div>
+              <div class="receiving-block">
+                <div class="receiving-date">10-12-2026</div>
+                <div class="receiving-caption">Receiving Date</div>
               </div>
 
             </div>
-          </div>
 
-          <div class="back-footer">
-            <span>FOR CLUB MEMBERSHIP PURPOSES ONLY</span>
-            <strong>OMKAR CLUB</strong>
+            <div class="back-barcode">
+              <svg id="memberBarcode"></svg>
+            </div>
+
           </div>
 
         </section>
@@ -739,7 +725,7 @@ const SUPABASE_URL =
   "https://ckxhvupdrifrzgolnqsw.supabase.co";
 
 const SUPABASE_PUBLISHABLE_KEY =
-  "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+  "sb_publishable_LiMYNM7y4x9qm97I4T-wwxKp2IHL";
 
 const FUNCTION_URL =
   SUPABASE_URL + "/functions/v1/public-member-card";
@@ -849,17 +835,8 @@ async function downloadCard(){
     context.fillStyle = "#ffffff";
     context.fillRect(0,0,finalCanvas.width,finalCanvas.height);
 
-    context.drawImage(
-      frontCanvas,
-      0,0,
-      1050,660
-    );
-
-    context.drawImage(
-      backCanvas,
-      0,660,
-      1050,660
-    );
+    context.drawImage(frontCanvas,0,0,1050,660);
+    context.drawImage(backCanvas,0,660,1050,660);
 
     const memberName =
       document.getElementById("memberName").textContent || "Member";
@@ -979,17 +956,19 @@ async function loadMemberCard(){
     document.getElementById("memberPhone").textContent =
       member.phone?.trim() || "—";
 
+    const memberAddress = member.address?.trim() || "Address not available";
+
     document.getElementById("memberAddress").textContent =
       member.address?.trim() || "—";
+
+    document.getElementById("backAddress").textContent =
+      memberAddress;
 
     document.getElementById("memberStatus").textContent =
       String(member.status || "approved").toUpperCase();
 
     document.getElementById("initials").textContent =
       getInitials(name);
-
-    document.getElementById("barcodeText").textContent =
-      "ID: "+displayId;
 
     /* MEMBER PHOTO */
     const photo = document.getElementById("photo");
@@ -1038,15 +1017,11 @@ async function loadMemberCard(){
         lineColor:"#173c2a",
         background:"#ffffff",
         width:1.25,
-        height:25,
+        height:40,
         displayValue:false,
         margin:0
       });
 
-    }else{
-
-      document.getElementById("barcodeText").textContent =
-        "MEMBER ID: "+displayId;
     }
 
     loading.classList.add("hidden");
