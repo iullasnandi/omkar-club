@@ -2,508 +2,463 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f2f7f4">
-  <title>Member Details | Omkar Club</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2f7f4">
+<title>Member Details | Omkar Club</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-    body {
-      min-height: 100vh;
-      padding: 30px 16px 24px;
-      background: #f2f7f4;
-      font-family: Arial, Helvetica, sans-serif;
-      color: #183d2d;
-    }
+body {
+  min-height: 100vh;
+  background: #f2f7f4;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #183d2d;
+  padding: 0 12px 35px;
+}
 
-    .page {
-      width: 100%;
-      max-width: 440px;
-      margin: auto;
-    }
+.page {
+  width: 100%;
+  max-width: 408px;
+  margin: auto;
+}
 
-    .page-header {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-      margin: 8px 3px 90px;
-    }
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 70px;
+  margin-bottom: 225px;
+}
 
-    .back-icon {
-      width: 51px;
-      height: 51px;
-      border: 1px solid #dce9df;
-      border-radius: 17px;
-      background: #fff;
-      color: #176b45;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
-      flex-shrink: 0;
-    }
+.back-icon {
+  width: 51px;
+  height: 51px;
+  border: 1px solid #dce9df;
+  border-radius: 17px;
+  background: white;
+  color: #087044;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+}
 
-    .page-header h1 {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: .5px;
-    }
+.page-header h1 {
+  font-size: 20px;
+  font-weight: 700;
+}
 
-    .page-header p {
-      color: #84968a;
-      font-size: 14px;
-      margin-top: 5px;
-    }
+.page-header p {
+  color: #84968a;
+  font-size: 14px;
+  margin-top: 5px;
+}
 
-    .member-card {
-      overflow: hidden;
-      width: 100%;
-      border: 1px solid #d9e6dd;
-      border-radius: 23px;
-      background: #fff;
-      box-shadow: 0 3px 8px rgba(25, 65, 44, .04);
-    }
+.member-card {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #d9e6dd;
+  border-radius: 21px;
+  background: #fff;
+  box-shadow: 0 3px 8px rgba(25,65,44,.04);
+}
 
-    .card-header {
-      min-height: 98px;
-      padding: 17px 17px 14px 19px;
-      background: #086b43;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
+.card-header {
+  height: 67px;
+  padding: 8px 17px 8px 18px;
+  background: #086b43;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
-    .club-name {
-      color: #fff;
-      font-size: 21px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-    }
+.club-name {
+  color: white;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
 
-    .card-subtitle {
-      color: rgba(255,255,255,.78);
-      font-size: 10px;
-      letter-spacing: .8px;
-      margin-top: 7px;
-    }
+.card-subtitle {
+  color: rgba(255,255,255,.85);
+  font-size: 9px;
+  letter-spacing: .5px;
+  margin-top: 5px;
+}
 
-    .qr-container {
-      width: 68px;
-      height: 68px;
-      border-radius: 10px;
-      background: #fff;
-      padding: 5px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+.qr-container {
+  width: 49px;
+  height: 49px;
+  border-radius: 9px;
+  background: white;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 
-    #qrcode canvas,
-    #qrcode img {
-      width: 58px !important;
-      height: 58px !important;
-      display: block;
-    }
+#qrcode canvas,
+#qrcode img {
+  width: 43px !important;
+  height: 43px !important;
+  display: block;
+}
 
-    .card-content {
-      padding: 24px 22px 25px;
-      min-height: 265px;
-      display: grid;
-      grid-template-columns: 121px minmax(0, 1fr);
-      gap: 19px;
-    }
+.card-content {
+  height: 188px;
+  padding: 22px 24px 8px;
+  display: grid;
+  grid-template-columns: 102px minmax(0,1fr);
+  column-gap: 23px;
+}
 
-    .photo-column {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
+.photo-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
 
-    .profile-photo {
-      width: 121px;
-      height: 142px;
-      border-radius: 13px;
-      border: 1px solid #cbded0;
-      background: #e7f2e9;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #246443;
-      font-size: 34px;
-      font-weight: bold;
-    }
+.profile-photo {
+  width: 102px;
+  height: 130px;
+  border-radius: 12px;
+  border: 1px solid #cbded0;
+  background: #e7f2e9;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #246443;
+  font-size: 30px;
+  font-weight: bold;
+}
 
-    .profile-photo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+.profile-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
-    .status {
-      margin-top: 14px;
-      padding: 7px 13px;
-      border-radius: 30px;
-      background: #e4f3e9;
-      color: #087443;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: .4px;
-    }
+.status {
+  margin-top: 8px;
+  padding: 5px 13px;
+  border-radius: 30px;
+  background: #e4f3e9;
+  color: #087443;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
 
-    .member-info {
-      min-width: 0;
-      padding-top: 3px;
-    }
+.member-info {
+  min-width: 0;
+  padding-top: 3px;
+}
 
-    .member-name {
-      color: #183d2d;
-      font-size: 21px;
-      line-height: 1.2;
-      font-weight: 700;
-      overflow-wrap: anywhere;
-    }
+.member-name {
+  color: #183d2d;
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
 
-    .member-post {
-      color: #086b43;
-      font-size: 14px;
-      line-height: 1.4;
-      margin-top: 10px;
-      overflow-wrap: anywhere;
-    }
+.member-post {
+  color: #087044;
+  font-size: 13px;
+  line-height: 1.4;
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
 
-    .info-divider {
-      height: 1px;
-      width: 100%;
-      background: #dce7df;
-      margin: 14px 0;
-    }
+.info-divider {
+  height: 1px;
+  width: 100%;
+  background: #dce7df;
+  margin: 13px 0;
+}
 
-    .field-label {
-      color: #84938a;
-      font-size: 10px;
-      margin-bottom: 6px;
-      letter-spacing: .3px;
-    }
+.field-label {
+  color: #84938a;
+  font-size: 10px;
+  margin-bottom: 6px;
+}
 
-    .member-id {
-      color: #52675a;
-      font-size: 12px;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
+.member-id {
+  color: #52675a;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
 
-    .card-footer {
-      min-height: 39px;
-      border-top: 1px solid #dce8df;
-      background: #fbfdfb;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      color: #819287;
-      font-size: 9px;
-      letter-spacing: 1px;
-      text-align: center;
-      padding: 9px;
-    }
+.database-note {
+  text-align: center;
+  margin: 19px 10px 0;
+  color: #92a49a;
+  font-size: 12px;
+  line-height: 1.6;
+}
 
-    .database-note {
-      text-align: center;
-      margin: 19px 10px 0;
-      color: #92a49a;
-      font-size: 12px;
-      line-height: 1.6;
-    }
+.state {
+  text-align: center;
+  padding: 40px 18px;
+  color: #71877a;
+  font-size: 14px;
+  line-height: 1.7;
+}
 
-    .state {
-      text-align: center;
-      padding: 45px 20px;
-      color: #71877a;
-      font-size: 14px;
-      line-height: 1.7;
-    }
+.state h2 {
+  color: #17442a;
+  font-size: 19px;
+  margin-bottom: 10px;
+}
 
-    .state h2 {
-      color: #17442a;
-      font-size: 19px;
-      margin-bottom: 10px;
-    }
+.hidden {
+  display: none !important;
+}
 
-    .hidden {
-      display: none !important;
-    }
+@media (max-width: 380px) {
+  .card-content {
+    grid-template-columns: 92px minmax(0,1fr);
+    column-gap: 14px;
+    padding-left: 15px;
+    padding-right: 15px;
+  }
 
-    @media (max-width: 360px) {
-      .card-content {
-        grid-template-columns: 105px minmax(0, 1fr);
-        gap: 13px;
-        padding: 20px 14px;
-      }
+  .profile-photo {
+    width: 92px;
+    height: 130px;
+  }
 
-      .profile-photo {
-        width: 105px;
-        height: 130px;
-      }
+  .member-name {
+    font-size: 18px;
+  }
 
-      .member-name {
-        font-size: 18px;
-      }
+  .member-post {
+    font-size: 12px;
+  }
+}
 
-      .member-post {
-        font-size: 13px;
-      }
-
-      .page-header {
-        margin-bottom: 65px;
-      }
-    }
-  </style>
+@media (max-height: 750px) {
+  .page-header {
+    margin-top: 35px;
+    margin-bottom: 100px;
+  }
+}
+</style>
 </head>
 
 <body>
-  <main class="page">
+<main class="page">
 
-    <header class="page-header">
-      <div class="back-icon">‹</div>
-      <div>
-        <h1>MEMBER DETAILS</h1>
-        <p>Verified Omkar Club member</p>
-      </div>
-    </header>
+  <header class="page-header">
+    <div class="back-icon">‹</div>
+    <div>
+      <h1>MEMBER DETAILS</h1>
+      <p>Verified Omkar Club member</p>
+    </div>
+  </header>
 
-    <section class="member-card">
+  <section class="member-card">
 
-      <div id="loading" class="state">
-        Loading member information...
-      </div>
+    <div id="loading" class="state">
+      Loading member information...
+    </div>
 
-      <div id="error" class="state hidden">
-        <h2 id="errorTitle">Unable to Load Card</h2>
-        <p id="errorMessage">Please try again later.</p>
-      </div>
+    <div id="error" class="state hidden">
+      <h2 id="errorTitle">Unable to Load Card</h2>
+      <p id="errorMessage">Please try again later.</p>
+    </div>
 
-      <div id="memberContent" class="hidden">
+    <div id="memberContent" class="hidden">
 
-        <div class="card-header">
-          <div>
-            <div class="club-name">OMKAR CLUB</div>
-            <div class="card-subtitle">MEMBER IDENTITY CARD</div>
-          </div>
-
-          <div class="qr-container">
-            <div id="qrcode"></div>
-          </div>
+      <div class="card-header">
+        <div>
+          <div class="club-name">OMKAR CLUB</div>
+          <div class="card-subtitle">MEMBER IDENTITY CARD</div>
         </div>
 
-        <div class="card-content">
+        <div class="qr-container">
+          <div id="qrcode"></div>
+        </div>
+      </div>
 
-          <div class="photo-column">
-            <div class="profile-photo" id="photo">
-              <span id="initials">M</span>
-            </div>
+      <div class="card-content">
 
-            <span class="status" id="memberStatus">
-              APPROVED
-            </span>
+        <div class="photo-column">
+          <div class="profile-photo" id="photo">
+            <span id="initials">M</span>
           </div>
 
-          <div class="member-info">
-            <h2 class="member-name" id="memberName">
-              Member Name
-            </h2>
-
-            <p class="member-post" id="memberPost">
-              Club Member
-            </p>
-
-            <div class="info-divider"></div>
-
-            <p class="field-label">MEMBER ID</p>
-            <p class="member-id" id="memberId">—</p>
-          </div>
-
+          <span class="status" id="memberStatus">
+            APPROVED
+          </span>
         </div>
 
-        <div class="card-footer">
-          OMKAR CLUB · UNITY · CULTURE · COMMUNITY
+        <div class="member-info">
+          <h2 class="member-name" id="memberName">Member</h2>
+          <p class="member-post" id="memberPost">Club Member</p>
+
+          <div class="info-divider"></div>
+
+          <p class="field-label">ID</p>
+          <p class="member-id" id="memberId">—</p>
         </div>
 
       </div>
-    </section>
+    </div>
+  </section>
 
-    <p class="database-note">
-      This member information was retrieved from the club database.
-    </p>
+  <p class="database-note">
+    This member information was retrieved from the club database.
+  </p>
 
-  </main>
+</main>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-  <script>
-    const SUPABASE_URL =
-      "https://ckxhvupdrifrzgolnqsw.supabase.co";
+<script>
+const SUPABASE_URL =
+  "https://ckxhvupdrifrzgolnqsw.supabase.co";
 
-    const SUPABASE_PUBLISHABLE_KEY =
-      "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
 
-    const FUNCTION_URL =
-      SUPABASE_URL + "/functions/v1/public-member-card";
+const FUNCTION_URL =
+  SUPABASE_URL + "/functions/v1/public-member-card";
 
-    const loading = document.getElementById("loading");
-    const errorBox = document.getElementById("error");
-    const memberContent = document.getElementById("memberContent");
+const loading = document.getElementById("loading");
+const errorBox = document.getElementById("error");
+const memberContent = document.getElementById("memberContent");
 
-    function showError(title, message) {
-      loading.classList.add("hidden");
-      memberContent.classList.add("hidden");
-      errorBox.classList.remove("hidden");
+function showError(title, message) {
+  loading.classList.add("hidden");
+  memberContent.classList.add("hidden");
+  errorBox.classList.remove("hidden");
 
-      document.getElementById("errorTitle").textContent = title;
-      document.getElementById("errorMessage").textContent = message;
+  document.getElementById("errorTitle").textContent = title;
+  document.getElementById("errorMessage").textContent = message;
+}
+
+function getInitials(name) {
+  return name.trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(part => part[0])
+    .join("")
+    .toUpperCase() || "M";
+}
+
+async function loadMemberCard() {
+  try {
+    const memberId =
+      new URLSearchParams(window.location.search).get("id");
+
+    if (!memberId) {
+      showError("Invalid Member Link", "Member ID is missing.");
+      return;
     }
 
-    function getInitials(name) {
-      return name.trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(part => part[0])
-        .join("")
-        .toUpperCase() || "M";
+    if (SUPABASE_PUBLISHABLE_KEY === "YOUR_SUPABASE_PUBLISHABLE_KEY") {
+      showError("Setup Required", "Publishable Key is missing.");
+      return;
     }
 
-    async function loadMemberCard() {
-      try {
-        const memberId =
-          new URLSearchParams(window.location.search).get("id");
+    const response = await fetch(FUNCTION_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_PUBLISHABLE_KEY
+      },
+      body: JSON.stringify({
+        member_id: memberId
+      })
+    });
 
-        if (!memberId) {
-          showError(
-            "Invalid Member Link",
-            "A valid Member ID was not provided."
-          );
-          return;
-        }
+    const result = await response.json();
 
-        if (
-          SUPABASE_PUBLISHABLE_KEY ===
-          "YOUR_SUPABASE_PUBLISHABLE_KEY"
-        ) {
-          showError(
-            "Website Setup Required",
-            "Supabase Publishable Key is missing."
-          );
-          return;
-        }
-
-        const response = await fetch(FUNCTION_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_PUBLISHABLE_KEY
-          },
-          body: JSON.stringify({
-            member_id: memberId
-          })
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success || !result.member) {
-          showError(
-            response.status === 404
-              ? "Member Not Found"
-              : "Unable to Load Card",
-            result.error || "Please try again later."
-          );
-          return;
-        }
-
-        const member = result.member;
-
-        const name =
-          typeof member.full_name === "string" &&
-          member.full_name.trim()
-            ? member.full_name.trim()
-            : "Member";
-
-        document.getElementById("memberName").textContent = name;
-
-        document.getElementById("memberPost").textContent =
-          typeof member.post === "string" && member.post.trim()
-            ? member.post.trim()
-            : "Club Member";
-
-        document.getElementById("memberId").textContent =
-          member.id || "—";
-
-        document.getElementById("memberStatus").textContent =
-          String(member.status || "approved").toUpperCase();
-
-        const photo = document.getElementById("photo");
-        const initials = document.getElementById("initials");
-
-        initials.textContent = getInitials(name);
-
-        if (
-          typeof member.avatar_url === "string" &&
-          /^https:\/\//i.test(member.avatar_url)
-        ) {
-          const img = document.createElement("img");
-          img.alt = "Member Profile Photo";
-          img.referrerPolicy = "no-referrer";
-
-          img.onload = () => {
-            photo.replaceChildren(img);
-          };
-
-          img.onerror = () => {
-            initials.textContent = getInitials(name);
-          };
-
-          img.src = member.avatar_url;
-        }
-
-        loading.classList.add("hidden");
-        errorBox.classList.add("hidden");
-        memberContent.classList.remove("hidden");
-
-        // QR code points to this public member card URL.
-        const qrBox = document.getElementById("qrcode");
-        qrBox.innerHTML = "";
-
-        if (typeof QRCode !== "undefined") {
-          new QRCode(qrBox, {
-            text: window.location.href,
-            width: 58,
-            height: 58,
-            colorDark: "#123c2a",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.M
-          });
-        } else {
-          qrBox.textContent = "QR";
-        }
-
-      } catch (error) {
-        console.error("Member Card Error:", error);
-
-        showError(
-          "Connection Error",
-          "Unable to connect. Please check your internet connection."
-        );
-      }
+    if (!response.ok || !result.success || !result.member) {
+      showError(
+        response.status === 404 ? "Member Not Found" : "Unable to Load Card",
+        result.error || "Please try again later."
+      );
+      return;
     }
 
-    loadMemberCard();
-  </script>
+    const member = result.member;
+    const name = member.full_name?.trim() || "Member";
+
+    document.getElementById("memberName").textContent = name;
+    document.getElementById("memberPost").textContent =
+      member.post?.trim() || "Club Member";
+
+    // Match the short ID format used by the Android card.
+    const compactId = String(member.id || "")
+      .replace(/-/g, "")
+      .slice(0, 9)
+      .toUpperCase();
+
+    document.getElementById("memberId").textContent =
+      compactId.length === 9
+        ? compactId.slice(0, 8) + "-" + compactId.slice(8)
+        : compactId || "—";
+
+    document.getElementById("memberStatus").textContent =
+      String(member.status || "approved").toUpperCase();
+
+    const photo = document.getElementById("photo");
+    const initials = document.getElementById("initials");
+
+    initials.textContent = getInitials(name);
+
+    if (
+      typeof member.avatar_url === "string" &&
+      /^https:\/\//i.test(member.avatar_url)
+    ) {
+      const img = document.createElement("img");
+      img.alt = "Member Profile Photo";
+      img.referrerPolicy = "no-referrer";
+
+      img.onload = () => photo.replaceChildren(img);
+      img.src = member.avatar_url;
+    }
+
+    loading.classList.add("hidden");
+    memberContent.classList.remove("hidden");
+
+    const qrBox = document.getElementById("qrcode");
+    qrBox.innerHTML = "";
+
+    if (typeof QRCode !== "undefined") {
+      new QRCode(qrBox, {
+        text: window.location.href,
+        width: 43,
+        height: 43,
+        colorDark: "#123c2a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+  } catch (error) {
+    console.error("Member Card Error:", error);
+    showError(
+      "Connection Error",
+      "Unable to connect. Please check your internet."
+    );
+  }
+}
+
+loadMemberCard();
+</script>
+
 </body>
 </html>
