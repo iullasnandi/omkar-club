@@ -7,6 +7,10 @@
   },
   "rewrites": [
     {
+      "source": "/member-card",
+      "destination": "/member-card.html"
+    },
+    {
       "source": "/members.html",
       "destination": "/api/members"
     }
