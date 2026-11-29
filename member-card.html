@@ -205,11 +205,12 @@ body{
   flex-direction:column;
   align-items:center;
   justify-content:center;
+  gap:3px;
 }
 
 .profile-photo{
   width:88px;
-  height:112px;
+  height:100px;
   flex-shrink:0;
   border-radius:10px;
   border:1px solid #cbded0;
@@ -227,6 +228,17 @@ body{
   width:100%;
   height:100%;
   object-fit:cover;
+  display:block;
+}
+
+/* APPROVED STATUS */
+.approval-status{
+  color:#087044;
+  font-size:8px;
+  line-height:10px;
+  font-weight:800;
+  letter-spacing:1px;
+  text-align:center;
 }
 
 .member-info{min-width:0}
@@ -301,10 +313,6 @@ body{
   padding:7px;
 }
 
-/* APP XAML MATCH:
-   Rows: 40, 42, 46, 65
-   RowSpacing: 3
-*/
 .back-layout{
   height:100%;
   display:grid;
@@ -359,12 +367,7 @@ body{
   overflow-wrap:anywhere;
 }
 
-/* SIGNATURE AND RECEIVING DATE
-   Matched with MAUI VerticalStackLayout:
-   Spacing = -5
-   VerticalOptions = End
-   Caption TranslationY = -7
-*/
+/* SIGNATURE AND RECEIVING DATE */
 .back-signature-row{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -625,6 +628,8 @@ body{
               <div class="profile-photo" id="photo">
                 <span id="initials">M</span>
               </div>
+
+              <div class="approval-status">APPROVED</div>
             </div>
 
             <div class="member-info">
@@ -789,7 +794,7 @@ async function waitForImages(container){
   }));
 }
 
-/* CAPTURE CARD SIDE */
+/* HIGH RESOLUTION CAPTURE */
 async function captureFace(face){
 
   const oldInnerTransform = flipInner.style.transform;
@@ -806,15 +811,18 @@ async function captureFace(face){
     face.style.webkitBackfaceVisibility = "visible";
 
     await new Promise(resolve=>requestAnimationFrame(resolve));
+    await new Promise(resolve=>requestAnimationFrame(resolve));
 
     return await html2canvas(face,{
-      scale:3,
+      scale:9,
       useCORS:true,
+      allowTaint:false,
       backgroundColor:"#ffffff",
       logging:false,
       width:350,
       height:220,
-      windowWidth:Math.max(document.documentElement.clientWidth,350)
+      windowWidth:Math.max(document.documentElement.clientWidth,350),
+      imageTimeout:20000
     });
 
   }finally{
@@ -825,7 +833,7 @@ async function captureFace(face){
   }
 }
 
-/* DOWNLOAD BOTH SIDES */
+/* DOWNLOAD BOTH SIDES WITH GAP */
 async function downloadCard(){
 
   const button = document.getElementById("downloadButton");
@@ -839,23 +847,54 @@ async function downloadCard(){
     }
 
     button.disabled = true;
-    button.innerHTML = "<span>⏳</span><span>Preparing Card...</span>";
+    button.innerHTML = "<span>⏳</span><span>Preparing High Quality Card...</span>";
 
     const frontCanvas = await captureFace(frontFace);
     const backCanvas = await captureFace(backFace);
 
+    /*
+      Each card side is captured at 9x resolution.
+      350 x 220 becomes approximately 3150 x 1980.
+      Gap: 20 CSS pixels x 9 = 180 pixels.
+    */
+    const exportScale = 9;
+    const gap = 20 * exportScale;
+
     const finalCanvas = document.createElement("canvas");
 
-    finalCanvas.width = 1050;
-    finalCanvas.height = 1320;
+    finalCanvas.width = frontCanvas.width;
+    finalCanvas.height =
+      frontCanvas.height + gap + backCanvas.height;
 
-    const context = finalCanvas.getContext("2d");
+    const context = finalCanvas.getContext("2d",{
+      alpha:false
+    });
+
+    if(!context){
+      throw new Error("Canvas context could not be created.");
+    }
 
     context.fillStyle = "#ffffff";
-    context.fillRect(0,0,finalCanvas.width,finalCanvas.height);
+    context.fillRect(
+      0,
+      0,
+      finalCanvas.width,
+      finalCanvas.height
+    );
 
-    context.drawImage(frontCanvas,0,0,1050,660);
-    context.drawImage(backCanvas,0,660,1050,660);
+    /* FRONT SIDE */
+    context.drawImage(
+      frontCanvas,
+      0,
+      0
+    );
+
+    /* BACK SIDE WITH 20px GAP */
+    context.drawImage(
+      backCanvas,
+      0,
+      frontCanvas.height + gap
+    );
 
     const memberName =
       document.getElementById("memberName").textContent || "Member";
@@ -867,7 +906,7 @@ async function downloadCard(){
     const link = document.createElement("a");
 
     link.download =
-      "Omkar-Club-" + safeName + "-Front-Back.png";
+      "Omkar-Club-" + safeName + "-Front-Back-4K.png";
 
     link.href = finalCanvas.toDataURL("image/png");
 
@@ -875,12 +914,15 @@ async function downloadCard(){
     link.click();
     link.remove();
 
+    finalCanvas.width = 1;
+    finalCanvas.height = 1;
+
   }catch(error){
 
     console.error("Card download error:",error);
 
     alert(
-      "Card download failed. Please check your internet connection and try again."
+      "High-quality card download failed. Please try again using a desktop browser or a device with more available memory."
     );
 
   }finally{
