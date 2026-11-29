@@ -289,7 +289,7 @@ body{
   overflow:hidden;
 }
 
-/* CLEAN FRONT FOOTER */
+/* FRONT FOOTER */
 .card-footer{
   height:24px;
   border-top:1px solid #edf2ee;
@@ -323,7 +323,7 @@ body{
   line-height:1.35;
 }
 
-/* MEMBER ADDRESS */
+/* ADDRESS */
 .back-address{
   background:#fff;
   border:1px solid #A9CDB4;
@@ -354,22 +354,21 @@ body{
   overflow-wrap:anywhere;
 }
 
-/* SIGNATURE AND RECEIVING DATE */
+/* SIGNATURE AND DATE */
 .back-signature-row{
   display:grid;
   grid-template-columns:1fr 1fr;
   column-gap:8px;
-  align-items:end;
+  align-items:start;
   min-width:0;
-  padding:0 5px 0;
-  transform:translateY(5px);
+  padding:7px 5px 0;
 }
 
 .signature-block,
 .receiving-block{
   display:flex;
   flex-direction:column;
-  justify-content:flex-end;
+  justify-content:flex-start;
   align-items:center;
   min-width:0;
   gap:0;
@@ -380,8 +379,9 @@ body{
   height:40px;
   display:block;
   object-fit:contain;
-  object-position:center bottom;
+  object-position:center center;
   margin:0;
+  padding:0;
 }
 
 .signature-caption,
@@ -396,16 +396,17 @@ body{
 }
 
 .receiving-date{
+  width:100%;
   height:40px;
   display:flex;
-  align-items:flex-end;
+  align-items:center;
   justify-content:center;
   color:#244B34;
   font-size:11px;
   line-height:14px;
   font-weight:700;
   margin:0;
-  padding:0 0 1px;
+  padding:0;
 }
 
 /* BARCODE */
@@ -756,7 +757,7 @@ async function waitForImages(container){
   const images = Array.from(container.querySelectorAll("img"));
 
   await Promise.all(images.map(img=>{
-    if(img.complete && img.naturalWidth>0){
+    if(img.complete){
       return Promise.resolve();
     }
 
