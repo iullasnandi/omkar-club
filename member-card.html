@@ -4,329 +4,391 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f2f7f4">
-<title>Member Details | Omkar Club</title>
+<meta name="theme-color" content="#edf5ef">
+<title>Member Card | Omkar Club</title>
 
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --green:#086b43;
+  --green-dark:#064b32;
+  --green-light:#e8f4eb;
+  --text:#183d2d;
+  --muted:#82958a;
 }
 
-body {
-  min-height: 100vh;
-  background: #f2f7f4;
-  font-family: Arial, Helvetica, sans-serif;
-  color: #183d2d;
-  padding: 0 12px 25px;
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 10% 10%,#dcefe2 0,transparent 35%),
+    radial-gradient(circle at 90% 85%,#e2f0e7 0,transparent 32%),
+    #f2f7f4;
+  font-family:Arial,Helvetica,sans-serif;
+  color:var(--text);
+  padding:45px 15px 35px;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
 }
 
-.page {
-  width: 100%;
-  max-width: 408px;
-  margin: auto;
+.page{
+  width:100%;
+  max-width:420px;
+  margin:auto;
+  animation:pageEnter .65s ease both;
 }
 
-.page-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 70px;
-  margin-bottom: 190px;
+@keyframes pageEnter{
+  from{opacity:0;transform:translateY(22px)}
+  to{opacity:1;transform:translateY(0)}
 }
 
-.back-icon {
-  width: 51px;
-  height: 51px;
-  border: 1px solid #dce9df;
-  border-radius: 17px;
-  background: white;
-  color: #087044;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-  flex-shrink: 0;
-  cursor: pointer;
+.brand-heading{
+  text-align:center;
+  margin-bottom:27px;
 }
 
-.page-header h1 {
-  font-size: 20px;
-  font-weight: 700;
+.brand-symbol{
+  width:48px;
+  height:48px;
+  margin:0 auto 11px;
+  border-radius:16px;
+  display:grid;
+  place-items:center;
+  color:#fff;
+  background:linear-gradient(145deg,#138452,#075b39);
+  box-shadow:0 7px 18px #086b4330;
+  font-size:25px;
 }
 
-.page-header p {
-  color: #84968a;
-  font-size: 14px;
-  margin-top: 5px;
+.brand-heading h1{
+  font-size:19px;
+  letter-spacing:2px;
+  color:#17573a;
+  font-weight:800;
 }
 
-.member-card {
-  width: 100%;
-  overflow: hidden;
-  border: 1px solid #d9e6dd;
-  border-radius: 21px;
-  background: #fff;
-  box-shadow: 0 3px 8px rgba(25,65,44,.04);
+.brand-heading p{
+  margin-top:6px;
+  color:#87998e;
+  font-size:12px;
+  letter-spacing:.3px;
 }
 
-.card-header {
-  height: 67px;
-  padding: 8px 17px 8px 18px;
-  background: #086b43;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.member-card{
+  width:100%;
+  overflow:hidden;
+  border:1px solid #d8e8dd;
+  border-radius:23px;
+  background:#fff;
+  box-shadow:
+    0 15px 40px rgba(24,75,46,.10),
+    0 3px 9px rgba(24,75,46,.035);
+  transition:transform .3s ease,box-shadow .3s ease;
 }
 
-.club-name {
-  color: white;
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: 1px;
+.member-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 20px 48px rgba(24,75,46,.14);
 }
 
-.card-subtitle {
-  color: rgba(255,255,255,.85);
-  font-size: 9px;
-  letter-spacing: .5px;
-  margin-top: 5px;
+.card-header{
+  min-height:86px;
+  padding:15px 19px;
+  background:linear-gradient(120deg,#075c3a,#0b8050);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:relative;
+  overflow:hidden;
 }
 
-.qr-container {
-  width: 49px;
-  height: 49px;
-  border-radius: 9px;
-  background: white;
-  padding: 3px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+.card-header:after{
+  content:"";
+  position:absolute;
+  width:180px;
+  height:180px;
+  right:30px;
+  top:-125px;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:50%;
+  box-shadow:0 0 0 20px rgba(255,255,255,.035),
+             0 0 0 40px rgba(255,255,255,.025);
 }
 
-#qrcode canvas,
-#qrcode img {
-  width: 43px !important;
-  height: 43px !important;
-  display: block;
+.club-name{
+  color:#fff;
+  font-size:21px;
+  font-weight:800;
+  letter-spacing:1.3px;
+  position:relative;
+  z-index:1;
 }
 
-.card-content {
-  min-height: 188px;
-  padding: 21px 24px 12px;
-  display: grid;
-  grid-template-columns: 102px minmax(0,1fr);
-  column-gap: 23px;
+.card-subtitle{
+  color:rgba(255,255,255,.78);
+  font-size:9px;
+  letter-spacing:1.1px;
+  margin-top:6px;
+  position:relative;
+  z-index:1;
 }
 
-.photo-column {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.qr-container{
+  width:55px;
+  height:55px;
+  border-radius:11px;
+  background:#fff;
+  padding:5px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  position:relative;
+  z-index:2;
+  box-shadow:0 3px 10px #002c1a35;
 }
 
-.profile-photo {
-  width: 102px;
-  height: 130px;
-  border-radius: 12px;
-  border: 1px solid #cbded0;
-  background: #e7f2e9;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #246443;
-  font-size: 30px;
-  font-weight: bold;
+#qrcode canvas,#qrcode img{
+  width:45px!important;
+  height:45px!important;
+  display:block;
 }
 
-.profile-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.card-content{
+  min-height:205px;
+  padding:24px 22px 19px;
+  display:grid;
+  grid-template-columns:105px minmax(0,1fr);
+  column-gap:21px;
+  align-items:start;
 }
 
-.status {
-  margin-top: 8px;
-  padding: 5px 13px;
-  border-radius: 30px;
-  background: #e4f3e9;
-  color: #087443;
-  font-size: 10px;
-  font-weight: 700;
-  white-space: nowrap;
+.photo-column{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
 }
 
-.member-info {
-  min-width: 0;
-  padding-top: 8px;
+.profile-photo{
+  width:105px;
+  height:132px;
+  border-radius:13px;
+  border:1px solid #cbded0;
+  background:linear-gradient(145deg,#e8f3eb,#d9ebdf);
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#246443;
+  font-size:30px;
+  font-weight:bold;
 }
 
-.member-name {
-  color: #183d2d;
-  font-size: 20px;
-  line-height: 1.2;
-  font-weight: 700;
-  overflow-wrap: anywhere;
+.profile-photo img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
 }
 
-.member-post {
-  color: #087044;
-  font-size: 12px;
-  line-height: 1.4;
-  margin-top: 8px;
-  overflow-wrap: anywhere;
+.status{
+  margin-top:10px;
+  padding:6px 12px;
+  border-radius:30px;
+  background:#e4f3e9;
+  color:#087443;
+  font-size:9px;
+  font-weight:800;
+  white-space:nowrap;
+  letter-spacing:.3px;
 }
 
-.info-divider {
-  height: 1px;
-  width: 100%;
-  background: #dce7df;
-  margin: 8px 0 7px;
+.member-info{
+  min-width:0;
+  padding-top:7px;
 }
 
-.detail-row {
-  display: grid;
-  grid-template-columns: 57px minmax(0,1fr);
-  column-gap: 5px;
-  align-items: start;
-  margin-bottom: 5px;
-  font-size: 10px;
-  line-height: 1.4;
+.member-name{
+  color:#183d2d;
+  font-size:20px;
+  line-height:1.3;
+  font-weight:800;
+  overflow-wrap:anywhere;
 }
 
-.detail-label {
-  color: #84938a;
+.member-post{
+  color:#087044;
+  font-size:12px;
+  line-height:1.5;
+  margin-top:7px;
+  font-weight:600;
+  overflow-wrap:anywhere;
 }
 
-.detail-value {
-  color: #52675a;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+.info-divider{
+  height:1px;
+  width:100%;
+  background:#e3ece5;
+  margin:12px 0 10px;
 }
 
-.card-actions {
-  width: 100%;
-  margin-top: 18px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+.detail-row{
+  display:grid;
+  grid-template-columns:53px minmax(0,1fr);
+  column-gap:6px;
+  align-items:start;
+  margin-bottom:8px;
+  font-size:10px;
+  line-height:1.5;
 }
 
-.action-button {
-  min-height: 48px;
-  border: none;
-  border-radius: 14px;
-  background: #087044;
-  color: white;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+.detail-label{
+  color:#8a9a90;
+  font-weight:600;
 }
 
-.download-button {
-  width: 75%;
+.detail-value{
+  color:#52675a;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+  font-weight:600;
 }
 
-.scanner-button {
-  width: 100%;
-  margin-top: 145px;
-  min-height: 60px;
-  border-radius: 16px;
-  font-size: 15px;
+.card-footer{
+  border-top:1px solid #edf2ee;
+  padding:11px 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  color:#9aaa9f;
+  font-size:9px;
+  letter-spacing:.4px;
 }
 
-.action-button:active {
-  transform: scale(.98);
+.card-footer strong{
+  color:#347653;
+  font-size:10px;
 }
 
-.database-note {
-  text-align: center;
-  margin: 17px 10px 0;
-  color: #92a49a;
-  font-size: 12px;
-  line-height: 1.6;
+.card-actions{
+  width:100%;
+  margin-top:22px;
+  display:flex;
+  justify-content:center;
 }
 
-.state {
-  text-align: center;
-  padding: 40px 18px;
-  color: #71877a;
-  font-size: 14px;
-  line-height: 1.7;
+.download-button{
+  position:relative;
+  overflow:hidden;
+  min-height:43px;
+  padding:0 21px;
+  border:1px solid #087044;
+  border-radius:12px;
+  background:linear-gradient(135deg,#0b8050,#08623d);
+  color:#fff;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.2px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  box-shadow:0 5px 13px rgba(8,112,68,.17);
+  transition:transform .2s ease,box-shadow .2s ease,background .2s ease;
+  -webkit-tap-highlight-color:transparent;
 }
 
-.state h2 {
-  color: #17442a;
-  font-size: 19px;
-  margin-bottom: 10px;
+.download-button:hover{
+  background:linear-gradient(135deg,#086b43,#064b32);
+  transform:translateY(-2px);
+  box-shadow:0 8px 19px rgba(8,112,68,.25);
 }
 
-.hidden {
-  display: none !important;
+.download-button:active{
+  transform:scale(.96);
+  box-shadow:0 2px 7px rgba(8,112,68,.2);
 }
 
-@media (max-width: 380px) {
-  .card-content {
-    grid-template-columns: 92px minmax(0,1fr);
-    column-gap: 14px;
-    padding-left: 15px;
-    padding-right: 15px;
+.download-button:focus-visible{
+  outline:3px solid #75b98a;
+  outline-offset:3px;
+}
+
+.download-icon{
+  font-size:16px;
+  line-height:1;
+}
+
+.ripple{
+  position:absolute;
+  border-radius:50%;
+  background:rgba(255,255,255,.38);
+  transform:scale(0);
+  animation:rippleEffect .55s linear;
+  pointer-events:none;
+}
+
+@keyframes rippleEffect{
+  to{transform:scale(4);opacity:0}
+}
+
+.database-note{
+  text-align:center;
+  margin:19px 10px 0;
+  color:#91a398;
+  font-size:10px;
+  line-height:1.7;
+}
+
+.state{
+  text-align:center;
+  padding:45px 18px;
+  color:#71877a;
+  font-size:13px;
+  line-height:1.8;
+}
+
+.state h2{
+  color:#17442a;
+  font-size:19px;
+  margin-bottom:10px;
+}
+
+.hidden{display:none!important}
+
+@media(max-width:380px){
+  body{padding:28px 12px}
+  .card-content{
+    grid-template-columns:91px minmax(0,1fr);
+    column-gap:14px;
+    padding:20px 14px 16px;
   }
+  .profile-photo{width:91px;height:122px}
+  .member-name{font-size:18px}
+  .member-post{font-size:11px}
+  .detail-row{grid-template-columns:47px minmax(0,1fr);font-size:9px}
+  .club-name{font-size:19px}
+}
 
-  .profile-photo {
-    width: 92px;
-    height: 130px;
-  }
-
-  .member-name {
-    font-size: 18px;
-  }
-
-  .member-post {
-    font-size: 11px;
-  }
-
-  .detail-row {
-    grid-template-columns: 49px minmax(0,1fr);
-    font-size: 9px;
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
   }
 }
 
-@media (max-height: 750px) {
-  .page-header {
-    margin-top: 35px;
-    margin-bottom: 100px;
-  }
-
-  .scanner-button {
-    margin-top: 75px;
-  }
-}
-
-@media print {
-  body {
-    padding: 0;
-    background: white;
-  }
-
-  .page-header,
-  .card-actions,
-  .database-note {
-    display: none !important;
-  }
-
-  .member-card {
-    box-shadow: none;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+@media print{
+  body{padding:0;background:white}
+  .brand-heading,.card-actions,.database-note{display:none!important}
+  .member-card{
+    box-shadow:none;
+    border:1px solid #d9e6dd;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
   }
 }
 </style>
@@ -335,12 +397,10 @@ body {
 <body>
 <main class="page">
 
-  <header class="page-header">
-    <button class="back-icon" onclick="goBack()" aria-label="Go back">‹</button>
-    <div>
-      <h1>MEMBER DETAILS</h1>
-      <p>Verified Omkar Club member</p>
-    </div>
+  <header class="brand-heading">
+    <div class="brand-symbol">ॐ</div>
+    <h1>OMKAR CLUB</h1>
+    <p>Official Member Identity Card</p>
   </header>
 
   <section class="member-card">
@@ -373,12 +433,10 @@ body {
           <div class="profile-photo" id="photo">
             <span id="initials">M</span>
           </div>
-
           <span class="status" id="memberStatus">APPROVED</span>
         </div>
 
         <div class="member-info">
-
           <h2 class="member-name" id="memberName">Member</h2>
           <p class="member-post" id="memberPost">Club Member</p>
 
@@ -398,22 +456,22 @@ body {
             <span class="detail-label">Address</span>
             <span class="detail-value" id="memberAddress">—</span>
           </div>
-
         </div>
       </div>
+
+      <div class="card-footer">
+        <span>OFFICIAL CLUB RECORD</span>
+        <strong>OMKAR CLUB</strong>
+      </div>
+
     </div>
   </section>
 
   <div id="cardActions" class="card-actions hidden">
-
-    <button class="action-button download-button" onclick="downloadCard()">
-      <span>↓</span> Download Member Card
+    <button class="download-button" id="downloadButton" onclick="downloadCard()">
+      <span class="download-icon">↓</span>
+      <span>Download Member Card</span>
     </button>
-
-    <button class="action-button scanner-button" onclick="goBack()">
-      ‹ &nbsp; Back to QR Scanner
-    </button>
-
   </div>
 
   <p class="database-note">
@@ -430,7 +488,7 @@ const SUPABASE_URL =
   "https://ckxhvupdrifrzgolnqsw.supabase.co";
 
 const SUPABASE_PUBLISHABLE_KEY =
-  "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+  "sb_publishable_LiMYNM7y4x9qm97I4T-wxKp2IHL";
 
 const FUNCTION_URL =
   SUPABASE_URL + "/functions/v1/public-member-card";
@@ -459,18 +517,14 @@ function getInitials(name) {
     .toUpperCase() || "M";
 }
 
-function goBack() {
-  if (window.history.length > 1) {
-    window.history.back();
-  } else {
-    window.location.href = "/";
-  }
-}
-
 async function downloadCard() {
   const card = document.querySelector(".member-card");
+  const button = document.getElementById("downloadButton");
 
   try {
+    button.disabled = true;
+    button.style.opacity = ".7";
+
     if (typeof html2canvas === "undefined") {
       window.print();
       return;
@@ -498,8 +552,25 @@ async function downloadCard() {
   } catch (error) {
     console.error("Download error:", error);
     window.print();
+  } finally {
+    button.disabled = false;
+    button.style.opacity = "1";
   }
 }
+
+document.getElementById("downloadButton").addEventListener("click", function(event) {
+  const rect = this.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  const ripple = document.createElement("span");
+
+  ripple.className = "ripple";
+  ripple.style.width = ripple.style.height = size + "px";
+  ripple.style.left = (event.clientX - rect.left - size / 2) + "px";
+  ripple.style.top = (event.clientY - rect.top - size / 2) + "px";
+
+  this.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 600);
+});
 
 async function loadMemberCard() {
   try {
@@ -586,8 +657,8 @@ async function loadMemberCard() {
     if (typeof QRCode !== "undefined") {
       new QRCode(qrBox, {
         text: window.location.href,
-        width: 43,
-        height: 43,
+        width: 45,
+        height: 45,
         colorDark: "#123c2a",
         colorLight: "#ffffff",
         correctLevel: QRCode.CorrectLevel.M
