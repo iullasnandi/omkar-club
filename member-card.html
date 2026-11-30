@@ -208,7 +208,7 @@ body{
   height:46px;
   border-radius:6px;
   background:#fff;
-  padding:3px;
+  padding:2px;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -217,12 +217,19 @@ body{
   z-index:2;
 }
 
-#qrcode canvas,#qrcode img{
-  width:40px!important;
-  height:40px!important;
-  display:block;
+#qrcode{
+  width:42px;
+  height:42px;
 }
 
+/* Sharp square edges, no blur when scaled */
+#qrcode canvas,#qrcode img{
+  width:42px!important;
+  height:42px!important;
+  display:block;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+}
 /* FRONT DETAILS */
 .card-content{
   height:137px;
@@ -257,11 +264,11 @@ body{
   font-weight:bold;
 }
 
-.profile-photo img{
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  display:block;
+/* Photo is set as background so it stays correct in download too */
+.profile-photo.has-photo{
+  background-size:cover;
+  background-position:center top;
+  background-repeat:no-repeat;
 }
 
 /* APPROVED STATUS */
@@ -1089,7 +1096,17 @@ async function loadMemberCard(){
       img.crossOrigin = "anonymous";
       img.referrerPolicy = "no-referrer";
 
-      img.onload = ()=>photo.replaceChildren(img);
+      /*
+        Photo is shown as a background image (cover).
+        html2canvas does not support object-fit, so an <img>
+        gets squeezed in the download. Background-size works fine.
+      */
+      img.onload = ()=>{
+        photo.replaceChildren();
+        photo.style.backgroundImage =
+          'url("' + member.avatar_url.replace(/"/g,'\\"') + '")';
+        photo.classList.add("has-photo");
+      };
 
       img.onerror = ()=>{
         console.warn("Profile photo could not load.");
@@ -1104,13 +1121,26 @@ async function loadMemberCard(){
 
     if(typeof QRCode!=="undefined"){
 
+      /*
+        Short, clean link: only the page address + ?id=
+        (extra parameters removed, so the QR has fewer, bigger blocks)
+      */
+      const qrLink =
+        window.location.origin +
+        window.location.pathname +
+        "?id=" + encodeURIComponent(memberId);
+
+      /*
+        Generated at high resolution (320px) and shown small with CSS.
+        Pure black on white = best contrast for every scanner.
+      */
       new QRCode(qrBox,{
-        text:window.location.href,
-        width:40,
-        height:40,
-        colorDark:"#123c2a",
+        text:qrLink,
+        width:320,
+        height:320,
+        colorDark:"#000000",
         colorLight:"#ffffff",
-        correctLevel:QRCode.CorrectLevel.M
+        correctLevel:QRCode.CorrectLevel.L
       });
     }
 
