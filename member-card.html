@@ -42,16 +42,20 @@ body{
   to{opacity:1;transform:translateY(0)}
 }
 
-/* CLUB BRAND - CIRCULAR LOGO */
+/* CLUB BRAND - LOGO LEFT, TEXT RIGHT */
 .brand-heading{
-  text-align:center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:11px;
+  text-align:left;
   margin-bottom:20px;
 }
 
 .brand-symbol{
-  width:58px;
-  height:58px;
-  margin:0 auto 9px;
+  width:50px;
+  height:50px;
+  flex:0 0 50px;
   border-radius:50%;
   background:#fff;
   display:grid;
@@ -71,15 +75,20 @@ body{
   display:block;
 }
 
+.brand-title{
+  min-width:0;
+}
+
 .brand-heading h1{
   font-size:17px;
   letter-spacing:1.8px;
   color:#17573a;
   font-weight:800;
+  line-height:1.25;
 }
 
 .brand-heading p{
-  margin-top:5px;
+  margin-top:4px;
   color:#87998e;
   font-size:10px;
 }
@@ -586,8 +595,11 @@ body{
         src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/omkar-logo.jpg"
         alt="Omkar Club Logo">
     </div>
-    <h1>OMKAR CLUB</h1>
-    <p>Official Member Identity Card</p>
+
+    <div class="brand-title">
+      <h1>OMKAR CLUB</h1>
+      <p>Official Member Identity Card</p>
+    </div>
   </header>
 
   <div id="loading" class="state">
@@ -732,7 +744,7 @@ const SUPABASE_URL =
   "https://ckxhvupdrifrzgolnqsw.supabase.co";
 
 const SUPABASE_PUBLISHABLE_KEY =
-  "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+  "sb_publishable_LiMYNM7y4x9qm97I4T-wxKp2IHL";
 
 const FUNCTION_URL =
   SUPABASE_URL + "/functions/v1/public-member-card";
