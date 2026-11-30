@@ -9,707 +9,117 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
-:root{
-  --green:#086b43;
-  --dark:#064b32;
-  --text:#183d2d;
-}
-
+:root{--green:#086b43;--dark:#064b32;--text:#183d2d}
 body{
   min-height:100vh;
-  background:
-    radial-gradient(circle at 10% 10%,#dcefe2 0,transparent 35%),
-    radial-gradient(circle at 90% 85%,#e2f0e7 0,transparent 32%),
-    #f2f7f4;
-  font-family:Arial,Helvetica,sans-serif;
-  color:var(--text);
-  padding:30px 12px;
-  display:flex;
-  justify-content:center;
-  align-items:flex-start;
+  background:radial-gradient(circle at 10% 10%,#dcefe2 0,transparent 35%),radial-gradient(circle at 90% 85%,#e2f0e7 0,transparent 32%),#f2f7f4;
+  font-family:Arial,Helvetica,sans-serif;color:var(--text);
+  padding:30px 12px;display:flex;justify-content:center;align-items:flex-start
 }
-
-.page{
-  width:100%;
-  max-width:360px;
-  margin:auto;
-  animation:pageEnter .5s ease both;
-}
-
-@keyframes pageEnter{
-  from{opacity:0;transform:translateY(12px)}
-  to{opacity:1;transform:translateY(0)}
-}
-
-/* CLUB BRAND - CIRCULAR LOGO */
-.brand-heading{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:11px;
-  text-align:left;
-  margin-bottom:20px;
-}
-
-.brand-symbol{
-  width:50px;
-  height:50px;
-  flex:0 0 50px;
-  border-radius:50%;
-  background:#fff;
-  display:grid;
-  place-items:center;
-  overflow:hidden;
-  border:2px solid #d6b84b;
-  box-shadow:
-    0 5px 15px #086b4320,
-    0 0 0 3px #ffffff;
-}
-
-.brand-symbol img{
-  width:100%;
-  height:100%;
-  border-radius:50%;
-  object-fit:contain;
-  display:block;
-}
-
+.page{width:100%;max-width:360px;margin:auto;animation:pageEnter .5s ease both}
+@keyframes pageEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.brand-heading{display:flex;align-items:center;justify-content:center;gap:11px;text-align:left;margin-bottom:20px}
+.brand-symbol{width:50px;height:50px;flex:0 0 50px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;border:2px solid #d6b84b;box-shadow:0 5px 15px #086b4320,0 0 0 3px #ffffff}
+.brand-symbol img{width:100%;height:100%;border-radius:50%;object-fit:contain;display:block}
 .brand-title{min-width:0}
-
-.brand-heading h1{
-  font-size:17px;
-  letter-spacing:1.8px;
-  color:#17573a;
-  font-weight:800;
-}
-
-.brand-heading p{
-  margin-top:4px;
-  color:#87998e;
-  font-size:10px;
-}
-
-/* FLIP CARD */
-.flip-scene{
-  width:350px;
-  height:220px;
-  max-width:100%;
-  margin:0 auto;
-  perspective:1400px;
-  cursor:pointer;
-  -webkit-tap-highlight-color:transparent;
-  outline:none;
-}
-
-.flip-inner{
-  position:relative;
-  width:100%;
-  height:100%;
-  transform-style:preserve-3d;
-  transition:transform 1.2s cubic-bezier(.22,.68,.18,1);
-  will-change:transform;
-}
-
-.flip-scene.flipped .flip-inner{
-  transform:rotateY(180deg);
-}
-
-.card-face{
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  overflow:hidden;
-  border:1px solid #d8e8dd;
-  border-radius:17px;
-  background:#fff;
-  box-shadow:0 12px 30px rgba(24,75,46,.10);
-  backface-visibility:hidden;
-  -webkit-backface-visibility:hidden;
-}
-
+.brand-heading h1{font-size:17px;letter-spacing:1.8px;color:#17573a;font-weight:800}
+.brand-heading p{margin-top:4px;color:#87998e;font-size:10px}
+.flip-scene{width:350px;height:220px;max-width:100%;margin:0 auto;perspective:1400px;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.flip-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.2s cubic-bezier(.22,.68,.18,1);will-change:transform}
+.flip-scene.flipped .flip-inner{transform:rotateY(180deg)}
+.card-face{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;border:1px solid #d8e8dd;border-radius:17px;background:#fff;box-shadow:0 12px 30px rgba(24,75,46,.10);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .front-face{transform:rotateY(0deg)}
-
-.back-face{
-  transform:rotateY(180deg);
-  background:#F5FAF6;
-}
-
-/* FRONT HEADER */
-.card-header{
-  height:58px;
-  padding:7px 10px;
-  background:linear-gradient(120deg,#075c3a,#0b8050);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  position:relative;
-  overflow:hidden;
-}
-
-.card-header:after{
-  content:"";
-  position:absolute;
-  width:150px;
-  height:150px;
-  right:25px;
-  top:-110px;
-  border:1px solid rgba(255,255,255,.13);
-  border-radius:50%;
-  box-shadow:0 0 0 18px rgba(255,255,255,.035),
-             0 0 0 36px rgba(255,255,255,.025);
-}
-
-/* HEADER LOGO + CLUB NAME */
-.header-brand{
-  display:flex;
-  align-items:center;
-  gap:9px;
-  position:relative;
-  z-index:1;
-  min-width:0;
-}
-
-.header-logo{
-  width:40px;
-  height:40px;
-  flex-shrink:0;
-  border-radius:50%;
-  background:#fff;
-  padding:2px;
-  overflow:hidden;
-  border:0.7px solid #D6E8DC;
-}
-
-.header-logo img{
-  width:100%;
-  height:100%;
-  border-radius:50%;
-  object-fit:contain;
-  display:block;
-}
-
-.club-name{
-  color:#fff;
-  font-size:18px;
-  font-weight:800;
-  letter-spacing:1px;
-  position:relative;
-  z-index:1;
-  white-space:nowrap;
-}
-
-.card-subtitle{
-  color:rgba(255,255,255,.78);
-  font-size:8px;
-  letter-spacing:.8px;
-  margin-top:2px;
-  position:relative;
-  z-index:1;
-  white-space:nowrap;
-}
-
-.qr-container{
-  width:50px;
-  height:50px;
-  border-radius:6px;
-  background:#fff;
-  padding:5px;
-  cursor:zoom-in;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-shrink:0;
-  position:relative;
-  z-index:2;
-}
-
-#qrcode{
-  width:40px;
-  height:40px;
-}
-
-#qrcode canvas,#qrcode img,
-#qrLarge canvas,#qrLarge img{
-  display:block;
-  image-rendering:pixelated;
-  image-rendering:crisp-edges;
-}
-
-#qrcode canvas,#qrcode img{
-  width:40px!important;
-  height:40px!important;
-}
-
-/* BIG QR POPUP */
-.qr-modal{
-  position:fixed;
-  inset:0;
-  z-index:50;
-  background:rgba(6,40,25,.72);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-}
-
-.qr-modal-box{
-  background:#fff;
-  border-radius:18px;
-  padding:22px;
-  text-align:center;
-  box-shadow:0 15px 40px rgba(0,0,0,.25);
-}
-
-.qr-modal-title{
-  color:#0B6B3A;
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:2px;
-  margin-bottom:14px;
-}
-
-#qrLarge{
-  width:240px;
-  height:240px;
-  margin:0 auto;
-  padding:16px;
-  background:#fff;
-  box-sizing:content-box;
-  border:1px solid #D6E8DC;
-  border-radius:10px;
-}
-
-#qrLarge canvas,#qrLarge img{
-  width:240px!important;
-  height:240px!important;
-}
-
-.qr-modal-note{
-  color:#7d9186;
-  font-size:10px;
-  margin-top:12px;
-}
-
-.qr-modal-close{
-  margin-top:14px;
-  min-height:38px;
-  padding:0 28px;
-  border:none;
-  border-radius:10px;
-  background:#0B6B3A;
-  color:#fff;
-  font-size:12px;
-  font-weight:700;
-  cursor:pointer;
-}
-
-/* FRONT DETAILS */
-.card-content{
-  height:137px;
-  padding:8px 13px 6px 15px;
-  display:grid;
-  grid-template-columns:100px minmax(0,1fr);
-  column-gap:14px;
-  align-items:center;
-}
-
-.photo-column{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:3px;
-}
-
-.profile-photo{
-  width:88px;
-  height:100px;
-  flex-shrink:0;
-  border-radius:10px;
-  border:1px solid #cbded0;
-  background:linear-gradient(145deg,#e8f3eb,#d9ebdf);
-  overflow:hidden;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  color:#246443;
-  font-size:25px;
-  font-weight:bold;
-}
-
-/* PHOTO DOWNLOAD FIX */
-.profile-photo.has-photo{
-  background-size:cover;
-  background-position:center top;
-  background-repeat:no-repeat;
-}
-
-/* APPROVED STATUS */
-.approval-status{
-  color:#087044;
-  font-size:8px;
-  line-height:10px;
-  font-weight:800;
-  letter-spacing:1px;
-  text-align:center;
-}
-
+.back-face{transform:rotateY(180deg);background:#F5FAF6}
+.card-header{height:58px;padding:7px 10px;background:linear-gradient(120deg,#075c3a,#0b8050);display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden}
+.card-header:after{content:"";position:absolute;width:150px;height:150px;right:25px;top:-110px;border:1px solid rgba(255,255,255,.13);border-radius:50%;box-shadow:0 0 0 18px rgba(255,255,255,.035),0 0 0 36px rgba(255,255,255,.025)}
+.header-brand{display:flex;align-items:center;gap:9px;position:relative;z-index:1;min-width:0}
+.header-logo{width:40px;height:40px;flex-shrink:0;border-radius:50%;background:#fff;padding:2px;overflow:hidden;border:.7px solid #D6E8DC}
+.header-logo img{width:100%;height:100%;border-radius:50%;object-fit:contain;display:block}
+.club-name{color:#fff;font-size:18px;font-weight:800;letter-spacing:1px;position:relative;z-index:1;white-space:nowrap}
+.card-subtitle{color:rgba(255,255,255,.78);font-size:8px;letter-spacing:.8px;margin-top:2px;position:relative;z-index:1;white-space:nowrap}
+.qr-container{width:50px;height:50px;border-radius:6px;background:#fff;padding:5px;cursor:zoom-in;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;z-index:2}
+#qrcode{width:40px;height:40px}
+#qrcode canvas,#qrcode img,#qrLarge canvas,#qrLarge img{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#qrcode canvas,#qrcode img{width:40px!important;height:40px!important}
+.qr-modal{position:fixed;inset:0;z-index:50;background:rgba(6,40,25,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+.qr-modal-box{background:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 15px 40px rgba(0,0,0,.25)}
+.qr-modal-title{color:#0B6B3A;font-size:11px;font-weight:800;letter-spacing:2px;margin-bottom:14px}
+#qrLarge{width:240px;height:240px;margin:0 auto;padding:16px;background:#fff;box-sizing:content-box;border:1px solid #D6E8DC;border-radius:10px}
+#qrLarge canvas,#qrLarge img{width:240px!important;height:240px!important}
+.qr-modal-note{color:#7d9186;font-size:10px;margin-top:12px}
+.qr-modal-close{margin-top:14px;min-height:38px;padding:0 28px;border:none;border-radius:10px;background:#0B6B3A;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.card-content{height:137px;padding:8px 13px 6px 15px;display:grid;grid-template-columns:100px minmax(0,1fr);column-gap:14px;align-items:center}
+.photo-column{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.profile-photo{width:88px;height:100px;flex-shrink:0;border-radius:10px;border:1px solid #cbded0;background:linear-gradient(145deg,#e8f3eb,#d9ebdf);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#246443;font-size:25px;font-weight:bold}
+.profile-photo.has-photo{background-size:cover;background-position:center top;background-repeat:no-repeat}
+.approval-status{color:#087044;font-size:8px;line-height:10px;font-weight:800;letter-spacing:1px;text-align:center}
 .member-info{min-width:0}
-
-.member-name{
-  color:#183d2d;
-  font-size:17px;
-  line-height:1.2;
-  font-weight:800;
-  overflow-wrap:anywhere;
-  display:-webkit-box;
-  -webkit-line-clamp:2;
-  -webkit-box-orient:vertical;
-  overflow:hidden;
-}
-
-.member-post{
-  color:#087044;
-  font-size:10px;
-  line-height:1.35;
-  margin-top:3px;
-  font-weight:600;
-  overflow-wrap:anywhere;
-  display:-webkit-box;
-  -webkit-line-clamp:2;
-  -webkit-box-orient:vertical;
-  overflow:hidden;
-}
-
-.info-divider{
-  height:1px;
-  width:100%;
-  background:#e3ece5;
-  margin:4px 0;
-}
-
-.detail-row{
-  display:grid;
-  grid-template-columns:43px minmax(0,1fr);
-  column-gap:5px;
-  align-items:start;
-  margin-bottom:3px;
-  font-size:8px;
-  line-height:1.2;
-}
-
-.detail-label{
-  color:#8a9a90;
-  font-weight:600;
-}
-
-.detail-value{
-  color:#52675a;
-  overflow-wrap:anywhere;
-  word-break:break-word;
-  font-weight:600;
-  display:-webkit-box;
-  -webkit-line-clamp:2;
-  -webkit-box-orient:vertical;
-  overflow:hidden;
-}
-
-/* FRONT FOOTER */
-.card-footer{
-  height:24px;
-  border-top:1px solid #edf2ee;
-}
-
-/* BACK SIDE */
-.back-face{
-  background:#F5FAF6;
-  padding:7px;
-}
-
-.back-layout{
-  height:100%;
-  display:grid;
-  grid-template-rows:40px 42px 46px 65px;
-  gap:3px;
-}
-
-/* DISCLAIMER */
-.back-disclaimer{
-  background:#E7F2EA;
-  border:1px solid #A9CDB4;
-  border-radius:5px;
-  padding:3px 6px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  color:#244B34;
-  font-size:8px;
-  line-height:1.35;
-}
-
-/* ADDRESS */
-.back-address{
-  background:#fff;
-  border:1px solid #A9CDB4;
-  border-radius:5px;
-  padding:3px 7px;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  overflow:hidden;
-}
-
-.back-address-title{
-  color:#0B6B3A;
-  font-size:7px;
-  font-weight:800;
-  letter-spacing:.8px;
-  line-height:normal;
-  margin-bottom:1px;
-}
-
-.back-address-value{
-  color:#244B34;
-  font-size:9px;
-  line-height:normal;
-  overflow:hidden;
-  display:-webkit-box;
-  -webkit-line-clamp:2;
-  -webkit-box-orient:vertical;
-  overflow-wrap:anywhere;
-}
-
-/* SIGNATURE AND RECEIVING DATE */
-.back-signature-row{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  column-gap:8px;
-  align-items:end;
-  min-width:0;
-  padding:0 5px;
-  height:46px;
-}
-
-.signature-block,
-.receiving-block{
-  display:flex;
-  flex-direction:column;
-  justify-content:flex-end;
-  align-items:center;
-  align-self:end;
-  min-width:0;
-  height:45px;
-  gap:0;
-  overflow:visible;
-}
-
-.signature-image{
-  width:86px;
-  height:40px;
-  flex:0 0 40px;
-  display:block;
-  object-fit:contain;
-  object-position:center center;
-  margin:0;
-  padding:0;
-}
-
-.signature-caption,
-.receiving-caption{
-  color:#244B34;
-  font-size:8px;
-  line-height:10px;
-  font-weight:700;
-  text-align:center;
-  margin-top:-5px;
-  padding:0;
-  position:relative;
-  transform:translateY(-7px);
-  white-space:nowrap;
-}
-
-.receiving-date{
-  width:100%;
-  height:36px;
-  flex:0 0 36px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  color:#244B34;
-  font-size:11px;
-  line-height:14px;
-  font-weight:700;
-  margin:0;
-  padding:0;
-}
-
-/* BARCODE */
-.back-barcode{
-  height:65px;
-  min-height:0;
-  background:#fff;
-  border:1px solid #C8DDCE;
-  border-radius:5px;
-  padding:1px 4px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  overflow:hidden;
-}
-
-#memberBarcode{
-  display:block;
-  width:300px;
-  max-width:100%;
-  height:48px;
-  max-height:100%;
-}
-
-/* FLIP HINT */
-.flip-hint{
-  text-align:center;
-  color:#81968a;
-  font-size:10px;
-  margin-top:12px;
-}
-
-.flip-hint span{
-  color:#087044;
-  font-weight:700;
-}
-
-/* DOWNLOAD */
-.card-actions{
-  width:100%;
-  margin-top:15px;
-  display:flex;
-  justify-content:center;
-}
-
-.download-button{
-  position:relative;
-  overflow:hidden;
-  min-height:38px;
-  padding:0 17px;
-  border:1px solid #087044;
-  border-radius:10px;
-  background:linear-gradient(135deg,#0b8050,#08623d);
-  color:#fff;
-  font-size:11px;
-  font-weight:700;
-  cursor:pointer;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:7px;
-  box-shadow:0 4px 11px rgba(8,112,68,.17);
-  transition:transform .2s ease,box-shadow .2s ease;
-  -webkit-tap-highlight-color:transparent;
-}
-
-.download-button:hover{
-  transform:translateY(-2px);
-  box-shadow:0 7px 16px rgba(8,112,68,.23);
-}
-
+.member-name{color:#183d2d;font-size:17px;line-height:1.2;font-weight:800;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.member-post{color:#087044;font-size:10px;line-height:1.35;margin-top:3px;font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.info-divider{height:1px;width:100%;background:#e3ece5;margin:4px 0}
+.detail-row{display:grid;grid-template-columns:43px minmax(0,1fr);column-gap:5px;align-items:start;margin-bottom:3px;font-size:8px;line-height:1.2}
+.detail-label{color:#8a9a90;font-weight:600}
+.detail-value{color:#52675a;overflow-wrap:anywhere;word-break:break-word;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-footer{height:24px;border-top:1px solid #edf2ee}
+.back-face{background:#F5FAF6;padding:7px}
+.back-layout{height:100%;display:grid;grid-template-rows:40px 42px 46px 65px;gap:3px}
+.back-disclaimer{background:#E7F2EA;border:1px solid #A9CDB4;border-radius:5px;padding:3px 6px;display:flex;align-items:center;justify-content:center;text-align:center;color:#244B34;font-size:8px;line-height:1.35}
+.back-address{background:#fff;border:1px solid #A9CDB4;border-radius:5px;padding:3px 7px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.back-address-title{color:#0B6B3A;font-size:7px;font-weight:800;letter-spacing:.8px;line-height:normal;margin-bottom:1px}
+.back-address-value{color:#244B34;font-size:9px;line-height:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.back-signature-row{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;align-items:end;min-width:0;padding:0 5px;height:46px}
+.signature-block,.receiving-block{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;align-self:end;min-width:0;height:45px;gap:0;overflow:visible}
+.signature-image{width:86px;height:40px;flex:0 0 40px;display:block;object-fit:contain;object-position:center center;margin:0;padding:0}
+.signature-caption,.receiving-caption{color:#244B34;font-size:8px;line-height:10px;font-weight:700;text-align:center;margin-top:-5px;padding:0;position:relative;transform:translateY(-7px);white-space:nowrap}
+.receiving-date{width:100%;height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;color:#244B34;font-size:11px;line-height:14px;font-weight:700;margin:0;padding:0}
+.back-barcode{height:65px;min-height:0;background:#fff;border:1px solid #C8DDCE;border-radius:5px;padding:1px 4px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#memberBarcode{display:block;width:300px;max-width:100%;height:48px;max-height:100%}
+.flip-hint{text-align:center;color:#81968a;font-size:10px;margin-top:12px}
+.flip-hint span{color:#087044;font-weight:700}
+.card-actions{width:100%;margin-top:15px;display:flex;justify-content:center}
+.download-button{position:relative;overflow:hidden;min-height:38px;padding:0 17px;border:1px solid #087044;border-radius:10px;background:linear-gradient(135deg,#0b8050,#08623d);color:#fff;font-size:11px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 4px 11px rgba(8,112,68,.17);transition:transform .2s ease,box-shadow .2s ease;-webkit-tap-highlight-color:transparent}
+.download-button:hover{transform:translateY(-2px);box-shadow:0 7px 16px rgba(8,112,68,.23)}
 .download-button:active{transform:scale(.96)}
 .download-button:disabled{cursor:wait;opacity:.7}
-
-.ripple{
-  position:absolute;
-  border-radius:50%;
-  background:rgba(255,255,255,.38);
-  transform:scale(0);
-  animation:rippleEffect .55s linear;
-  pointer-events:none;
-}
-
-@keyframes rippleEffect{
-  to{transform:scale(4);opacity:0}
-}
-
-.database-note{
-  text-align:center;
-  margin:13px 8px 0;
-  color:#91a398;
-  font-size:9px;
-  line-height:1.6;
-}
-
-.state{
-  text-align:center;
-  padding:38px 15px;
-  color:#71877a;
-  font-size:12px;
-  line-height:1.8;
-}
-
-.state h2{
-  color:#17442a;
-  font-size:17px;
-  margin-bottom:8px;
-}
-
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.38);transform:scale(0);animation:rippleEffect .55s linear;pointer-events:none}
+@keyframes rippleEffect{to{transform:scale(4);opacity:0}}
+.database-note{text-align:center;margin:13px 8px 0;color:#91a398;font-size:9px;line-height:1.6}
+.state{text-align:center;padding:38px 15px;color:#71877a;font-size:12px;line-height:1.8}
+.state h2{color:#17442a;font-size:17px;margin-bottom:8px}
 .hidden{display:none!important}
-
 @media(max-width:370px){
   .flip-scene{width:100%}
-  .card-content{
-    grid-template-columns:100px minmax(0,1fr);
-    column-gap:10px;
-    padding-left:10px;
-    padding-right:10px;
-  }
+  .card-content{grid-template-columns:100px minmax(0,1fr);column-gap:10px;padding-left:10px;padding-right:10px}
   .member-name{font-size:15px}
   .member-post{font-size:9px}
-  .detail-row{
-    grid-template-columns:39px minmax(0,1fr);
-    font-size:8px;
-  }
+  .detail-row{grid-template-columns:39px minmax(0,1fr);font-size:8px}
   .club-name{font-size:16px}
   .header-logo{width:36px;height:36px}
   .header-brand{gap:7px}
 }
-
 @media(prefers-reduced-motion:reduce){
-  *,*:before,*:after{
-    animation-duration:.01ms!important;
-    animation-iteration-count:1!important;
-    transition-duration:.01ms!important;
-  }
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
-
 @media print{
   body{padding:0;background:white}
-  .brand-heading,.card-actions,.flip-hint,.database-note{
-    display:none!important;
-  }
+  .brand-heading,.card-actions,.flip-hint,.database-note{display:none!important}
 }
 </style>
 </head>
 
 <body>
 <main class="page">
-
   <header class="brand-heading">
     <div class="brand-symbol">
-      <img
-        src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/omkar-logo.jpg"
-        alt="Omkar Club Logo">
+      <img src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/omkar-logo.jpg" alt="Omkar Club Logo">
     </div>
-
     <div class="brand-title">
       <h1>OMKAR CLUB</h1>
       <p>Official Member Identity Card</p>
     </div>
   </header>
 
-  <div id="loading" class="state">
-    Loading member information...
-  </div>
+  <div id="loading" class="state">Loading member information...</div>
 
   <div id="error" class="state hidden">
     <h2 id="errorTitle">Unable to Load Card</h2>
@@ -717,148 +127,99 @@ body{
   </div>
 
   <div id="memberArea" class="hidden">
-
-    <div
-      class="flip-scene"
-      id="flipCard"
-      role="button"
-      tabindex="0"
-      aria-label="Tap to flip member card">
-
+    <div class="flip-scene" id="flipCard" role="button" tabindex="0" aria-label="Tap to flip member card">
       <div class="flip-inner" id="flipInner">
 
-        <!-- FRONT SIDE -->
         <section class="card-face front-face" id="frontFace">
-
           <div class="card-header">
-
-            <!-- LOGO + CLUB NAME -->
             <div class="header-brand">
               <div class="header-logo">
-                <img
-                  src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/omkar-logo.jpg"
-                  alt="Omkar Club Logo"
-                  crossorigin="anonymous">
+                <img src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/omkar-logo.jpg" alt="Omkar Club Logo" crossorigin="anonymous">
               </div>
-
               <div>
                 <div class="club-name">OMKAR CLUB</div>
                 <div class="card-subtitle">MEMBER IDENTITY CARD</div>
               </div>
             </div>
 
-            <!-- QR CODE -->
-            <div class="qr-container" id="qrSmallBox"
-                 title="Tap to enlarge QR">
+            <div class="qr-container" id="qrSmallBox" title="Tap to enlarge QR">
               <div id="qrcode"></div>
             </div>
           </div>
 
           <div class="card-content">
-
             <div class="photo-column">
-              <div class="profile-photo" id="photo">
-                <span id="initials">M</span>
-              </div>
-
+              <div class="profile-photo" id="photo"><span id="initials">M</span></div>
               <div class="approval-status">APPROVED</div>
             </div>
 
             <div class="member-info">
               <h2 class="member-name" id="memberName">Member</h2>
               <p class="member-post" id="memberPost">Club Member</p>
-
               <div class="info-divider"></div>
 
               <div class="detail-row">
                 <span class="detail-label">ID</span>
                 <span class="detail-value" id="memberId">—</span>
               </div>
-
               <div class="detail-row">
                 <span class="detail-label">Phone</span>
                 <span class="detail-value" id="memberPhone">—</span>
               </div>
-
               <div class="detail-row">
                 <span class="detail-label">Email</span>
                 <span class="detail-value" id="memberEmail">—</span>
               </div>
-
               <div class="detail-row">
                 <span class="detail-label">Address</span>
                 <span class="detail-value" id="memberAddress">—</span>
               </div>
             </div>
           </div>
-
           <div class="card-footer"></div>
-
         </section>
 
-        <!-- BACK SIDE -->
         <section class="card-face back-face" id="backFace">
-
           <div class="back-layout">
-
             <div class="back-disclaimer">
               This card is the identity of its registered member of Omkar Club.
               It is intended for membership identification.
             </div>
-
             <div class="back-address">
               <div class="back-address-title">ADDRESS:</div>
               <div class="back-address-value" id="backAddress">—</div>
             </div>
-
             <div class="back-signature-row">
-
               <div class="signature-block">
-                <img
-                  class="signature-image"
-                  src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/authorized_signature.png"
-                  alt="Authorized Signature"
-                  crossorigin="anonymous">
+                <img class="signature-image" src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/authorized_signature.png" alt="Authorized Signature" crossorigin="anonymous">
                 <div class="signature-caption">Authorized Signature</div>
               </div>
-
               <div class="receiving-block">
                 <div class="receiving-date">18-12-2026</div>
                 <div class="receiving-caption">Receiving Date</div>
               </div>
-
             </div>
-
             <div class="back-barcode">
               <svg id="memberBarcode"></svg>
             </div>
-
           </div>
-
         </section>
+
       </div>
     </div>
 
-    <p class="flip-hint">
-      <span>Tap the card</span> to view the back side
-    </p>
+    <p class="flip-hint"><span>Tap the card</span> to view the back side</p>
 
     <div class="card-actions">
       <button class="download-button" id="downloadButton">
-        <span>↓</span>
-        <span>Download Both Sides</span>
+        <span>↓</span><span>Download Both Sides</span>
       </button>
     </div>
-
   </div>
 
-  <p class="database-note">
-    This member information was retrieved from the club database.
-  </p>
-
+  <p class="database-note">This member information was retrieved from the club database.</p>
 </main>
 
-<!-- BIG QR POPUP -->
 <div class="qr-modal hidden" id="qrModal">
   <div class="qr-modal-box">
     <div class="qr-modal-title">MEMBER QR CODE</div>
@@ -873,19 +234,13 @@ body{
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
 
 <script>
-const SUPABASE_URL =
-  "https://ckxhvupdrifrzgolnqsw.supabase.co";
-
-const SUPABASE_PUBLISHABLE_KEY =
-  "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
-
-const FUNCTION_URL =
-  SUPABASE_URL + "/functions/v1/public-member-card";
+const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+const FUNCTION_URL = SUPABASE_URL + "/functions/v1/public-member-card";
 
 const loading = document.getElementById("loading");
 const errorBox = document.getElementById("error");
 const memberArea = document.getElementById("memberArea");
-
 const flipCard = document.getElementById("flipCard");
 const flipInner = document.getElementById("flipInner");
 const frontFace = document.getElementById("frontFace");
@@ -897,45 +252,32 @@ function showError(title,message){
   loading.classList.add("hidden");
   memberArea.classList.add("hidden");
   errorBox.classList.remove("hidden");
-
   document.getElementById("errorTitle").textContent = title;
   document.getElementById("errorMessage").textContent = message;
 }
 
 function getInitials(name){
-  return name.trim()
-    .split(/\s+/)
-    .slice(0,2)
-    .map(part=>part[0])
-    .join("")
-    .toUpperCase() || "M";
+  return name.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase() || "M";
 }
 
 /* FLIP CARD */
-function toggleFlip(){
-  flipCard.classList.toggle("flipped");
-}
-
+function toggleFlip(){flipCard.classList.toggle("flipped")}
 flipCard.addEventListener("click",toggleFlip);
 
-/* SMALL QR: TAP TO OPEN BIG QR */
+/* QR POPUP */
 const qrModal = document.getElementById("qrModal");
 
-document.getElementById("qrSmallBox")
-.addEventListener("click",function(event){
+document.getElementById("qrSmallBox").addEventListener("click",function(event){
   event.stopPropagation();
   qrModal.classList.remove("hidden");
 });
 
-document.getElementById("qrModalClose")
-.addEventListener("click",function(){
+document.getElementById("qrModalClose").addEventListener("click",function(){
   qrModal.classList.add("hidden");
 });
 
 qrModal.addEventListener("click",function(event){
-  if(event.target===qrModal){
-    qrModal.classList.add("hidden");
-  }
+  if(event.target===qrModal) qrModal.classList.add("hidden");
 });
 
 flipCard.addEventListener("keydown",function(event){
@@ -948,12 +290,8 @@ flipCard.addEventListener("keydown",function(event){
 /* WAIT FOR IMAGES */
 async function waitForImages(container){
   const images = Array.from(container.querySelectorAll("img"));
-
   await Promise.all(images.map(img=>{
-    if(img.complete){
-      return Promise.resolve();
-    }
-
+    if(img.complete) return Promise.resolve();
     return new Promise(resolve=>{
       img.addEventListener("load",resolve,{once:true});
       img.addEventListener("error",resolve,{once:true});
@@ -963,7 +301,6 @@ async function waitForImages(container){
 
 /* HIGH RESOLUTION CAPTURE */
 async function captureFace(face){
-
   const oldInnerTransform = flipInner.style.transform;
   const oldFaceTransform = face.style.transform;
   const oldFaceVisibility = face.style.backfaceVisibility;
@@ -971,7 +308,6 @@ async function captureFace(face){
 
   try{
     await waitForImages(face);
-
     flipInner.style.transform = "none";
     face.style.transform = "none";
     face.style.backfaceVisibility = "visible";
@@ -981,17 +317,11 @@ async function captureFace(face){
     await new Promise(resolve=>requestAnimationFrame(resolve));
 
     return await html2canvas(face,{
-      scale:9,
-      useCORS:true,
-      allowTaint:false,
-      backgroundColor:"#ffffff",
-      logging:false,
-      width:350,
-      height:220,
+      scale:9,useCORS:true,allowTaint:false,backgroundColor:"#ffffff",
+      logging:false,width:350,height:220,
       windowWidth:Math.max(document.documentElement.clientWidth,350),
       imageTimeout:20000
     });
-
   }finally{
     flipInner.style.transform = oldInnerTransform;
     face.style.transform = oldFaceTransform;
@@ -1000,14 +330,12 @@ async function captureFace(face){
   }
 }
 
-/* DOWNLOAD BOTH SIDES WITH GAP */
+/* DOWNLOAD BOTH SIDES */
 async function downloadCard(){
-
   const button = document.getElementById("downloadButton");
   const originalText = button.innerHTML;
 
   try{
-
     if(typeof html2canvas==="undefined"){
       alert("Card download library could not load. Please refresh and try again.");
       return;
@@ -1018,112 +346,60 @@ async function downloadCard(){
 
     const frontCanvas = await captureFace(frontFace);
     const backCanvas = await captureFace(backFace);
-
     const exportScale = 9;
     const gap = 20 * exportScale;
 
     const finalCanvas = document.createElement("canvas");
-
     finalCanvas.width = frontCanvas.width;
-    finalCanvas.height =
-      frontCanvas.height + gap + backCanvas.height;
+    finalCanvas.height = frontCanvas.height + gap + backCanvas.height;
 
-    const context = finalCanvas.getContext("2d",{
-      alpha:false
-    });
-
-    if(!context){
-      throw new Error("Canvas context could not be created.");
-    }
+    const context = finalCanvas.getContext("2d",{alpha:false});
+    if(!context) throw new Error("Canvas context could not be created.");
 
     context.fillStyle = "#ffffff";
-    context.fillRect(
-      0,
-      0,
-      finalCanvas.width,
-      finalCanvas.height
-    );
+    context.fillRect(0,0,finalCanvas.width,finalCanvas.height);
+    context.drawImage(frontCanvas,0,0);
+    context.drawImage(backCanvas,0,frontCanvas.height+gap);
 
-    /* FRONT SIDE */
-    context.drawImage(
-      frontCanvas,
-      0,
-      0
-    );
-
-    /* BACK SIDE WITH 20px GAP */
-    context.drawImage(
-      backCanvas,
-      0,
-      frontCanvas.height + gap
-    );
-
-    const memberName =
-      document.getElementById("memberName").textContent || "Member";
-
-    const safeName = memberName
-      .replace(/[^a-z0-9]/gi,"-")
-      .replace(/-+/g,"-");
+    const memberName = document.getElementById("memberName").textContent || "Member";
+    const safeName = memberName.replace(/[^a-z0-9]/gi,"-").replace(/-+/g,"-");
 
     const link = document.createElement("a");
-
-    link.download =
-      "Omkar-Club-" + safeName + "-Front-Back-4K.png";
-
+    link.download = "Omkar-Club-" + safeName + "-Front-Back-4K.png";
     link.href = finalCanvas.toDataURL("image/png");
-
     document.body.appendChild(link);
     link.click();
     link.remove();
 
     finalCanvas.width = 1;
     finalCanvas.height = 1;
-
   }catch(error){
-
     console.error("Card download error:",error);
-
-    alert(
-      "High-quality card download failed. Please try again using a desktop browser or a device with more available memory."
-    );
-
+    alert("High-quality card download failed. Please try again using a desktop browser or a device with more available memory.");
   }finally{
-
     button.disabled = false;
     button.innerHTML = originalText;
   }
 }
 
 /* DOWNLOAD BUTTON RIPPLE */
-document.getElementById("downloadButton")
-.addEventListener("click",function(event){
-
+document.getElementById("downloadButton").addEventListener("click",function(event){
   const rect = this.getBoundingClientRect();
   const size = Math.max(rect.width,rect.height);
-
   const ripple = document.createElement("span");
   ripple.className = "ripple";
-
   ripple.style.width = ripple.style.height = size+"px";
-  ripple.style.left =
-    (event.clientX-rect.left-size/2)+"px";
-  ripple.style.top =
-    (event.clientY-rect.top-size/2)+"px";
-
+  ripple.style.left = (event.clientX-rect.left-size/2)+"px";
+  ripple.style.top = (event.clientY-rect.top-size/2)+"px";
   this.appendChild(ripple);
-
   setTimeout(()=>ripple.remove(),600);
-
   downloadCard();
 });
 
 /* LOAD MEMBER DATA */
 async function loadMemberCard(){
-
   try{
-
-    const memberId =
-      new URLSearchParams(window.location.search).get("id");
+    const memberId = new URLSearchParams(window.location.search).get("id");
 
     if(!memberId){
       showError("Invalid Member Link","Member ID is missing.");
@@ -1136,108 +412,76 @@ async function loadMemberCard(){
         "Content-Type":"application/json",
         "apikey":SUPABASE_PUBLISHABLE_KEY
       },
-      body:JSON.stringify({
-        member_id:memberId
-      })
+      body:JSON.stringify({member_id:memberId})
     });
 
     const result = await response.json();
 
     if(!response.ok || !result.success || !result.member){
-
       showError(
-        response.status===404
-          ? "Member Not Found"
-          : "Unable to Load Card",
+        response.status===404 ? "Member Not Found" : "Unable to Load Card",
         result.error || "Please try again later."
       );
-
       return;
     }
 
     const member = result.member;
     const name = member.full_name?.trim() || "Member";
+    const email = typeof member.email==="string" ? member.email.trim() : "";
 
     currentMemberId = String(member.id || memberId);
 
     document.getElementById("memberName").textContent = name;
+    document.getElementById("memberPost").textContent = member.post?.trim() || "Club Member";
 
-    document.getElementById("memberPost").textContent =
-      member.post?.trim() || "Club Member";
-
-    const compactId = String(member.id || "")
-      .replace(/-/g,"")
-      .slice(0,9)
-      .toUpperCase();
-
-    const displayId = compactId.length===9
-      ? compactId.slice(0,8)+"-"+compactId.slice(8)
-      : compactId || "—";
+    const compactId = String(member.id || "").replace(/-/g,"").slice(0,9).toUpperCase();
+    const displayId = compactId.length===9 ? compactId.slice(0,8)+"-"+compactId.slice(8) : compactId || "—";
 
     document.getElementById("memberId").textContent = displayId;
+    document.getElementById("memberPhone").textContent = member.phone?.trim() || "—";
+    document.getElementById("memberEmail").textContent = email || "—";
 
-    document.getElementById("memberPhone").textContent =
-      member.phone?.trim() || "—";
-
-    /* MEMBER EMAIL */
-    document.getElementById("memberEmail").textContent =
-      typeof member.email==="string" && member.email.trim()
-        ? member.email.trim()
-        : "—";
-
-    const memberAddress =
-      member.address?.trim() || "Address not available";
-
-    document.getElementById("memberAddress").textContent =
-      member.address?.trim() || "—";
-
-    document.getElementById("backAddress").textContent =
-      memberAddress;
-
-    document.getElementById("initials").textContent =
-      getInitials(name);
+    const memberAddress = member.address?.trim() || "Address not available";
+    document.getElementById("memberAddress").textContent = member.address?.trim() || "—";
+    document.getElementById("backAddress").textContent = memberAddress;
+    document.getElementById("initials").textContent = getInitials(name);
 
     /* MEMBER PHOTO */
     const photo = document.getElementById("photo");
 
-    if(
-      typeof member.avatar_url==="string" &&
-      /^https:\/\//i.test(member.avatar_url)
-    ){
-
+    if(typeof member.avatar_url==="string" && /^https:\/\//i.test(member.avatar_url)){
       const img = document.createElement("img");
-
       img.alt = "Member Profile Photo";
       img.crossOrigin = "anonymous";
       img.referrerPolicy = "no-referrer";
 
       img.onload = ()=>{
         photo.replaceChildren();
-        photo.style.backgroundImage =
-          'url("' + member.avatar_url.replace(/"/g,'\\"') + '")';
+        photo.style.backgroundImage = 'url("' + member.avatar_url.replace(/"/g,'\\"') + '")';
         photo.classList.add("has-photo");
       };
 
-      img.onerror = ()=>{
-        console.warn("Profile photo could not load.");
-      };
-
+      img.onerror = ()=>console.warn("Profile photo could not load.");
       img.src = member.avatar_url;
     }
 
-    /* QR CODE */
+    /* UPDATED QR: MEMBER ID + EMAIL */
+    const qrLink = new URL("/member-card",window.location.origin);
+    qrLink.searchParams.set("id",currentMemberId);
+
+    if(email){
+      qrLink.searchParams.set("email",email);
+    }
+
+    const qrPayload = qrLink.toString();
+
+    /* SMALL QR */
     const qrBox = document.getElementById("qrcode");
     qrBox.innerHTML = "";
 
     if(typeof QRCode!=="undefined"){
-
-      const qrLink =
-        window.location.origin +
-        window.location.pathname +
-        "?id=" + encodeURIComponent(memberId);
-
       new QRCode(qrBox,{
-        text:qrLink,
+        text:qrPayload,
         width:320,
         height:320,
         colorDark:"#000000",
@@ -1245,12 +489,12 @@ async function loadMemberCard(){
         correctLevel:QRCode.CorrectLevel.L
       });
 
-      /* BIG QR FOR POPUP */
+      /* LARGE POPUP QR */
       const qrLarge = document.getElementById("qrLarge");
       qrLarge.innerHTML = "";
 
       new QRCode(qrLarge,{
-        text:qrLink,
+        text:qrPayload,
         width:480,
         height:480,
         colorDark:"#000000",
@@ -1261,7 +505,6 @@ async function loadMemberCard(){
 
     /* MEMBER BARCODE */
     if(typeof JsBarcode!=="undefined"){
-
       JsBarcode("#memberBarcode",currentMemberId,{
         format:"CODE128",
         lineColor:"#173c2a",
@@ -1271,25 +514,18 @@ async function loadMemberCard(){
         displayValue:false,
         margin:0
       });
-
     }
 
     loading.classList.add("hidden");
     memberArea.classList.remove("hidden");
 
   }catch(error){
-
     console.error("Member Card Error:",error);
-
-    showError(
-      "Connection Error",
-      "Unable to connect. Please check your internet."
-    );
+    showError("Connection Error","Unable to connect. Please check your internet.");
   }
 }
 
 loadMemberCard();
 </script>
-
 </body>
 </html>
