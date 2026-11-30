@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -43,14 +44,18 @@ body{
 
 /* CLUB BRAND - CIRCULAR LOGO */
 .brand-heading{
-  text-align:center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:11px;
+  text-align:left;
   margin-bottom:20px;
 }
 
 .brand-symbol{
-  width:58px;
-  height:58px;
-  margin:0 auto 9px;
+  width:50px;
+  height:50px;
+  flex:0 0 50px;
   border-radius:50%;
   background:#fff;
   display:grid;
@@ -70,6 +75,8 @@ body{
   display:block;
 }
 
+.brand-title{min-width:0}
+
 .brand-heading h1{
   font-size:17px;
   letter-spacing:1.8px;
@@ -78,7 +85,7 @@ body{
 }
 
 .brand-heading p{
-  margin-top:5px;
+  margin-top:4px;
   color:#87998e;
   font-size:10px;
 }
@@ -223,7 +230,6 @@ body{
   height:40px;
 }
 
-/* Sharp square edges, no blur when scaled */
 #qrcode canvas,#qrcode img,
 #qrLarge canvas,#qrLarge img{
   display:block;
@@ -236,7 +242,7 @@ body{
   height:40px!important;
 }
 
-/* BIG QR POPUP (tap the small QR) */
+/* BIG QR POPUP */
 .qr-modal{
   position:fixed;
   inset:0;
@@ -268,7 +274,7 @@ body{
   width:240px;
   height:240px;
   margin:0 auto;
-  padding:16px;          /* white quiet zone, scanners need it */
+  padding:16px;
   background:#fff;
   box-sizing:content-box;
   border:1px solid #D6E8DC;
@@ -298,10 +304,11 @@ body{
   font-weight:700;
   cursor:pointer;
 }
+
 /* FRONT DETAILS */
 .card-content{
   height:137px;
-  padding:12px 13px 9px 15px;
+  padding:8px 13px 6px 15px;
   display:grid;
   grid-template-columns:100px minmax(0,1fr);
   column-gap:14px;
@@ -332,7 +339,7 @@ body{
   font-weight:bold;
 }
 
-/* Photo is set as background so it stays correct in download too */
+/* PHOTO DOWNLOAD FIX */
 .profile-photo.has-photo{
   background-size:cover;
   background-position:center top;
@@ -380,7 +387,7 @@ body{
   height:1px;
   width:100%;
   background:#e3ece5;
-  margin:6px 0;
+  margin:4px 0;
 }
 
 .detail-row{
@@ -388,9 +395,9 @@ body{
   grid-template-columns:43px minmax(0,1fr);
   column-gap:5px;
   align-items:start;
-  margin-bottom:5px;
-  font-size:9px;
-  line-height:1.3;
+  margin-bottom:3px;
+  font-size:8px;
+  line-height:1.2;
 }
 
 .detail-label{
@@ -693,8 +700,11 @@ body{
         src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/omkar-logo.jpg"
         alt="Omkar Club Logo">
     </div>
-    <h1>OMKAR CLUB</h1>
-    <p>Official Member Identity Card</p>
+
+    <div class="brand-title">
+      <h1>OMKAR CLUB</h1>
+      <p>Official Member Identity Card</p>
+    </div>
   </header>
 
   <div id="loading" class="state">
@@ -722,7 +732,7 @@ body{
 
           <div class="card-header">
 
-            <!-- LOGO + CLUB NAME (LEFT) -->
+            <!-- LOGO + CLUB NAME -->
             <div class="header-brand">
               <div class="header-logo">
                 <img
@@ -737,7 +747,7 @@ body{
               </div>
             </div>
 
-            <!-- QR CODE (RIGHT) -->
+            <!-- QR CODE -->
             <div class="qr-container" id="qrSmallBox"
                  title="Tap to enlarge QR">
               <div id="qrcode"></div>
@@ -768,6 +778,11 @@ body{
               <div class="detail-row">
                 <span class="detail-label">Phone</span>
                 <span class="detail-value" id="memberPhone">—</span>
+              </div>
+
+              <div class="detail-row">
+                <span class="detail-label">Email</span>
+                <span class="detail-value" id="memberEmail">—</span>
               </div>
 
               <div class="detail-row">
@@ -862,7 +877,7 @@ const SUPABASE_URL =
   "https://ckxhvupdrifrzgolnqsw.supabase.co";
 
 const SUPABASE_PUBLISHABLE_KEY =
-  "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+  "sb_publishable_LiMYNM7y4x9qm97I4T-wxKp2IHL";
 
 const FUNCTION_URL =
   SUPABASE_URL + "/functions/v1/public-member-card";
@@ -903,7 +918,7 @@ function toggleFlip(){
 
 flipCard.addEventListener("click",toggleFlip);
 
-/* SMALL QR: TAP TO OPEN BIG QR (card will not flip) */
+/* SMALL QR: TAP TO OPEN BIG QR */
 const qrModal = document.getElementById("qrModal");
 
 document.getElementById("qrSmallBox")
@@ -1004,11 +1019,6 @@ async function downloadCard(){
     const frontCanvas = await captureFace(frontFace);
     const backCanvas = await captureFace(backFace);
 
-    /*
-      Each card side is captured at 9x resolution.
-      350 x 220 becomes approximately 3150 x 1980.
-      Gap: 20 CSS pixels x 9 = 180 pixels.
-    */
     const exportScale = 9;
     const gap = 20 * exportScale;
 
@@ -1169,6 +1179,12 @@ async function loadMemberCard(){
     document.getElementById("memberPhone").textContent =
       member.phone?.trim() || "—";
 
+    /* MEMBER EMAIL */
+    document.getElementById("memberEmail").textContent =
+      typeof member.email==="string" && member.email.trim()
+        ? member.email.trim()
+        : "—";
+
     const memberAddress =
       member.address?.trim() || "Address not available";
 
@@ -1195,11 +1211,6 @@ async function loadMemberCard(){
       img.crossOrigin = "anonymous";
       img.referrerPolicy = "no-referrer";
 
-      /*
-        Photo is shown as a background image (cover).
-        html2canvas does not support object-fit, so an <img>
-        gets squeezed in the download. Background-size works fine.
-      */
       img.onload = ()=>{
         photo.replaceChildren();
         photo.style.backgroundImage =
@@ -1220,19 +1231,11 @@ async function loadMemberCard(){
 
     if(typeof QRCode!=="undefined"){
 
-      /*
-        Short, clean link: only the page address + ?id=
-        (extra parameters removed, so the QR has fewer, bigger blocks)
-      */
       const qrLink =
         window.location.origin +
         window.location.pathname +
         "?id=" + encodeURIComponent(memberId);
 
-      /*
-        Generated at high resolution (320px) and shown small with CSS.
-        Pure black on white = best contrast for every scanner.
-      */
       new QRCode(qrBox,{
         text:qrLink,
         width:320,
@@ -1242,7 +1245,7 @@ async function loadMemberCard(){
         correctLevel:QRCode.CorrectLevel.L
       });
 
-      /* BIG QR for the popup (easy to scan from a screen) */
+      /* BIG QR FOR POPUP */
       const qrLarge = document.getElementById("qrLarge");
       qrLarge.innerHTML = "";
 
