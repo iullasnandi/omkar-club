@@ -204,11 +204,12 @@ body{
 }
 
 .qr-container{
-  width:46px;
-  height:46px;
+  width:50px;
+  height:50px;
   border-radius:6px;
   background:#fff;
-  padding:2px;
+  padding:5px;
+  cursor:zoom-in;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -218,17 +219,84 @@ body{
 }
 
 #qrcode{
-  width:42px;
-  height:42px;
+  width:40px;
+  height:40px;
 }
 
 /* Sharp square edges, no blur when scaled */
-#qrcode canvas,#qrcode img{
-  width:42px!important;
-  height:42px!important;
+#qrcode canvas,#qrcode img,
+#qrLarge canvas,#qrLarge img{
   display:block;
   image-rendering:pixelated;
   image-rendering:crisp-edges;
+}
+
+#qrcode canvas,#qrcode img{
+  width:40px!important;
+  height:40px!important;
+}
+
+/* BIG QR POPUP (tap the small QR) */
+.qr-modal{
+  position:fixed;
+  inset:0;
+  z-index:50;
+  background:rgba(6,40,25,.72);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+.qr-modal-box{
+  background:#fff;
+  border-radius:18px;
+  padding:22px;
+  text-align:center;
+  box-shadow:0 15px 40px rgba(0,0,0,.25);
+}
+
+.qr-modal-title{
+  color:#0B6B3A;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:2px;
+  margin-bottom:14px;
+}
+
+#qrLarge{
+  width:240px;
+  height:240px;
+  margin:0 auto;
+  padding:16px;          /* white quiet zone, scanners need it */
+  background:#fff;
+  box-sizing:content-box;
+  border:1px solid #D6E8DC;
+  border-radius:10px;
+}
+
+#qrLarge canvas,#qrLarge img{
+  width:240px!important;
+  height:240px!important;
+}
+
+.qr-modal-note{
+  color:#7d9186;
+  font-size:10px;
+  margin-top:12px;
+}
+
+.qr-modal-close{
+  margin-top:14px;
+  min-height:38px;
+  padding:0 28px;
+  border:none;
+  border-radius:10px;
+  background:#0B6B3A;
+  color:#fff;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
 }
 /* FRONT DETAILS */
 .card-content{
@@ -670,7 +738,8 @@ body{
             </div>
 
             <!-- QR CODE (RIGHT) -->
-            <div class="qr-container">
+            <div class="qr-container" id="qrSmallBox"
+                 title="Tap to enlarge QR">
               <div id="qrcode"></div>
             </div>
           </div>
@@ -774,6 +843,16 @@ body{
 
 </main>
 
+<!-- BIG QR POPUP -->
+<div class="qr-modal hidden" id="qrModal">
+  <div class="qr-modal-box">
+    <div class="qr-modal-title">MEMBER QR CODE</div>
+    <div id="qrLarge"></div>
+    <p class="qr-modal-note">Scan this code to open the member card</p>
+    <button class="qr-modal-close" id="qrModalClose">Close</button>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
@@ -823,6 +902,26 @@ function toggleFlip(){
 }
 
 flipCard.addEventListener("click",toggleFlip);
+
+/* SMALL QR: TAP TO OPEN BIG QR (card will not flip) */
+const qrModal = document.getElementById("qrModal");
+
+document.getElementById("qrSmallBox")
+.addEventListener("click",function(event){
+  event.stopPropagation();
+  qrModal.classList.remove("hidden");
+});
+
+document.getElementById("qrModalClose")
+.addEventListener("click",function(){
+  qrModal.classList.add("hidden");
+});
+
+qrModal.addEventListener("click",function(event){
+  if(event.target===qrModal){
+    qrModal.classList.add("hidden");
+  }
+});
 
 flipCard.addEventListener("keydown",function(event){
   if(event.key==="Enter" || event.key===" "){
@@ -1141,6 +1240,19 @@ async function loadMemberCard(){
         colorDark:"#000000",
         colorLight:"#ffffff",
         correctLevel:QRCode.CorrectLevel.L
+      });
+
+      /* BIG QR for the popup (easy to scan from a screen) */
+      const qrLarge = document.getElementById("qrLarge");
+      qrLarge.innerHTML = "";
+
+      new QRCode(qrLarge,{
+        text:qrLink,
+        width:480,
+        height:480,
+        colorDark:"#000000",
+        colorLight:"#ffffff",
+        correctLevel:QRCode.CorrectLevel.M
       });
     }
 
