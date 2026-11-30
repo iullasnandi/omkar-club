@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -42,20 +41,16 @@ body{
   to{opacity:1;transform:translateY(0)}
 }
 
-/* CLUB BRAND - LOGO LEFT, TEXT RIGHT */
+/* CLUB BRAND - CIRCULAR LOGO */
 .brand-heading{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:11px;
-  text-align:left;
+  text-align:center;
   margin-bottom:20px;
 }
 
 .brand-symbol{
-  width:50px;
-  height:50px;
-  flex:0 0 50px;
+  width:58px;
+  height:58px;
+  margin:0 auto 9px;
   border-radius:50%;
   background:#fff;
   display:grid;
@@ -75,20 +70,15 @@ body{
   display:block;
 }
 
-.brand-title{
-  min-width:0;
-}
-
 .brand-heading h1{
   font-size:17px;
   letter-spacing:1.8px;
   color:#17573a;
   font-weight:800;
-  line-height:1.25;
 }
 
 .brand-heading p{
-  margin-top:4px;
+  margin-top:5px;
   color:#87998e;
   font-size:10px;
 }
@@ -142,7 +132,7 @@ body{
 /* FRONT HEADER */
 .card-header{
   height:58px;
-  padding:7px 15px;
+  padding:7px 10px;
   background:linear-gradient(120deg,#075c3a,#0b8050);
   display:flex;
   justify-content:space-between;
@@ -164,6 +154,35 @@ body{
              0 0 0 36px rgba(255,255,255,.025);
 }
 
+/* HEADER LOGO + CLUB NAME */
+.header-brand{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  position:relative;
+  z-index:1;
+  min-width:0;
+}
+
+.header-logo{
+  width:40px;
+  height:40px;
+  flex-shrink:0;
+  border-radius:50%;
+  background:#fff;
+  padding:2px;
+  overflow:hidden;
+  border:0.7px solid #D6E8DC;
+}
+
+.header-logo img{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  object-fit:contain;
+  display:block;
+}
+
 .club-name{
   color:#fff;
   font-size:18px;
@@ -171,6 +190,7 @@ body{
   letter-spacing:1px;
   position:relative;
   z-index:1;
+  white-space:nowrap;
 }
 
 .card-subtitle{
@@ -180,6 +200,7 @@ body{
   margin-top:2px;
   position:relative;
   z-index:1;
+  white-space:nowrap;
 }
 
 .qr-container{
@@ -567,6 +588,8 @@ body{
     font-size:8px;
   }
   .club-name{font-size:16px}
+  .header-logo{width:36px;height:36px}
+  .header-brand{gap:7px}
 }
 
 @media(prefers-reduced-motion:reduce){
@@ -595,11 +618,8 @@ body{
         src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/omkar-logo.jpg"
         alt="Omkar Club Logo">
     </div>
-
-    <div class="brand-title">
-      <h1>OMKAR CLUB</h1>
-      <p>Official Member Identity Card</p>
-    </div>
+    <h1>OMKAR CLUB</h1>
+    <p>Official Member Identity Card</p>
   </header>
 
   <div id="loading" class="state">
@@ -626,11 +646,23 @@ body{
         <section class="card-face front-face" id="frontFace">
 
           <div class="card-header">
-            <div>
-              <div class="club-name">OMKAR CLUB</div>
-              <div class="card-subtitle">MEMBER IDENTITY CARD</div>
+
+            <!-- LOGO + CLUB NAME (LEFT) -->
+            <div class="header-brand">
+              <div class="header-logo">
+                <img
+                  src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/omkar-logo.jpg"
+                  alt="Omkar Club Logo"
+                  crossorigin="anonymous">
+              </div>
+
+              <div>
+                <div class="club-name">OMKAR CLUB</div>
+                <div class="card-subtitle">MEMBER IDENTITY CARD</div>
+              </div>
             </div>
 
+            <!-- QR CODE (RIGHT) -->
             <div class="qr-container">
               <div id="qrcode"></div>
             </div>
