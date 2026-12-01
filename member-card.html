@@ -263,8 +263,9 @@ function getInitials(name){
 
 /* Pre-crops an image onto a canvas at the exact box size.
    html2canvas does not reliably support object-fit, so this avoids
-   the photo shifting or being cut off in the downloaded card. */
-function cropImageToDataUrl(img, boxW, boxH, mode){
+   the photo shifting or being cut off in the downloaded card.
+   fillBackground=false keeps transparent areas transparent (used for signature). */
+function cropImageToDataUrl(img, boxW, boxH, mode, fillBackground = true){
   const cw = boxW * EXPORT_SCALE;
   const ch = boxH * EXPORT_SCALE;
   const canvas = document.createElement("canvas");
@@ -272,8 +273,10 @@ function cropImageToDataUrl(img, boxW, boxH, mode){
   canvas.height = ch;
   const ctx = canvas.getContext("2d");
 
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0,0,cw,ch);
+  if(fillBackground){
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0,0,cw,ch);
+  }
 
   const iw = img.naturalWidth;
   const ih = img.naturalHeight;
@@ -304,12 +307,12 @@ function loadImage(src){
   });
 }
 
-/* Signature: crop once at startup so it matches its box */
+/* Signature: crop once at startup, keep transparent background */
 async function prepareSignature(){
   const sigEl = document.getElementById("signatureImg");
   try{
     const img = await loadImage(sigEl.src);
-    sigEl.src = cropImageToDataUrl(img, 86, 40, "contain");
+    sigEl.src = cropImageToDataUrl(img, 86, 40, "contain", false);
   }catch(error){
     console.warn("Signature could not be prepared:", error);
   }
