@@ -414,7 +414,7 @@ async function downloadCard(){
 
     const frontCanvas = await captureFace(frontFace);
     const backCanvas = await captureFace(backFace);
-    const gap = 20 * EXPORT_SCALE;
+    const gap = 40 * EXPORT_SCALE;
 
     const finalCanvas = document.createElement("canvas");
     finalCanvas.width = frontCanvas.width;
