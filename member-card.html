@@ -240,15 +240,15 @@ body{
 <div class="qr-modal hidden" id="formatModal">
   <div class="qr-modal-box format-box">
     <div class="qr-modal-title">CHOOSE FORMAT</div>
-    <p class="format-note">Front ar back dui side sahoy download hobe. Ultra high quality te save hobe.</p>
+    <p class="format-note">Front ar back dui side ek sathe ultra high quality te download hobe.</p>
     <div class="format-options">
       <button class="format-btn" id="pdfButton" data-format="pdf">
         PDF
-        <small>Front ar back alada page e</small>
+        <small>Ultra quality, ekti page</small>
       </button>
       <button class="format-btn" id="jpgButton" data-format="jpg">
         JPG
-        <small>Ekta image file</small>
+        <small>Ultra quality image</small>
       </button>
     </div>
     <p class="format-status" id="formatStatus"></p>
@@ -265,7 +265,11 @@ body{
 const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
 const FUNCTION_URL = SUPABASE_URL + "/functions/v1/public-member-card";
-const EXPORT_SCALE = 4;
+
+/* Export quality settings */
+const EXPORT_SCALE = 6;   /* card capture resolution (card x 6) */
+const PHOTO_SCALE = 8;    /* member photo source resolution */
+const SIGNATURE_SCALE = 12; /* signature source resolution, shown small so it stays sharp */
 
 const loading = document.getElementById("loading");
 const errorBox = document.getElementById("error");
@@ -294,11 +298,11 @@ function getInitials(name){
   return name.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase() || "M";
 }
 
-/* Pre-crops an image onto a canvas at the exact box size.
+/* Crops an image to an exact box at a chosen resolution.
    fillBackground=false keeps transparent areas transparent (used for signature). */
-function cropImageToDataUrl(img, boxW, boxH, mode, fillBackground = true){
-  const cw = boxW * EXPORT_SCALE;
-  const ch = boxH * EXPORT_SCALE;
+function cropImageToDataUrl(img, boxW, boxH, mode, fillBackground = true, scale = EXPORT_SCALE){
+  const cw = boxW * scale;
+  const ch = boxH * scale;
   const canvas = document.createElement("canvas");
   canvas.width = cw;
   canvas.height = ch;
@@ -338,12 +342,12 @@ function loadImage(src){
   });
 }
 
-/* Signature: crop once at startup, keep transparent background */
+/* Signature: high-res source, transparent background */
 async function prepareSignature(){
   const sigEl = document.getElementById("signatureImg");
   try{
     const img = await loadImage(sigEl.src);
-    sigEl.src = cropImageToDataUrl(img, 86, 40, "contain", false);
+    sigEl.src = cropImageToDataUrl(img, 86, 40, "contain", false, SIGNATURE_SCALE);
   }catch(error){
     console.warn("Signature could not be prepared:", error);
   }
@@ -430,17 +434,14 @@ async function captureFace(face){
     await new Promise(resolve=>requestAnimationFrame(resolve));
     await new Promise(resolve=>requestAnimationFrame(resolve));
 
-    const faceWidth = face.offsetWidth;
-    const faceHeight = face.offsetHeight;
-
     return await html2canvas(face,{
       scale:EXPORT_SCALE,
       useCORS:true,
       allowTaint:false,
       backgroundColor:"#ffffff",
       logging:false,
-      width:faceWidth,
-      height:faceHeight,
+      width:face.offsetWidth,
+      height:face.offsetHeight,
       x:0,
       y:0,
       scrollX:0,
@@ -457,12 +458,16 @@ async function captureFace(face){
   }
 }
 
-/* Front and back stacked into one image (used for JPG) */
-function composeStackedCanvas(frontCanvas, backCanvas){
-  const gap = 40 * EXPORT_SCALE;
+/* Front and back side by side, NID-style two-panel layout */
+function composeSideBySideCanvas(frontCanvas, backCanvas){
+  const pad = 30 * EXPORT_SCALE;
+  const gap = 20 * EXPORT_SCALE;
+  const cardW = frontCanvas.width;
+  const cardH = frontCanvas.height;
+
   const canvas = document.createElement("canvas");
-  canvas.width = frontCanvas.width;
-  canvas.height = frontCanvas.height + gap + backCanvas.height;
+  canvas.width = pad * 2 + cardW * 2 + gap;
+  canvas.height = pad * 2 + cardH;
 
   const context = canvas.getContext("2d",{alpha:false});
   if(!context) throw new Error("Canvas context could not be created.");
@@ -471,8 +476,19 @@ function composeStackedCanvas(frontCanvas, backCanvas){
   context.fillRect(0,0,canvas.width,canvas.height);
   context.imageSmoothingEnabled = true;
   context.imageSmoothingQuality = "high";
-  context.drawImage(frontCanvas,0,0);
-  context.drawImage(backCanvas,0,frontCanvas.height+gap);
+
+  const frontX = pad;
+  const backX = pad + cardW + gap;
+  const y = pad;
+
+  context.drawImage(frontCanvas, frontX, y);
+  context.drawImage(backCanvas, backX, y);
+
+  context.strokeStyle = "#086b43";
+  context.lineWidth = EXPORT_SCALE;
+  context.strokeRect(frontX, y, cardW, cardH);
+  context.strokeRect(backX, y, cardW, cardH);
+
   return canvas;
 }
 
@@ -490,11 +506,12 @@ function triggerDownload(href, filename){
   link.remove();
 }
 
+/* JPG at maximum quality (1.0) */
 function canvasToJpgBlob(canvas){
   return new Promise((resolve,reject)=>{
     canvas.toBlob(blob=>{
       blob ? resolve(blob) : reject(new Error("JPG could not be created."));
-    },"image/jpeg",0.95);
+    },"image/jpeg",1.0);
   });
 }
 
@@ -518,37 +535,34 @@ async function exportCard(format){
 
     const frontCanvas = await captureFace(frontFace);
     const backCanvas = await captureFace(backFace);
+    const finalCanvas = composeSideBySideCanvas(frontCanvas, backCanvas);
     const safeName = getSafeName();
 
     if(format==="jpg"){
-      const finalCanvas = composeStackedCanvas(frontCanvas, backCanvas);
       const blob = await canvasToJpgBlob(finalCanvas);
       const url = URL.createObjectURL(blob);
-      triggerDownload(url, "Omkar-Club-" + safeName + "-Front-Back.jpg");
+      triggerDownload(url, "Omkar-Club-" + safeName + "-Card.jpg");
       setTimeout(()=>URL.revokeObjectURL(url),2000);
-      finalCanvas.width = 1;
-      finalCanvas.height = 1;
     }else{
       const { jsPDF } = window.jspdf;
 
-      /* Page size = card size (in px units), so the PDF prints at card dimensions */
-      const pageW = frontCanvas.width / EXPORT_SCALE;
-      const pageH = frontCanvas.height / EXPORT_SCALE;
-      const orientation = pageW > pageH ? "landscape" : "portrait";
+      /* One landscape page, sized to the combined card layout */
+      const pageW = finalCanvas.width / EXPORT_SCALE;
+      const pageH = finalCanvas.height / EXPORT_SCALE;
 
       const pdf = new jsPDF({
         unit:"px",
         format:[pageW,pageH],
-        orientation:orientation,
+        orientation:"landscape",
         compress:false
       });
 
-      pdf.addImage(frontCanvas.toDataURL("image/png"),"PNG",0,0,pageW,pageH,undefined,"FAST");
-      pdf.addPage([pageW,pageH],orientation);
-      pdf.addImage(backCanvas.toDataURL("image/png"),"PNG",0,0,pageW,pageH,undefined,"FAST");
-
-      pdf.save("Omkar-Club-" + safeName + "-Front-Back.pdf");
+      pdf.addImage(finalCanvas.toDataURL("image/png"),"PNG",0,0,pageW,pageH,undefined,"FAST");
+      pdf.save("Omkar-Club-" + safeName + "-Card.pdf");
     }
+
+    finalCanvas.width = 1;
+    finalCanvas.height = 1;
 
     formatStatus.textContent = "Download shuru hoyeche.";
     setTimeout(()=>{
@@ -630,13 +644,13 @@ async function loadMemberCard(){
     document.getElementById("backAddress").textContent = memberAddress;
     document.getElementById("initials").textContent = getInitials(name);
 
-    /* MEMBER PHOTO: pre-cropped to the exact photo box */
+    /* MEMBER PHOTO: high-res, pre-cropped to the exact photo box */
     const photo = document.getElementById("photo");
 
     if(typeof member.avatar_url==="string" && /^https:\/\//i.test(member.avatar_url)){
       try{
         const img = await loadImage(member.avatar_url);
-        const croppedSrc = cropImageToDataUrl(img, 88, 100, "cover");
+        const croppedSrc = cropImageToDataUrl(img, 88, 100, "cover", true, PHOTO_SCALE);
 
         const photoImg = new Image();
         photoImg.alt = "Member Profile Photo";
@@ -701,10 +715,11 @@ async function loadMemberCard(){
       });
     }
 
+    /* Prepare signature before showing, so download always has the sharp version */
+    await prepareSignature();
+
     loading.classList.add("hidden");
     memberArea.classList.remove("hidden");
-
-    prepareSignature();
 
   }catch(error){
     console.error("Member Card Error:",error);
