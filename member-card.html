@@ -267,9 +267,9 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL
 const FUNCTION_URL = SUPABASE_URL + "/functions/v1/public-member-card";
 
 /* Export quality settings */
-const EXPORT_SCALE = 6;   /* card capture resolution (card x 6) */
-const PHOTO_SCALE = 8;    /* member photo source resolution */
-const SIGNATURE_SCALE = 12; /* signature source resolution, shown small so it stays sharp */
+const EXPORT_SCALE = 6;
+const PHOTO_SCALE = 8;
+const SIGNATURE_SCALE = 12;
 
 const loading = document.getElementById("loading");
 const errorBox = document.getElementById("error");
@@ -458,10 +458,10 @@ async function captureFace(face){
   }
 }
 
-/* Front and back side by side, NID-style two-panel layout */
+/* Front and back side by side, NID-style tight two-panel layout */
 function composeSideBySideCanvas(frontCanvas, backCanvas){
-  const pad = 30 * EXPORT_SCALE;
-  const gap = 20 * EXPORT_SCALE;
+  const pad = 6 * EXPORT_SCALE;
+  const gap = 10 * EXPORT_SCALE;
   const cardW = frontCanvas.width;
   const cardH = frontCanvas.height;
 
@@ -546,7 +546,6 @@ async function exportCard(format){
     }else{
       const { jsPDF } = window.jspdf;
 
-      /* One landscape page, sized to the combined card layout */
       const pageW = finalCanvas.width / EXPORT_SCALE;
       const pageH = finalCanvas.height / EXPORT_SCALE;
 
