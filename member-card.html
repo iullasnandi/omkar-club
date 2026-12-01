@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -51,7 +50,7 @@ body{
 .card-content{height:137px;padding:8px 13px 6px 15px;display:grid;grid-template-columns:100px minmax(0,1fr);column-gap:14px;align-items:center}
 .photo-column{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .profile-photo{width:88px;height:100px;flex-shrink:0;border-radius:10px;border:1px solid #cbded0;background:linear-gradient(145deg,#e8f3eb,#d9ebdf);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#246443;font-size:25px;font-weight:bold}
-.profile-photo.has-photo{background-size:cover;background-position:center top;background-repeat:no-repeat}
+.profile-photo img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
 .approval-status{color:#087044;font-size:8px;line-height:10px;font-weight:800;letter-spacing:1px;text-align:center}
 .member-info{min-width:0}
 .member-name{color:#183d2d;font-size:17px;line-height:1.2;font-weight:800;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -111,7 +110,7 @@ body{
 <main class="page">
   <header class="brand-heading">
     <div class="brand-symbol">
-      <img src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/omkar-logo.jpg" alt="Omkar Club Logo">
+      <img src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/omkar-logo.jpg" alt="Omkar Club Logo" crossorigin="anonymous">
     </div>
     <div class="brand-title">
       <h1>OMKAR CLUB</h1>
@@ -217,7 +216,7 @@ body{
     </div>
   </div>
 
-  <p class="database-note">This member information was retrieved from the club database.</p>
+  <p class="database-note">Note: This member information was retrieved from the omc server database.</p>
 </main>
 
 <div class="qr-modal hidden" id="qrModal">
@@ -237,6 +236,7 @@ body{
 const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
 const FUNCTION_URL = SUPABASE_URL + "/functions/v1/public-member-card";
+const EXPORT_SCALE = 4;
 
 const loading = document.getElementById("loading");
 const errorBox = document.getElementById("error");
@@ -245,6 +245,7 @@ const flipCard = document.getElementById("flipCard");
 const flipInner = document.getElementById("flipInner");
 const frontFace = document.getElementById("frontFace");
 const backFace = document.getElementById("backFace");
+const qrModal = document.getElementById("qrModal");
 
 let currentMemberId = "";
 
@@ -264,9 +265,14 @@ function getInitials(name){
 function toggleFlip(){flipCard.classList.toggle("flipped")}
 flipCard.addEventListener("click",toggleFlip);
 
-/* QR POPUP */
-const qrModal = document.getElementById("qrModal");
+flipCard.addEventListener("keydown",function(event){
+  if(event.key==="Enter" || event.key===" "){
+    event.preventDefault();
+    toggleFlip();
+  }
+});
 
+/* QR POPUP */
 document.getElementById("qrSmallBox").addEventListener("click",function(event){
   event.stopPropagation();
   qrModal.classList.remove("hidden");
@@ -278,13 +284,6 @@ document.getElementById("qrModalClose").addEventListener("click",function(){
 
 qrModal.addEventListener("click",function(event){
   if(event.target===qrModal) qrModal.classList.add("hidden");
-});
-
-flipCard.addEventListener("keydown",function(event){
-  if(event.key==="Enter" || event.key===" "){
-    event.preventDefault();
-    toggleFlip();
-  }
 });
 
 /* WAIT FOR IMAGES */
@@ -317,8 +316,13 @@ async function captureFace(face){
     await new Promise(resolve=>requestAnimationFrame(resolve));
 
     return await html2canvas(face,{
-      scale:9,useCORS:true,allowTaint:false,backgroundColor:"#ffffff",
-      logging:false,width:350,height:220,
+      scale:EXPORT_SCALE,
+      useCORS:true,
+      allowTaint:false,
+      backgroundColor:"#ffffff",
+      logging:false,
+      width:350,
+      height:220,
       windowWidth:Math.max(document.documentElement.clientWidth,350),
       imageTimeout:20000
     });
@@ -346,8 +350,7 @@ async function downloadCard(){
 
     const frontCanvas = await captureFace(frontFace);
     const backCanvas = await captureFace(backFace);
-    const exportScale = 9;
-    const gap = 20 * exportScale;
+    const gap = 20 * EXPORT_SCALE;
 
     const finalCanvas = document.createElement("canvas");
     finalCanvas.width = frontCanvas.width;
@@ -358,6 +361,8 @@ async function downloadCard(){
 
     context.fillStyle = "#ffffff";
     context.fillRect(0,0,finalCanvas.width,finalCanvas.height);
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
     context.drawImage(frontCanvas,0,0);
     context.drawImage(backCanvas,0,frontCanvas.height+gap);
 
@@ -365,7 +370,7 @@ async function downloadCard(){
     const safeName = memberName.replace(/[^a-z0-9]/gi,"-").replace(/-+/g,"-");
 
     const link = document.createElement("a");
-    link.download = "Omkar-Club-" + safeName + "-Front-Back-4K.png";
+    link.download = "Omkar-Club-" + safeName + "-Front-Back.png";
     link.href = finalCanvas.toDataURL("image/png");
     document.body.appendChild(link);
     link.click();
@@ -446,26 +451,25 @@ async function loadMemberCard(){
     document.getElementById("backAddress").textContent = memberAddress;
     document.getElementById("initials").textContent = getInitials(name);
 
-    /* MEMBER PHOTO */
+    /* MEMBER PHOTO: <img> element, so html2canvas can capture it reliably */
     const photo = document.getElementById("photo");
 
     if(typeof member.avatar_url==="string" && /^https:\/\//i.test(member.avatar_url)){
-      const img = document.createElement("img");
+      const img = new Image();
       img.alt = "Member Profile Photo";
       img.crossOrigin = "anonymous";
       img.referrerPolicy = "no-referrer";
 
       img.onload = ()=>{
-        photo.replaceChildren();
-        photo.style.backgroundImage = 'url("' + member.avatar_url.replace(/"/g,'\\"') + '")';
+        photo.replaceChildren(img);
         photo.classList.add("has-photo");
       };
 
-      img.onerror = ()=>console.warn("Profile photo could not load.");
+      img.onerror = ()=>console.warn("Profile photo could not load. Check CORS on the storage bucket.");
       img.src = member.avatar_url;
     }
 
-    /* UPDATED QR: MEMBER ID + EMAIL */
+    /* QR: MEMBER ID + EMAIL */
     const qrLink = new URL("/member-card",window.location.origin);
     qrLink.searchParams.set("id",currentMemberId);
 
