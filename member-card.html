@@ -50,7 +50,7 @@ body{
 .card-content{height:137px;padding:8px 13px 6px 15px;display:grid;grid-template-columns:100px minmax(0,1fr);column-gap:14px;align-items:center}
 .photo-column{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .profile-photo{width:88px;height:100px;flex-shrink:0;border-radius:10px;border:1px solid #cbded0;background:linear-gradient(145deg,#e8f3eb,#d9ebdf);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#246443;font-size:25px;font-weight:bold}
-.profile-photo img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.profile-photo img{width:100%;height:100%;display:block}
 .approval-status{color:#087044;font-size:8px;line-height:10px;font-weight:800;letter-spacing:1px;text-align:center}
 .member-info{min-width:0}
 .member-name{color:#183d2d;font-size:17px;line-height:1.2;font-weight:800;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -68,7 +68,7 @@ body{
 .back-address-value{color:#244B34;font-size:9px;line-height:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .back-signature-row{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;align-items:end;min-width:0;padding:0 5px;height:46px}
 .signature-block,.receiving-block{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;align-self:end;min-width:0;height:45px;gap:0;overflow:visible}
-.signature-image{width:86px;height:40px;flex:0 0 40px;display:block;object-fit:contain;object-position:center center;margin:0;padding:0}
+.signature-image{width:86px;height:40px;flex:0 0 40px;display:block;margin:0;padding:0}
 .signature-caption,.receiving-caption{color:#244B34;font-size:8px;line-height:10px;font-weight:700;text-align:center;margin-top:-5px;padding:0;position:relative;transform:translateY(-7px);white-space:nowrap}
 .receiving-date{width:100%;height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;color:#244B34;font-size:11px;line-height:14px;font-weight:700;margin:0;padding:0}
 .back-barcode{height:65px;min-height:0;background:#fff;border:1px solid #C8DDCE;border-radius:5px;padding:1px 4px;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -110,7 +110,7 @@ body{
 <main class="page">
   <header class="brand-heading">
     <div class="brand-symbol">
-      <img src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/omkar-logo.jpg" alt="Omkar Club Logo" crossorigin="anonymous">
+      <img src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/omkar-logo.jpg" alt="Omkar Club Logo">
     </div>
     <div class="brand-title">
       <h1>OMKAR CLUB</h1>
@@ -190,7 +190,7 @@ body{
             </div>
             <div class="back-signature-row">
               <div class="signature-block">
-                <img class="signature-image" src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/authorized_signature.png" alt="Authorized Signature" crossorigin="anonymous">
+                <img class="signature-image" id="signatureImg" src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/authorized_signature.png" alt="Authorized Signature" crossorigin="anonymous">
                 <div class="signature-caption">Authorized Signature</div>
               </div>
               <div class="receiving-block">
@@ -261,6 +261,60 @@ function getInitials(name){
   return name.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase() || "M";
 }
 
+/* Pre-crops an image onto a canvas at the exact box size.
+   html2canvas does not reliably support object-fit, so this avoids
+   the photo shifting or being cut off in the downloaded card. */
+function cropImageToDataUrl(img, boxW, boxH, mode){
+  const cw = boxW * EXPORT_SCALE;
+  const ch = boxH * EXPORT_SCALE;
+  const canvas = document.createElement("canvas");
+  canvas.width = cw;
+  canvas.height = ch;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0,0,cw,ch);
+
+  const iw = img.naturalWidth;
+  const ih = img.naturalHeight;
+  const ratio = mode === "cover"
+    ? Math.max(cw/iw, ch/ih)
+    : Math.min(cw/iw, ch/ih);
+
+  const dw = iw * ratio;
+  const dh = ih * ratio;
+  const dx = (cw - dw) / 2;
+  const dy = mode === "cover" ? 0 : (ch - dh) / 2;
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, dx, dy, dw, dh);
+
+  return canvas.toDataURL("image/png");
+}
+
+function loadImage(src){
+  return new Promise((resolve,reject)=>{
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.referrerPolicy = "no-referrer";
+    img.onload = ()=>resolve(img);
+    img.onerror = ()=>reject(new Error("Image failed to load: " + src));
+    img.src = src;
+  });
+}
+
+/* Signature: crop once at startup so it matches its box */
+async function prepareSignature(){
+  const sigEl = document.getElementById("signatureImg");
+  try{
+    const img = await loadImage(sigEl.src);
+    sigEl.src = cropImageToDataUrl(img, 86, 40, "contain");
+  }catch(error){
+    console.warn("Signature could not be prepared:", error);
+  }
+}
+
 /* FLIP CARD */
 function toggleFlip(){flipCard.classList.toggle("flipped")}
 flipCard.addEventListener("click",toggleFlip);
@@ -290,7 +344,7 @@ qrModal.addEventListener("click",function(event){
 async function waitForImages(container){
   const images = Array.from(container.querySelectorAll("img"));
   await Promise.all(images.map(img=>{
-    if(img.complete) return Promise.resolve();
+    if(img.complete && img.naturalWidth>0) return Promise.resolve();
     return new Promise(resolve=>{
       img.addEventListener("load",resolve,{once:true});
       img.addEventListener("error",resolve,{once:true});
@@ -315,15 +369,25 @@ async function captureFace(face){
     await new Promise(resolve=>requestAnimationFrame(resolve));
     await new Promise(resolve=>requestAnimationFrame(resolve));
 
+    /* Use the element's real rendered size, so the capture
+       does not depend on the screen width or a fixed 350px */
+    const faceWidth = face.offsetWidth;
+    const faceHeight = face.offsetHeight;
+
     return await html2canvas(face,{
       scale:EXPORT_SCALE,
       useCORS:true,
       allowTaint:false,
       backgroundColor:"#ffffff",
       logging:false,
-      width:350,
-      height:220,
-      windowWidth:Math.max(document.documentElement.clientWidth,350),
+      width:faceWidth,
+      height:faceHeight,
+      x:0,
+      y:0,
+      scrollX:0,
+      scrollY:0,
+      windowWidth:document.documentElement.clientWidth,
+      windowHeight:document.documentElement.clientHeight,
       imageTimeout:20000
     });
   }finally{
@@ -451,22 +515,24 @@ async function loadMemberCard(){
     document.getElementById("backAddress").textContent = memberAddress;
     document.getElementById("initials").textContent = getInitials(name);
 
-    /* MEMBER PHOTO: <img> element, so html2canvas can capture it reliably */
+    /* MEMBER PHOTO: pre-cropped to the exact photo box */
     const photo = document.getElementById("photo");
 
     if(typeof member.avatar_url==="string" && /^https:\/\//i.test(member.avatar_url)){
-      const img = new Image();
-      img.alt = "Member Profile Photo";
-      img.crossOrigin = "anonymous";
-      img.referrerPolicy = "no-referrer";
+      try{
+        const img = await loadImage(member.avatar_url);
+        const croppedSrc = cropImageToDataUrl(img, 88, 100, "cover");
 
-      img.onload = ()=>{
-        photo.replaceChildren(img);
-        photo.classList.add("has-photo");
-      };
-
-      img.onerror = ()=>console.warn("Profile photo could not load. Check CORS on the storage bucket.");
-      img.src = member.avatar_url;
+        const photoImg = new Image();
+        photoImg.alt = "Member Profile Photo";
+        photoImg.src = croppedSrc;
+        photoImg.onload = ()=>{
+          photo.replaceChildren(photoImg);
+          photo.classList.add("has-photo");
+        };
+      }catch(error){
+        console.warn("Profile photo could not load. Check CORS on the storage bucket.", error);
+      }
     }
 
     /* QR: MEMBER ID + EMAIL */
@@ -522,6 +588,8 @@ async function loadMemberCard(){
 
     loading.classList.add("hidden");
     memberArea.classList.remove("hidden");
+
+    prepareSignature();
 
   }catch(error){
     console.error("Member Card Error:",error);
