@@ -47,6 +47,15 @@ body{
 #qrLarge canvas,#qrLarge img{width:240px!important;height:240px!important}
 .qr-modal-note{color:#7d9186;font-size:10px;margin-top:12px}
 .qr-modal-close{margin-top:14px;min-height:38px;padding:0 28px;border:none;border-radius:10px;background:#0B6B3A;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.format-box{width:300px;max-width:100%}
+.format-note{color:#7d9186;font-size:11px;line-height:1.5;margin-bottom:6px}
+.format-options{display:flex;gap:12px;margin-top:14px}
+.format-btn{flex:1;min-height:82px;padding:12px 10px;border:1px solid #087044;border-radius:12px;background:#fff;color:#0B6B3A;font-size:15px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:background .2s ease,transform .2s ease}
+.format-btn:hover{background:#EEF7F1}
+.format-btn:active{transform:scale(.97)}
+.format-btn small{color:#7d9186;font-size:10px;font-weight:400}
+.format-btn:disabled,.qr-modal-close:disabled{opacity:.6;cursor:wait}
+.format-status{color:#087044;font-size:11px;font-weight:700;margin-top:12px;min-height:16px}
 .card-content{height:137px;padding:8px 13px 6px 15px;display:grid;grid-template-columns:100px minmax(0,1fr);column-gap:14px;align-items:center}
 .photo-column{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .profile-photo{width:88px;height:100px;flex-shrink:0;border-radius:10px;border:1px solid #cbded0;background:linear-gradient(145deg,#e8f3eb,#d9ebdf);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#246443;font-size:25px;font-weight:bold}
@@ -211,7 +220,7 @@ body{
 
     <div class="card-actions">
       <button class="download-button" id="downloadButton">
-        <span>↓</span><span>Download Both Sides</span>
+        <span>↓</span><span>Download Card</span>
       </button>
     </div>
   </div>
@@ -228,9 +237,29 @@ body{
   </div>
 </div>
 
+<div class="qr-modal hidden" id="formatModal">
+  <div class="qr-modal-box format-box">
+    <div class="qr-modal-title">CHOOSE FORMAT</div>
+    <p class="format-note">Front ar back dui side sahoy download hobe. Ultra high quality te save hobe.</p>
+    <div class="format-options">
+      <button class="format-btn" id="pdfButton" data-format="pdf">
+        PDF
+        <small>Front ar back alada page e</small>
+      </button>
+      <button class="format-btn" id="jpgButton" data-format="jpg">
+        JPG
+        <small>Ekta image file</small>
+      </button>
+    </div>
+    <p class="format-status" id="formatStatus"></p>
+    <button class="qr-modal-close" id="formatModalClose">Cancel</button>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <script>
 const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
@@ -246,6 +275,10 @@ const flipInner = document.getElementById("flipInner");
 const frontFace = document.getElementById("frontFace");
 const backFace = document.getElementById("backFace");
 const qrModal = document.getElementById("qrModal");
+const formatModal = document.getElementById("formatModal");
+const formatStatus = document.getElementById("formatStatus");
+const pdfButton = document.getElementById("pdfButton");
+const jpgButton = document.getElementById("jpgButton");
 
 let currentMemberId = "";
 
@@ -262,8 +295,6 @@ function getInitials(name){
 }
 
 /* Pre-crops an image onto a canvas at the exact box size.
-   html2canvas does not reliably support object-fit, so this avoids
-   the photo shifting or being cut off in the downloaded card.
    fillBackground=false keeps transparent areas transparent (used for signature). */
 function cropImageToDataUrl(img, boxW, boxH, mode, fillBackground = true){
   const cw = boxW * EXPORT_SCALE;
@@ -343,6 +374,33 @@ qrModal.addEventListener("click",function(event){
   if(event.target===qrModal) qrModal.classList.add("hidden");
 });
 
+/* FORMAT POPUP */
+function openFormatModal(){
+  formatStatus.textContent = "";
+  setFormatBusy(false);
+  formatModal.classList.remove("hidden");
+}
+
+function closeFormatModal(){
+  if(pdfButton.disabled) return;
+  formatModal.classList.add("hidden");
+}
+
+function setFormatBusy(busy){
+  pdfButton.disabled = busy;
+  jpgButton.disabled = busy;
+  document.getElementById("formatModalClose").disabled = busy;
+}
+
+document.getElementById("formatModalClose").addEventListener("click",closeFormatModal);
+
+formatModal.addEventListener("click",function(event){
+  if(event.target===formatModal) closeFormatModal();
+});
+
+pdfButton.addEventListener("click",()=>exportCard("pdf"));
+jpgButton.addEventListener("click",()=>exportCard("jpg"));
+
 /* WAIT FOR IMAGES */
 async function waitForImages(container){
   const images = Array.from(container.querySelectorAll("img"));
@@ -372,8 +430,6 @@ async function captureFace(face){
     await new Promise(resolve=>requestAnimationFrame(resolve));
     await new Promise(resolve=>requestAnimationFrame(resolve));
 
-    /* Use the element's real rendered size, so the capture
-       does not depend on the screen width or a fixed 350px */
     const faceWidth = face.offsetWidth;
     const faceHeight = face.offsetHeight;
 
@@ -401,60 +457,116 @@ async function captureFace(face){
   }
 }
 
-/* DOWNLOAD BOTH SIDES */
-async function downloadCard(){
+/* Front and back stacked into one image (used for JPG) */
+function composeStackedCanvas(frontCanvas, backCanvas){
+  const gap = 40 * EXPORT_SCALE;
+  const canvas = document.createElement("canvas");
+  canvas.width = frontCanvas.width;
+  canvas.height = frontCanvas.height + gap + backCanvas.height;
+
+  const context = canvas.getContext("2d",{alpha:false});
+  if(!context) throw new Error("Canvas context could not be created.");
+
+  context.fillStyle = "#ffffff";
+  context.fillRect(0,0,canvas.width,canvas.height);
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = "high";
+  context.drawImage(frontCanvas,0,0);
+  context.drawImage(backCanvas,0,frontCanvas.height+gap);
+  return canvas;
+}
+
+function getSafeName(){
+  const memberName = document.getElementById("memberName").textContent || "Member";
+  return memberName.replace(/[^a-z0-9]/gi,"-").replace(/-+/g,"-");
+}
+
+function triggerDownload(href, filename){
+  const link = document.createElement("a");
+  link.download = filename;
+  link.href = href;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+function canvasToJpgBlob(canvas){
+  return new Promise((resolve,reject)=>{
+    canvas.toBlob(blob=>{
+      blob ? resolve(blob) : reject(new Error("JPG could not be created."));
+    },"image/jpeg",0.95);
+  });
+}
+
+/* EXPORT: PDF or JPG, chosen from the popup */
+async function exportCard(format){
   const button = document.getElementById("downloadButton");
-  const originalText = button.innerHTML;
 
   try{
     if(typeof html2canvas==="undefined"){
       alert("Card download library could not load. Please refresh and try again.");
       return;
     }
+    if(format==="pdf" && !(window.jspdf && window.jspdf.jsPDF)){
+      alert("PDF library could not load. Please refresh and try again, or choose JPG.");
+      return;
+    }
 
+    setFormatBusy(true);
     button.disabled = true;
-    button.innerHTML = "<span>⏳</span><span>Preparing High Quality Card...</span>";
+    formatStatus.textContent = "Ultra quality te card toiri hocche...";
 
     const frontCanvas = await captureFace(frontFace);
     const backCanvas = await captureFace(backFace);
-    const gap = 40 * EXPORT_SCALE;
+    const safeName = getSafeName();
 
-    const finalCanvas = document.createElement("canvas");
-    finalCanvas.width = frontCanvas.width;
-    finalCanvas.height = frontCanvas.height + gap + backCanvas.height;
+    if(format==="jpg"){
+      const finalCanvas = composeStackedCanvas(frontCanvas, backCanvas);
+      const blob = await canvasToJpgBlob(finalCanvas);
+      const url = URL.createObjectURL(blob);
+      triggerDownload(url, "Omkar-Club-" + safeName + "-Front-Back.jpg");
+      setTimeout(()=>URL.revokeObjectURL(url),2000);
+      finalCanvas.width = 1;
+      finalCanvas.height = 1;
+    }else{
+      const { jsPDF } = window.jspdf;
 
-    const context = finalCanvas.getContext("2d",{alpha:false});
-    if(!context) throw new Error("Canvas context could not be created.");
+      /* Page size = card size (in px units), so the PDF prints at card dimensions */
+      const pageW = frontCanvas.width / EXPORT_SCALE;
+      const pageH = frontCanvas.height / EXPORT_SCALE;
+      const orientation = pageW > pageH ? "landscape" : "portrait";
 
-    context.fillStyle = "#ffffff";
-    context.fillRect(0,0,finalCanvas.width,finalCanvas.height);
-    context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = "high";
-    context.drawImage(frontCanvas,0,0);
-    context.drawImage(backCanvas,0,frontCanvas.height+gap);
+      const pdf = new jsPDF({
+        unit:"px",
+        format:[pageW,pageH],
+        orientation:orientation,
+        compress:false
+      });
 
-    const memberName = document.getElementById("memberName").textContent || "Member";
-    const safeName = memberName.replace(/[^a-z0-9]/gi,"-").replace(/-+/g,"-");
+      pdf.addImage(frontCanvas.toDataURL("image/png"),"PNG",0,0,pageW,pageH,undefined,"FAST");
+      pdf.addPage([pageW,pageH],orientation);
+      pdf.addImage(backCanvas.toDataURL("image/png"),"PNG",0,0,pageW,pageH,undefined,"FAST");
 
-    const link = document.createElement("a");
-    link.download = "Omkar-Club-" + safeName + "-Front-Back.png";
-    link.href = finalCanvas.toDataURL("image/png");
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+      pdf.save("Omkar-Club-" + safeName + "-Front-Back.pdf");
+    }
 
-    finalCanvas.width = 1;
-    finalCanvas.height = 1;
+    formatStatus.textContent = "Download shuru hoyeche.";
+    setTimeout(()=>{
+      formatModal.classList.add("hidden");
+      formatStatus.textContent = "";
+    },600);
+
   }catch(error){
     console.error("Card download error:",error);
+    formatStatus.textContent = "";
     alert("High-quality card download failed. Please try again using a desktop browser or a device with more available memory.");
   }finally{
+    setFormatBusy(false);
     button.disabled = false;
-    button.innerHTML = originalText;
   }
 }
 
-/* DOWNLOAD BUTTON RIPPLE */
+/* DOWNLOAD BUTTON: ripple, then open the format popup */
 document.getElementById("downloadButton").addEventListener("click",function(event){
   const rect = this.getBoundingClientRect();
   const size = Math.max(rect.width,rect.height);
@@ -465,7 +577,7 @@ document.getElementById("downloadButton").addEventListener("click",function(even
   ripple.style.top = (event.clientY-rect.top-size/2)+"px";
   this.appendChild(ripple);
   setTimeout(()=>ripple.remove(),600);
-  downloadCard();
+  openFormatModal();
 });
 
 /* LOAD MEMBER DATA */
