@@ -244,7 +244,7 @@ body{
     <div class="format-options">
       <button class="format-btn" id="pdfButton" data-format="pdf">
         PDF
-        <small>Ultra quality, ekti page</small>
+        <small>NID size, A4 page</small>
       </button>
       <button class="format-btn" id="jpgButton" data-format="jpg">
         JPG
@@ -270,6 +270,12 @@ const FUNCTION_URL = SUPABASE_URL + "/functions/v1/public-member-card";
 const EXPORT_SCALE = 6;
 const PHOTO_SCALE = 8;
 const SIGNATURE_SCALE = 12;
+
+/* NID / CR80 standard card size (mm). Height follows the card's own 350x220 ratio. */
+const CR80_W_MM = 85.6;
+const CR80_H_MM = CR80_W_MM * (220 / 350);
+const PDF_GAP_MM = 3;
+const PDF_TOP_MM = 19;
 
 const loading = document.getElementById("loading");
 const errorBox = document.getElementById("error");
@@ -458,7 +464,7 @@ async function captureFace(face){
   }
 }
 
-/* Front and back side by side, NID-style tight two-panel layout */
+/* Front and back side by side for JPG (tight NID-style layout) */
 function composeSideBySideCanvas(frontCanvas, backCanvas){
   const pad = 6 * EXPORT_SCALE;
   const gap = 10 * EXPORT_SCALE;
@@ -490,6 +496,25 @@ function composeSideBySideCanvas(frontCanvas, backCanvas){
   context.strokeRect(backX, y, cardW, cardH);
 
   return canvas;
+}
+
+/* A4 page e NID er moto dui card pashapashi, exact physical size (mm) e boshay */
+function drawCardsOnPdf(pdf, frontCanvas, backCanvas){
+  const pageW = pdf.internal.pageSize.getWidth();
+  const totalW = CR80_W_MM * 2 + PDF_GAP_MM;
+  const startX = (pageW - totalW) / 2;
+  const y = PDF_TOP_MM;
+
+  const frontX = startX;
+  const backX = startX + CR80_W_MM + PDF_GAP_MM;
+
+  pdf.addImage(frontCanvas.toDataURL("image/png"), "PNG", frontX, y, CR80_W_MM, CR80_H_MM, undefined, "FAST");
+  pdf.addImage(backCanvas.toDataURL("image/png"), "PNG", backX, y, CR80_W_MM, CR80_H_MM, undefined, "FAST");
+
+  pdf.setDrawColor(8, 107, 67);
+  pdf.setLineWidth(0.2);
+  pdf.rect(frontX, y, CR80_W_MM, CR80_H_MM);
+  pdf.rect(backX, y, CR80_W_MM, CR80_H_MM);
 }
 
 function getSafeName(){
@@ -535,33 +560,30 @@ async function exportCard(format){
 
     const frontCanvas = await captureFace(frontFace);
     const backCanvas = await captureFace(backFace);
-    const finalCanvas = composeSideBySideCanvas(frontCanvas, backCanvas);
     const safeName = getSafeName();
 
     if(format==="jpg"){
+      const finalCanvas = composeSideBySideCanvas(frontCanvas, backCanvas);
       const blob = await canvasToJpgBlob(finalCanvas);
       const url = URL.createObjectURL(blob);
       triggerDownload(url, "Omkar-Club-" + safeName + "-Card.jpg");
       setTimeout(()=>URL.revokeObjectURL(url),2000);
+      finalCanvas.width = 1;
+      finalCanvas.height = 1;
     }else{
       const { jsPDF } = window.jspdf;
 
-      const pageW = finalCanvas.width / EXPORT_SCALE;
-      const pageH = finalCanvas.height / EXPORT_SCALE;
-
+      /* A4 portrait, NID er moto same layout. Card exact 85.6 x 53.8 mm. */
       const pdf = new jsPDF({
-        unit:"px",
-        format:[pageW,pageH],
-        orientation:"landscape",
+        unit:"mm",
+        format:"a4",
+        orientation:"portrait",
         compress:false
       });
 
-      pdf.addImage(finalCanvas.toDataURL("image/png"),"PNG",0,0,pageW,pageH,undefined,"FAST");
+      drawCardsOnPdf(pdf, frontCanvas, backCanvas);
       pdf.save("Omkar-Club-" + safeName + "-Card.pdf");
     }
-
-    finalCanvas.width = 1;
-    finalCanvas.height = 1;
 
     formatStatus.textContent = "Download shuru hoyeche.";
     setTimeout(()=>{
