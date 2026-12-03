@@ -14,6 +14,7 @@
     button { margin-top: 20px; width: 100%; padding: 12px; background: #d93025; color: #fff; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; }
     button:hover { background: #b3261e; }
     .note { background: #fff8e1; padding: 10px; border-left: 4px solid #ffb300; margin-top: 15px; font-size: 13px; }
+    #result { margin-top: 15px; font-weight: bold; text-align: center; font-size: 15px; }
   </style>
 </head>
 <body>
@@ -25,10 +26,9 @@
       <strong>Data Deletion Policy:</strong> Once verified, your profile information, login credentials, and member activity records will be permanently deleted within <strong>7 business days</strong>.
     </div>
 
-    <form action="https://web3forms.com" method="POST">
+    <form id="deleteForm">
       <input type="hidden" name="access_key" value="dfe2e564-21c5-4a13-b225-5ee5ee52c19f">
       <input type="hidden" name="subject" value="Omkar Club - Account Deletion Request">
-      <input type="checkbox" name="botcheck" style="display: none;">
 
       <label for="name">Full Name *</label>
       <input type="text" id="name" name="name" required placeholder="Enter your full name">
@@ -39,8 +39,52 @@
       <label for="reason">Reason for Deletion (Optional)</label>
       <textarea id="reason" name="reason" rows="3" placeholder="Optional feedback..."></textarea>
 
-      <button type="submit">Request Account Deletion</button>
+      <button type="submit" id="submitBtn">Request Account Deletion</button>
+      <div id="result"></div>
     </form>
   </div>
+
+  <script>
+    const form = document.getElementById('deleteForm');
+    const result = document.getElementById('result');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Submitting...";
+      const formData = new FormData(form);
+      const object = Object.fromEntries(formData);
+      const json = JSON.stringify(object);
+
+      fetch('https://web3forms.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: json
+      })
+      .then(async (response) => {
+        let json = await response.json();
+        if (response.status == 200) {
+          result.style.color = "green";
+          result.innerHTML = "✅ Request submitted successfully! Your account will be deleted within 7 business days.";
+          form.reset();
+        } else {
+          result.style.color = "red";
+          result.innerHTML = "❌ " + json.message;
+        }
+      })
+      .catch(error => {
+        result.style.color = "red";
+        result.innerHTML = "❌ Something went wrong! Please check your internet connection.";
+      })
+      .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Request Account Deletion";
+      });
+    });
+  </script>
 </body>
 </html>
