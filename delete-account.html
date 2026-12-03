@@ -1,303 +1,46 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#17442a">
-
-  <title>Delete Account | Omkar Club</title>
-
-  <meta name="description" content="Request deletion of your Omkar Club member account and associated personal data.">
-
+  <title>Omkar Club - Account Deletion Request</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #eef7ef, #fffaf0);
-      color: #26372b;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 25px 15px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 520px;
-      background: #ffffff;
-      border-radius: 20px;
-      padding: 35px 30px;
-      box-shadow: 0 12px 40px rgba(23, 68, 42, 0.12);
-      border: 1px solid #e4eee5;
-    }
-
-    .logo {
-      text-align: center;
-      margin-bottom: 25px;
-    }
-
-    .logo-icon {
-      width: 65px;
-      height: 65px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #245b38, #17442a);
-      color: #ffc400;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      font-weight: bold;
-      margin-bottom: 12px;
-    }
-
-    .logo h2 {
-      color: #17442a;
-      font-size: 23px;
-      letter-spacing: 1px;
-    }
-
-    .logo p {
-      color: #829184;
-      font-size: 12px;
-      margin-top: 5px;
-    }
-
-    h1 {
-      text-align: center;
-      color: #17442a;
-      font-size: 25px;
-      margin-bottom: 12px;
-    }
-
-    .description {
-      text-align: center;
-      color: #68766b;
-      font-size: 14px;
-      line-height: 1.7;
-      margin-bottom: 25px;
-    }
-
-    .notice {
-      background: #fff8e6;
-      border-left: 4px solid #ffb000;
-      padding: 13px 15px;
-      border-radius: 8px;
-      font-size: 13px;
-      line-height: 1.6;
-      color: #715b25;
-      margin-bottom: 24px;
-    }
-
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: bold;
-      color: #31553a;
-      margin-bottom: 8px;
-    }
-
-    input, textarea {
-      width: 100%;
-      padding: 13px 14px;
-      border: 1px solid #dce7dd;
-      border-radius: 10px;
-      outline: none;
-      font-size: 14px;
-      font-family: inherit;
-      margin-bottom: 18px;
-      background: #fbfdfb;
-      color: #26372b;
-    }
-
-    input:focus, textarea:focus {
-      border-color: #388451;
-      box-shadow: 0 0 0 3px rgba(56, 132, 81, 0.1);
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 85px;
-    }
-
-    .confirm {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-      margin: 3px 0 20px;
-      font-size: 13px;
-      line-height: 1.5;
-      color: #657368;
-    }
-
-    .confirm input {
-      width: 17px;
-      height: 17px;
-      margin: 1px 0 0;
-      flex-shrink: 0;
-    }
-
-    button {
-      width: 100%;
-      padding: 15px;
-      border: none;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #245b38, #17442a);
-      color: white;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    button:hover {
-      background: #10351f;
-      transform: translateY(-1px);
-    }
-
-    .footer {
-      text-align: center;
-      margin-top: 25px;
-      font-size: 12px;
-      line-height: 1.8;
-      color: #87948a;
-    }
-
-    .footer a {
-      color: #245b38;
-      text-decoration: none;
-      font-weight: bold;
-    }
-
-    @media (max-width: 480px) {
-      .container {
-        padding: 28px 20px;
-      }
-
-      h1 {
-        font-size: 22px;
-      }
-    }
+    body { font-family: Arial, sans-serif; background: #f4f6f9; padding: 20px; }
+    .container { max-width: 500px; margin: 40px auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    h2 { color: #222; margin-bottom: 10px; }
+    p { color: #555; font-size: 14px; line-height: 1.5; }
+    label { display: block; margin-top: 15px; font-weight: bold; font-size: 14px; }
+    input, textarea { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+    button { margin-top: 20px; width: 100%; padding: 12px; background: #d93025; color: #fff; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; }
+    button:hover { background: #b3261e; }
+    .note { background: #fff8e1; padding: 10px; border-left: 4px solid #ffb300; margin-top: 15px; font-size: 13px; }
   </style>
 </head>
-
 <body>
-
-  <main class="container">
-
-    <div class="logo">
-      <div class="logo-icon">ॐ</div>
-      <h2>OMKAR CLUB</h2>
-      <p>OFFICIAL MEMBER PORTAL</p>
+  <div class="container">
+    <h2>Omkar Club Member - Delete Account</h2>
+    <p>Submit this form to permanently delete your <strong>Omkar Club Member</strong> app account and associated personal data.</p>
+    
+    <div class="note">
+      <strong>Data Deletion Policy:</strong> Once verified, your profile information, login credentials, and member activity records will be permanently deleted within <strong>7 business days</strong>.
     </div>
 
-    <h1>Delete Your Account</h1>
-
-    <p class="description">
-      You can request the deletion of your Omkar Club
-      member account and associated personal data
-      using the form below.
-    </p>
-
-    <div class="notice">
-      <strong>Please Note:</strong>
-      Submitting this form sends an account deletion
-      request to Omkar Club. Your account will not be
-      deleted automatically. Our administrator will
-      review your request and process it manually.
-    </div>
-
-    <form id="deleteForm">
+    <form action="https://web3forms.com" method="POST">
+      <input type="hidden" name="access_key" value="dfe2e564-21c5-4a13-b225-5ee5ee52c19f">
+      <input type="hidden" name="subject" value="Omkar Club - Account Deletion Request">
+      <input type="checkbox" name="botcheck" style="display: none;">
 
       <label for="name">Full Name *</label>
-      <input
-        type="text"
-        id="name"
-        placeholder="Enter your full name"
-        required
-      >
+      <input type="text" id="name" name="name" required placeholder="Enter your full name">
 
-      <label for="contact">Registered Email or Phone Number *</label>
-      <input
-        type="text"
-        id="contact"
-        placeholder="Enter your registered email or phone"
-        required
-      >
+      <label for="email">Registered Email or Member ID *</label>
+      <input type="text" id="email" name="email" required placeholder="Enter your registered email or member ID">
 
-      <label for="reason">Reason (Optional)</label>
-      <textarea
-        id="reason"
-        placeholder="Tell us why you want to delete your account..."
-      ></textarea>
+      <label for="reason">Reason for Deletion (Optional)</label>
+      <textarea id="reason" name="reason" rows="3" placeholder="Optional feedback..."></textarea>
 
-      <label class="confirm">
-        <input type="checkbox" id="confirmation" required>
-        <span>
-          I confirm that I am requesting the deletion
-          of my Omkar Club member account and associated
-          personal data.
-        </span>
-      </label>
-
-      <button type="submit">
-        Submit Deletion Request
-      </button>
-
+      <button type="submit">Request Account Deletion</button>
     </form>
-
-    <div class="footer">
-      Need assistance?
-      <a href="mailto:omkarclub2k23@gmail.com">
-        Contact Omkar Club
-      </a>
-      <br><br>
-      Ghoshpotti, Sherpur Town, Sherpur-2100, Bangladesh
-      <br>
-      © 2026 Omkar Club. All Rights Reserved.
-    </div>
-
-  </main>
-
-  <script>
-    document.getElementById("deleteForm").addEventListener("submit", function(e) {
-      e.preventDefault();
-
-      const name = document.getElementById("name").value.trim();
-      const contact = document.getElementById("contact").value.trim();
-      const reason = document.getElementById("reason").value.trim();
-
-      if (!name || !contact) {
-        alert("Please fill in all required fields.");
-        return;
-      }
-
-      if (!document.getElementById("confirmation").checked) {
-        alert("Please confirm your deletion request.");
-        return;
-      }
-
-      const subject = encodeURIComponent("Omkar Club - Account Deletion Request");
-
-      const body = encodeURIComponent(
-        "ACCOUNT DELETION REQUEST\n\n" +
-        "Member Name: " + name + "\n" +
-        "Registered Email / Phone: " + contact + "\n" +
-        "Reason: " + (reason || "Not provided") + "\n\n" +
-        "I request the deletion of my Omkar Club account and associated personal data."
-      );
-
-      window.location.href =
-        "mailto:omkarclub2k23@gmail.com?subject=" +
-        subject + "&body=" + body;
-    });
-  </script>
-
+  </div>
 </body>
 </html>
