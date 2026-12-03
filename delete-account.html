@@ -5,86 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Omkar Club - Account Deletion Request</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #f4f6f9; padding: 20px; }
-    .container { max-width: 500px; margin: 40px auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-    h2 { color: #222; margin-bottom: 10px; }
-    p { color: #555; font-size: 14px; line-height: 1.5; }
-    label { display: block; margin-top: 15px; font-weight: bold; font-size: 14px; }
-    input, textarea { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
-    button { margin-top: 20px; width: 100%; padding: 12px; background: #d93025; color: #fff; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; }
-    button:hover { background: #b3261e; }
-    .note { background: #fff8e1; padding: 10px; border-left: 4px solid #ffb300; margin-top: 15px; font-size: 13px; }
-    #result { margin-top: 15px; font-weight: bold; text-align: center; font-size: 15px; }
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; }
+    .container { max-width: 650px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    iframe { width: 100%; height: 680px; border: none; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h2>Omkar Club Member - Delete Account</h2>
-    <p>Submit this form to permanently delete your <strong>Omkar Club Member</strong> app account and associated personal data.</p>
-    
-    <div class="note">
-      <strong>Data Deletion Policy:</strong> Once verified, your profile information, login credentials, and member activity records will be permanently deleted within <strong>7 business days</strong>.
-    </div>
-
-    <form id="deleteForm">
-      <input type="hidden" name="access_key" value="dfe2e564-21c5-4a13-b225-5ee5ee52c19f">
-      <input type="hidden" name="subject" value="Omkar Club - Account Deletion Request">
-
-      <label for="name">Full Name *</label>
-      <input type="text" id="name" name="name" required placeholder="Enter your full name">
-
-      <label for="email">Registered Email or Member ID *</label>
-      <input type="text" id="email" name="email" required placeholder="Enter your registered email or member ID">
-
-      <label for="reason">Reason for Deletion (Optional)</label>
-      <textarea id="reason" name="reason" rows="3" placeholder="Optional feedback..."></textarea>
-
-      <button type="submit" id="submitBtn">Request Account Deletion</button>
-      <div id="result"></div>
-    </form>
+    <iframe src="https://google.com">Loading…</iframe>
   </div>
-
-  <script>
-    const form = document.getElementById('deleteForm');
-    const result = document.getElementById('result');
-    const submitBtn = document.getElementById('submitBtn');
-
-    form.addEventListener('submit', function(e) {
-      e.preventDefault();
-      submitBtn.disabled = true;
-      submitBtn.innerText = "Submitting...";
-      const formData = new FormData(form);
-      const object = Object.fromEntries(formData);
-      const json = JSON.stringify(object);
-
-      fetch('https://web3forms.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: json
-      })
-      .then(async (response) => {
-        let json = await response.json();
-        if (response.status == 200) {
-          result.style.color = "green";
-          result.innerHTML = "✅ Request submitted successfully! Your account will be deleted within 7 business days.";
-          form.reset();
-        } else {
-          result.style.color = "red";
-          result.innerHTML = "❌ " + json.message;
-        }
-      })
-      .catch(error => {
-        result.style.color = "red";
-        result.innerHTML = "❌ Something went wrong! Please check your internet connection.";
-      })
-      .finally(() => {
-        submitBtn.disabled = false;
-        submitBtn.innerText = "Request Account Deletion";
-      });
-    });
-  </script>
 </body>
 </html>
