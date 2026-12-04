@@ -675,7 +675,7 @@ async function exportCard(format){
 
     setFormatBusy(true);
     button.disabled = true;
-    formatStatus.textContent = "Ultra quality te card toiri hocche...";
+    formatStatus.textContent = "The card is being generated in ultra quality.";
 
     const frontCanvas = await captureFace(frontFace);
     const backCanvas = await captureFace(backFace);
@@ -704,7 +704,7 @@ async function exportCard(format){
       pdf.save("Omkar-Club-" + safeName + "-Card.pdf");
     }
 
-    formatStatus.textContent = "Download shuru hoyeche.";
+    formatStatus.textContent = "The download has started.";
     setTimeout(()=>{
       formatModal.classList.add("hidden");
       formatStatus.textContent = "";
