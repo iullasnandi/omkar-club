@@ -35,8 +35,30 @@ body{
 }
 
 /* ===== PAGE SHELL ===== */
-.page{width:100%;max-width:560px;margin:auto;animation:pageEnter .5s ease both}
+.page{width:100%;max-width:560px;margin:0 auto;animation:pageEnter .5s ease both}
 @keyframes pageEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== HEADER ===== */
+.brand-heading{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 14px 14px 12px;margin-bottom:18px;
+  border:1px solid var(--line);border-radius:6px;background:var(--panel);
+}
+.brand-symbol{
+  width:46px;height:46px;flex:0 0 46px;border-radius:50%;
+  background:#fff;display:grid;place-items:center;overflow:hidden;
+  border:1px solid var(--line);
+}
+.brand-symbol img{width:100%;height:100%;border-radius:50%;object-fit:contain;display:block}
+.brand-title{min-width:0}
+.brand-heading h1{
+  font-family:"Doto",monospace;font-weight:900;
+  font-size:26px;letter-spacing:2px;line-height:1;color:var(--text);
+}
+.brand-heading p{
+  margin-top:6px;color:var(--muted);
+  font-size:9px;letter-spacing:2px;text-transform:uppercase;
+}
 
 /* ===== CARD STAGE (screen-e scale korar jonno) ===== */
 .card-stage{width:100%;display:flex;justify-content:center;overflow:visible}
@@ -188,19 +210,29 @@ body{
   .club-name{font-size:16px}
   .header-logo{width:36px;height:36px}
   .header-brand{gap:7px}
+  .brand-heading h1{font-size:22px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 @media print{
   body{padding:0;background:white}
-  .card-actions,.flip-hint,.database-note{display:none!important}
+  .brand-heading,.card-actions,.flip-hint,.database-note{display:none!important}
 }
 </style>
 </head>
 
 <body>
 <main class="page">
+  <header class="brand-heading">
+    <div class="brand-symbol">
+      <img src="https://raw.githubusercontent.com/iullasnandi/omkar-club/main/omkar-logo.jpg" alt="Omkar Club Logo">
+    </div>
+    <div class="brand-title">
+      <h1>OMKAR CLUB</h1>
+      <p>Official Member Identity Card</p>
+    </div>
+  </header>
 
   <div id="loading" class="state">Loading member information...</div>
 
@@ -643,7 +675,7 @@ async function exportCard(format){
 
     setFormatBusy(true);
     button.disabled = true;
-    formatStatus.textContent = "Ultra quality te card toiri hocche...";
+    formatStatus.textContent = "The card is being generated in ultra quality.";
 
     const frontCanvas = await captureFace(frontFace);
     const backCanvas = await captureFace(backFace);
@@ -672,7 +704,7 @@ async function exportCard(format){
       pdf.save("Omkar-Club-" + safeName + "-Card.pdf");
     }
 
-    formatStatus.textContent = "Download shuru hoyeche.";
+    formatStatus.textContent = "The download has started.";
     setTimeout(()=>{
       formatModal.classList.add("hidden");
       formatStatus.textContent = "";
