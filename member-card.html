@@ -569,7 +569,7 @@ async function captureFace(face){
   }
 }
 
-/* Front and back side by side for JPG (tight NID-style layout) */
+/* Front and back side by side for JPG (tight NID-style layout, no extra border lines) */
 function composeSideBySideCanvas(frontCanvas, backCanvas){
   const pad = 6 * EXPORT_SCALE;
   const gap = 10 * EXPORT_SCALE;
@@ -595,15 +595,11 @@ function composeSideBySideCanvas(frontCanvas, backCanvas){
   context.drawImage(frontCanvas, frontX, y);
   context.drawImage(backCanvas, backX, y);
 
-  context.strokeStyle = "#086b43";
-  context.lineWidth = EXPORT_SCALE;
-  context.strokeRect(frontX, y, cardW, cardH);
-  context.strokeRect(backX, y, cardW, cardH);
-
   return canvas;
 }
 
-/* A4 page e NID er moto dui card pashapashi, exact physical size (mm) e boshay */
+/* A4 page e NID er moto dui card pashapashi, exact physical size (mm) e boshay.
+   Kono border line add kora hoy na. */
 function drawCardsOnPdf(pdf, frontCanvas, backCanvas){
   const pageW = pdf.internal.pageSize.getWidth();
   const totalW = CR80_W_MM * 2 + PDF_GAP_MM;
@@ -615,11 +611,6 @@ function drawCardsOnPdf(pdf, frontCanvas, backCanvas){
 
   pdf.addImage(frontCanvas.toDataURL("image/png"), "PNG", frontX, y, CR80_W_MM, CR80_H_MM, undefined, "FAST");
   pdf.addImage(backCanvas.toDataURL("image/png"), "PNG", backX, y, CR80_W_MM, CR80_H_MM, undefined, "FAST");
-
-  pdf.setDrawColor(8, 107, 67);
-  pdf.setLineWidth(0.2);
-  pdf.rect(frontX, y, CR80_W_MM, CR80_H_MM);
-  pdf.rect(backX, y, CR80_W_MM, CR80_H_MM);
 }
 
 function getSafeName(){
