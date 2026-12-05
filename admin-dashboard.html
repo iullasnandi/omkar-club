@@ -717,7 +717,7 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
     <div class="dashboard-access-modal-head">
       <div>
         <h2 id="memberDashboardModalTitle">Member Dashboard Access</h2>
-        <p class="muted">Select one or more approved members. Then apply Dashboard ON or OFF to the selected members.</p>
+        <p class="muted">Select one or more active members, including members promoted to Admin. Dashboard access is managed separately from Admin permissions.</p>
       </div>
       <button type="button" class="btn reject" id="closeDashboardAccess" aria-label="Close">✕</button>
     </div>
@@ -974,9 +974,9 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
         <p id="adminEmail" style="font-weight:700"></p>
         <hr style="border:0;border-top:1px solid var(--border-subtle);margin:20px 0">
         <h2>Member Dashboard Access</h2>
-        <p class="muted">Manage Dashboard access separately for each approved member. Select members from the list and turn their access ON or OFF.</p>
+        <p class="muted">Manage Dashboard access separately for each active member, including promoted Admins. Turning Member Dashboard OFF does not remove Admin permissions.</p>
         <div class="dashboard-access-overview">
-          <div><strong id="dashboardAccessTotal">—</strong><span>Active Members</span></div>
+          <div><strong id="dashboardAccessTotal">—</strong><span>Member Accounts</span></div>
           <div><strong id="dashboardAccessOn">—</strong><span>Dashboard ON</span></div>
           <div><strong id="dashboardAccessOff">—</strong><span>Dashboard OFF</span></div>
         </div>
@@ -1256,11 +1256,12 @@ function photoURL(p){
 
 /* MEMBER-WISE DASHBOARD ACCESS */
 function getDashboardMembers(){
- return members.filter(m=>
-  m.status==="approved" &&
-  !adminUserIds.has(String(m.id)) &&
-  String(m.id)!==MAIN_ADMIN_USER_ID
- );
+ return members.filter(m=>{
+  const id=String(m.id);
+  const isPromotedAdmin=adminUserIds.has(id);
+  return (m.status==="approved" || isPromotedAdmin) &&
+   id!==MAIN_ADMIN_USER_ID;
+ });
 }
 
 async function loadDashboardAccess(){
@@ -1281,6 +1282,7 @@ async function loadDashboardAccess(){
     id:String(member.id),
     name:member.full_name||member.email||"Unnamed Member",
     email:member.email||"",
+    isAdmin:adminUserIds.has(String(member.id)),
     enabled:access ? access.enabled!==false : true,
     missing:!access
    };
@@ -1310,14 +1312,14 @@ function renderDashboardAccess(){
  );
  const list=$("dashboardMemberList");
  if(!visible.length){
-  list.innerHTML="<p class='empty'>No matching approved members found.</p>";
+  list.innerHTML="<p class='empty'>No matching active members found.</p>";
  }else{
   list.innerHTML=visible.map(row=>`
    <label class="dashboard-member-row" for="dashboard-select-${escapeHTML(row.id)}">
     <input class="dashboard-member-check" type="checkbox" id="dashboard-select-${escapeHTML(row.id)}" data-dashboard-select="${escapeHTML(row.id)}" ${dashboardSelectedIds.has(row.id)?"checked":""}>
     <span class="dashboard-member-info">
-     <strong>${escapeHTML(row.name)}</strong>
-     <small>${escapeHTML(row.email||"Approved member")}</small>
+     <strong>${escapeHTML(row.name)} ${row.isAdmin?'<span class="status" style="margin-left:6px">Admin</span>':""}</strong>
+     <small>${escapeHTML(row.email||"Active member")}</small>
     </span>
     <span class="dashboard-access-state ${row.enabled?"on":"off"}">${row.enabled?"DASHBOARD ON":"DASHBOARD OFF"}</span>
    </label>`).join("");
