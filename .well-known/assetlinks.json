@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.omcmemberportal",
+      "sha256_cert_fingerprints": [
+        "DF:E5:FE:6E:55:13:11:61:31:14:1E:94:8F:42:9A:9F:E6:6C:31:4E:75:6B:D9:CB:EB:22:8A:17:9C:A3:07:D7"
+      ]
+    }
+  }
+]
