@@ -375,10 +375,21 @@ const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
 const FUNCTION_URL = SUPABASE_URL + "/functions/v1/public-member-card";
 
-/* Export quality settings */
-const EXPORT_SCALE = 6;
-const PHOTO_SCALE = 8;
-const SIGNATURE_SCALE = 12;
+/* Adaptive export quality: protects phones with limited memory. */
+const EXPORT_SCALE = (() => {
+  const memory = Number(navigator.deviceMemory || 4);
+  const cores = Number(navigator.hardwareConcurrency || 4);
+  const isMobile = window.matchMedia("(max-width: 768px)").matches ||
+                   /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  if (memory <= 2 || cores <= 2) return 2.5;
+  if (isMobile && memory <= 4) return 3;
+  if (isMobile) return 3.5;
+  if (memory >= 8 && cores >= 8) return 5;
+  return 4;
+})();
+const PHOTO_SCALE = Math.min(4, EXPORT_SCALE);
+const SIGNATURE_SCALE = Math.min(5, EXPORT_SCALE);
 
 /* Screen-e card max ketoful hobe (phone/pc onujayi fit hobe) */
 const MAX_CARD_SCALE = 1.6;
@@ -632,8 +643,11 @@ function drawCardsOnPdf(pdf, frontCanvas, backCanvas){
   const frontX = startX;
   const backX = startX + CR80_W_MM + PDF_GAP_MM;
 
-  pdf.addImage(frontCanvas.toDataURL("image/png"), "PNG", frontX, y, CR80_W_MM, CR80_H_MM, undefined, "FAST");
-  pdf.addImage(backCanvas.toDataURL("image/png"), "PNG", backX, y, CR80_W_MM, CR80_H_MM, undefined, "FAST");
+  /* JPEG avoids very large PNG data URLs on memory-limited phones. */
+  const frontData = frontCanvas.toDataURL("image/jpeg", 0.96);
+  const backData = backCanvas.toDataURL("image/jpeg", 0.96);
+  pdf.addImage(frontData, "JPEG", frontX, y, CR80_W_MM, CR80_H_MM, undefined, "MEDIUM");
+  pdf.addImage(backData, "JPEG", backX, y, CR80_W_MM, CR80_H_MM, undefined, "MEDIUM");
 }
 
 function getSafeName(){
@@ -655,13 +669,17 @@ function canvasToJpgBlob(canvas){
   return new Promise((resolve,reject)=>{
     canvas.toBlob(blob=>{
       blob ? resolve(blob) : reject(new Error("JPG could not be created."));
-    },"image/jpeg",1.0);
+    },"image/jpeg",0.96);
   });
 }
 
 /* EXPORT: PDF or JPG, chosen from the popup */
 async function exportCard(format){
   const button = document.getElementById("downloadButton");
+  let frontCanvas = null;
+  let backCanvas = null;
+  let finalCanvas = null;
+  let downloadUrl = null;
 
   try{
     if(typeof html2canvas==="undefined"){
@@ -675,46 +693,57 @@ async function exportCard(format){
 
     setFormatBusy(true);
     button.disabled = true;
-    formatStatus.textContent = "The card is being generated in ultra quality.";
+    formatStatus.textContent = "The card is being generated in high quality...";
 
-    const frontCanvas = await captureFace(frontFace);
-    const backCanvas = await captureFace(backFace);
+    frontCanvas = await captureFace(frontFace);
+    backCanvas = await captureFace(backFace);
     const safeName = getSafeName();
 
     if(format==="jpg"){
-      const finalCanvas = composeSideBySideCanvas(frontCanvas, backCanvas);
+      finalCanvas = composeSideBySideCanvas(frontCanvas, backCanvas);
+
+      /* Release source canvases before encoding the final image. */
+      frontCanvas.width = frontCanvas.height = 1;
+      backCanvas.width = backCanvas.height = 1;
+      frontCanvas = backCanvas = null;
+
       const blob = await canvasToJpgBlob(finalCanvas);
-      const url = URL.createObjectURL(blob);
-      triggerDownload(url, "Omkar-Club-" + safeName + "-Card.jpg");
-      setTimeout(()=>URL.revokeObjectURL(url),2000);
-      finalCanvas.width = 1;
-      finalCanvas.height = 1;
+      downloadUrl = URL.createObjectURL(blob);
+      triggerDownload(downloadUrl, "Omkar-Club-" + safeName + "-Card.jpg");
+      formatStatus.textContent = "The download has started.";
     }else{
       const { jsPDF } = window.jspdf;
-
-      /* A4 portrait, NID er moto same layout. Card exact 85.6 x 53.8 mm. */
       const pdf = new jsPDF({
         unit:"mm",
         format:"a4",
         orientation:"portrait",
-        compress:false
+        compress:true
       });
 
       drawCardsOnPdf(pdf, frontCanvas, backCanvas);
       pdf.save("Omkar-Club-" + safeName + "-Card.pdf");
+      formatStatus.textContent = "The download has started.";
     }
 
-    formatStatus.textContent = "The download has started.";
     setTimeout(()=>{
       formatModal.classList.add("hidden");
       formatStatus.textContent = "";
-    },600);
+    },900);
 
   }catch(error){
     console.error("Card download error:",error);
     formatStatus.textContent = "";
-    alert("High-quality card download failed. Please try again using a desktop browser or a device with more available memory.");
+    alert("Card download failed. Please try again. If the problem continues, close other apps or browser tabs and retry.");
   }finally{
+    [frontCanvas, backCanvas, finalCanvas].forEach(canvas=>{
+      if(canvas){
+        canvas.width = 1;
+        canvas.height = 1;
+      }
+    });
+    if(downloadUrl){
+      setTimeout(()=>URL.revokeObjectURL(downloadUrl),10000);
+    }
     setFormatBusy(false);
     button.disabled = false;
   }
