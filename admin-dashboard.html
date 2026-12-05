@@ -480,18 +480,6 @@ textarea{resize:vertical;min-height:100px;line-height:1.6}
   padding:28px;
   box-shadow:var(--shadow-xl);
 }
-.dashboard-access-card{width:min(100%,680px);max-height:90vh;overflow:auto}
-.dashboard-member-list{display:grid;gap:9px;margin:16px 0;max-height:48vh;overflow:auto;padding:2px}
-.dashboard-member-option{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid var(--border-subtle);border-radius:11px;background:#fff;cursor:pointer}
-.dashboard-member-option:has(input:checked){border-color:#1b5e37;background:#ecfdf5}
-.dashboard-member-option input{width:18px;height:18px;accent-color:#133e26;flex:0 0 auto}
-.dashboard-member-meta{min-width:0;flex:1}
-.dashboard-member-meta strong{display:block;font-size:13px;color:var(--ink-primary)}
-.dashboard-member-meta small{display:block;color:var(--ink-secondary);font-size:11px;overflow-wrap:anywhere}
-.dashboard-access-state{font-size:10px;font-weight:800;padding:4px 8px;border-radius:20px;white-space:nowrap}
-.dashboard-access-state.enabled{background:#ecfdf5;color:#065f46}.dashboard-access-state.disabled{background:#fef2f2;color:#991b1b}
-.dashboard-access-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:16px}
-@media(max-width:520px){.dashboard-access-card{padding:19px}.dashboard-access-actions{display:grid;grid-template-columns:1fr 1fr}.dashboard-access-actions .btn{width:100%}}
 .weekly-modal-card{width:min(100%,620px);max-height:90vh;overflow:auto}
 .weekly-modal-profile{display:flex;align-items:center;gap:12px;margin:10px 0 18px;padding:12px;background:#f8fafc;border-radius:12px}
 .weekly-modal-close{float:right}
@@ -508,6 +496,41 @@ textarea{resize:vertical;min-height:100px;line-height:1.6}
 .candidate-position-option input:disabled{cursor:not-allowed}
 
 .location-current{display:inline-flex;margin-top:8px;padding:5px 10px;border-radius:20px;background:#ecfdf5;color:#065f46;font-size:11px;font-weight:700}
+
+/* Per-member Dashboard access manager */
+.dashboard-access-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.dashboard-access-overview>div{padding:15px;border:1px solid var(--border-subtle);border-radius:12px;background:#f8fafc}
+.dashboard-access-overview strong{display:block;font-size:24px;color:var(--primary)}
+.dashboard-access-overview span{display:block;margin-top:3px;color:var(--ink-secondary);font-size:11px;font-weight:700}
+.dashboard-access-modal{width:min(100%,680px);max-height:92vh;overflow:auto}
+.dashboard-access-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
+.dashboard-access-modal-head h2{margin:0 0 7px}
+.dashboard-access-modal-head p{margin:0 0 15px;line-height:1.5}
+.dashboard-access-modal-head .btn{flex:0 0 auto}
+.dashboard-access-summary{margin:0 0 12px;color:var(--primary);font-size:12px;font-weight:800}
+.dashboard-select-all{display:flex;align-items:center;gap:9px;padding:11px 13px;border:1px solid var(--border-subtle);border-radius:10px;background:#f8fafc;cursor:pointer}
+.dashboard-select-all input,.dashboard-member-check{width:17px;height:17px;margin:0;accent-color:#17442a;flex:0 0 auto}
+.dashboard-member-list{display:grid;gap:8px;max-height:44vh;overflow:auto;margin-top:12px;padding-right:3px}
+.dashboard-member-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border-subtle);border-radius:11px;background:#fff;cursor:pointer}
+.dashboard-member-row:hover{border-color:#a7c5ad;background:#fbfdfb}
+.dashboard-member-row:has(.dashboard-member-check:checked){border-color:#6b9b76;background:#f1f8f2}
+.dashboard-member-info{min-width:0;flex:1}
+.dashboard-member-info strong{display:block;color:var(--ink-primary);font-size:13px;overflow-wrap:anywhere}
+.dashboard-member-info small{display:block;margin-top:3px;color:var(--ink-secondary);font-size:11px;overflow-wrap:anywhere}
+.dashboard-access-state{flex:0 0 auto;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}
+.dashboard-access-state.on{background:#ecfdf5;color:#065f46}
+.dashboard-access-state.off{background:#fef2f2;color:#991b1b}
+.dashboard-access-actions{flex-wrap:wrap}
+@media(max-width:560px){
+ .dashboard-access-overview{gap:7px}
+ .dashboard-access-overview>div{padding:11px 9px}
+ .dashboard-access-overview strong{font-size:20px}
+ .dashboard-access-overview span{font-size:10px}
+ .dashboard-access-modal{padding:19px}
+ .dashboard-member-row{gap:9px;padding:10px}
+ .dashboard-access-state{font-size:9px;padding:5px 7px}
+}
+
 
 .election-position-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
 .election-position-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:145px;padding:22px;border:1px solid var(--border-subtle);border-radius:14px;background:linear-gradient(145deg,#fff,#f8fafc);text-align:left;cursor:pointer;transition:all .2s ease;font:inherit}
@@ -684,6 +707,30 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
     </div>
     <div class="post-modal-actions">
       <button type="button" class="btn reject" id="closeMemberLocationModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Member Dashboard Access Modal -->
+<div id="memberDashboardModal" class="post-modal hidden" role="dialog" aria-modal="true" aria-labelledby="memberDashboardModalTitle">
+  <div class="post-modal-card dashboard-access-modal">
+    <div class="dashboard-access-modal-head">
+      <div>
+        <h2 id="memberDashboardModalTitle">Member Dashboard Access</h2>
+        <p class="muted">Select one or more approved members. Then apply Dashboard ON or OFF to the selected members.</p>
+      </div>
+      <button type="button" class="btn reject" id="closeDashboardAccess" aria-label="Close">✕</button>
+    </div>
+    <input id="dashboardMemberSearch" type="search" placeholder="Search member name or email…" autocomplete="off">
+    <div class="dashboard-access-summary" id="dashboardSelectionSummary">0 members selected</div>
+    <label class="dashboard-select-all"><input type="checkbox" id="dashboardSelectAll"> Select all visible members</label>
+    <div id="dashboardMemberList" class="dashboard-member-list" aria-live="polite">
+      <p class="empty">Loading members…</p>
+    </div>
+    <div class="post-modal-actions dashboard-access-actions">
+      <button type="button" class="btn" id="cancelDashboardAccess">Close</button>
+      <button type="button" class="btn reject" id="dashboardTurnOff" disabled>Turn OFF</button>
+      <button type="button" class="btn primary" id="dashboardTurnOn" disabled>Turn ON</button>
     </div>
   </div>
 </div>
@@ -927,9 +974,14 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
         <p id="adminEmail" style="font-weight:700"></p>
         <hr style="border:0;border-top:1px solid var(--border-subtle);margin:20px 0">
         <h2>Member Dashboard Access</h2>
-        <p class="muted">Manage Dashboard access separately for each active member. Members not selected will keep their current access.</p>
-        <p id="dashboardControlStatus" class="status">Access is managed member-wise.</p>
-        <button class="btn primary" id="dashboardToggle" type="button">Manage Member Access</button>
+        <p class="muted">Manage Dashboard access separately for each approved member. Select members from the list and turn their access ON or OFF.</p>
+        <div class="dashboard-access-overview">
+          <div><strong id="dashboardAccessTotal">—</strong><span>Active Members</span></div>
+          <div><strong id="dashboardAccessOn">—</strong><span>Dashboard ON</span></div>
+          <div><strong id="dashboardAccessOff">—</strong><span>Dashboard OFF</span></div>
+        </div>
+        <button class="btn primary" id="openDashboardAccess" type="button">Manage Member Access</button>
+        <button class="btn" id="refreshDashboardAccess" type="button">↻ Refresh Access List</button>
         <p id="dashboardControlMessage" class="muted" role="status" aria-live="polite"></p>
         <hr style="border:0;border-top:1px solid var(--border-subtle);margin:20px 0">
         <button class="btn primary" id="settingsRefresh" type="button">Reload Membership Data</button>
@@ -1121,25 +1173,6 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
   <a href="index.html">Back to Home ↗</a>
 </footer>
 
-<div id="dashboardAccessModal" class="post-modal hidden" role="dialog" aria-modal="true" aria-labelledby="dashboardAccessTitle">
-  <div class="post-modal-card dashboard-access-card">
-    <button type="button" class="btn reject weekly-modal-close" id="closeDashboardAccess">✕ Close</button>
-    <h2 id="dashboardAccessTitle">Member Dashboard Access</h2>
-    <p class="muted">Select active members, then choose whether to enable or disable their Dashboard.</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0">
-      <button type="button" class="btn" id="dashboardSelectAll">Select All</button>
-      <button type="button" class="btn" id="dashboardClearSelection">Clear Selection</button>
-      <span id="dashboardSelectedCount" class="muted" aria-live="polite">0 selected</span>
-    </div>
-    <div id="dashboardMemberList" class="dashboard-member-list"><p class="empty">Loading active members...</p></div>
-    <p id="dashboardModalMessage" class="muted" role="status" aria-live="polite"></p>
-    <div class="dashboard-access-actions">
-      <button type="button" class="btn reject" id="dashboardDisableSelected">Disable Selected</button>
-      <button type="button" class="btn primary" id="dashboardEnableSelected">Enable Selected</button>
-    </div>
-  </div>
-</div>
-
 <div class="leaf-border"></div>
 
 <script>
@@ -1162,7 +1195,9 @@ let db,currentUser=null,members=[],busy=false,noticeBusy=false,eventBusy=false,p
 let electionMemberIds=new Set();
 let electionMemberPositions=new Map();
 let adminUserIds=new Set();
-let memberDashboardEnabled=true;
+let dashboardAccessRows=[];
+let dashboardSelectedIds=new Set();
+let dashboardAccessBusy=false;
 
 function showMessage(t){
  $("message").textContent=t;
@@ -1220,113 +1255,165 @@ function photoURL(p){
 }
 
 /* MEMBER-WISE DASHBOARD ACCESS */
-let dashboardAccessByMember=new Map();
-let dashboardAccessBusy=false;
-
-function selectedDashboardMemberIds(){
- return [...document.querySelectorAll("[data-dashboard-member]:checked")]
-  .map(input=>input.value);
-}
-
-function updateDashboardSelectionCount(){
- $("dashboardSelectedCount").textContent=selectedDashboardMemberIds().length+" selected";
-}
-
-function renderDashboardAccessMembers(){
- const active=members.filter(member=>member.status==="approved");
- const box=$("dashboardMemberList");
- if(!active.length){
-  box.innerHTML='<p class="empty">No active members found.</p>';
-  updateDashboardSelectionCount();
-  return;
- }
- box.innerHTML=active.map(member=>{
-  const enabled=dashboardAccessByMember.get(String(member.id))!==false;
-  const name=member.full_name||member.email||"Unnamed Member";
-  return `<label class="dashboard-member-option">
-   <input type="checkbox" data-dashboard-member value="${escapeHTML(member.id)}">
-   <span class="dashboard-member-meta"><strong>${escapeHTML(name)}</strong><small>${escapeHTML(member.email||member.mobile||"Active member")}</small></span>
-   <span class="dashboard-access-state ${enabled?"enabled":"disabled"}">${enabled?"Dashboard ON":"Dashboard OFF"}</span>
-  </label>`;
- }).join("");
- updateDashboardSelectionCount();
+function getDashboardMembers(){
+ return members.filter(m=>
+  m.status==="approved" &&
+  !adminUserIds.has(String(m.id)) &&
+  String(m.id)!==MAIN_ADMIN_USER_ID
+ );
 }
 
 async function loadDashboardAccess(){
- const box=$("dashboardMemberList");
- box.innerHTML='<p class="empty"><span class="spinner"></span> Loading member access...</p>';
- $("dashboardModalMessage").textContent="";
- const {data,error}=await db.from("member_dashboard_access")
-  .select("user_id,enabled");
- if(error)throw Error("Could not load member Dashboard access: "+error.message);
- dashboardAccessByMember=new Map((data||[]).map(row=>[String(row.user_id),row.enabled!==false]));
- renderDashboardAccessMembers();
-}
+ const message=$("dashboardControlMessage");
+ const list=$("dashboardMemberList");
+ if(message)message.textContent="";
+ if(list)list.innerHTML="<p class='empty'>Loading member access…</p>";
 
-async function openDashboardAccess(){
- $("dashboardAccessModal").classList.remove("hidden");
  try{
-  if(!members.length)await loadMembers();
-  await loadDashboardAccess();
+  const {data,error}=await db.from("member_dashboard_access")
+   .select("user_id,enabled,updated_at") ;
+  if(error)throw error;
+
+  const accessMap=new Map((data||[]).map(row=>[String(row.user_id),row]));
+  dashboardAccessRows=getDashboardMembers().map(member=>{
+   const access=accessMap.get(String(member.id));
+   return {
+    id:String(member.id),
+    name:member.full_name||member.email||"Unnamed Member",
+    email:member.email||"",
+    enabled:access ? access.enabled!==false : true,
+    missing:!access
+   };
+  });
+
+  const ids=new Set(dashboardAccessRows.map(row=>row.id));
+  dashboardSelectedIds=new Set([...dashboardSelectedIds].filter(id=>ids.has(id)));
+  renderDashboardAccess();
  }catch(error){
-  console.error("Dashboard access list load failed:",error);
-  $("dashboardMemberList").innerHTML=`<p class="empty">${escapeHTML(error.message||"Could not load member access.")}</p>`;
+  console.error("Member Dashboard access loading failed:",error);
+  if(list)list.innerHTML=`<p class="empty">Could not load member access: ${escapeHTML(error.message||"Unknown error")}</p>`;
+  if(message)message.textContent="Could not load member access: "+(error.message||"Unknown error");
  }
 }
 
-async function saveDashboardAccess(enabled){
+function renderDashboardAccess(){
+ const total=dashboardAccessRows.length;
+ const enabled=dashboardAccessRows.filter(row=>row.enabled).length;
+ const disabled=total-enabled;
+ $("dashboardAccessTotal").textContent=total;
+ $("dashboardAccessOn").textContent=enabled;
+ $("dashboardAccessOff").textContent=disabled;
+
+ const query=String($("dashboardMemberSearch")?.value||"").trim().toLowerCase();
+ const visible=dashboardAccessRows.filter(row=>
+  row.name.toLowerCase().includes(query)||row.email.toLowerCase().includes(query)
+ );
+ const list=$("dashboardMemberList");
+ if(!visible.length){
+  list.innerHTML="<p class='empty'>No matching approved members found.</p>";
+ }else{
+  list.innerHTML=visible.map(row=>`
+   <label class="dashboard-member-row" for="dashboard-select-${escapeHTML(row.id)}">
+    <input class="dashboard-member-check" type="checkbox" id="dashboard-select-${escapeHTML(row.id)}" data-dashboard-select="${escapeHTML(row.id)}" ${dashboardSelectedIds.has(row.id)?"checked":""}>
+    <span class="dashboard-member-info">
+     <strong>${escapeHTML(row.name)}</strong>
+     <small>${escapeHTML(row.email||"Approved member")}</small>
+    </span>
+    <span class="dashboard-access-state ${row.enabled?"on":"off"}">${row.enabled?"DASHBOARD ON":"DASHBOARD OFF"}</span>
+   </label>`).join("");
+ }
+
+ const selected=dashboardSelectedIds.size;
+ $("dashboardSelectionSummary").textContent=selected+" member"+(selected===1?"":"s")+" selected";
+ const visibleIds=visible.map(row=>row.id);
+ const selectedVisible=visibleIds.filter(id=>dashboardSelectedIds.has(id)).length;
+ $("dashboardSelectAll").checked=visibleIds.length>0&&selectedVisible===visibleIds.length;
+ $("dashboardSelectAll").indeterminate=selectedVisible>0&&selectedVisible<visibleIds.length;
+ $("dashboardTurnOff").disabled=selected===0||dashboardAccessBusy;
+ $("dashboardTurnOn").disabled=selected===0||dashboardAccessBusy;
+}
+
+function openDashboardAccess(){
+ dashboardSelectedIds.clear();
+ $("dashboardMemberSearch").value="";
+ $("memberDashboardModal").classList.remove("hidden");
+ renderDashboardAccess();
+ loadDashboardAccess();
+}
+
+function closeDashboardAccess(){
  if(dashboardAccessBusy)return;
- const ids=selectedDashboardMemberIds();
- if(!ids.length){$("dashboardModalMessage").textContent="Select at least one active member.";return;}
- const selected=ids.map(id=>members.find(member=>String(member.id)===id)).filter(member=>member&&member.status==="approved");
- if(!selected.length){$("dashboardModalMessage").textContent="No active members were selected. Refresh and try again.";return;}
+ $("memberDashboardModal").classList.add("hidden");
+ dashboardSelectedIds.clear();
+ renderDashboardAccess();
+}
+
+async function applyDashboardAccess(enabled){
+ if(dashboardAccessBusy)return;
+ const selected=[...dashboardSelectedIds];
+ if(!selected.length){
+  $("dashboardControlMessage").textContent="Select at least one member first.";
+  return;
+ }
+
+ const selectedNames=dashboardAccessRows.filter(row=>selected.includes(row.id)).map(row=>row.name);
+ const action=enabled?"ON":"OFF";
+ if(!window.confirm(`Turn Dashboard ${action} for ${selectedNames.length} selected member(s)?\n\n${selectedNames.join("\n")}`))return;
+
  dashboardAccessBusy=true;
- const disableButton=$("dashboardDisableSelected"),enableButton=$("dashboardEnableSelected");
- disableButton.disabled=true;enableButton.disabled=true;
- $("dashboardModalMessage").textContent="Saving selected members...";
- showLoading(enabled?"Enabling Dashboard for selected members...":"Disabling Dashboard for selected members...");
+ $("dashboardTurnOff").disabled=true;
+ $("dashboardTurnOn").disabled=true;
+ showLoading(`Turning Dashboard ${action} for selected members…`);
  try{
   const {data:auth,error:authError}=await db.auth.getUser();
   if(authError||!auth.user)throw Error("Please sign in again.");
-  const {data:role,error:roleError}=await db.from("club_roles")
-   .select("role").eq("user_id",auth.user.id).maybeSingle();
-  if(roleError)throw Error("Admin role check failed: "+roleError.message);
-  if(role?.role!=="admin")throw Error("Only administrators can change member Dashboard access.");
-  const now=new Date().toISOString();
-  const rows=selected.map(member=>({user_id:member.id,enabled,updated_at:now,updated_by:auth.user.id}));
-  const {data,error}=await db.from("member_dashboard_access")
-   .upsert(rows,{onConflict:"user_id"}).select("user_id,enabled");
+
+  const rows=selected.map(user_id=>({
+   user_id,
+   enabled,
+   updated_by:auth.user.id
+  }));
+  const {error}=await db.from("member_dashboard_access")
+   .upsert(rows,{onConflict:"user_id"});
   if(error)throw error;
-  if(!data||data.length!==rows.length)throw Error("Not all selected members were updated. Check the table's INSERT/UPDATE RLS policies.");
-  data.forEach(row=>dashboardAccessByMember.set(String(row.user_id),row.enabled!==false));
-  renderDashboardAccessMembers();
-  $("dashboardModalMessage").textContent=`Dashboard ${enabled?"enabled":"disabled"} for ${data.length} selected member(s).`;
-  showMessage($("dashboardModalMessage").textContent);
+
+  dashboardSelectedIds.clear();
+  await loadDashboardAccess();
+  $("dashboardControlMessage").textContent=`Dashboard ${action} successfully for ${selected.length} selected member(s).`;
  }catch(error){
   console.error("Member Dashboard access update failed:",error);
-  $("dashboardModalMessage").textContent="Could not update access: "+(error.message||"Unknown error");
+  $("dashboardControlMessage").textContent="Could not update Dashboard access: "+(error.message||"Unknown error");
  }finally{
-  hideLoading();dashboardAccessBusy=false;
-  disableButton.disabled=false;enableButton.disabled=false;
+  dashboardAccessBusy=false;
+  hideLoading();
+  renderDashboardAccess();
  }
 }
 
-$("dashboardToggle").addEventListener("click",openDashboardAccess);
-$("closeDashboardAccess").addEventListener("click",()=>{if(!dashboardAccessBusy)$("dashboardAccessModal").classList.add("hidden");});
-$("dashboardAccessModal").addEventListener("click",event=>{
- if(event.target===$("dashboardAccessModal")&&!dashboardAccessBusy)$("dashboardAccessModal").classList.add("hidden");
+$("openDashboardAccess").addEventListener("click",openDashboardAccess);
+$("refreshDashboardAccess").addEventListener("click",loadDashboardAccess);
+$("closeDashboardAccess").addEventListener("click",closeDashboardAccess);
+$("cancelDashboardAccess").addEventListener("click",closeDashboardAccess);
+$("dashboardMemberSearch").addEventListener("input",renderDashboardAccess);
+$("dashboardMemberList").addEventListener("change",event=>{
+ const checkbox=event.target.closest("[data-dashboard-select]");
+ if(!checkbox)return;
+ const id=String(checkbox.dataset.dashboardSelect);
+ if(checkbox.checked)dashboardSelectedIds.add(id);
+ else dashboardSelectedIds.delete(id);
+ renderDashboardAccess();
 });
-$("dashboardMemberList").addEventListener("change",updateDashboardSelectionCount);
-$("dashboardSelectAll").addEventListener("click",()=>{
- document.querySelectorAll("[data-dashboard-member]").forEach(input=>input.checked=true);
- updateDashboardSelectionCount();
+$("dashboardSelectAll").addEventListener("change",event=>{
+ const query=String($("dashboardMemberSearch").value||"").trim().toLowerCase();
+ const visible=dashboardAccessRows.filter(row=>row.name.toLowerCase().includes(query)||row.email.toLowerCase().includes(query));
+ visible.forEach(row=>{
+  if(event.target.checked)dashboardSelectedIds.add(row.id);
+  else dashboardSelectedIds.delete(row.id);
+ });
+ renderDashboardAccess();
 });
-$("dashboardClearSelection").addEventListener("click",()=>{
- document.querySelectorAll("[data-dashboard-member]").forEach(input=>input.checked=false);
- updateDashboardSelectionCount();
-});
-$("dashboardDisableSelected").addEventListener("click",()=>saveDashboardAccess(false));
-$("dashboardEnableSelected").addEventListener("click",()=>saveDashboardAccess(true));
+$("dashboardTurnOff").addEventListener("click",()=>applyDashboardAccess(false));
+$("dashboardTurnOn").addEventListener("click",()=>applyDashboardAccess(true));
 
 /* ADMIN ACCESS */
 async function requireAdmin(){
@@ -3262,7 +3349,7 @@ function openPage(page) {
   if (page === "events") loadAdminEvents();
   if (page === "gallery") loadAdminGallery();
   if (page === "election") loadElection();
-  if (page === "settings") $("dashboardControlMessage").textContent="";
+  if (page === "settings") loadDashboardAccess();
   if (page === "admins") loadAdmins();
 
   if (page === "messages") {
@@ -3419,6 +3506,7 @@ async function init() {
 
     await loadMembers();
     await loadAdmins();
+    await loadDashboardAccess();
 
   } catch (err) {
     console.error(err);
