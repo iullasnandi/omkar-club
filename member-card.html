@@ -202,6 +202,12 @@ body{
 .format-box .qr-modal-close{width:100%}
 
 /* ===== RESPONSIVE ===== */
+/* Mobile: raise only the page branding header.
+   Relative positioning keeps its original layout space, so the member card
+   remains exactly where it was. */
+@media(max-width:600px){
+  .brand-heading{position:relative;top:-125px}
+}
 @media(max-width:370px){
   .card-content{grid-template-columns:100px minmax(0,1fr);column-gap:10px;padding-left:10px;padding-right:10px}
   .member-name{font-size:15px}
