@@ -379,9 +379,11 @@ const FUNCTION_URL = SUPABASE_URL + "/functions/v1/public-member-card";
    Mobile devices use a safer canvas size to avoid browser memory/download failures. */
 const IS_MOBILE_DEVICE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
   (navigator.maxTouchPoints > 1 && window.matchMedia("(max-width: 900px)").matches);
-const EXPORT_SCALE = IS_MOBILE_DEVICE ? 2 : 6;
-const PHOTO_SCALE = IS_MOBILE_DEVICE ? 4 : 8;
-const SIGNATURE_SCALE = IS_MOBILE_DEVICE ? 5 : 12;
+// Mobile export is raised to approximately 4K combined JPG width.
+// Each card is captured at about 1820px wide, then both sides are combined.
+const EXPORT_SCALE = IS_MOBILE_DEVICE ? 5.2 : 6;
+const PHOTO_SCALE = 8;
+const SIGNATURE_SCALE = 12;
 
 /* Screen-e card max ketoful hobe (phone/pc onujayi fit hobe) */
 const MAX_CARD_SCALE = 1.6;
@@ -705,7 +707,7 @@ async function exportCard(format){
     setFormatBusy(true);
     button.disabled = true;
     formatStatus.textContent = IS_MOBILE_DEVICE
-      ? "Preparing a mobile-friendly high-quality card..."
+      ? "Preparing approximately 4K high-quality card..."
       : "The card is being generated in ultra quality.";
 
     formatStatus.textContent = "Preparing front side...";
@@ -721,6 +723,10 @@ async function exportCard(format){
       triggerDownload(blob, "Omkar-Club-" + safeName + "-Card.jpg");
       finalCanvas.width = 1;
       finalCanvas.height = 1;
+      frontCanvas.width = 1;
+      frontCanvas.height = 1;
+      backCanvas.width = 1;
+      backCanvas.height = 1;
     }else{
       const { jsPDF } = window.jspdf;
 
@@ -735,6 +741,10 @@ async function exportCard(format){
       drawCardsOnPdf(pdf, frontCanvas, backCanvas);
       const pdfBlob = pdf.output("blob");
       triggerDownload(pdfBlob, "Omkar-Club-" + safeName + "-Card.pdf");
+      frontCanvas.width = 1;
+      frontCanvas.height = 1;
+      backCanvas.width = 1;
+      backCanvas.height = 1;
     }
 
     formatStatus.textContent = "The download has started.";
