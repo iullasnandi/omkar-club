@@ -379,9 +379,9 @@ const FUNCTION_URL = SUPABASE_URL + "/functions/v1/public-member-card";
    Mobile devices use a safer canvas size to avoid browser memory/download failures. */
 const IS_MOBILE_DEVICE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
   (navigator.maxTouchPoints > 1 && window.matchMedia("(max-width: 900px)").matches);
-const EXPORT_SCALE = IS_MOBILE_DEVICE ? 3 : 6;
-const PHOTO_SCALE = IS_MOBILE_DEVICE ? 5 : 8;
-const SIGNATURE_SCALE = IS_MOBILE_DEVICE ? 7 : 12;
+const EXPORT_SCALE = IS_MOBILE_DEVICE ? 2 : 6;
+const PHOTO_SCALE = IS_MOBILE_DEVICE ? 4 : 8;
+const SIGNATURE_SCALE = IS_MOBILE_DEVICE ? 5 : 12;
 
 /* Screen-e card max ketoful hobe (phone/pc onujayi fit hobe) */
 const MAX_CARD_SCALE = 1.6;
@@ -542,11 +542,26 @@ jpgButton.addEventListener("click",()=>exportCard("jpg"));
 /* WAIT FOR IMAGES */
 async function waitForImages(container){
   const images = Array.from(container.querySelectorAll("img"));
+
+  // Mobile browsers can leave an image in a pending state indefinitely.
+  // Never let that keep the download screen stuck on "Preparing".
   await Promise.all(images.map(img=>{
-    if(img.complete && img.naturalWidth>0) return Promise.resolve();
+    if(img.complete) return Promise.resolve();
+
     return new Promise(resolve=>{
-      img.addEventListener("load",resolve,{once:true});
-      img.addEventListener("error",resolve,{once:true});
+      let finished = false;
+      const finish = () => {
+        if(finished) return;
+        finished = true;
+        clearTimeout(timer);
+        img.removeEventListener("load", finish);
+        img.removeEventListener("error", finish);
+        resolve();
+      };
+
+      const timer = setTimeout(finish, 10000);
+      img.addEventListener("load", finish, {once:true});
+      img.addEventListener("error", finish, {once:true});
     });
   }));
 }
@@ -693,7 +708,10 @@ async function exportCard(format){
       ? "Preparing a mobile-friendly high-quality card..."
       : "The card is being generated in ultra quality.";
 
+    formatStatus.textContent = "Preparing front side...";
     const frontCanvas = await captureFace(frontFace);
+
+    formatStatus.textContent = "Preparing back side...";
     const backCanvas = await captureFace(backFace);
     const safeName = getSafeName();
 
