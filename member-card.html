@@ -375,10 +375,13 @@ const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
 const FUNCTION_URL = SUPABASE_URL + "/functions/v1/public-member-card";
 
-/* Export quality settings */
-const EXPORT_SCALE = 6;
-const PHOTO_SCALE = 8;
-const SIGNATURE_SCALE = 12;
+/* Export quality settings
+   Mobile devices use a safer canvas size to avoid browser memory/download failures. */
+const IS_MOBILE_DEVICE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints > 1 && window.matchMedia("(max-width: 900px)").matches);
+const EXPORT_SCALE = IS_MOBILE_DEVICE ? 3 : 6;
+const PHOTO_SCALE = IS_MOBILE_DEVICE ? 5 : 8;
+const SIGNATURE_SCALE = IS_MOBILE_DEVICE ? 7 : 12;
 
 /* Screen-e card max ketoful hobe (phone/pc onujayi fit hobe) */
 const MAX_CARD_SCALE = 1.6;
@@ -632,8 +635,9 @@ function drawCardsOnPdf(pdf, frontCanvas, backCanvas){
   const frontX = startX;
   const backX = startX + CR80_W_MM + PDF_GAP_MM;
 
-  pdf.addImage(frontCanvas.toDataURL("image/png"), "PNG", frontX, y, CR80_W_MM, CR80_H_MM, undefined, "FAST");
-  pdf.addImage(backCanvas.toDataURL("image/png"), "PNG", backX, y, CR80_W_MM, CR80_H_MM, undefined, "FAST");
+  // JPEG keeps the PDF much smaller and more reliable on mobile browsers.
+  pdf.addImage(frontCanvas.toDataURL("image/jpeg", 0.96), "JPEG", frontX, y, CR80_W_MM, CR80_H_MM, undefined, "FAST");
+  pdf.addImage(backCanvas.toDataURL("image/jpeg", 0.96), "JPEG", backX, y, CR80_W_MM, CR80_H_MM, undefined, "FAST");
 }
 
 function getSafeName(){
@@ -641,13 +645,23 @@ function getSafeName(){
   return memberName.replace(/[^a-z0-9]/gi,"-").replace(/-+/g,"-");
 }
 
-function triggerDownload(href, filename){
+function triggerDownload(blob, filename){
+  if(!(blob instanceof Blob) || blob.size === 0){
+    throw new Error("The download file is empty.");
+  }
+
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
+  link.href = url;
   link.download = filename;
-  link.href = href;
+  link.style.display = "none";
+  link.setAttribute("aria-hidden", "true");
   document.body.appendChild(link);
   link.click();
   link.remove();
+
+  // Keep the object URL alive long enough for mobile browsers to start the download.
+  setTimeout(()=>URL.revokeObjectURL(url), 60000);
 }
 
 /* JPG at maximum quality (1.0) */
@@ -675,7 +689,9 @@ async function exportCard(format){
 
     setFormatBusy(true);
     button.disabled = true;
-    formatStatus.textContent = "The card is being generated in ultra quality.";
+    formatStatus.textContent = IS_MOBILE_DEVICE
+      ? "Preparing a mobile-friendly high-quality card..."
+      : "The card is being generated in ultra quality.";
 
     const frontCanvas = await captureFace(frontFace);
     const backCanvas = await captureFace(backFace);
@@ -684,9 +700,7 @@ async function exportCard(format){
     if(format==="jpg"){
       const finalCanvas = composeSideBySideCanvas(frontCanvas, backCanvas);
       const blob = await canvasToJpgBlob(finalCanvas);
-      const url = URL.createObjectURL(blob);
-      triggerDownload(url, "Omkar-Club-" + safeName + "-Card.jpg");
-      setTimeout(()=>URL.revokeObjectURL(url),2000);
+      triggerDownload(blob, "Omkar-Club-" + safeName + "-Card.jpg");
       finalCanvas.width = 1;
       finalCanvas.height = 1;
     }else{
@@ -701,7 +715,8 @@ async function exportCard(format){
       });
 
       drawCardsOnPdf(pdf, frontCanvas, backCanvas);
-      pdf.save("Omkar-Club-" + safeName + "-Card.pdf");
+      const pdfBlob = pdf.output("blob");
+      triggerDownload(pdfBlob, "Omkar-Club-" + safeName + "-Card.pdf");
     }
 
     formatStatus.textContent = "The download has started.";
@@ -713,7 +728,7 @@ async function exportCard(format){
   }catch(error){
     console.error("Card download error:",error);
     formatStatus.textContent = "";
-    alert("High-quality card download failed. Please try again using a desktop browser or a device with more available memory.");
+    alert("Card download failed. Please allow downloads for this site, check your phone storage, and try again. If it still fails, open this page in Chrome and retry.");
   }finally{
     setFormatBusy(false);
     button.disabled = false;
