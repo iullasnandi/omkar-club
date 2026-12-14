@@ -1,295 +1,286 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
 <meta name="theme-color" content="#245b38">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/jpeg" href="/omkar-favicon.png">
-  
+
 <title>Omkar Club | Official Club Website</title>
 
-<meta name="description"
-content="Welcome to Omkar Club. Explore club activities,
-announcements, members and upcoming events.">
+<meta name="description" content="Welcome to Omkar Club. Explore club activities, announcements, members and upcoming events.">
 
-<link rel="canonical"
-href="https://omkar-club.vercel.app/">
+<link rel="canonical" href="https://omkar-club.vercel.app/">
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<style>
+:root {
+  --orange: #ff8500;
+  --yellow: #ffc400;
+  --red: #c90032;
+  --ink: #17140e;
+  --cream: #fffaf0;
+  --green: #245b38;
+}
 
-  
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ff8500">
-  <title>Omkar Club | Culture &amp; Community</title>
-  <meta name="description" content="Omkar Club — celebrating culture, tradition and community.">
+* { box-sizing: border-box; }
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 20px;
+}
 
-  <style>
-    :root {
-      --orange: #ff8500;
-      --yellow: #ffc400;
-      --red: #c90032;
-      --ink: #17140e;
-      --cream: #fffaf0;
-      --green: #245b38;
-    }
+body {
+  margin: 0;
+  font-family: "DM Sans", sans-serif;
+  color: var(--ink);
+  background: #fff;
+}
 
-    * { box-sizing: border-box; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
 
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 20px;
-    }
+.container {
+  width: min(1120px, 92%);
+  margin-inline: auto;
+}
 
-    body {
-      margin: 0;
-      font-family: "DM Sans", sans-serif;
-      color: var(--ink);
-      background: #fff;
-    }
+/* HERO AND BACKGROUND VIDEO */
+.hero {
+  min-height: 690px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(115deg, #ff8500, #ffc400 55%, #ff8a00);
+}
 
-    a { color: inherit; text-decoration: none; }
-    button { font: inherit; cursor: pointer; }
+.hero-video {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 1;
+  display: block;
+  pointer-events: none;
+  filter: none;
+  backface-visibility: hidden;
+}
 
-    .container {
-      width: min(1120px, 92%);
-      margin-inline: auto;
-    }
+.video-tint {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    110deg,
+    rgba(255,139,0,.48),
+    rgba(255,190,0,.34),
+    rgba(255,130,0,.48)
+  );
+  pointer-events: none;
+}
 
-    /* HERO AND BACKGROUND VIDEO */
-    .hero {
-      min-height: 690px;
-      position: relative;
-      isolation: isolate;
-      overflow: hidden;
-      background: linear-gradient(115deg, #ff8500, #ffc400 55%, #ff8a00);
-    }
+.mandala {
+  position: absolute;
+  z-index: 0;
+  font-size: 220px;
+  color: #f35b00;
+  opacity: .25;
+  pointer-events: none;
+}
 
-    .hero-video {
-      position: absolute;
-      inset: 0;
-      z-index: -2;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      opacity: 1;
-      display: block;
-      pointer-events: none;
-      filter: none;
-      backface-visibility: hidden;
-    }
+.mandala.left { left: -55px; top: 190px; }
+.mandala.right { right: -55px; top: 180px; }
 
-    .video-tint {
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: linear-gradient(
-        110deg,
-        rgba(255,139,0,.48),
-        rgba(255,190,0,.34),
-        rgba(255,130,0,.48)
-      );
-      pointer-events: none;
-    }
+.leaf-border {
+  position: absolute;
+  z-index: 5;
+  top: -18px;
+  left: 0;
+  width: 100%;
+  height: 78px;
+  display: flex;
+  overflow: hidden;
+  pointer-events: none;
+}
 
-    .mandala {
-      position: absolute;
-      z-index: 0;
-      font-size: 220px;
-      color: #f35b00;
-      opacity: .25;
-      pointer-events: none;
-    }
+.leaf-border span {
+  flex: 0 0 25px;
+  height: 76px;
+  background: linear-gradient(90deg,#248e16,#78c92a,#318c19);
+  border-radius: 5% 95% 8% 92%;
+  transform: rotate(-12deg);
+  border-right: 1px solid #b2d858;
+}
 
-    .mandala.left { left: -55px; top: 190px; }
-    .mandala.right { right: -55px; top: 180px; }
+.leaf-border span:nth-child(even) {
+  transform: rotate(12deg) scaleY(.85);
+  background: linear-gradient(90deg,#2c8b18,#83d332);
+}
 
-    .leaf-border {
-      position: absolute;
-      z-index: 5;
-      top: -18px;
-      left: 0;
-      width: 100%;
-      height: 78px;
-      display: flex;
-      overflow: hidden;
-      pointer-events: none;
-    }
+/* TOP BAR */
+.topbar {
+  position: relative;
+  z-index: 8;
+  padding: 88px 0 15px;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+}
 
-    .leaf-border span {
-      flex: 0 0 25px;
-      height: 76px;
-      background: linear-gradient(90deg,#248e16,#78c92a,#318c19);
-      border-radius: 5% 95% 8% 92%;
-      transform: rotate(-12deg);
-      border-right: 1px solid #b2d858;
-    }
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
 
-    .leaf-border span:nth-child(even) {
-      transform: rotate(12deg) scaleY(.85);
-      background: linear-gradient(90deg,#2c8b18,#83d332);
-    }
+.topbar-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
 
-    /* TOP BAR */
-    .topbar {
-      position: relative;
-      z-index: 8;
-      padding: 88px 0 15px;
-      color: white;
-      font-size: 12px;
-      font-weight: 700;
-    }
+.topbar a:hover { color: #8c0022; }
 
-    .topbar-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 15px;
-    }
+/* NAVIGATION */
+.nav-wrap { position: relative; z-index: 10; }
 
-    .topbar-links {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-    }
+.navbar {
+  width: min(1120px, 92%);
+  min-height: 88px;
+  margin: auto;
+  padding: 12px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px #7d3e0010;
+}
 
-    .topbar a:hover { color: #8c0022; }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-width: 0;
+}
 
-    /* NAVIGATION */
-    .nav-wrap { position: relative; z-index: 10; }
+.brand-icon {
+  width: 56px;
+  height: 56px;
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 50%;
+  background: #fff;
+}
 
-    .navbar {
-      width: min(1120px, 92%);
-      min-height: 88px;
-      margin: auto;
-      padding: 12px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      background: #fff;
-      border-radius: 12px;
-      box-shadow: 0 8px 30px #7d3e0010;
-    }
+.brand-name {
+  font-family: "Playfair Display", serif;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #9f092b;
+}
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-      min-width: 0;
-    }
+.brand-name small {
+  display: block;
+  margin-top: 4px;
+  color: #6d5a3c;
+  font: 9px "DM Sans", sans-serif;
+  letter-spacing: 2px;
+}
 
-    .brand-icon {
-      width: 56px;
-      height: 56px;
-      display: block;
-      flex-shrink: 0;
-      object-fit: contain;
-      border-radius: 50%;
-      background: #fff;
-    }
+.nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 22px;
+}
 
-    .brand-name {
-      font-family: "Playfair Display", serif;
-      font-size: 17px;
-      font-weight: 800;
-      line-height: 1.2;
-      color: #9f092b;
-    }
+.nav-links > a:not(.nav-button) {
+  font-family: "Playfair Display", serif;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
 
-    .brand-name small {
-      display: block;
-      margin-top: 4px;
-      color: #6d5a3c;
-      font: 9px "DM Sans", sans-serif;
-      letter-spacing: 2px;
-    }
+.nav-links > a:hover { color: var(--red); }
 
-    .nav-links {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 22px;
-    }
+.nav-button {
+  padding: 12px 16px;
+  background: var(--red);
+  color: white;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  border-radius: 4px;
+  white-space: nowrap;
+}
 
-    .nav-links > a:not(.nav-button) {
-      font-family: "Playfair Display", serif;
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
+.nav-button:hover,
+.primary-btn:hover { background: #990024; }
 
-    .nav-links > a:hover { color: var(--red); }
+.menu-btn {
+  display: none;
+  border: 0;
+  border-radius: 5px;
+  padding: 9px 13px;
+  background: var(--red);
+  color: white;
+}
 
-    .nav-button {
-      padding: 12px 16px;
-      background: var(--red);
-      color: white;
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      border-radius: 4px;
-      white-space: nowrap;
-    }
+/* HERO CONTENT */
+.hero-content {
+  width: min(1060px, 90%);
+  min-height: 450px;
+  margin: auto;
+  padding: 60px 0 100px;
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  align-items: center;
+  gap: 30px;
+  position: relative;
+  z-index: 2;
+}
 
-    .nav-button:hover,
-    .primary-btn:hover { background: #990024; }
+.hero-copy { max-width: 650px; }
 
-    .menu-btn {
-      display: none;
-      border: 0;
-      border-radius: 5px;
-      padding: 9px 13px;
-      background: var(--red);
-      color: white;
-    }
+.hero-kicker {
+  color: #a80a26;
+  font: 800 18px "Playfair Display", serif;
+  text-transform: uppercase;
+}
 
-    /* HERO CONTENT */
-    .hero-content {
-      width: min(1060px, 90%);
-      min-height: 450px;
-      margin: auto;
-      padding: 60px 0 100px;
-      display: grid;
-      grid-template-columns: 1.15fr .85fr;
-      align-items: center;
-      gap: 30px;
-      position: relative;
-      z-index: 2;
-    }
+.hero h1 {
+  margin: 17px 0 12px;
+  color: #080800;
+  font: 800 clamp(38px,4.2vw,57px)/.99 "Playfair Display", Georgia, serif;
+  letter-spacing: -.8px;
+  text-transform: uppercase;
+}
 
-    .hero-copy { max-width: 650px; }
+.hero-copy p {
+  max-width: 590px;
+  color: #56360f;
+  font: 15px/1.9 "Playfair Display", Georgia, serif;
+}
 
-    .hero-kicker {
-      color: #a80a26;
-      font: 800 18px "Playfair Display", serif;
-      text-transform: uppercase;
-    }
-
-    .hero h1 {
-      margin: 17px 0 12px;
-      color: #080800;
-      font: 800 clamp(38px,4.2vw,57px)/.99 "Playfair Display", Georgia, serif;
-      letter-spacing: -.8px;
-      text-transform: uppercase;
-    }
-
-    .hero-copy p {
-      max-width: 590px;
-      color: #56360f;
-      font: 15px/1.9 "Playfair Display", Georgia, serif;
-    }
-
-    .hero-actions { margin-top: 27px; }
-    .hero-actions {
+.hero-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -301,67 +292,63 @@ href="https://omkar-club.vercel.app/">
   min-height: 58px;
 }
 
-/* Members Login button beside Members */
-
 .hero-login-btn {
-   display: inline-flex;
-   align-items: center;
-   justify-content: center;
-   min-height: 58px;
-   padding: 15px 28px;
-   border: 2px solid #c90032;
-   border-radius: 8px;
-   background: #fffaf0;
-   color: #c90032;
-   font: 700 13px "Playfair Display", serif;
-   box-shadow: 0 4px 0 rgba(125, 0, 30, .16);
-   transform: translateY(0);
-   transition: background .22s ease, color .22s ease,
-     box-shadow .16s ease, transform .16s ease;
-   -webkit-tap-highlight-color: transparent;
-   user-select: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  padding: 15px 28px;
+  border: 2px solid #c90032;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #c90032;
+  font: 700 13px "Playfair Display", serif;
+  box-shadow: 0 4px 0 rgba(125, 0, 30, .16);
+  transform: translateY(0);
+  transition: background .22s ease, color .22s ease,
+    box-shadow .16s ease, transform .16s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
 
 .hero-login-btn:hover {
-   background: #c90032;
-   color: #fff;
-   box-shadow: 0 5px 0 rgba(125, 0, 30, .22);
-   transform: translateY(-2px);
+  background: #c90032;
+  color: #fff;
+  box-shadow: 0 5px 0 rgba(125, 0, 30, .22);
+  transform: translateY(-2px);
 }
 
-/* Switch-like press feedback for both hero buttons */
 .hero-actions .primary-btn {
-   border-radius: 8px;
-   box-shadow: 0 4px 0 rgba(100, 0, 25, .22);
-   transform: translateY(0);
-   transition: background .22s ease, box-shadow .16s ease, transform .16s ease;
-   -webkit-tap-highlight-color: transparent;
-   user-select: none;
+  border-radius: 8px;
+  box-shadow: 0 4px 0 rgba(100, 0, 25, .22);
+  transform: translateY(0);
+  transition: background .22s ease, box-shadow .16s ease, transform .16s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
 
 .hero-actions .primary-btn:hover {
-   background: #a9002a;
-   box-shadow: 0 5px 0 rgba(100, 0, 25, .25);
-   transform: translateY(-2px);
+  background: #a9002a;
+  box-shadow: 0 5px 0 rgba(100, 0, 25, .25);
+  transform: translateY(-2px);
 }
 
 .hero-actions .primary-btn:active,
 .hero-actions .hero-login-btn:active {
-   transform: translateY(3px) scale(.985);
-   box-shadow: 0 1px 0 rgba(100, 0, 25, .2);
+  transform: translateY(3px) scale(.985);
+  box-shadow: 0 1px 0 rgba(100, 0, 25, .2);
 }
 
 .hero-actions .primary-btn:focus-visible,
 .hero-actions .hero-login-btn:focus-visible {
-   outline: 3px solid rgba(255, 196, 0, .9);
-   outline-offset: 4px;
+  outline: 3px solid rgba(255, 196, 0, .9);
+  outline-offset: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-   .hero-actions .primary-btn,
-   .hero-actions .hero-login-btn { transition: none; }
+  .hero-actions .primary-btn,
+  .hero-actions .hero-login-btn { transition: none; }
 }
-
 
 @media (max-width: 760px) {
   .hero-actions {
@@ -376,947 +363,1079 @@ href="https://omkar-club.vercel.app/">
   }
 }
 
-    .primary-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 15px 28px;
-      border: 0;
-      border-radius: 3px;
-      background: var(--red);
-      color: #fff;
-      font: 700 13px "Playfair Display", serif;
-    }
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px 28px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--red);
+  color: #fff;
+  font: 700 13px "Playfair Display", serif;
+}
 
-    .hero-art {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-width: 0;
-    }
+.hero-art {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+}
 
-    .deity-frame {
-      position: relative;
-      width: min(100%,390px);
-      height: 360px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
+.deity-frame {
+  position: relative;
+  width: min(100%,390px);
+  height: 360px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 
-    .deity-frame img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-    }
+.deity-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
 
-    .om-symbol {
-      position: absolute;
-      top: -35px;
-      left: 4px;
-      color: #c90032;
-      opacity: .8;
-      font: 70px serif;
-    }
+.om-symbol {
+  position: absolute;
+  top: -35px;
+  left: 4px;
+  color: #c90032;
+  opacity: .8;
+  font: 70px serif;
+}
 
-    /* FEATURE CARDS */
-    .features {
-      position: relative;
-      z-index: 4;
-      margin-top: -39px;
-      padding: 0 0 65px;
-      background: linear-gradient(to bottom, transparent 40px, #fff 40px);
-    }
+/* FEATURE CARDS */
+.features {
+  position: relative;
+  z-index: 4;
+  margin-top: -39px;
+  padding: 0 0 65px;
+  background: linear-gradient(to bottom, transparent 40px, #fff 40px);
+}
 
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(2,minmax(0,1fr));
-      gap: 25px;
-      max-width: 750px;
-      margin: auto;
-    }
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 25px;
+  max-width: 750px;
+  margin: auto;
+}
 
-    .feature-card {
-      position: relative;
-      min-height: 190px;
-      padding: 52px 24px 27px;
-      text-align: center;
-      border: 1px solid #f2eee8;
-      border-radius: 11px;
-      background: white;
-      box-shadow: 0 8px 35px #34210c12;
-    }
+.feature-card {
+  position: relative;
+  min-height: 190px;
+  padding: 52px 24px 27px;
+  text-align: center;
+  border: 1px solid #f2eee8;
+  border-radius: 11px;
+  background: white;
+  box-shadow: 0 8px 35px #34210c12;
+}
 
-    .feature-icon {
-      position: absolute;
-      top: -29px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 65px;
-      height: 45px;
-      display: grid;
-      place-items: center;
-      background: white;
-      color: var(--red);
-      font-size: 27px;
-      border-radius: 50% 50% 0 0;
-    }
+.feature-icon {
+  position: absolute;
+  top: -29px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 65px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  background: white;
+  color: var(--red);
+  font-size: 27px;
+  border-radius: 50% 50% 0 0;
+}
 
-    .feature-card h3 {
-      margin: 0 0 10px;
-      font: 700 18px "Playfair Display", serif;
-    }
+.feature-card h3 {
+  margin: 0 0 10px;
+  font: 700 18px "Playfair Display", serif;
+}
 
-    .feature-card p {
-      margin: 0 0 8px;
-      color: #555;
-      font-size: 13px;
-      line-height: 1.7;
-    }
+.feature-card p {
+  margin: 0 0 8px;
+  color: #555;
+  font-size: 13px;
+  line-height: 1.7;
+}
 
-    .feature-card a {
-      color: var(--red);
-      text-decoration: underline;
-      text-underline-offset: 5px;
-      font-size: 12px;
-      font-weight: 800;
-    }
+.feature-card a {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  font-size: 12px;
+  font-weight: 800;
+}
 
-    /* CONTENT SECTIONS */
-    .section { padding: 75px 0; }
-    .section.alt { background: #fff8eb; }
+/* CONTENT SECTIONS */
+.section { padding: 75px 0; }
+.section.alt { background: #fff8eb; }
 
-    .section-heading {
-      max-width: 680px;
-      margin: 0 auto 35px;
-      text-align: center;
-    }
+.section-heading {
+  max-width: 680px;
+  margin: 0 auto 35px;
+  text-align: center;
+}
 
-    .eyebrow {
-      color: var(--red);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
+.eyebrow {
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
 
-    .section-heading h2,
-    .join-section h2 {
-      margin: 10px 0;
-      font: 700 clamp(29px,4vw,42px) "Playfair Display", serif;
-    }
+.section-heading h2,
+.join-section h2 {
+  margin: 10px 0;
+  font: 700 clamp(29px,4vw,42px) "Playfair Display", serif;
+}
 
-    .section-heading p,
-    .join-section p {
-      color: #686052;
-      font-size: 14px;
-      line-height: 1.8;
-    }
+.section-heading p,
+.join-section p {
+  color: #686052;
+  font-size: 14px;
+  line-height: 1.8;
+}
 
-    .data-grid {
-      display: grid;
-      grid-template-columns: repeat(3,minmax(0,1fr));
-      gap: 20px;
-    }
+.data-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 20px;
+}
 
-    .data-card {
-      min-width: 0;
-      padding: 24px;
-      overflow-wrap: anywhere;
-      border: 1px solid #eee3d1;
-      border-radius: 10px;
-      background: white;
-      box-shadow: 0 5px 18px #42290008;
-      transition: transform .2s ease, box-shadow .2s ease;
-    }
+.data-card {
+  min-width: 0;
+  padding: 24px;
+  overflow-wrap: anywhere;
+  border: 1px solid #eee3d1;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 5px 18px #42290008;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
 
-    .data-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 26px #42290012;
-    }
+.data-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 26px #42290012;
+}
 
-    .data-card small {
-      color: var(--red);
-      font-weight: 800;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
+.data-card small {
+  color: var(--red);
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
 
-    .data-card h3 {
-      margin: 10px 0;
-      font: 700 20px "Playfair Display", serif;
-    }
+.data-card h3 {
+  margin: 10px 0;
+  font: 700 20px "Playfair Display", serif;
+}
 
-    .data-card p {
-      color: #686052;
-      font-size: 13px;
-      line-height: 1.7;
-      overflow-wrap: anywhere;
-      white-space: pre-line;
-    }
+.data-card p {
+  color: #686052;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
 
-    .empty-state {
-      grid-column: 1/-1;
-      padding: 24px;
-      border: 1px dashed #ddcba9;
-      border-radius: 8px;
-      color: #6b6252;
-      text-align: center;
-      overflow-wrap: anywhere;
-      background: #fffdf8;
-    }
+.empty-state {
+  grid-column: 1/-1;
+  padding: 24px;
+  border: 1px dashed #ddcba9;
+  border-radius: 8px;
+  color: #6b6252;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: #fffdf8;
+}
 
-    /* HOME PAGE AUTO GALLERY SLIDESHOW */
-    .home-gallery{background:linear-gradient(180deg,#fffaf0,#fff);overflow:hidden}
-    .home-gallery-inline{width:100%;max-width:920px;margin:28px auto 0;padding:0 0 4px}
-    .home-gallery-inline .gallery-stage{width:100%;height:clamp(190px,34vw,360px);border-radius:15px}
-    .home-gallery-inline .gallery-view-all{margin-top:15px}
-    .home-gallery-inline .gallery-view-all .primary-btn{padding:10px 21px}
-    .gallery-stage{position:relative;width:min(100%,920px);height:clamp(260px,55vw,510px);margin:0 auto;border-radius:18px;overflow:hidden;background:#21170f;box-shadow:0 18px 50px #3a230022}
-    .gallery-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.045);transition:opacity 1s ease,transform 5.5s ease}
-    .gallery-stage img.active{opacity:1;transform:scale(1)}
-    .gallery-stage:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#140d08b8);pointer-events:none}
-    .gallery-slide-caption{position:absolute;z-index:2;left:28px;right:28px;bottom:25px;color:#fff;font:700 clamp(17px,2.5vw,25px) "Playfair Display",serif;text-shadow:0 2px 12px #0009;opacity:0;transition:opacity .7s ease}
-    .gallery-controls{display:flex;align-items:center;justify-content:center;gap:13px;margin-top:20px}
-    .gallery-control{width:42px;height:42px;border:1px solid #e9d8bd;border-radius:50%;background:#fff;color:#9f092b;font-size:20px;cursor:pointer;transition:.2s}
-    .gallery-control:hover{background:#c90032;color:#fff;border-color:#c90032}
-    .gallery-dots{display:flex;align-items:center;gap:7px}
-    .gallery-dot{width:8px;height:8px;border:0;border-radius:20px;padding:0;background:#d8c7ad;cursor:pointer;transition:width .25s,background .25s}
-    .gallery-dot.active{width:25px;background:#c90032}
-    .gallery-view-all{display:flex;justify-content:center;margin-top:24px}
-    .gallery-view-all .primary-btn{padding:13px 25px}
-    .gallery-loading{padding:35px 15px;text-align:center;color:#6b6252;border:1px dashed #ddcba9;border-radius:12px;background:#fffdf8}
-    @media(max-width:600px){.gallery-stage{height:300px;border-radius:12px}.gallery-slide-caption{left:17px;right:17px;bottom:17px}.gallery-controls{gap:9px}}
-    @media(prefers-reduced-motion:reduce){.gallery-stage img{transition:none;transform:none}}
+/* HOME PAGE AUTO GALLERY SLIDESHOW */
+.home-gallery {
+  background: linear-gradient(180deg,#fffaf0,#fff);
+  overflow: hidden;
+}
 
-    /* JOIN */
-    .join-section {
-      padding: 58px 0;
-      background: #fff0d1;
-      text-align: center;
-    }
+.home-gallery-inline {
+  width: 100%;
+  max-width: 920px;
+  margin: 28px auto 0;
+  padding: 0 0 4px;
+}
 
-    /* FOOTER */
-    footer {
-      padding: 45px 0 0;
-      background: #2b1d15;
-      color: #fff8e9;
-    }
+.home-gallery-inline .gallery-stage {
+  width: 100%;
+  height: clamp(190px,34vw,360px);
+  border-radius: 15px;
+}
 
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr;
-      gap: 35px;
-      padding-bottom: 35px;
-    }
+.home-gallery-inline .gallery-view-all { margin-top: 15px; }
 
-    .footer-grid h3 {
-      font: 700 20px "Playfair Display", serif;
-    }
+.home-gallery-inline .gallery-view-all .primary-btn {
+  padding: 10px 21px;
+}
 
-    .footer-grid p,
-    .footer-grid a {
-      color: #dfd2bd;
-      font-size: 13px;
-      line-height: 1.8;
-    }
+.gallery-stage {
+  position: relative;
+  width: min(100%,920px);
+  height: clamp(260px,55vw,510px);
+  margin: 0 auto;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #21170f;
+  box-shadow: 0 18px 50px #3a230022;
+}
 
-    .footer-grid a {
-      display: block;
-      margin: 8px 0;
-    }
+.gallery-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.045);
+  transition: opacity 1s ease,transform 5.5s ease;
+}
 
-    .footer-grid a:hover { color: #ffc95e; }
+.gallery-stage img.active {
+  opacity: 1;
+  transform: scale(1);
+}
 
-    .footer-bottom {
-      padding: 16px 10px;
-      border-top: 1px solid #ffffff20;
-      color: #d8c6ae;
-      font-size: 11px;
-      text-align: center;
-    }
+.gallery-stage:after {
+  content: "";
+  position: absolute;
+  inset: 35% 0 0;
+  background: linear-gradient(transparent,#140d08b8);
+  pointer-events: none;
+}
 
-    @media (max-width:1000px) {
-      .nav-links { gap: 12px; }
-      .nav-links > a:not(.nav-button) { font-size: 10px; }
-      .nav-button { padding: 10px 11px; }
-      .brand-name { font-size: 14px; }
-      .deity-frame { height: 320px; }
-    }
+.gallery-slide-caption {
+  position: absolute;
+  z-index: 2;
+  left: 28px;
+  right: 28px;
+  bottom: 25px;
+  color: #fff;
+  font: 700 clamp(17px,2.5vw,25px) "Playfair Display",serif;
+  text-shadow: 0 2px 12px #0009;
+  opacity: 0;
+  transition: opacity .7s ease;
+}
 
-    @media (max-width:760px) {
-      .hero { min-height: 760px; }
-      .topbar { padding-top: 85px; }
-      .topbar-inner { justify-content: center; }
-      .topbar-links { display: none; }
+.gallery-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  margin-top: 20px;
+}
 
-      .navbar { min-height: 75px; padding: 10px 14px; }
-      .brand-icon { width: 46px; height: 46px; }
-      .brand-name { font-size: 14px; }
-      .brand-name small { font-size: 8px; letter-spacing: 1px; }
-      .menu-btn { display: block; }
+.gallery-control {
+  width: 42px;
+  height: 42px;
+  border: 1px solid #e9d8bd;
+  border-radius: 50%;
+  background: #fff;
+  color: #9f092b;
+  font-size: 20px;
+  cursor: pointer;
+  transition: .2s;
+}
 
-      .nav-links {
-        display: none;
-        position: absolute;
-        top: 84px;
-        left: 4%;
-        right: 4%;
-        padding: 20px;
-        border-radius: 9px;
-        background: white;
-        box-shadow: 0 10px 25px #42200020;
-        align-items: stretch;
-        flex-direction: column;
-        gap: 18px;
-      }
+.gallery-control:hover {
+  background: #c90032;
+  color: #fff;
+  border-color: #c90032;
+}
 
-      .nav-links.open { display: flex; }
-      .nav-links > a:not(.nav-button) { font-size: 13px; }
-      .nav-button { text-align: center; }
+.gallery-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
 
-      .hero-content {
-        grid-template-columns: 1fr;
-        gap: 10px;
-        padding: 48px 0 80px;
-        text-align: center;
-      }
+.gallery-dot {
+  width: 8px;
+  height: 8px;
+  border: 0;
+  border-radius: 20px;
+  padding: 0;
+  background: #d8c7ad;
+  cursor: pointer;
+  transition: width .25s,background .25s;
+}
 
-      .hero-copy { margin: auto; }
-      .hero h1 { font-size: clamp(36px,9vw,53px); }
-      .hero-copy p { margin: auto; font-size: 14px; }
-      .hero-actions { margin-top: 20px; }
-      .hero-art { margin-top: 12px; }
-      .deity-frame { width: 270px; height: 230px; }
-      .om-symbol { top: -10px; font-size: 44px; }
+.gallery-dot.active {
+  width: 25px;
+  background: #c90032;
+}
 
-      .features { margin-top: -30px; }
-      .feature-grid { grid-template-columns: 1fr; gap: 42px; }
-      .feature-card { min-height: 155px; }
-      .data-grid { grid-template-columns: 1fr; }
-      .gallery-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-      .section { padding: 55px 0; }
-      .footer-grid { grid-template-columns: 1fr; gap: 20px; }
-      .mandala { font-size: 130px; }
-    }
+.gallery-view-all {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
 
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .data-card { transition: none; }
-    }
+.gallery-view-all .primary-btn { padding: 13px 25px; }
 
-    /* OMKAR CLUB MORPHING TYPOGRAPHY INTRO */
-    body.intro-active { overflow: hidden; }
-    #omkarIntro {
-      position: fixed; inset: 0; z-index: 99999; display: grid;
-      place-items: center; overflow: hidden; background: #fff;
-      opacity: 1; visibility: visible;
-      transition: opacity .85s ease, visibility .85s ease;
-    }
-    #omkarIntro.intro-leave { opacity: 0; visibility: hidden; pointer-events: none; }
-    #omkarIntro .morph-stage {
-      position:relative; z-index:2; display:flex; align-items:center; justify-content:center;
-      gap:clamp(7px,1.5vw,18px); padding:24px; white-space:nowrap;
-      transform:translateY(-2vh);
-    }
-    /* Club logo rises out from behind the completed title */
-    #omkarIntro .intro-logo {
-      position:absolute; z-index:1; left:50%; top:calc(50% - 225px);
-      width:clamp(76px,10vw,118px); height:clamp(76px,10vw,118px);
-      object-fit:cover; border-radius:50%; overflow:hidden; opacity:0; filter:blur(14px) drop-shadow(0 8px 14px rgba(0,0,0,.16));
-      transform:translate(-50%, 105px) scale(.12) rotate(-18deg);
-      transform-origin:center;
-      animation:logoComeForward 1.15s cubic-bezier(.16,.84,.22,1) 2.55s forwards;
-      pointer-events:none;
-    }
-    #omkarIntro .morph-word {
-      display:inline-flex; align-items:center; gap:.015em;
-      color:#171717; font-family:"DM Sans",Arial,sans-serif;
-      font-size:clamp(42px,8.2vw,104px); font-weight:800;
-      letter-spacing:-.075em; line-height:1;
-    }
-    #omkarIntro .morph-letter {
-      display:inline-block; opacity:0; filter:blur(12px);
-      transform:translate3d(var(--x),var(--y),0) rotate(var(--r)) scale(.25);
-      animation:letterSettle .95s cubic-bezier(.18,.82,.22,1) forwards;
-      animation-delay:calc(.75s + var(--i)*.095s);
-    }
-    #omkarIntro .club-mark {
-      position:relative; isolation:isolate; display:inline-flex;
-      align-items:center; margin-left:.12em; padding:.08em .19em .12em;
-      color:#171717; font-size:clamp(34px,6.8vw,86px); font-weight:800;
-      letter-spacing:-.065em; line-height:1; opacity:0;
-      transform:translateY(24px) scale(.72); filter:blur(10px);
-      animation:clubSettle .85s cubic-bezier(.18,.82,.22,1) 1.65s forwards;
-    }
-    #omkarIntro .club-mark::before {
-      content:""; position:absolute; z-index:-1; inset:0;
-      background:#ff8500; border-radius:3px;
-      transform:scaleX(0); transform-origin:left center;
-      animation:orangeReveal .7s cubic-bezier(.2,.8,.2,1) 1.78s forwards;
-    }
-    #omkarIntro .morph-caption {
-      position:absolute; left:50%; top:calc(50% + clamp(55px,8vw,100px));
-      transform:translateX(-50%); color:#858585;
-      font:600 10px "DM Sans",sans-serif; letter-spacing:.34em;
-      text-transform:uppercase; opacity:0;
-      animation:captionAppear .6s ease 2.5s forwards;
-    }
-    #omkarIntro .morph-dust {
-      position:absolute; width:7px; height:7px; border-radius:2px;
-      background:#ff8500; opacity:0; animation:dustFloat 1.3s ease-out forwards;
-    }
-    #omkarIntro .dust-one { left:23%; top:38%; --dx:34px; --dy:-42px; animation-delay:.35s; }
-    #omkarIntro .dust-two { right:24%; top:58%; --dx:-28px; --dy:35px; animation-delay:.65s; }
-    #omkarIntro .dust-three { left:36%; bottom:32%; --dx:-20px; --dy:28px; animation-delay:.8s; }
-    @keyframes letterSettle {
-      0% { opacity:0; filter:blur(12px); transform:translate3d(var(--x),var(--y),0) rotate(var(--r)) scale(.25); }
-      70% { opacity:1; filter:blur(0); }
-      100% { opacity:1; filter:blur(0); transform:translate3d(0,0,0) rotate(0) scale(1); }
-    }
-    @keyframes clubSettle { to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
-    @keyframes orangeReveal { to { transform:scaleX(1); } }
-    @keyframes logoComeForward {
-      0% { opacity:0; filter:blur(14px) drop-shadow(0 8px 14px rgba(0,0,0,.16)); transform:translate(-50%, 105px) scale(.12) rotate(-18deg); }
-      58% { opacity:1; filter:blur(1px) drop-shadow(0 12px 18px rgba(0,0,0,.18)); }
-      100% { opacity:1; filter:blur(0) drop-shadow(0 8px 14px rgba(0,0,0,.16)); transform:translate(-50%, 0) scale(1) rotate(0); }
-    }
-    @keyframes captionAppear { to { opacity:1; } }
-    @keyframes dustFloat {
-      0% { opacity:0; transform:translate(0,0) scale(.2) rotate(0); }
-      25% { opacity:.85; }
-      100% { opacity:0; transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(90deg); }
-    }
-    @media(max-width:520px) {
-      #omkarIntro .morph-stage { gap:4px; padding:12px; }
-      #omkarIntro .intro-logo { top:calc(50% - 145px); width:76px; height:76px; }
-      #omkarIntro .morph-word { font-size:clamp(35px,10vw,54px); }
-      #omkarIntro .club-mark { font-size:clamp(29px,8.5vw,46px); }
-      #omkarIntro .morph-caption { top:calc(50% + 48px); font-size:8px; letter-spacing:.22em; }
-    }
-    @media(prefers-reduced-motion:reduce) {
-      #omkarIntro .morph-letter, #omkarIntro .club-mark { animation:none; opacity:1; filter:none; transform:none; }
-      #omkarIntro .intro-logo { animation:none; opacity:1; filter:none; transform:translateX(-50%); }
-      #omkarIntro .club-mark::before { animation:none; transform:scaleX(1); }
-      #omkarIntro .morph-caption { animation:none; opacity:1; }
-      #omkarIntro .morph-dust { display:none; }
-    }
+.gallery-loading {
+  padding: 35px 15px;
+  text-align: center;
+  color: #6b6252;
+  border: 1px dashed #ddcba9;
+  border-radius: 12px;
+  background: #fffdf8;
+}
 
+@media(max-width:600px) {
+  .gallery-stage { height: 300px; border-radius: 12px; }
+  .gallery-slide-caption { left: 17px; right: 17px; bottom: 17px; }
+  .gallery-controls { gap: 9px; }
+}
 
+@media(prefers-reduced-motion:reduce) {
+  .gallery-stage img { transition: none; transform: none; }
+}
 
-    /* EXECUTIVE COMMITTEE DIRECTORY */
-    .committee-section { padding: 58px 0; background: var(--cream); }
-    .committee-details {
-      max-width: 900px; margin: 28px auto 0; background: #fff;
-      border: 1px solid rgba(36,91,56,.16); border-radius: 18px;
-      box-shadow: 0 10px 28px rgba(23,20,14,.06); overflow: hidden;
-    }
-    .committee-details summary {
-      cursor: pointer; list-style: none; padding: 20px 24px;
-      color: var(--green); font-weight: 800; display: flex;
-      align-items: center; justify-content: space-between; gap: 16px;
-    }
-    .committee-details summary::-webkit-details-marker { display: none; }
-    .committee-details summary::after { content: "+"; font-size: 25px; line-height: 1; }
-    .committee-details[open] summary::after { content: "−"; }
-    .committee-list {
-      list-style: none; margin: 0; padding: 0 24px 22px;
-      display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 28px;
-    }
-    .committee-list li { padding: 14px 0; border-top: 1px solid #eee9df; min-width: 0; }
-    .committee-name { display: block; color: var(--ink); font-weight: 800; }
-    .committee-role { display: block; margin-top: 4px; color: #5f655f; font-size: .93rem; line-height: 1.5; }
-    @media(max-width:640px) {
-      .committee-list { grid-template-columns: 1fr; padding-inline: 18px; }
-      .committee-details summary { padding: 18px; }
-    }
+/* JOIN */
+.join-section {
+  padding: 58px 0;
+  background: #fff0d1;
+  text-align: center;
+}
 
-  </style>
+/* FOOTER */
+footer {
+  padding: 45px 0 0;
+  background: #2b1d15;
+  color: #fff8e9;
+}
 
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 35px;
+  padding-bottom: 35px;
+}
 
+.footer-grid h3 {
+  font: 700 20px "Playfair Display", serif;
+}
 
-  <meta name="google-site-verification" content="Q_TcWSkAz3ZhmqASaUEPal8ytgfCrkyRRzvBJQjuDqo" />
+.footer-grid p,
+.footer-grid a {
+  color: #dfd2bd;
+  font-size: 13px;
+  line-height: 1.8;
+}
 
+.footer-grid a {
+  display: block;
+  margin: 8px 0;
+}
 
-  
+.footer-grid a:hover { color: #ffc95e; }
+
+.footer-bottom {
+  padding: 16px 10px;
+  border-top: 1px solid #ffffff20;
+  color: #d8c6ae;
+  font-size: 11px;
+  text-align: center;
+}
+
+@media (max-width:1000px) {
+  .nav-links { gap: 12px; }
+  .nav-links > a:not(.nav-button) { font-size: 10px; }
+  .nav-button { padding: 10px 11px; }
+  .brand-name { font-size: 14px; }
+  .deity-frame { height: 320px; }
+}
+
+@media (max-width:760px) {
+  .hero { min-height: 760px; }
+  .topbar { padding-top: 85px; }
+  .topbar-inner { justify-content: center; }
+  .topbar-links { display: none; }
+
+  .navbar { min-height: 75px; padding: 10px 14px; }
+  .brand-icon { width: 46px; height: 46px; }
+  .brand-name { font-size: 14px; }
+  .brand-name small { font-size: 8px; letter-spacing: 1px; }
+  .menu-btn { display: block; }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 84px;
+    left: 4%;
+    right: 4%;
+    padding: 20px;
+    border-radius: 9px;
+    background: white;
+    box-shadow: 0 10px 25px #42200020;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .nav-links.open { display: flex; }
+  .nav-links > a:not(.nav-button) { font-size: 13px; }
+  .nav-button { text-align: center; }
+
+  .hero-content {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 48px 0 80px;
+    text-align: center;
+  }
+
+  .hero-copy { margin: auto; }
+  .hero h1 { font-size: clamp(36px,9vw,53px); }
+  .hero-copy p { margin: auto; font-size: 14px; }
+  .hero-actions { margin-top: 20px; }
+  .hero-art { margin-top: 12px; }
+  .deity-frame { width: 270px; height: 230px; }
+  .om-symbol { top: -10px; font-size: 44px; }
+
+  .features { margin-top: -30px; }
+  .feature-grid { grid-template-columns: 1fr; gap: 42px; }
+  .feature-card { min-height: 155px; }
+  .data-grid { grid-template-columns: 1fr; }
+  .gallery-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .section { padding: 55px 0; }
+  .footer-grid { grid-template-columns: 1fr; gap: 20px; }
+  .mandala { font-size: 130px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .data-card { transition: none; }
+}
+
+/* OMKAR CLUB MORPHING TYPOGRAPHY INTRO */
+body.intro-active { overflow: hidden; }
+
+#omkarIntro {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #fff;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .85s ease, visibility .85s ease;
+}
+
+#omkarIntro.intro-leave {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#omkarIntro .morph-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(7px,1.5vw,18px);
+  padding: 24px;
+  white-space: nowrap;
+  transform: translateY(-2vh);
+}
+
+#omkarIntro .intro-logo {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: calc(50% - 225px);
+  width: clamp(76px,10vw,118px);
+  height: clamp(76px,10vw,118px);
+  object-fit: cover;
+  border-radius: 50%;
+  overflow: hidden;
+  opacity: 0;
+  filter: blur(14px) drop-shadow(0 8px 14px rgba(0,0,0,.16));
+  transform: translate(-50%, 105px) scale(.12) rotate(-18deg);
+  transform-origin: center;
+  animation: logoComeForward 1.15s cubic-bezier(.16,.84,.22,1) 2.55s forwards;
+  pointer-events: none;
+}
+
+#omkarIntro .morph-word {
+  display: inline-flex;
+  align-items: center;
+  gap: .015em;
+  color: #171717;
+  font-family: "DM Sans",Arial,sans-serif;
+  font-size: clamp(42px,8.2vw,104px);
+  font-weight: 800;
+  letter-spacing: -.075em;
+  line-height: 1;
+}
+
+#omkarIntro .morph-letter {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(12px);
+  transform: translate3d(var(--x),var(--y),0) rotate(var(--r)) scale(.25);
+  animation: letterSettle .95s cubic-bezier(.18,.82,.22,1) forwards;
+  animation-delay: calc(.75s + var(--i)*.095s);
+}
+
+#omkarIntro .club-mark {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  margin-left: .12em;
+  padding: .08em .19em .12em;
+  color: #171717;
+  font-size: clamp(34px,6.8vw,86px);
+  font-weight: 800;
+  letter-spacing: -.065em;
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(24px) scale(.72);
+  filter: blur(10px);
+  animation: clubSettle .85s cubic-bezier(.18,.82,.22,1) 1.65s forwards;
+}
+
+#omkarIntro .club-mark::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #ff8500;
+  border-radius: 3px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: orangeReveal .7s cubic-bezier(.2,.8,.2,1) 1.78s forwards;
+}
+
+#omkarIntro .morph-caption {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + clamp(55px,8vw,100px));
+  transform: translateX(-50%);
+  color: #858585;
+  font: 600 10px "DM Sans",sans-serif;
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: captionAppear .6s ease 2.5s forwards;
+}
+
+#omkarIntro .morph-dust {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #ff8500;
+  opacity: 0;
+  animation: dustFloat 1.3s ease-out forwards;
+}
+
+#omkarIntro .dust-one {
+  left: 23%;
+  top: 38%;
+  --dx: 34px;
+  --dy: -42px;
+  animation-delay: .35s;
+}
+
+#omkarIntro .dust-two {
+  right: 24%;
+  top: 58%;
+  --dx: -28px;
+  --dy: 35px;
+  animation-delay: .65s;
+}
+
+#omkarIntro .dust-three {
+  left: 36%;
+  bottom: 32%;
+  --dx: -20px;
+  --dy: 28px;
+  animation-delay: .8s;
+}
+
+@keyframes letterSettle {
+  0% {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translate3d(var(--x),var(--y),0) rotate(var(--r)) scale(.25);
+  }
+  70% { opacity: 1; filter: blur(0); }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0,0,0) rotate(0) scale(1);
+  }
+}
+
+@keyframes clubSettle {
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+@keyframes orangeReveal { to { transform: scaleX(1); } }
+
+@keyframes logoComeForward {
+  0% {
+    opacity: 0;
+    filter: blur(14px) drop-shadow(0 8px 14px rgba(0,0,0,.16));
+    transform: translate(-50%, 105px) scale(.12) rotate(-18deg);
+  }
+  58% {
+    opacity: 1;
+    filter: blur(1px) drop-shadow(0 12px 18px rgba(0,0,0,.18));
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0) drop-shadow(0 8px 14px rgba(0,0,0,.16));
+    transform: translate(-50%, 0) scale(1) rotate(0);
+  }
+}
+
+@keyframes captionAppear { to { opacity: 1; } }
+
+@keyframes dustFloat {
+  0% { opacity: 0; transform: translate(0,0) scale(.2) rotate(0); }
+  25% { opacity: .85; }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx),var(--dy)) scale(1.1) rotate(90deg);
+  }
+}
+
+@media(max-width:520px) {
+  #omkarIntro .morph-stage { gap: 4px; padding: 12px; }
+  #omkarIntro .intro-logo {
+    top: calc(50% - 145px);
+    width: 76px;
+    height: 76px;
+  }
+  #omkarIntro .morph-word { font-size: clamp(35px,10vw,54px); }
+  #omkarIntro .club-mark { font-size: clamp(29px,8.5vw,46px); }
+  #omkarIntro .morph-caption {
+    top: calc(50% + 48px);
+    font-size: 8px;
+    letter-spacing: .22em;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  #omkarIntro .morph-letter,
+  #omkarIntro .club-mark {
+    animation: none;
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  #omkarIntro .intro-logo {
+    animation: none;
+    opacity: 1;
+    filter: none;
+    transform: translateX(-50%);
+  }
+
+  #omkarIntro .club-mark::before {
+    animation: none;
+    transform: scaleX(1);
+  }
+
+  #omkarIntro .morph-caption { animation: none; opacity: 1; }
+  #omkarIntro .morph-dust { display: none; }
+}
+</style>
+
+<meta name="google-site-verification" content="Q_TcWSkAz3ZhmqASaUEPal8ytgfCrkyRRzvBJQjuDqo">
+
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": "https://omkar-club.vercel.app/#organization",
-      "name": "Omkar Club",
-      "url": "https://omkar-club.vercel.app/"
-    },
-    {
-      "@type": "Person",
-      "name": "ULLAS NANDI",
-      "jobTitle": "Publicity Secretary & Administrator",
-      "worksFor": {
-        "@id": "https://omkar-club.vercel.app/#organization"
-      }
-    },
-    {
-      "@type": "Person",
-      "name": "Agni Dam",
-      "jobTitle": "Office Secretary & Co-Administrator",
-      "worksFor": {
-        "@id": "https://omkar-club.vercel.app/#organization"
-      }
-    },
-    {
-      "@type": "Person",
-      "name": "Adittya Modok",
-      "jobTitle": "Treasurer",
-      "worksFor": {
-        "@id": "https://omkar-club.vercel.app/#organization"
-      }
-    },
-    {
-      "@type": "Person",
-      "name": "ARPON MALAKER",
-      "jobTitle": "Cultural Secretary",
-      "worksFor": {
-        "@id": "https://omkar-club.vercel.app/#organization"
-      }
-    },
-    {
-      "@type": "Person",
-      "name": "Soumyadip Saha Soumya",
-      "jobTitle": "Committee President & Co-Administrator",
-      "worksFor": {
-        "@id": "https://omkar-club.vercel.app/#organization"
-      }
-    },
-    {
-      "@type": "Person",
-      "name": "Arpon Saha",
-      "jobTitle": "Organizing Secretary & Co-Administrator",
-      "worksFor": {
-        "@id": "https://omkar-club.vercel.app/#organization"
-      }
-    },
-    {
-      "@type": "Person",
-      "name": "Anupom Roy",
-      "jobTitle": "Assistant Publicity Secretary",
-      "worksFor": {
-        "@id": "https://omkar-club.vercel.app/#organization"
-      }
-    },
-    {
-      "@type": "Person",
-      "name": "Sharod Modak",
-      "jobTitle": "General Secretary",
-      "worksFor": {
-        "@id": "https://omkar-club.vercel.app/#organization"
-      }
-    },
-    {
-      "@type": "Person",
-      "name": "Surja Banik",
-      "jobTitle": "Assistant Cultural Secretary",
-      "worksFor": {
-        "@id": "https://omkar-club.vercel.app/#organization"
-      }
-    },
-    {
-      "@type": "Person",
-      "name": "Oikko dam",
-      "jobTitle": "Assistant Planning Secretary",
-      "worksFor": {
-        "@id": "https://omkar-club.vercel.app/#organization"
-      }
-    },
-    {
-      "@type": "Person",
-      "name": "Shovon Das",
-      "jobTitle": "Senior Vice President",
-      "worksFor": {
-        "@id": "https://omkar-club.vercel.app/#organization"
-      }
-    },
-    {
-      "@type": "Person",
-      "name": "Protic Shomodder Pritom",
-      "jobTitle": "Special Advisor to the Committee President",
-      "worksFor": {
-        "@id": "https://omkar-club.vercel.app/#organization"
-      }
-    },
-    {
-      "@type": "Person",
-      "name": "SAYON DEY SURJA",
-      "jobTitle": "Assistant Organizing Secretary",
-      "worksFor": {
-        "@id": "https://omkar-club.vercel.app/#organization"
-      }
-    },
-    {
-      "@type": "Person",
-      "name": "Aungshuk Dey Sarba",
-      "jobTitle": "Member",
-      "worksFor": {
-        "@id": "https://omkar-club.vercel.app/#organization"
-      }
-    },
-    {
-      "@type": "Person",
-      "name": "Arnob Shutra dhar",
-      "jobTitle": "Assistant Committee President",
-      "worksFor": {
-        "@id": "https://omkar-club.vercel.app/#organization"
-      }
-    },
-    {
-      "@type": "Person",
-      "name": "Promit Saha",
-      "jobTitle": "Planning Secretary",
-      "worksFor": {
-        "@id": "https://omkar-club.vercel.app/#organization"
-      }
-    },
-    {
-      "@type": "Person",
-      "name": "Agnik Raj Chakraborty",
-      "jobTitle": "Assistant Secretary for Religious Affairs",
-      "worksFor": {
-        "@id": "https://omkar-club.vercel.app/#organization"
-      }
-    }
-  ]
+  "@type": "Organization",
+  "@id": "https://omkar-club.vercel.app/#organization",
+  "name": "Omkar Club",
+  "url": "https://omkar-club.vercel.app/"
 }
 </script>
 </head>
 
 <body class="intro-active">
 
-  <div id="omkarIntro" role="status" aria-label="Omkar Club logo animation">
-    <div class="morph-dust dust-one"></div>
-    <div class="morph-dust dust-two"></div>
-    <div class="morph-dust dust-three"></div>
-    <img class="intro-logo" src="omkar-logo.jpg" alt="" aria-hidden="true">
-    <div class="morph-stage" aria-hidden="true">
-      <span class="morph-word">
-        <span class="morph-letter" style="--i:0;--x:-38px;--y:-52px;--r:-38deg">O</span>
-        <span class="morph-letter" style="--i:1;--x:24px;--y:42px;--r:28deg">M</span>
-        <span class="morph-letter" style="--i:2;--x:-26px;--y:35px;--r:-24deg">K</span>
-        <span class="morph-letter" style="--i:3;--x:42px;--y:-38px;--r:32deg">A</span>
-        <span class="morph-letter" style="--i:4;--x:-30px;--y:-45px;--r:-30deg">R</span>
-      </span>
-      <span class="club-mark">CLUB</span>
-    </div>
-    <div class="morph-caption">Culture · Tradition · Community</div>
+<div id="omkarIntro" role="status" aria-label="Omkar Club logo animation">
+  <div class="morph-dust dust-one"></div>
+  <div class="morph-dust dust-two"></div>
+  <div class="morph-dust dust-three"></div>
+  <img class="intro-logo" src="omkar-logo.jpg" alt="" aria-hidden="true">
+
+  <div class="morph-stage" aria-hidden="true">
+    <span class="morph-word">
+      <span class="morph-letter" style="--i:0;--x:-38px;--y:-52px;--r:-38deg">O</span>
+      <span class="morph-letter" style="--i:1;--x:24px;--y:42px;--r:28deg">M</span>
+      <span class="morph-letter" style="--i:2;--x:-26px;--y:35px;--r:-24deg">K</span>
+      <span class="morph-letter" style="--i:3;--x:42px;--y:-38px;--r:32deg">A</span>
+      <span class="morph-letter" style="--i:4;--x:-30px;--y:-45px;--r:-30deg">R</span>
+    </span>
+    <span class="club-mark">CLUB</span>
   </div>
 
-  <section class="hero" id="home">
-    <video
-      class="hero-video"
-      autoplay
-      muted
-      loop
-      playsinline
-      preload="auto"
-      aria-hidden="true"
-    >
-      <source src="club-background.mp4" type="video/mp4">
-    </video>
-
-    <div class="video-tint"></div>
-    <div class="mandala left" aria-hidden="true">❋</div>
-    <div class="mandala right" aria-hidden="true">❋</div>
-
-    <div class="leaf-border" aria-hidden="true">
-      <span></span><span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span><span></span>
-    </div>
-
-    <div class="topbar">
-      <div class="container topbar-inner">
-        <span>⌖ &nbsp; Culture | Tradition | Community  ⌖</span>
-        <div class="topbar-links">
-          <a href="#about">About Us</a>
-            <a href="members.html">Our Members</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="nav-wrap">
-      <nav class="navbar">
-        <a href="index.html" class="brand">
-          <img class="brand-icon" src="omkar-logo.jpg" alt="Omkar Club Logo">
-          <span class="brand-name">
-            OMKAR CLUB
-            <small>EST. 2003 · UNITY · CULTURE · COMMUNITY</small>
-          </span>
-        </a>
-
-        <button class="menu-btn" id="menuBtn"
-          aria-expanded="false"
-          aria-controls="navLinks"
-          aria-label="Toggle navigation">☰</button>
-
-        <div class="nav-links" id="navLinks">
-          <a href="index.html" style="color:#c90032">Home</a>
-          <a href="#about">About Us</a>
-          <a href="members.html">Members</a>
-          <a href="privacy-policy.html">Privacy Policy</a>
-          <a href="gallery.html">Gallery</a>
-          <a href="notice.html">Notice</a>
-          <a href="member-login.html" class="nav-button">Member Login</a>
-        </div>
-      </nav>
-    </div>
-
-    <div class="hero-content">
-      <div class="hero-copy">
-        <div class="hero-kicker">Together in tradition</div>
-        <h1>CELEBRATING<br>OUR CULTURE!</h1>
-        <p>
-          Welcome to Omkar Club — a place where traditions bring us together,
-          festivals create beautiful memories and community makes us stronger.
-          Discover our members and upcoming celebrations.
-          If you're a new member, create your account now!
-        </p>
-        <div class="hero-actions">
-  <a href="members.html" class="primary-btn">
-    MEMBERS ↗
-  </a>
-
-  <a href="member-login.html" class="hero-login-btn">
-    MEMBERS LOGIN →
-  </a>
+  <div class="morph-caption">Culture · Tradition · Community</div>
 </div>
-      </div>
 
-      <div class="hero-art">
-        <div class="deity-frame">
-          <div class="om-symbol" aria-hidden="true">ॐ</div>
-          <img
-            src="https://images.unsplash.com/photo-1604608672516-8f0e3f7a9b3b?auto=format&fit=crop&w=700&q=85"
-            alt="Cultural celebration"
-            loading="lazy"
-            onerror="this.closest('.hero-art').style.display='none'">
-        </div>
-      </div>
-    </div>
-  </section>
+<section class="hero" id="home">
+  <video
+    class="hero-video"
+    autoplay
+    muted
+    loop
+    playsinline
+    preload="auto"
+    aria-hidden="true">
+    <source src="club-background.mp4" type="video/mp4">
+  </video>
 
-  <section class="features">
-    <div class="container feature-grid">
-      <article class="feature-card">
-        <div class="feature-icon">♧</div>
-        <h3>Upcoming Events</h3>
-        <p>Stay updated with club events and upcoming celebrations.</p>
-        <a href="#events">VIEW EVENTS</a>
-      </article>
+  <div class="video-tint"></div>
+  <div class="mandala left" aria-hidden="true">❋</div>
+  <div class="mandala right" aria-hidden="true">❋</div>
 
-      <article class="feature-card">
-        <div class="feature-icon">♙</div>
-        <h3>Our Members</h3>
-        <p>Meet the approved members of the Omkar Club community.</p>
-        <a href="members.html">MEET MEMBERS</a>
-      </article>
-    </div>
-  </section>
+  <div class="leaf-border" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
 
-  <section class="section alt" id="about">
-    <div class="container">
-      <div class="section-heading">
-        <div class="eyebrow">Welcome to our community</div>
-        <h2>Tradition That Brings Us Together</h2>
-        <p>
-          Omkar Club is a cultural club where traditional pujas are celebrated, located in Sherpur, Bangladesh.
-        </p>
-      </div>
-
-      <!-- Slideshow placed directly in the open space below the welcome text -->
-      <div class="home-gallery-inline" id="homeGallery">
-        <div class="gallery-stage" id="homeGalleryStage" aria-live="off">
-          <div class="gallery-loading" id="homeGalleryLoading">Loading club photographs...</div>
-        </div>
-        <div class="gallery-controls" id="homeGalleryControls" hidden>
-          <button class="gallery-control" id="galleryPrevious" type="button" aria-label="Previous photograph">‹</button>
-          <div class="gallery-dots" id="galleryDots" aria-label="Choose photograph"></div>
-          <button class="gallery-control" id="galleryNext" type="button" aria-label="Next photograph">›</button>
-        </div>
-        <div class="gallery-view-all"><a class="primary-btn" href="gallery.html">EXPLORE FULL GALLERY ↗</a></div>
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span>⌖ &nbsp; Culture | Tradition | Community  ⌖</span>
+      <div class="topbar-links">
+        <a href="#about">About Us</a>
+        <a href="members.html">Our Members</a>
       </div>
     </div>
-  </section>
+  </div>
 
+  <div class="nav-wrap">
+    <nav class="navbar">
+      <a href="index.html" class="brand">
+        <img class="brand-icon" src="omkar-logo.jpg" alt="Omkar Club Logo">
+        <span class="brand-name">
+          OMKAR CLUB
+          <small>EST. 2003 · UNITY · CULTURE · COMMUNITY</small>
+        </span>
+      </a>
 
-  <section class="committee-section" id="executive-committee">
-    <div class="container">
-      <div class="section-heading">
-        <div class="eyebrow">Meet the team</div>
-        <h2>Our Executive Committee</h2>
-        <p>Meet the office bearers and members serving the Omkar Club community.</p>
-      </div>
-      <details class="committee-details">
-        <summary>View Executive Committee Members (17)</summary>
-        <ul class="committee-list">
-          <li><span class="committee-name">ULLAS NANDI</span><span class="committee-role">Publicity Secretary & Administrator</span></li>
-          <li><span class="committee-name">Agni Dam</span><span class="committee-role">Office Secretary & Co-Administrator</span></li>
-          <li><span class="committee-name">Adittya Modok</span><span class="committee-role">Treasurer</span></li>
-          <li><span class="committee-name">ARPON MALAKER</span><span class="committee-role">Cultural Secretary</span></li>
-          <li><span class="committee-name">Soumyadip Saha Soumya</span><span class="committee-role">Committee President & Co-Administrator</span></li>
-          <li><span class="committee-name">Arpon Saha</span><span class="committee-role">Organizing Secretary & Co-Administrator</span></li>
-          <li><span class="committee-name">Anupom Roy</span><span class="committee-role">Assistant Publicity Secretary</span></li>
-          <li><span class="committee-name">Sharod Modak</span><span class="committee-role">General Secretary</span></li>
-          <li><span class="committee-name">Surja Banik</span><span class="committee-role">Assistant Cultural Secretary</span></li>
-          <li><span class="committee-name">Oikko dam</span><span class="committee-role">Assistant Planning Secretary</span></li>
-          <li><span class="committee-name">Shovon Das</span><span class="committee-role">Senior Vice President</span></li>
-          <li><span class="committee-name">Protic Shomodder Pritom</span><span class="committee-role">Special Advisor to the Committee President</span></li>
-          <li><span class="committee-name">SAYON DEY SURJA</span><span class="committee-role">Assistant Organizing Secretary</span></li>
-          <li><span class="committee-name">Aungshuk Dey Sarba</span><span class="committee-role">Member</span></li>
-          <li><span class="committee-name">Arnob Shutra dhar</span><span class="committee-role">Assistant Committee President</span></li>
-          <li><span class="committee-name">Promit Saha</span><span class="committee-role">Planning Secretary</span></li>
-          <li><span class="committee-name">Agnik Raj Chakraborty</span><span class="committee-role">Assistant Secretary for Religious Affairs</span></li>
-        </ul>
-      </details>
-    </div>
-  </section>
+      <button class="menu-btn" id="menuBtn"
+        aria-expanded="false"
+        aria-controls="navLinks"
+        aria-label="Toggle navigation">☰</button>
 
-<section class="join-section">
-    <div class="container">
-      <div class="eyebrow">Be part of our journey</div>
-      <h2>Come Together. Celebrate Together.</h2>
-      <p>Sign in to your member account to stay connected with Omkar Club.</p>
-      <a class="primary-btn" href="member-login.html">MEMBER LOGIN ↗</a>
-    </div>
-  </section>
-
-  <footer>
-    <div class="container footer-grid">
-      <div>
-        <h3>OMKAR CLUB</h3>
-        <p>Celebrating our culture, preserving traditions and building a stronger community.</p>
-      </div>
-
-      <div>
-        <h3>Quick Links</h3>
-        <a href="index.html">Home</a>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" style="color:#c90032">Home</a>
         <a href="#about">About Us</a>
         <a href="members.html">Members</a>
-        <a href="gallery.html">Gallery</a>
         <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="notice.html">Notice</a>
+        <a href="member-login.html" class="nav-button">Member Login</a>
       </div>
+    </nav>
+  </div>
 
-      <div>
-        <h3>Member Area</h3>
-        <a href="member-login.html">Member Login</a>
+  <div class="hero-content">
+    <div class="hero-copy">
+      <div class="hero-kicker">Together in tradition</div>
+      <h1>CELEBRATING<br>OUR CULTURE!</h1>
+      <p>
+        Welcome to Omkar Club — a place where traditions bring us together,
+        festivals create beautiful memories and community makes us stronger.
+        Discover our members and upcoming celebrations.
+        If you're a new member, create your account now!
+      </p>
+
+      <div class="hero-actions">
+        <a href="members.html" class="primary-btn">MEMBERS ↗</a>
+        <a href="member-login.html" class="hero-login-btn">MEMBERS LOGIN →</a>
       </div>
     </div>
 
-    <div class="footer-bottom">
-      © <span id="year"></span> PothChobi Web Development Co. All Rights Reserved.
+    <div class="hero-art">
+      <div class="deity-frame">
+        <div class="om-symbol" aria-hidden="true">ॐ</div>
+        <img
+          src="https://images.unsplash.com/photo-1604608672516-8f0e3f7a9b3b?auto=format&fit=crop&w=700&q=85"
+          alt="Cultural celebration"
+          loading="lazy"
+          onerror="this.closest('.hero-art').style.display='none'">
+      </div>
     </div>
-  </footer>
+  </div>
+</section>
 
-  <script>
-    "use strict";
+<section class="features">
+  <div class="container feature-grid">
+    <article class="feature-card">
+      <div class="feature-icon">♧</div>
+      <h3>Upcoming Events</h3>
+      <p>Stay updated with club events and upcoming celebrations.</p>
+      <a href="#events">VIEW EVENTS</a>
+    </article>
 
-    /* INTRO: reveal the existing homepage after the logo morph completes */
-    (() => {
-      const intro = document.getElementById("omkarIntro");
-      if (!intro) return;
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const duration = reducedMotion ? 900 : 4300;
-      window.setTimeout(() => {
-        intro.classList.add("intro-leave");
-        document.body.classList.remove("intro-active");
-        window.setTimeout(() => intro.remove(), 1000);
-      }, duration);
-    })();
+    <article class="feature-card">
+      <div class="feature-icon">♙</div>
+      <h3>Our Members</h3>
+      <p>Meet the approved members of the Omkar Club community.</p>
+      <a href="members.html">MEET MEMBERS</a>
+    </article>
+  </div>
+</section>
 
+<section class="section alt" id="about">
+  <div class="container">
+    <div class="section-heading">
+      <div class="eyebrow">Welcome to our community</div>
+      <h2>Tradition That Brings Us Together</h2>
+      <p>
+        Omkar Club is a cultural club where traditional pujas are celebrated, located in Sherpur, Bangladesh.
+      </p>
+    </div>
 
+    <div class="home-gallery-inline" id="homeGallery">
+      <div class="gallery-stage" id="homeGalleryStage" aria-live="off">
+        <div class="gallery-loading" id="homeGalleryLoading">Loading club photographs...</div>
+      </div>
 
-    document.getElementById("year").textContent = new Date().getFullYear();
+      <div class="gallery-controls" id="homeGalleryControls" hidden>
+        <button class="gallery-control" id="galleryPrevious" type="button" aria-label="Previous photograph">‹</button>
+        <div class="gallery-dots" id="galleryDots" aria-label="Choose photograph"></div>
+        <button class="gallery-control" id="galleryNext" type="button" aria-label="Next photograph">›</button>
+      </div>
 
-    /* MOBILE MENU */
-    const menuBtn = document.getElementById("menuBtn");
-    const navLinks = document.getElementById("navLinks");
+      <div class="gallery-view-all">
+        <a class="primary-btn" href="gallery.html">EXPLORE FULL GALLERY ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
 
-    menuBtn.addEventListener("click", () => {
-      const isOpen = navLinks.classList.toggle("open");
-      menuBtn.setAttribute("aria-expanded", String(isOpen));
-    });
+<section class="join-section">
+  <div class="container">
+    <div class="eyebrow">Be part of our journey</div>
+    <h2>Come Together. Celebrate Together.</h2>
+    <p>Sign in to your member account to stay connected with Omkar Club.</p>
+    <a class="primary-btn" href="member-login.html">MEMBER LOGIN ↗</a>
+  </div>
+</section>
 
-    navLinks.querySelectorAll("a").forEach(link => {
-      link.addEventListener("click", () => {
-        navLinks.classList.remove("open");
-        menuBtn.setAttribute("aria-expanded", "false");
-      });
-    });
+<footer>
+  <div class="container footer-grid">
+    <div>
+      <h3>OMKAR CLUB</h3>
+      <p>Celebrating our culture, preserving traditions and building a stronger community.</p>
+    </div>
 
-    /* SUPABASE CONFIG */
-    const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+    <div>
+      <h3>Quick Links</h3>
+      <a href="index.html">Home</a>
+      <a href="#about">About Us</a>
+      <a href="members.html">Members</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="privacy-policy.html">Privacy Policy</a>
+    </div>
 
-    /* HOME PAGE GALLERY SLIDESHOW */
-    async function loadHomeGallery(){
-      const stage=document.getElementById("homeGalleryStage");
-      const controls=document.getElementById("homeGalleryControls");
-      const dots=document.getElementById("galleryDots");
-      if(!window.supabase){stage.innerHTML='<div class="gallery-loading">Gallery is temporarily unavailable.</div>';return;}
-      try{
-        const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-        const {data,error}=await db.from("club_gallery").select("id,image_path,caption").order("created_at",{ascending:false}).limit(12);
-        if(error)throw error;
-        if(!data||!data.length){stage.innerHTML='<div class="gallery-loading">Our gallery is getting ready. Please visit again soon.</div>';return;}
-        stage.replaceChildren();dots.replaceChildren();
-        let current=0,timer=null;
-        const slides=data.map((item,index)=>{
-          const img=document.createElement("img");
-          img.src=db.storage.from("club-gallery").getPublicUrl(item.image_path).data.publicUrl;
-          img.alt=item.caption||"Omkar Club celebration";img.loading=index===0?"eager":"lazy";
-          img.className=index===0?"active":"";
-          const caption=document.createElement("div");caption.className="gallery-slide-caption";caption.textContent=item.caption||"Omkar Club Memories";
-          stage.append(img,caption);
-          const dot=document.createElement("button");dot.type="button";dot.className="gallery-dot"+(index===0?" active":"");dot.setAttribute("aria-label","Show photograph "+(index+1));
-          dot.addEventListener("click",()=>showSlide(index,true));dots.appendChild(dot);
-          return {img,caption,dot};
-        });
-        controls.hidden=data.length<2;
-        function showSlide(next,resetTimer=false){
-          current=(next+slides.length)%slides.length;
-          slides.forEach((slide,index)=>{slide.img.classList.toggle("active",index===current);slide.caption.style.opacity=index===current?"1":"0";slide.dot.classList.toggle("active",index===current);});
-          if(resetTimer)restartTimer();
-        }
-        function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
-        function restartTimer(){stopTimer();if(slides.length>1&&!document.hidden&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(()=>showSlide(current+1),4500);}
-        showSlide(0);
-        document.getElementById("galleryPrevious").addEventListener("click",()=>showSlide(current-1,true));
-        document.getElementById("galleryNext").addEventListener("click",()=>showSlide(current+1,true));
-        stage.addEventListener("mouseenter",stopTimer);stage.addEventListener("mouseleave",restartTimer);
-        document.addEventListener("visibilitychange",()=>document.hidden?stopTimer():restartTimer());
-        restartTimer();
-      }catch(error){console.error("Home gallery loading failed:",error);stage.innerHTML='<div class="gallery-loading">Could not load club photographs. Please try again later.</div>';}
+    <div>
+      <h3>Member Area</h3>
+      <a href="member-login.html">Member Login</a>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    © <span id="year"></span> PothChobi Web Development Co. All Rights Reserved.
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+/* INTRO: reveal the existing homepage after the logo morph completes */
+(() => {
+  const intro = document.getElementById("omkarIntro");
+  if (!intro) return;
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const duration = reducedMotion ? 900 : 4300;
+
+  window.setTimeout(() => {
+    intro.classList.add("intro-leave");
+    document.body.classList.remove("intro-active");
+    window.setTimeout(() => intro.remove(), 1000);
+  }, duration);
+})();
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+/* MOBILE MENU */
+const menuBtn = document.getElementById("menuBtn");
+const navLinks = document.getElementById("navLinks");
+
+menuBtn.addEventListener("click", () => {
+  const isOpen = navLinks.classList.toggle("open");
+  menuBtn.setAttribute("aria-expanded", String(isOpen));
+});
+
+navLinks.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => {
+    navLinks.classList.remove("open");
+    menuBtn.setAttribute("aria-expanded", "false");
+  });
+});
+
+/* SUPABASE CONFIG */
+const SUPABASE_URL = "https://ckxhvupdrifrzgolnqsw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_LiMYNM7y4x9qm97I4T-wZA_wxKp2IHL";
+
+/* HOME PAGE GALLERY SLIDESHOW */
+async function loadHomeGallery() {
+  const stage = document.getElementById("homeGalleryStage");
+  const controls = document.getElementById("homeGalleryControls");
+  const dots = document.getElementById("galleryDots");
+
+  if (!window.supabase) {
+    stage.innerHTML = '<div class="gallery-loading">Gallery is temporarily unavailable.</div>';
+    return;
+  }
+
+  try {
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const { data, error } = await db
+      .from("club_gallery")
+      .select("id,image_path,caption")
+      .order("created_at", { ascending: false })
+      .limit(12);
+
+    if (error) throw error;
+
+    if (!data || !data.length) {
+      stage.innerHTML = '<div class="gallery-loading">Our gallery is getting ready. Please visit again soon.</div>';
+      return;
     }
 
-    /* Attempt autoplay; browser restrictions are handled safely. */
-    const heroVideo = document.querySelector(".hero-video");
+    stage.replaceChildren();
+    dots.replaceChildren();
 
-    if (heroVideo) {
-      heroVideo.play().catch(() => {
-        /* The rest of the page still works if autoplay is blocked. */
+    let current = 0;
+    let timer = null;
+
+    const slides = data.map((item, index) => {
+      const img = document.createElement("img");
+
+      img.src = db.storage.from("club-gallery").getPublicUrl(item.image_path).data.publicUrl;
+      img.alt = item.caption || "Omkar Club celebration";
+      img.loading = index === 0 ? "eager" : "lazy";
+      img.className = index === 0 ? "active" : "";
+
+      const caption = document.createElement("div");
+      caption.className = "gallery-slide-caption";
+      caption.textContent = item.caption || "Omkar Club Memories";
+
+      stage.append(img, caption);
+
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "gallery-dot" + (index === 0 ? " active" : "");
+      dot.setAttribute("aria-label", "Show photograph " + (index + 1));
+      dot.addEventListener("click", () => showSlide(index, true));
+      dots.appendChild(dot);
+
+      return { img, caption, dot };
+    });
+
+    controls.hidden = data.length < 2;
+
+    function showSlide(next, resetTimer = false) {
+      current = (next + slides.length) % slides.length;
+
+      slides.forEach((slide, index) => {
+        slide.img.classList.toggle("active", index === current);
+        slide.caption.style.opacity = index === current ? "1" : "0";
+        slide.dot.classList.toggle("active", index === current);
       });
+
+      if (resetTimer) restartTimer();
     }
 
-    loadHomeGallery();
-  </script>
-  
+    function stopTimer() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function restartTimer() {
+      stopTimer();
+
+      if (
+        slides.length > 1 &&
+        !document.hidden &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        timer = setInterval(() => showSlide(current + 1), 4500);
+      }
+    }
+
+    showSlide(0);
+
+    document.getElementById("galleryPrevious")
+      .addEventListener("click", () => showSlide(current - 1, true));
+
+    document.getElementById("galleryNext")
+      .addEventListener("click", () => showSlide(current + 1, true));
+
+    stage.addEventListener("mouseenter", stopTimer);
+    stage.addEventListener("mouseleave", restartTimer);
+
+    document.addEventListener("visibilitychange", () => {
+      document.hidden ? stopTimer() : restartTimer();
+    });
+
+    restartTimer();
+
+  } catch (error) {
+    console.error("Home gallery loading failed:", error);
+    stage.innerHTML = '<div class="gallery-loading">Could not load club photographs. Please try again later.</div>';
+  }
+}
+
+/* Attempt autoplay; browser restrictions are handled safely. */
+const heroVideo = document.querySelector(".hero-video");
+
+if (heroVideo) {
+  heroVideo.play().catch(() => {
+    /* The rest of the page still works if autoplay is blocked. */
+  });
+}
+
+loadHomeGallery();
+</script>
+
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -1330,5 +1449,6 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+
 </body>
 </html>
