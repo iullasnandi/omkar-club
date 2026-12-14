@@ -84,10 +84,10 @@ body{
 .card-content{height:137px;padding:8px 13px 6px 15px;display:grid;grid-template-columns:100px minmax(0,1fr);column-gap:14px;align-items:center}
 .photo-column{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .profile-photo{width:88px;height:100px;flex-shrink:0;border-radius:10px;border:1px solid #cbded0;background:linear-gradient(145deg,#e8f3eb,#d9ebdf);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#246443;font-size:25px;font-weight:bold}
-.profile-photo img{width:100%;height:100%;display:block}
+.profile-photo img{width:100%;height:100%;display:block;object-fit:cover;object-position:center center}
 .approval-status{color:#087044;font-size:8px;line-height:10px;font-weight:800;letter-spacing:1px;text-align:center}
 .member-info{min-width:0;max-height:100%;overflow:hidden}
-.member-name{color:#183d2d;font-size:17px;line-height:1.2;font-weight:800;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.member-name{color:#183d2d;font-size:17px;line-height:1.2;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:clip;display:block;max-width:100%}
 .member-post{color:#087044;font-size:10px;line-height:1.35;margin-top:3px;font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .info-divider{height:1px;width:100%;background:#e3ece5;margin:4px 0}
 .detail-row{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:6px;align-items:start;margin-bottom:3px;font-size:10px;line-height:1.2}
@@ -464,7 +464,8 @@ function cropImageToDataUrl(img, boxW, boxH, mode, fillBackground = true, scale 
   const dw = iw * ratio;
   const dh = ih * ratio;
   const dx = (cw - dw) / 2;
-  const dy = mode === "cover" ? 0 : (ch - dh) / 2;
+  // Center the image vertically and horizontally so the subject is not pushed upward.
+  const dy = (ch - dh) / 2;
 
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
@@ -823,14 +824,21 @@ async function loadMemberCard(){
     memberNameElement.textContent = name;
     document.getElementById("memberPost").textContent = member.post?.trim() || "Club Member";
 
-    // Keep all front-side member details above the footer divider.
-    // If the content is too tall, reduce the member name size gradually.
+    // Keep the full member name on one line. Reduce its font size until it fits
+    // the available width, then make a small final adjustment if the details are tall.
     memberNameElement.style.fontSize = "";
     requestAnimationFrame(() => {
       if (!memberInfoElement) return;
+
       let nameSize = window.matchMedia("(max-width:370px)").matches ? 15 : 17;
-      const minNameSize = 11;
+      const minNameSize = 9;
       memberNameElement.style.fontSize = nameSize + "px";
+
+      while (memberNameElement.scrollWidth > memberNameElement.clientWidth + 1 && nameSize > minNameSize) {
+        nameSize -= 0.5;
+        memberNameElement.style.fontSize = nameSize + "px";
+      }
+
       while (memberInfoElement.scrollHeight > memberInfoElement.clientHeight + 1 && nameSize > minNameSize) {
         nameSize -= 0.5;
         memberNameElement.style.fontSize = nameSize + "px";
