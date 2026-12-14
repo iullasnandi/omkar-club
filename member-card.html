@@ -77,10 +77,10 @@ body{
 .header-logo img{width:100%;height:100%;border-radius:50%;object-fit:contain;display:block}
 .club-name{color:#fff;font-size:18px;font-weight:800;letter-spacing:1px;position:relative;z-index:1;white-space:nowrap}
 .card-subtitle{color:rgba(255,255,255,.78);font-size:8px;letter-spacing:.8px;margin-top:2px;position:relative;z-index:1;white-space:nowrap}
-.qr-container{width:50px;height:50px;border-radius:6px;background:transparent;padding:0;cursor:zoom-in;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;z-index:2}
-#qrcode{width:46px;height:46px}
+.qr-container{width:50px;height:50px;border-radius:6px;background:#fff;padding:5px;cursor:zoom-in;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;z-index:2}
+#qrcode{width:40px;height:40px}
 #qrcode canvas,#qrcode img,#qrLarge canvas,#qrLarge img{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
-#qrcode canvas,#qrcode img{width:46px!important;height:46px!important}
+#qrcode canvas,#qrcode img{width:40px!important;height:40px!important}
 .card-content{height:137px;padding:8px 13px 6px 15px;display:grid;grid-template-columns:100px minmax(0,1fr);column-gap:14px;align-items:center}
 .photo-column{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .profile-photo{width:88px;height:100px;flex-shrink:0;border-radius:10px;border:1px solid #cbded0;background:linear-gradient(145deg,#e8f3eb,#d9ebdf);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#246443;font-size:25px;font-weight:bold}
@@ -106,7 +106,7 @@ body{
 .signature-caption,.receiving-caption{color:#244B34;font-size:8px;line-height:10px;font-weight:700;text-align:center;margin-top:-5px;padding:0;position:relative;transform:translateY(-7px);white-space:nowrap}
 .receiving-date{width:100%;height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;color:#244B34;font-size:11px;line-height:14px;font-weight:700;margin:0;padding:0}
 .back-barcode{height:65px;min-height:0;background:#fff;border:1px solid #C8DDCE;border-radius:5px;padding:1px 4px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#memberBarcode{display:block;width:320px;max-width:100%;height:48px;max-height:100%}
+#memberBarcode{display:block;width:300px;max-width:100%;height:48px;max-height:100%}
 
 /* ===== PAGE CONTROLS ===== */
 .flip-hint{
@@ -355,7 +355,7 @@ body{
 <div class="qr-modal hidden" id="formatModal">
   <div class="qr-modal-box format-box">
     <div class="qr-modal-title">CHOOSE FORMAT</div>
-    <p class="format-note">Front ar back dui side A4 page-e original ID card size-e lossless high quality te download hobe. Print korar somoy Actual Size / 100% select korun.</p>
+    <p class="format-note">Front ar back dui side ek sathe ultra high quality te download hobe.</p>
     <div class="format-options">
       <button class="format-btn" id="pdfButton" data-format="pdf">
         PDF
@@ -660,9 +660,8 @@ function drawCardsOnPdf(pdf, frontCanvas, backCanvas){
   const backX = startX + CR80_W_MM + PDF_GAP_MM;
 
   // JPEG keeps the PDF much smaller and more reliable on mobile browsers.
-  // Use lossless PNG so the QR modules and barcode edges are not softened by JPEG compression.
-  pdf.addImage(frontCanvas.toDataURL("image/png"), "PNG", frontX, y, CR80_W_MM, CR80_H_MM);
-  pdf.addImage(backCanvas.toDataURL("image/png"), "PNG", backX, y, CR80_W_MM, CR80_H_MM);
+  pdf.addImage(frontCanvas.toDataURL("image/jpeg", 0.96), "JPEG", frontX, y, CR80_W_MM, CR80_H_MM, undefined, "FAST");
+  pdf.addImage(backCanvas.toDataURL("image/jpeg", 0.96), "JPEG", backX, y, CR80_W_MM, CR80_H_MM, undefined, "FAST");
 }
 
 function getSafeName(){
@@ -878,10 +877,13 @@ async function loadMemberCard(){
       }
     }
 
-    /* QR: MEMBER ID ONLY. The page loads member details from the server;
-       omitting email keeps the QR payload shorter and easier to scan when printed. */
+    /* QR: MEMBER ID + EMAIL */
     const qrLink = new URL("/member-card",window.location.origin);
     qrLink.searchParams.set("id",currentMemberId);
+
+    if(email){
+      qrLink.searchParams.set("email",email);
+    }
 
     const qrPayload = qrLink.toString();
 
@@ -892,11 +894,11 @@ async function loadMemberCard(){
     if(typeof QRCode!=="undefined"){
       new QRCode(qrBox,{
         text:qrPayload,
-        width:460,
-        height:460,
+        width:320,
+        height:320,
         colorDark:"#000000",
-        colorLight:"rgba(255,255,255,0)",
-        correctLevel:QRCode.CorrectLevel.M
+        colorLight:"#ffffff",
+        correctLevel:QRCode.CorrectLevel.L
       });
 
       /* LARGE POPUP QR */
@@ -922,7 +924,7 @@ async function loadMemberCard(){
         width:1.25,
         height:40,
         displayValue:false,
-        margin:10
+        margin:0
       });
     }
 
