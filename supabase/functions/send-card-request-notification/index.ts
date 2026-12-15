@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 type RequestBody = {
   request_id?: string;
-  status?: "approved" | "rejected";
+  status?: "approved" | "rejected" | "printed";
 };
 
 const CORS_HEADERS: Record<string, string> = {
@@ -110,9 +110,9 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: "Invalid request ID." }, 400);
     }
 
-    if (status !== "approved" && status !== "rejected") {
+    if (status !== "approved" && status !== "rejected" && status !== "printed") {
       return jsonResponse({
-        error: "Only approved or rejected requests can notify members.",
+        error: "Unsupported card request notification status.",
       }, 400);
     }
 
@@ -142,7 +142,9 @@ Deno.serve(async (req: Request) => {
     const key = await idempotencyKey(requestId, status);
     const message = status === "approved"
       ? "Your membership card request has been approved!"
-      : "Your membership card request has been rejected. You can submit a new request.";
+      : status === "rejected"
+        ? "Your membership card request has been rejected. You can submit a new request."
+        : "Your membership card is ready for collection.";
 
     const response = await fetch("https://api.onesignal.com/notifications?c=push", {
       method: "POST",
