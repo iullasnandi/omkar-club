@@ -610,6 +610,21 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
   .cards,.form-grid,.fund-grid,.gallery-admin-grid{grid-template-columns:1fr}
   .wa-admin-compose{padding:20px}
 }
+
+/* MEMBER CARD REQUESTS */
+.card-request-filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.card-request-filters .btn.active{background:var(--green,#14532d);color:#fff}
+.card-request-table .member-identity{min-width:190px}
+.card-request-timeline{display:grid;gap:12px;margin:14px 0}
+.card-request-event{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--border-subtle);border-radius:12px;background:#fff}
+.card-request-event-dot{width:10px;height:10px;border-radius:50%;background:#16a34a;margin-top:5px;flex:0 0 auto}
+.card-request-event small{display:block;color:#64748b;margin-top:3px}
+.card-request-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card-request-detail-item{padding:12px;border:1px solid var(--border-subtle);border-radius:10px}
+.card-request-detail-item strong{display:block;font-size:12px;color:#64748b;margin-bottom:5px}
+.card-request-detail-item span{overflow-wrap:anywhere}
+@media(max-width:640px){.card-request-detail-grid{grid-template-columns:1fr}}
+
 </style>
 <link rel="icon" type="image/jpeg" href="/omkar-favicon.png">  
 </head>
@@ -747,6 +762,7 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
     <button class="nav active" data-page="dashboard">⌂ &nbsp; Dashboard</button>
     <button class="nav" data-page="pending">◷ &nbsp; Pending Requests</button>
     <button class="nav" data-page="documentRequests">▤ &nbsp; Document Requests</button>
+    <button class="nav" data-page="cardRequests" type="button">▣ &nbsp; Card Requests</button>
     <button class="nav" data-page="active">✓ &nbsp; Active Members</button>
     <button class="nav" data-page="election">🗳️ &nbsp; Election</button>
     <button class="nav" data-page="messages" type="button">✉ &nbsp; Messages</button>
@@ -1095,6 +1111,26 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
         <div id="adminsTable">Loading administrators...</div>
       </div>
     </section>
+<section id="cardRequests" class="page hidden">
+  <div class="panel">
+    <div class="section-top">
+      <div>
+        <h2>Membership Card Requests</h2>
+        <p class="muted">Review member card requests, check their history, and mark approved cards as printed after physical printing.</p>
+      </div>
+      <button class="btn primary" id="refreshCardRequests" type="button">↻ Refresh</button>
+    </div>
+    <div class="card-request-filters">
+      <button class="btn active" type="button" data-card-request-filter="pending">Pending</button>
+      <button class="btn" type="button" data-card-request-filter="approved">Approved</button>
+      <button class="btn" type="button" data-card-request-filter="rejected">Rejected</button>
+      <button class="btn" type="button" data-card-request-filter="printed">Printed</button>
+      <button class="btn" type="button" data-card-request-filter="all">All History</button>
+    </div>
+    <div id="cardRequestsList"><p class="empty">Open Card Requests to load requests.</p></div>
+  </div>
+</section>
+
 <section id="documentRequests" class="page hidden">
   <div class="card">
     <div class="card-header">
@@ -1119,6 +1155,21 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
     </div>
   </div>
 </section>
+
+<div id="cardRequestModal" class="modal hidden">
+  <div class="modal-content" style="width:min(760px,96vw);max-height:92vh;overflow:auto">
+    <button class="modal-close" id="closeCardRequestModal" type="button">×</button>
+    <h2>Membership Card Request</h2>
+    <div id="cardRequestDetails"></div>
+    <h3 style="margin-top:22px">Request Timeline</h3>
+    <div id="cardRequestTimeline" class="card-request-timeline"><p class="empty">Loading timeline...</p></div>
+    <div class="modal-actions" id="cardRequestActions">
+      <button class="btn reject hidden" id="rejectCardRequest" type="button">Reject Request</button>
+      <button class="btn approve hidden" id="approveCardRequest" type="button">Approve Request</button>
+      <button class="btn primary hidden" id="markCardPrinted" type="button">Mark as Printed</button>
+    </div>
+  </div>
+</div>
 
 <div id="documentRequestModal" class="modal hidden">
   <div class="modal-content">
@@ -2816,6 +2867,188 @@ $("adminMessageForm").addEventListener("submit",async e=>{
 
 $("refreshMessages").addEventListener("click",async()=>{try{await loadMessageRecipients();await loadAdminMessages();}catch(e){showMessage(e.message);}});
 
+/* MEMBER CARD REQUESTS */
+let cardRequests = [];
+let cardRequestFilter = "pending";
+let selectedCardRequest = null;
+let cardRequestBusy = false;
+
+function cardRequestMember(row) {
+  const value = row?.member_profiles;
+  return Array.isArray(value) ? (value[0] || null) : value;
+}
+
+function formatLocalDateTime(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("en-GB", {
+    day: "2-digit", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit"
+  });
+}
+
+async function loadCardRequests() {
+  const box = $("cardRequestsList");
+  box.innerHTML = '<p class="empty">Loading membership card requests...</p>';
+  try {
+    await verifyGalleryAdmin();
+    const { data, error } = await db
+      .from("member_card_requests")
+      .select("id,member_id,status,submitted_at,approved_at,rejected_at,printed_at,created_at,updated_at,member_profiles(id,full_name,email,mobile,post,profile_photo_path)")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    cardRequests = data || [];
+    renderCardRequests();
+  } catch (error) {
+    console.error("Card requests loading failed:", error);
+    box.innerHTML = `<p class="empty">Could not load card requests: ${escapeHTML(error.message || "Unknown error")}</p>`;
+  }
+}
+
+function renderCardRequests() {
+  const box = $("cardRequestsList");
+  const rows = cardRequests.filter(row =>
+    cardRequestFilter === "all" || row.status === cardRequestFilter
+  );
+  if (!rows.length) {
+    box.innerHTML = '<p class="empty">No membership card requests found in this category.</p>';
+    return;
+  }
+  box.innerHTML = `
+    <div class="table-wrap card-request-table">
+      <table>
+        <thead><tr>
+          <th>Member</th><th>Member UID</th><th>Request Date & Time</th><th>Status</th><th>Action</th>
+        </tr></thead>
+        <tbody>
+          ${rows.map(row => {
+            const member = cardRequestMember(row);
+            const avatar = photoURL(member?.profile_photo_path);
+            const name = member?.full_name || "Unknown Member";
+            return `<tr>
+              <td>
+                <div class="member-identity">
+                  ${avatar
+                    ? `<img class="member-photo" src="${escapeHTML(avatar)}" alt="" onerror="this.style.display='none'">`
+                    : `<span class="member-photo" style="display:grid;place-items:center">${escapeHTML(initials(name))}</span>`}
+                  <span><strong>${escapeHTML(name)}</strong><small class="muted" style="display:block">${escapeHTML(member?.email || "")}</small></span>
+                </div>
+              </td>
+              <td>${escapeHTML(row.member_id || "—")}</td>
+              <td>${escapeHTML(formatLocalDateTime(row.submitted_at || row.created_at))}</td>
+              <td><span class="status">${escapeHTML(row.status || "unknown")}</span></td>
+              <td><button class="btn primary" type="button" data-view-card-request="${escapeHTML(row.id)}">View Details</button></td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+async function openCardRequest(id) {
+  const row = cardRequests.find(item => String(item.id) === String(id));
+  if (!row) return;
+  selectedCardRequest = row;
+  const member = cardRequestMember(row);
+  const avatar = photoURL(member?.profile_photo_path);
+  const name = member?.full_name || "Unknown Member";
+  $("cardRequestDetails").innerHTML = `
+    <div class="card-request-detail-grid">
+      <div class="card-request-detail-item"><strong>Member</strong><span>${escapeHTML(name)}</span></div>
+      <div class="card-request-detail-item"><strong>Member UID</strong><span>${escapeHTML(row.member_id)}</span></div>
+      <div class="card-request-detail-item"><strong>Email</strong><span>${escapeHTML(member?.email || "—")}</span></div>
+      <div class="card-request-detail-item"><strong>Mobile</strong><span>${escapeHTML(member?.mobile || "—")}</span></div>
+      <div class="card-request-detail-item"><strong>Post</strong><span>${escapeHTML(member?.post || "—")}</span></div>
+      <div class="card-request-detail-item"><strong>Submitted</strong><span>${escapeHTML(formatLocalDateTime(row.submitted_at || row.created_at))}</span></div>
+      ${avatar ? `<div class="card-request-detail-item" style="grid-column:1/-1"><strong>Profile Photo</strong><img src="${escapeHTML(avatar)}" alt="Member profile" style="width:100px;height:100px;object-fit:cover;border-radius:12px"></div>` : ""}
+    </div>`;
+  $("cardRequestTimeline").innerHTML = '<p class="empty">Loading timeline...</p>';
+  $("approveCardRequest").classList.toggle("hidden", row.status !== "pending");
+  $("rejectCardRequest").classList.toggle("hidden", row.status !== "pending");
+  $("markCardPrinted").classList.toggle("hidden", row.status !== "approved");
+  $("cardRequestModal").classList.remove("hidden");
+  try {
+    const { data, error } = await db.from("member_card_request_events")
+      .select("id,event_type,created_at")
+      .eq("request_id", row.id)
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    if (selectedCardRequest?.id !== row.id) return;
+    const events = data || [];
+    $("cardRequestTimeline").innerHTML = events.length
+      ? events.map(event => `<div class="card-request-event">
+          <span class="card-request-event-dot" aria-hidden="true"></span>
+          <div><strong>${escapeHTML(String(event.event_type || "").replace(/_/g, " ").replace(/^./, c => c.toUpperCase()))}</strong>
+          <small>${escapeHTML(formatLocalDateTime(event.created_at))}</small></div>
+        </div>`).join("")
+      : '<p class="empty">No timeline events were recorded.</p>';
+  } catch (error) {
+    $("cardRequestTimeline").innerHTML = `<p class="empty">Could not load timeline: ${escapeHTML(error.message || "Unknown error")}</p>`;
+  }
+}
+
+function closeCardRequestModal() {
+  if (cardRequestBusy) return;
+  $("cardRequestModal").classList.add("hidden");
+  selectedCardRequest = null;
+}
+
+async function updateCardRequestStatus(nextStatus) {
+  if (!selectedCardRequest || cardRequestBusy) return;
+  const row = selectedCardRequest;
+  const expected = nextStatus === "printed" ? "approved" : "pending";
+  const labels = { approved: "approve", rejected: "reject", printed: "mark as printed" };
+  if (!window.confirm(`Are you sure you want to ${labels[nextStatus]} this membership card request?`)) return;
+  cardRequestBusy = true;
+  const buttons = ["approveCardRequest", "rejectCardRequest", "markCardPrinted"];
+  buttons.forEach(id => { $(id).disabled = true; });
+  try {
+    await verifyGalleryAdmin();
+    const { data, error } = await db.from("member_card_requests")
+      .update({ status: nextStatus })
+      .eq("id", row.id)
+      .eq("status", expected)
+      .select("id,status")
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error("The request status has changed or this transition is not allowed. Refresh and try again.");
+    showMessage(`Membership card request ${nextStatus} successfully.`);
+    $("cardRequestModal").classList.add("hidden");
+    selectedCardRequest = null;
+    await loadCardRequests();
+  } catch (error) {
+    console.error("Card request update failed:", error);
+    showMessage("Could not update card request: " + (error.message || "Unknown error"));
+  } finally {
+    cardRequestBusy = false;
+    buttons.forEach(id => { $(id).disabled = false; });
+  }
+}
+
+$("cardRequestsList").addEventListener("click", event => {
+  const button = event.target.closest("[data-view-card-request]");
+  if (button) openCardRequest(button.dataset.viewCardRequest);
+});
+$("refreshCardRequests").addEventListener("click", () =>
+  buttonTask("refreshCardRequests", "Refreshing...", "Loading membership card requests...", loadCardRequests)
+);
+document.querySelectorAll("[data-card-request-filter]").forEach(button => {
+  button.addEventListener("click", () => {
+    cardRequestFilter = button.dataset.cardRequestFilter;
+    document.querySelectorAll("[data-card-request-filter]").forEach(item =>
+      item.classList.toggle("active", item === button)
+    );
+    renderCardRequests();
+  });
+});
+$("closeCardRequestModal").addEventListener("click", closeCardRequestModal);
+$("cardRequestModal").addEventListener("click", event => {
+  if (event.target === $("cardRequestModal")) closeCardRequestModal();
+});
+$("approveCardRequest").addEventListener("click", () => updateCardRequestStatus("approved"));
+$("rejectCardRequest").addEventListener("click", () => updateCardRequestStatus("rejected"));
+$("markCardPrinted").addEventListener("click", () => updateCardRequestStatus("printed"));
+
 /* MEMBER DOCUMENT REQUESTS */
 
 let documentRequests = [];
@@ -3238,6 +3471,10 @@ $("noticeGeneratorModal").addEventListener("click", e => {
 
 
 // ==========================================
+// CARD REQUEST EVENTS
+
+// (Handlers are registered with the Card Requests section above.)
+
 // DOCUMENT REQUEST EVENTS
 // ==========================================
 
@@ -3331,6 +3568,7 @@ function openPage(page) {
     dashboard: "Dashboard",
     pending: "Pending Requests",
     documentRequests: "Document Requests",
+    cardRequests: "Card Requests",
     active: "Active Members",
     election: "Executive President Election",
     rejected: "Rejected Users",
@@ -3347,6 +3585,7 @@ function openPage(page) {
   clearMessage();
 
   if (page === "documentRequests") loadDocumentRequests();
+  if (page === "cardRequests") loadCardRequests();
   if (page === "notices") loadNotices();
   if (page === "events") loadAdminEvents();
   if (page === "gallery") loadAdminGallery();
