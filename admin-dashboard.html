@@ -3012,7 +3012,26 @@ async function updateCardRequestStatus(nextStatus) {
       .maybeSingle();
     if (error) throw error;
     if (!data) throw new Error("The request status has changed or this transition is not allowed. Refresh and try again.");
-    showMessage(`Membership card request ${nextStatus} successfully.`);
+
+    let notificationWarning = "";
+    if (nextStatus === "approved" || nextStatus === "rejected") {
+      try {
+        const { data: notificationData, error: notificationError } = await db.functions.invoke(
+          "send-card-request-notification",
+          { body: { request_id: row.id, status: nextStatus } }
+        );
+        if (notificationError) throw notificationError;
+        if (notificationData?.success !== true && notificationData?.duplicate !== true) {
+          throw new Error(notificationData?.error || "Notification was not confirmed.");
+        }
+      } catch (notificationError) {
+        console.error("Card request push notification failed:", notificationError);
+        notificationWarning = " Status updated, but push notification could not be confirmed: " +
+          (notificationError.message || "Unknown notification error");
+      }
+    }
+
+    showMessage(`Membership card request ${nextStatus} successfully.` + notificationWarning);
     $("cardRequestModal").classList.add("hidden");
     selectedCardRequest = null;
     await loadCardRequests();
