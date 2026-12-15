@@ -3014,7 +3014,7 @@ async function updateCardRequestStatus(nextStatus) {
     if (!data) throw new Error("The request status has changed or this transition is not allowed. Refresh and try again.");
 
     let notificationWarning = "";
-    if (nextStatus === "approved" || nextStatus === "rejected") {
+    if (nextStatus === "approved" || nextStatus === "rejected" || nextStatus === "printed") {
       try {
         const { data: notificationData, error: notificationError } = await db.functions.invoke(
           "send-card-request-notification",
