@@ -3031,6 +3031,23 @@ async function updateCardRequestStatus(nextStatus) {
       }
     }
 
+    if (nextStatus === "printed") {
+      try {
+        const { data: smsData, error: smsError } = await db.functions.invoke(
+          "send-card-sms",
+          { body: { request_id: row.id } }
+        );
+        if (smsError) throw smsError;
+        if (smsData?.success !== true && smsData?.duplicate !== true) {
+          throw new Error(smsData?.error || "SMS was not confirmed.");
+        }
+      } catch (smsError) {
+        console.error("Card request SMS failed:", smsError);
+        notificationWarning += " SMS could not be confirmed: " +
+          (smsError.message || "Unknown SMS error");
+      }
+    }
+
     showMessage(`Membership card request ${nextStatus} successfully.` + notificationWarning);
     $("cardRequestModal").classList.add("hidden");
     selectedCardRequest = null;
