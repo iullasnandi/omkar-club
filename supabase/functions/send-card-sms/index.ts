@@ -76,7 +76,7 @@ Deno.serve(async (req: Request) => {
     if (!rawPhone) return jsonResponse({ error: "Member mobile number is missing." }, 422);
     const phone = normalizeBangladeshPhone(rawPhone);
     const memberName = String(profile.full_name || "Member").trim();
-    const smsBody = "Omkar Club: Your membership card is ready for collection.";
+    const smsBody = `Hey ${memberName}, your membership card is ready for collection.`;
 
     // The unique request_id constraint prevents a second SMS claim for the same card request.
     const { error: claimError } = await adminClient.from("member_card_sms_logs").insert({
