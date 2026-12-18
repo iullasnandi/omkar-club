@@ -625,6 +625,14 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
 .card-request-detail-item span{overflow-wrap:anywhere}
 @media(max-width:640px){.card-request-detail-grid{grid-template-columns:1fr}}
 
+
+/* CONSTITUTION MANAGER */
+.constitution-admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:14px}
+.constitution-admin-card{border:1px solid var(--border-subtle);border-radius:14px;padding:12px;background:var(--panel, #fff)}
+.constitution-admin-card img{width:100%;height:220px;object-fit:contain;background:#f4f4f4;border-radius:9px}
+.constitution-admin-card .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;font-weight:700}
+.constitution-admin-card .actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){.constitution-admin-card img{height:180px}}
 </style>
 <link rel="icon" type="image/jpeg" href="/omkar-favicon.png">  
 </head>
@@ -776,6 +784,7 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
         
         <button class="nav settings-subnav" data-page="events" type="button">📅 &nbsp; Event Center</button>
         <button class="nav settings-subnav" data-page="gallery" type="button">▧ &nbsp; Gallery</button>
+        <button class="nav settings-subnav" data-page="constitution" type="button">📜 &nbsp; Constitution (সংবিধান)</button>
         <button class="nav settings-subnav" data-page="settings" type="button">⚙ &nbsp; General Settings</button>
       </div>
     </div>
@@ -981,6 +990,25 @@ footer a{color:var(--primary);font-weight:600;text-decoration:none}
       </div>
     </section>
 
+    <!-- CONSTITUTION -->
+    <section id="constitution" class="page hidden">
+      <div class="panel">
+        <h2>📜 Constitution Manager (সংবিধান)</h2>
+        <p class="muted">Upload the original constitution page images in page order. Images are uploaded without resizing, conversion or compression. Each file can be up to 50 MB.</p>
+        <form id="constitutionUploadForm">
+          <div class="constitution-admin-grid">
+            <div><label for="constitutionStartPage">Starting page number *</label><input id="constitutionStartPage" type="number" min="1" step="1" value="1" required></div>
+            <div><label for="constitutionImages">Choose page images *</label><input id="constitutionImages" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple required></div>
+          </div>
+          <p class="file-hint">Supported formats: JPG, JPEG, PNG, WEBP. Select multiple files in the correct order. Existing page numbers will be replaced.</p>
+          <button class="btn primary" id="uploadConstitutionBtn" type="submit">Upload / Replace Pages</button>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="section-top"><h2 style="margin:0">Constitution Pages</h2><button class="btn primary" id="refreshConstitution" type="button">↻ Refresh Pages</button></div>
+        <div id="constitutionPageList" class="constitution-admin-grid"><p class="empty">Open Constitution to load pages.</p></div>
+      </div>
+    </section>
     <!-- SETTINGS -->
     <section id="settings" class="page hidden">
       <div class="panel">
@@ -1235,13 +1263,15 @@ const PHOTO_BUCKET="profile-photos";
 const GALLERY_BUCKET="club-gallery";
 const NOTICE_BUCKET="club-notices";
 const MESSAGE_BUCKET="club-message-attachments";
-const MEMBER_DOCUMENT_BUCKET = "member-documents";  
+const MEMBER_DOCUMENT_BUCKET = "member-documents";
+const CONSTITUTION_BUCKET = "club-constitution";
+const CONSTITUTION_TABLE = "club_constitution_pages";  
 const MAX_GALLERY_FILE_SIZE=8*1024*1024;
 const GALLERY_TARGET_BYTES=7.8*1024*1024;
 const MAIN_ADMIN_USER_ID="4fce8dd7-c42e-42a5-9c3e-c85d70f7a1b5";
 const $=id=>document.getElementById(id);
 
-let db,currentUser=null,members=[],busy=false,noticeBusy=false,eventBusy=false,postBusy=false,electionBusy=false,galleryBusy=false,locationBusy=false;
+let db,currentUser=null,members=[],busy=false,noticeBusy=false,eventBusy=false,postBusy=false,electionBusy=false,galleryBusy=false,locationBusy=false,constitutionBusy=false;
 let electionMemberIds=new Set();
 let electionMemberPositions=new Map();
 let adminUserIds=new Set();
@@ -2127,6 +2157,126 @@ $("adminEventList").addEventListener("click",async e=>{
   hideLoading();eventBusy=false;
  }
 });
+
+
+/* CONSTITUTION MANAGER — original file bytes are uploaded unchanged */
+async function loadConstitutionPages(){
+ const box=$("constitutionPageList");
+ if(!box)return;
+ box.innerHTML="<p class=\"empty\">Loading constitution pages...</p>";
+ try{
+  const {data,error}=await db.from(CONSTITUTION_TABLE).select("id,page_number,file_name,storage_path,mime_type,size_bytes,updated_at").order("page_number",{ascending:true});
+  if(error)throw error;
+  if(!data?.length){box.innerHTML="<p class=\"empty\">No constitution pages uploaded yet.</p>";return;}
+  const cards=await Promise.all(data.map(async item=>{
+   const {data:signed,error:signedError}=await db.storage.from(CONSTITUTION_BUCKET).createSignedUrl(item.storage_path,3600);
+   if(signedError)throw signedError;
+   const size=item.size_bytes?((item.size_bytes/1024/1024).toFixed(2)+" MB"):"Size unavailable";
+   return "<article class=\"constitution-admin-card\">"+
+    "<div class=\"meta\"><span>Page "+Number(item.page_number)+"</span><span>"+escapeHTML(size)+"</span></div>"+
+    "<img src=\""+escapeHTML(signed.signedUrl)+"\" alt=\"Constitution page "+Number(item.page_number)+"\" loading=\"lazy\">"+
+    "<p class=\"file-hint\">"+escapeHTML(item.file_name)+"</p>"+
+    "<p class=\"file-hint\">Updated: "+escapeHTML(formatDate(item.updated_at))+"</p>"+
+    "<div class=\"actions\"><a class=\"btn\" href=\""+escapeHTML(signed.signedUrl)+"\" target=\"_blank\" rel=\"noopener\">View Original</a>"+
+    "<button class=\"btn danger\" type=\"button\" data-delete-constitution=\""+escapeHTML(item.id)+"\">Delete Page</button></div>"+
+    "</article>";
+  }));
+  box.innerHTML=cards.join("");
+ }catch(err){
+  console.error("Constitution page load failed:",err);
+  box.innerHTML="<p class=\"empty\">Could not load constitution pages: "+escapeHTML(err.message||"Unknown error")+"</p>";
+ }
+}
+
+$("constitutionUploadForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(constitutionBusy)return;
+ const input=$("constitutionImages");
+ const files=Array.from(input.files||[]);
+ const start=Number($("constitutionStartPage").value);
+ if(!files.length){showMessage("Please choose one or more page images.");return;}
+ if(!Number.isInteger(start)||start<1){showMessage("Enter a valid starting page number.");return;}
+ const allowed=new Set(["image/jpeg","image/png","image/webp"]);
+ for(const file of files){
+  if(!allowed.has(file.type)){showMessage("Unsupported image type: "+file.name+". Use JPG, PNG or WEBP.");return;}
+  if(file.size>50*1024*1024){showMessage(file.name+" exceeds the 50 MB limit.");return;}
+ }
+ if(start+files.length-1>2147483647){showMessage("Page number is too large.");return;}
+ if(!confirm("Upload "+files.length+" original image(s), starting at page "+start+"? Existing pages with these page numbers will be replaced."))return;
+ constitutionBusy=true;
+ const uploadedPaths=[];
+ setButtonLoading($("uploadConstitutionBtn"),true,"Uploading originals...");
+ showLoading("Uploading original constitution page images...");
+ try{
+  const admin=await verifyGalleryAdmin();
+  for(let i=0;i<files.length;i++){
+   const file=files[i];
+   const pageNumber=start+i;
+   const ext=file.name.split(".").pop().toLowerCase();
+   const path="pages/page-"+String(pageNumber).padStart(4,"0")+"-"+crypto.randomUUID()+"."+ext;
+   const {error:uploadError}=await db.storage.from(CONSTITUTION_BUCKET).upload(path,file,{contentType:file.type,upsert:false,cacheControl:"3600"});
+   if(uploadError)throw uploadError;
+   uploadedPaths.push(path);
+   const {data:oldRows,error:oldError}=await db.from(CONSTITUTION_TABLE).select("id,storage_path").eq("page_number",pageNumber);
+   if(oldError)throw oldError;
+   const row={page_number:pageNumber,file_name:file.name,storage_path:path,mime_type:file.type,size_bytes:file.size,updated_at:new Date().toISOString(),updated_by:admin.id};
+   const {error:saveError}=await db.from(CONSTITUTION_TABLE).upsert(row,{onConflict:"page_number"});
+   if(saveError)throw saveError;
+   if(oldRows?.length){
+    const oldPaths=oldRows.map(x=>x.storage_path).filter(Boolean);
+    if(oldPaths.length){
+     const {error:removeError}=await db.storage.from(CONSTITUTION_BUCKET).remove(oldPaths);
+     if(removeError)console.warn("Old constitution image cleanup failed:",removeError.message);
+    }
+   }
+   uploadedPaths.splice(uploadedPaths.indexOf(path),1);
+  }
+  input.value="";
+  showMessage("Uploaded "+files.length+" original constitution page image(s) successfully.");
+  await loadConstitutionPages();
+ }catch(err){
+  console.error("Constitution upload failed:",err);
+  if(uploadedPaths.length){
+   const {data:linked}=await db.from(CONSTITUTION_TABLE).select("storage_path").in("storage_path",uploadedPaths);
+   const linkedSet=new Set((linked||[]).map(x=>x.storage_path));
+   const orphaned=uploadedPaths.filter(p=>!linkedSet.has(p));
+   if(orphaned.length)await db.storage.from(CONSTITUTION_BUCKET).remove(orphaned);
+  }
+  showMessage("Could not upload constitution pages: "+(err.message||"Unknown error"));
+ }finally{
+  constitutionBusy=false;
+  hideLoading();
+  setButtonLoading($("uploadConstitutionBtn"),false);
+ }
+});
+
+$("constitutionPageList").addEventListener("click",async event=>{
+ const btn=event.target.closest("[data-delete-constitution]");
+ if(!btn||constitutionBusy)return;
+ if(!confirm("Delete this constitution page? This cannot be undone."))return;
+ constitutionBusy=true;
+ showLoading("Deleting constitution page...");
+ try{
+  await verifyGalleryAdmin();
+  const id=btn.dataset.deleteConstitution;
+  const {data:rows,error:readError}=await db.from(CONSTITUTION_TABLE).select("id,storage_path").eq("id",id).limit(1);
+  if(readError)throw readError;
+  if(!rows?.length)throw Error("Constitution page was not found.");
+  const {error:deleteError}=await db.from(CONSTITUTION_TABLE).delete().eq("id",id);
+  if(deleteError)throw deleteError;
+  if(rows[0].storage_path){
+   const {error:storageError}=await db.storage.from(CONSTITUTION_BUCKET).remove([rows[0].storage_path]);
+   if(storageError)console.warn("Constitution image cleanup failed:",storageError.message);
+  }
+  showMessage("Constitution page deleted.");
+  await loadConstitutionPages();
+ }catch(err){showMessage("Could not delete page: "+(err.message||"Unknown error"));}
+ finally{constitutionBusy=false;hideLoading();}
+});
+
+$("refreshConstitution").addEventListener("click",()=>
+ buttonTask("refreshConstitution","Refreshing...","Refreshing constitution pages...",loadConstitutionPages)
+);
 
 /* GALLERY MANAGER */
 async function verifyGalleryAdmin(){
@@ -3587,7 +3737,7 @@ function openPage(page) {
     b.classList.toggle("active", b.dataset.page === page)
   );
 
-  const isSettingsPage = ["notices", "events", "gallery", "settings"].includes(page);
+  const isSettingsPage = ["notices", "events", "gallery", "constitution", "settings"].includes(page);
   const settingsToggle = $("settingsNavToggle");
   const settingsSubmenu = $("settingsSubmenu");
 
@@ -3611,6 +3761,7 @@ function openPage(page) {
     events: "Event Center",
     settings: "Settings",
     gallery: "Gallery",
+    constitution: "Constitution (সংবিধান)",
     admins: "System Administrators",
     messages: "Messages",
     clubAccount: "Club Account"
@@ -3624,6 +3775,7 @@ function openPage(page) {
   if (page === "notices") loadNotices();
   if (page === "events") loadAdminEvents();
   if (page === "gallery") loadAdminGallery();
+  if (page === "constitution") loadConstitutionPages();
   if (page === "election") loadElection();
   if (page === "settings") loadDashboardAccess();
   if (page === "admins") loadAdmins();
