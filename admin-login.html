@@ -199,7 +199,12 @@
     .login-hero {
       position: relative;
       overflow: hidden;
-      padding: 55px 6% 65px;
+      flex: 1;
+      min-height: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 55px 6%;
       background:
         radial-gradient(ellipse at 15% 5%, rgba(255, 196, 0, .23), transparent 36%),
         radial-gradient(ellipse at 85% 90%, rgba(255, 133, 0, .19), transparent 38%);
@@ -231,12 +236,13 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 1100px;
+      max-width: 430px;
       margin: auto;
       display: grid;
-      grid-template-columns: 1fr 430px;
+      grid-template-columns: minmax(0, 1fr);
       align-items: center;
-      gap: 65px;
+      justify-content: center;
+      gap: 0;
     }
 
     .login-intro {
@@ -526,12 +532,20 @@
       }
 
       .login-layout {
-        grid-template-columns: 1fr 390px;
-        gap: 35px;
+        max-width: 430px;
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .login-card {
-        padding: 28px;
+        padding: 30px;
+      }
+    }
+
+    @media (max-height: 650px) and (min-width: 701px) {
+      .login-hero {
+        min-height: auto;
+        padding-top: 32px;
+        padding-bottom: 32px;
       }
     }
 
@@ -579,7 +593,8 @@
       }
 
       .login-hero {
-        padding: 45px 5% 55px;
+        min-height: auto;
+        padding: 42px 5% 48px;
       }
 
       .hero-decoration {
@@ -587,36 +602,13 @@
       }
 
       .login-layout {
-        max-width: 480px;
-        grid-template-columns: 1fr;
-        gap: 25px;
-      }
-
-      .login-intro {
-        padding: 5px 0;
-        text-align: center;
-      }
-
-      .eyebrow {
-        justify-content: center;
-      }
-
-      .login-intro h1 {
-        font-size: clamp(36px, 9vw, 48px);
-      }
-
-      .intro-description {
-        margin: auto;
-        font-size: 14px;
-      }
-
-      .security-note {
-        margin: 22px auto 0;
-        text-align: left;
+        max-width: 430px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
       }
 
       .login-card {
-        padding: 27px 23px;
+        padding: 30px 23px;
       }
     }
 
@@ -701,28 +693,6 @@
       <span class="hero-decoration right" aria-hidden="true">❧</span>
 
       <div class="login-layout">
-        <div class="login-intro">
-          <div class="eyebrow">Restricted Access</div>
-
-          <h1>Welcome Back,<br><span>Administrator.</span></h1>
-
-          <p class="intro-description">
-            Manage the Omkar Club community from one secure place.
-            Sign in with your authorized administrator account to continue.
-          </p>
-
-          <div class="security-note">
-            <div class="security-icon" aria-hidden="true">♙</div>
-            <div>
-              <strong>Secure Admin Access</strong>
-              <p>
-                Only accounts with administrator permissions can access
-                the club administration dashboard.
-              </p>
-            </div>
-          </div>
-        </div>
-
         <section class="login-card" aria-labelledby="loginTitle">
 
           <!-- LOGIN CARD LOGO -->
@@ -776,7 +746,7 @@
               class="sign-in-button"
               id="loginButton"
               type="submit"
-            >LOG IN</button>
+            >Sign In to Dashboard ↗</button>
           </form>
 
           <p id="message" role="status" aria-live="polite"></p>
