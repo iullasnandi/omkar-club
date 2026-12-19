@@ -217,6 +217,31 @@
     @media(max-width:700px){.navbar{min-height:72px}.menu-toggle{display:grid;place-items:center}.nav-links{position:absolute;top:100%;left:0;right:0;display:none;flex-direction:column;align-items:stretch;gap:0;padding:10px 5% 18px;border-bottom:1px solid var(--border);background:#fff;box-shadow:0 15px 25px rgba(23,20,14,.08)}.nav-links.open{display:flex}.nav-links a{padding:14px 8px;font-size:13px}.nav-links .nav-cta{margin-top:5px;text-align:center}.page-main{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:28px;padding-top:42px;padding-bottom:45px}.page-intro{max-width:560px;width:100%;margin:0 auto;text-align:center}.page-intro h1{font-size:clamp(36px,8vw,48px)}.page-intro p{margin:14px auto 0}.eyebrow{justify-content:center}.login{justify-self:center;width:100%;max-width:430px;margin:0 auto;padding:30px 24px}}
     @media(max-width:380px){.brand-name{font-size:16px}.brand-tagline{font-size:8px;letter-spacing:.7px}.brand-mark{width:39px;height:39px}.login{padding:28px 19px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  
+    /* Login-first layout: remove the promotional intro and center the login card. */
+    .page-main{
+      display:flex;
+      flex:1;
+      width:100%;
+      max-width:1440px;
+      min-height:0;
+      margin:0 auto;
+      padding:34px 6% 42px;
+      align-items:center;
+      justify-content:center;
+      gap:0;
+    }
+    .page-main > .page-intro{display:none!important}
+    .page-main > .login{
+      width:min(100%,400px);
+      max-width:400px;
+      margin:0 auto;
+      justify-self:center;
+    }
+    @media(max-width:700px){
+      .page-main{padding:24px 5% 32px;justify-content:center;align-items:center}
+      .page-main > .login{width:100%;max-width:430px;margin:0 auto;padding:30px 24px}
+    }
   </style>
 </head>
 <body>
@@ -235,11 +260,6 @@
   </header>
 
   <main class="page-main">
-    <div class="page-intro">
-      <div class="eyebrow">Welcome to Our Community</div>
-      <h1>Your Community,<br><span>Your Connection.</span></h1>
-      <p>Sign in to access your Omkar Club member dashboard, or create an account to submit your membership request.</p>
-    </div>
     <section class="login" id="login" aria-labelledby="loginHeading">
       <img class="brand-emblem" src="omkar-logo.jpg" alt="Omkar Club logo">
       <h2 id="loginHeading">OMKAR CLUB</h2>
